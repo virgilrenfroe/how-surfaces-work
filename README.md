@@ -6,7 +6,9 @@ A materials lab for art, design, and intro materials science.
 
 GitHub Pages (same source): https://seethesystems.com/how-surfaces-work/
 
-Lesson 01 at `/`. Lesson 03 at `/sheen/`. Single-page three.js exhibits. One shared WebGL context; specimens render via scissor/viewport into DOM regions (three.js multiple-elements pattern).
+Lesson 01 at `/`. Lesson 03 at `/sheen/`. Lesson 14 at `/index-mirror/`. Lesson 15 at `/wet/`. Lesson 16 at `/sign/`. Single-page three.js exhibits. One shared WebGL context; specimens render via scissor/viewport into DOM regions (three.js multiple-elements pattern).
+
+Known-answer checks live in `test/known-answers.mjs` and import `lib/optics.mjs`, the same functions the lesson pages use. `node test/known-answers.mjs` exits non-zero when a check misses. A wrong F0 (half the Fresnel value) fails that script.
 
 ## Specimens
 
@@ -19,7 +21,10 @@ Lesson 01 at `/`. Lesson 03 at `/sheen/`. Single-page three.js exhibits. One sha
 
 ```bash
 python3 -m http.server 8877
+node test/known-answers.mjs
 ```
+
+The node script checks Lessons 14, 15, and 16 (index to F0, wet darkening, retroreflective sheeting). It does not start a browser. GitHub Actions runs the same file on every push and pull request.
 
 ## Stack
 
@@ -62,4 +67,10 @@ Same static hosting pattern. Accent: violet `#b388ff` + cyan `#5ce1e6`.
 - Sliders bind both `input` and `change`. Specimens use `scroll-margin-top`.
 - QA hooks: `window.__HSW` on `/sheen/` (same shape as Lesson 01).
 - Preview workflow: branch + PR + separate Railway preview service — do not merge straight to production.
+
+## Lessons 14–16
+
+- **Lesson 14** `/index-mirror/` — F0 = ((n−1)/(n+1))² from pinned indexes (Daimon water, classroom n = 1.5, SCHOTT N-BK7, Peter diamond). Fresnel versus Schlick.
+- **Lesson 15** `/wet/` — Lekner and Dorf wet-albedo model, plus Ångström’s measured sand (0.182 / 0.091) and black-mold (0.141 / 0.084) pairs quoted by that paper. The model is not substituted for those measurements. A polished plate does not use the trapped-light albedo.
+- **Lesson 16** `/sign/` — FHWA Table 1 (ASTM D4956-09) white minima at 0.2° / −4°: Type I 70, Type III 250, Type XI 580 cd/lx/m². Type I and III extra angles from ASTM D4956-19. MUTCD maintained white-on-red floors 35 and 7 with a 3:1 contrast rule, kept separate from the new-sheeting table.
 
