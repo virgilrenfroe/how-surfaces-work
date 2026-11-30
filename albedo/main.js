@@ -173,8 +173,8 @@ pole.position.y = 0.31;
 site.add(pole);
 const panel = new THREE.Group();
 panel.position.y = 0.98;
-panel.rotation.x = 0.5;
-panel.rotation.y = -0.7;
+panel.rotation.x = 0.32;
+panel.rotation.y = 1.15;
 const frameMat = new THREE.MeshStandardMaterial({ color: 0xb7bcc2, roughness: 0.38, metalness: 0.55 });
 const cellMat = new THREE.MeshStandardMaterial({ color: 0x10283f, roughness: 0.42, metalness: 0.08 });
 const backMat = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.92, metalness: 0, emissive: 0xffffff, emissiveIntensity: 0.35 });
@@ -216,11 +216,15 @@ const sun = new THREE.DirectionalLight(0xfff6ee, 2.2);
 sun.position.set(-0.4, 3.2, 2.4);
 site.add(sun);
 site.add(new THREE.HemisphereLight(0xfff4ea, 0x1a1814, 0.4));
-site.userData.camera.position.set(1.7, 1.35, -1.7);
-site.userData.controls.target.set(0, 0.85, 0);
+site.userData.camera.position.set(-2.05, 1.02, 0.62);
+site.userData.controls.target.set(0, 0.78, 0);
 site.userData.controls.minDistance = 1.4;
 site.userData.controls.maxDistance = 6;
 site.userData.controls.update();
+site.userData.update = (t) => {
+  if (stage.reducedMotion) return;
+  panel.rotation.y = 1.15 + 0.1 * Math.sin(t * 0.35);
+};
 
 function paintGround() {
   const spec = GROUNDS[groundId];

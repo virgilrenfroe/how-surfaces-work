@@ -52,24 +52,25 @@ h1 em { font-style: normal; color: var(--accent); }
   z-index: 3;
   top: 14px;
   right: 14px;
-  width: min(400px, calc(100vw - 28px));
+  width: min(380px, calc(100vw - 28px));
   max-height: calc(100vh - 28px);
   overflow: auto;
   background: rgba(12, 12, 12, 0.92);
   border: 1px solid var(--line);
   border-radius: 16px;
-  padding: 0.9rem 0.95rem 1rem;
+  padding: 0.55rem 0.7rem 0.65rem;
 }
+.sheet-toggle { display: none; }
 .card h2 {
   font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
+  font-size: 10px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   font-weight: 500;
   color: var(--steel);
-  margin: 0.9rem 0 0.4rem;
+  margin: 0.45rem 0 0.15rem;
 }
-.card p { margin: 0.35rem 0; color: var(--mute); font-size: 14px; }
+.card p { margin: 0.2rem 0; color: var(--mute); font-size: 13px; }
 .row {
   display: flex;
   justify-content: space-between;
@@ -84,13 +85,13 @@ h1 em { font-style: normal; color: var(--accent); }
   grid-template-columns: 6.4rem 1fr auto;
   gap: 0.4rem;
   align-items: center;
-  margin: 0.35rem 0;
+  margin: 0.1rem 0;
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--dim);
-  min-height: 44px;
+  min-height: 32px;
 }
 .ctrl input { width: 100%; accent-color: var(--accent); touch-action: none; height: 1.4rem; }
 .ctrl output { color: var(--paper); min-width: 3.2rem; text-align: right; }
@@ -98,7 +99,8 @@ h1 em { font-style: normal; color: var(--accent); }
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 44px;
+  min-height: 28px;
+  margin: 0.1rem 0 0.15rem;
   font-family: var(--mono);
   font-size: 12px;
   color: var(--paper);
@@ -115,24 +117,38 @@ caption {
   text-align: left;
   color: var(--dim);
   font-family: var(--body);
-  font-size: 13px;
-  padding-top: 0.4rem;
+  font-size: 12px;
+  line-height: 1.3;
+  padding-top: 0.2rem;
 }
 th, td {
   text-align: right;
-  padding: 0.22rem 0.18rem;
+  padding: 0.12rem 0.16rem;
   border-bottom: 1px solid var(--line);
 }
 th { text-align: left; color: var(--dim); font-weight: 500; }
 .tcol { color: var(--accent); }
-.links { display: flex; flex-wrap: wrap; gap: 0.45rem 0.7rem; margin-top: 0.6rem; }
-.links a { color: var(--steel); font-size: 14px; }
+.links { display: flex; flex-wrap: wrap; gap: 0.35rem 0.7rem; margin-top: 0.45rem; }
+.links a { color: var(--steel); font-size: 13px; }
+.more { margin-top: 0.35rem; }
+.more summary {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--steel);
+  cursor: pointer;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
 .takeaway {
   font-family: var(--display);
   color: var(--paper);
-  font-size: 1.05rem;
+  font-size: 0.98rem;
   letter-spacing: -0.02em;
   line-height: 1.25;
+  margin: 0 0 0.25rem;
 }
 .err {
   position: fixed;
@@ -150,17 +166,48 @@ th { text-align: left; color: var(--dim); font-weight: 500; }
 }
 @media (max-width: 800px) {
   .hud { right: 12px; max-width: none; }
-  .idea { font-size: 14.5px; }
+  .idea { font-size: 14px; }
+  h1 { font-size: 1.55rem; margin-bottom: 0.3rem; }
   .card {
     top: auto;
     left: 8px;
     right: 8px;
     bottom: 8px;
     width: auto;
-    max-height: 42vh;
+    max-height: none;
+    padding: 0;
+    overflow: hidden;
     border-radius: 14px;
   }
-  h1 { font-size: 1.7rem; }
+  .sheet-toggle {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    min-height: 48px;
+    padding: 0.55rem 0.8rem;
+    border: 0;
+    background: transparent;
+    color: var(--paper);
+    font-family: var(--body);
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .sheet-summary { line-height: 1.25; }
+  .sheet-cue {
+    flex: none;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .sheet-body { display: none; max-height: 58vh; overflow: auto; padding: 0 0.8rem 0.8rem; }
+  .card.is-open .sheet-body { display: block; }
+  .card.is-open { max-height: 70vh; }
+  .ctrl, .toggle, .more summary { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto; }

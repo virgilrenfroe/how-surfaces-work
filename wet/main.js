@@ -196,9 +196,83 @@ for (const el of [wetnessEl, dryEl, nEl]) {
   el.addEventListener('change', sync);
 }
 
-const useScene = makeScene('[data-scene="use"]', { room: false, bg: 0x14110e, camZ: 2.6, camY: 1.5, fov: 38 });
-const useMat = new THREE.MeshStandardMaterial({ color: 0xb08960, roughness: 0.96, metalness: 0 });
-const usePatch = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 3.8), useMat);
+function asphaltMaps() {
+  const size = 192;
+  const height = new Float32Array(size * size);
+  let seed = 19;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  for (let i = 0; i < 220; i += 1) {
+    const cx = rand() * size;
+    const cy = rand() * size;
+    const rx = 2 + rand() * 8;
+    const ry = 2 + rand() * 6;
+    const amp = 0.25 + rand() * 0.75;
+    const y0 = Math.max(0, Math.floor(cy - ry));
+    const y1 = Math.min(size, Math.ceil(cy + ry));
+    const x0 = Math.max(0, Math.floor(cx - rx));
+    const x1 = Math.min(size, Math.ceil(cx + rx));
+    for (let y = y0; y < y1; y += 1) {
+      for (let x = x0; x < x1; x += 1) {
+        const dx = (x - cx) / rx;
+        const dy = (y - cy) / ry;
+        const fall = 1 - (dx * dx + dy * dy);
+        if (fall > 0) height[y * size + x] += amp * fall;
+      }
+    }
+  }
+  const normalCanvas = document.createElement('canvas');
+  const roughCanvas = document.createElement('canvas');
+  normalCanvas.width = roughCanvas.width = size;
+  normalCanvas.height = roughCanvas.height = size;
+  const nctx = normalCanvas.getContext('2d');
+  const rctx = roughCanvas.getContext('2d');
+  const nimg = nctx.createImageData(size, size);
+  const rimg = rctx.createImageData(size, size);
+  const at = (x, y) => height[Math.min(size - 1, Math.max(0, y)) * size + Math.min(size - 1, Math.max(0, x))];
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const dx = at(x + 1, y) - at(x - 1, y);
+      const dy = at(x, y + 1) - at(x, y - 1);
+      const nx = -dx * 1.6;
+      const ny = -dy * 1.6;
+      const nz = 1;
+      const len = Math.hypot(nx, ny, nz);
+      const i = (y * size + x) * 4;
+      nimg.data[i] = (nx / len * 0.5 + 0.5) * 255;
+      nimg.data[i + 1] = (ny / len * 0.5 + 0.5) * 255;
+      nimg.data[i + 2] = (nz / len * 0.5 + 0.5) * 255;
+      nimg.data[i + 3] = 255;
+      const stone = Math.min(1, at(x, y) / 1.4);
+      const rough = Math.round(210 - stone * 90);
+      rimg.data[i] = rimg.data[i + 1] = rimg.data[i + 2] = rough;
+      rimg.data[i + 3] = 255;
+    }
+  }
+  nctx.putImageData(nimg, 0, 0);
+  rctx.putImageData(rimg, 0, 0);
+  const normalMap = new THREE.CanvasTexture(normalCanvas);
+  const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+  normalMap.wrapS = normalMap.wrapT = THREE.RepeatWrapping;
+  roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping;
+  normalMap.repeat.set(5, 4);
+  roughnessMap.repeat.set(5, 4);
+  return { normalMap, roughnessMap };
+}
+
+const useScene = makeScene('[data-scene="use"]', { room: false, bg: 0x100e0c, camZ: 2.6, camY: 1.5, fov: 38 });
+const aggregate = asphaltMaps();
+const useMat = new THREE.MeshStandardMaterial({
+  color: 0x8a7b6c,
+  roughness: 0.94,
+  metalness: 0,
+  normalMap: aggregate.normalMap,
+  roughnessMap: aggregate.roughnessMap,
+  normalScale: new THREE.Vector2(1.35, 1.35),
+});
+const usePatch = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 3.8, 1, 1), useMat);
 usePatch.rotation.x = -Math.PI / 2;
 useScene.add(usePatch);
 const useFilm = new THREE.Mesh(
@@ -209,10 +283,22 @@ useFilm.rotation.x = -Math.PI / 2;
 useFilm.position.y = 0.012;
 useScene.add(useFilm);
 addFloor(useScene, -0.55, 0x100e0c);
-const useKey = new THREE.DirectionalLight(0xfff2e6, 0.72);
-useKey.position.set(0.4, 2.5, 1.1);
+const useKey = new THREE.DirectionalLight(0xfff2e6, 0.28);
+useKey.position.set(0.2, 2.2, 0.4);
 useScene.add(useKey);
-useScene.add(new THREE.HemisphereLight(0xfff0e4, 0x1a140f, 0.24));
+const street = new THREE.SpotLight(0xffd7a1, 18, 9, 0.62, 0.35, 1);
+street.position.set(-2.2, 1.15, 1.7);
+const streetTarget = new THREE.Object3D();
+streetTarget.position.set(0.6, 0, -0.8);
+useScene.add(street, streetTarget);
+street.target = streetTarget;
+const lampHead = new THREE.Mesh(
+  new THREE.SphereGeometry(0.06, 12, 8),
+  new THREE.MeshBasicMaterial({ color: 0xffe1b0 }),
+);
+lampHead.position.copy(street.position);
+useScene.add(lampHead);
+useScene.add(new THREE.HemisphereLight(0xb9c4d4, 0x1a140f, 0.16));
 useScene.userData.controls.enabled = false;
 
 const useState = { wet: false, angle: 28 };
@@ -230,13 +316,15 @@ function placeUseCamera() {
 function paintUse() {
   useState.angle = Number(useAngleEl.value);
   const body = useState.wet ? 0.091 : 0.182;
-  const tint = TINTS.sand;
+  const tint = new THREE.Color(0x9a8b7c);
   useMat.color.setRGB(
     (tint.r * body) / 0.182,
     (tint.g * body) / 0.182,
     (tint.b * body) / 0.182,
     THREE.LinearSRGBColorSpace,
   );
+  useMat.roughness = useState.wet ? 0.34 : 0.96;
+  useMat.normalScale.set(useState.wet ? 0.28 : 1.35, useState.wet ? 0.28 : 1.35);
   const fresnel = fresnelUnpolarized(1, nWater, Math.cos((useState.angle * Math.PI) / 180));
   useFilm.material.opacity = useState.wet ? Math.min(0.94, fresnel) : 0;
   document.getElementById('use-body').textContent = body.toFixed(3);

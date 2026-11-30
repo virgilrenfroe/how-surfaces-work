@@ -95,11 +95,10 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.setClearColor(0x070b14, 1);
 
-let dprDropped = false;
 function pixelRatio() {
   const dpr = window.devicePixelRatio || 1;
-  if (dprDropped) return 1;
-  return phoneWidth() ? Math.min(dpr, 1.5) : Math.min(dpr, 2);
+  const mobile = phoneWidth() || window.matchMedia('(pointer: coarse)').matches;
+  return mobile ? Math.min(dpr, 1.5) : Math.min(dpr, 2);
 }
 
 const scene = new THREE.Scene();
@@ -329,9 +328,9 @@ const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 80);
 function frameCamera(width, height) {
   const aspect = width / Math.max(1, height);
   if (aspect < 0.85) {
-    camera.fov = 50;
-    camera.position.set(-0.2, 4.6, -8.2);
-    camera.lookAt(0.45, 0.55, 0.6);
+    camera.fov = 44;
+    camera.position.set(-0.35, 4.6, -9.0);
+    camera.lookAt(-0.25, 0.15, -2.2);
   } else {
     camera.fov = 36;
     camera.position.set(-0.7, 3.15, -9.6);
@@ -468,8 +467,8 @@ function apply(now) {
   $('film').textContent = `n = ${WATER_FILM_N.toFixed(2)} · ${f3(fresnel)}`;
   $('albedo').textContent = `${f3(low)}–${f3(high)}`;
   $('albedo-note').textContent = state.wet > 0
-    ? `Dry guidance is ${dryAsphalt[0].toFixed(2)}–${dryAsphalt[1].toFixed(2)}. The wet ends are the wet-albedo model from the wet lesson, solid index ${ASPHALT_MODEL_N_SOLID}, water n = ${nWater.toFixed(5)}. The picture uses the low end. This is a model, not a measured wet asphalt.`
-    : `Dry asphalt guidance is ${dryAsphalt[0].toFixed(2)}–${dryAsphalt[1].toFixed(2)}. It is a range, not one coupon. The picture uses the low end.`;
+    ? `Model on ${dryAsphalt[0].toFixed(2)}–${dryAsphalt[1].toFixed(2)}, solid index ${ASPHALT_MODEL_N_SOLID}. Picture uses the low end. Not a measured wet asphalt.`
+    : `Dry guidance ${dryAsphalt[0].toFixed(2)}–${dryAsphalt[1].toFixed(2)}. Picture uses the low end.`;
 
   const best = { I: 0, III: 0, XI: 0 };
   SIGNS.forEach((sign) => {
@@ -486,8 +485,9 @@ function apply(now) {
     });
     best[sign.type] = Math.max(best[sign.type], retroPictureReturn(sign.ra, align));
   });
-  $('signs').textContent = `Type I ${typeI}, Type III ${typeIII}, Type XI ${typeXI} ${FHWA_TABLE1.unit} at 0.2° and −4°, from FHWA Table 1 and ASTM D4956. Picture return now: I ${f2(best.I)}, III ${f2(best.III)}, XI ${f2(best.XI)}. The picture shrinks as the headlight leaves your eye. It is not a new table cell. The near row is Type I, then III, then XI.`;
-  $('sources').textContent = `Headlights are points (w = 1) and moonlight is a direction (w = 0), placed from this matrix rather than parented to the car. Bounce: r = d − 2(d·n)n, with d the way the light travels, so Lambert brightness is max(0, −n·d) = ${f2(lambertTravel(normal, travel))}. Film: unpolarized Fresnel at n = ${WATER_FILM_N}, the three-digit water index. The wet lesson’s pinned water is ${nWater.toFixed(5)}. Asphalt: the dry guidance range ${dryAsphalt[0].toFixed(2)}–${dryAsphalt[1].toFixed(2)} from the albedo lesson. No measured wet-asphalt albedo is used. Signs: the white minima on the sign lesson, ${typeI} / ${typeIII} / ${typeXI} ${FHWA_TABLE1.unit}.`;
+  $('signs').textContent = `Type I ${typeI} · III ${typeIII} · XI ${typeXI} ${FHWA_TABLE1.unit}. Picture I ${f2(best.I)} · III ${f2(best.III)} · XI ${f2(best.XI)}.`;
+  $('sheet-summary').textContent = `Headlights move. Moonlight holds. Film ${f2(fresnel)}.`;
+  $('sources').textContent = `Headlights are points (w = 1) and moonlight is a direction (w = 0), placed from this matrix rather than parented to the car. Bounce: r = d − 2(d·n)n, with d the way the light travels, so Lambert brightness is max(0, −n·d) = ${f2(lambertTravel(normal, travel))}. Film: unpolarized Fresnel at n = ${WATER_FILM_N}, the three-digit water index. The wet lesson’s pinned water is ${nWater.toFixed(5)}. Asphalt: the dry guidance range ${dryAsphalt[0].toFixed(2)}–${dryAsphalt[1].toFixed(2)} from the albedo lesson. No measured wet-asphalt albedo is used. Signs: FHWA Table 1 and ASTM D4956, white minima ${typeI} / ${typeIII} / ${typeXI} ${FHWA_TABLE1.unit} at 0.2° and −4°. The picture shrinks as the headlight leaves your eye. It is not a new table cell. The near row is Type I, then III, then XI.`;
 
   reading.det = determinant;
   reading.fresnel = fresnel;
@@ -511,7 +511,6 @@ function livePose(t) {
 let contextLost = false;
 let visible = !document.hidden;
 let frames = 0;
-let stamp = performance.now();
 let last = performance.now();
 
 function loop(now) {
@@ -523,15 +522,6 @@ function loop(now) {
   reading.calls = renderer.info.render.calls;
   reading.dpr = renderer.getPixelRatio();
   frames += 1;
-  if (now - stamp > 1200) {
-    const fps = (frames * 1000) / (now - stamp);
-    if (!dprDropped && phoneWidth() && fps < 26 && renderer.getPixelRatio() > 1) {
-      dprDropped = true;
-      resize();
-    }
-    frames = 0;
-    stamp = now;
-  }
   last = now;
 }
 
@@ -555,6 +545,13 @@ document.addEventListener('visibilitychange', () => {
   } else {
     renderer.setAnimationLoop(null);
   }
+});
+
+const sheetToggle = $('sheet-toggle');
+sheetToggle.addEventListener('click', () => {
+  const open = !document.getElementById('card').classList.contains('is-open');
+  document.getElementById('card').classList.toggle('is-open', open);
+  sheetToggle.setAttribute('aria-expanded', String(open));
 });
 
 syncSliders();

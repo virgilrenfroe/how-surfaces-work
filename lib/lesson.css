@@ -637,6 +637,10 @@ body::before {
   color: var(--paper);
 }
 .use-it .specimen-num { color: var(--accent2); }
+@media (max-width: 700px) {
+  .use-it.compact-phone .view,
+  .use-it.compact-phone .view-wrap { min-height: 28vh; }
+}
 @media (max-width: 520px) {
   .use-it .ctrl {
     grid-template-columns: 1fr;
