@@ -24,7 +24,7 @@ python3 -m http.server 8877
 node test/known-answers.mjs
 ```
 
-The node script checks Lessons 14–25. It does not start a browser. GitHub Actions runs the same file on every push and pull request. A wrong GGX height (using α in place of α²) fails that script.
+The node scripts check Lessons 14–25, relative internal links, and that every lesson directory linked from the home page is shipped by the image. They do not start a browser. `node test/relative-paths.mjs` fails if any HTML, JS, or CSS uses an internal root-absolute `href` or `src` (a path starting with `/`, other than a protocol-relative `//` URL). Lesson links are relative so the same files work at the Railway site root and under `/how-surfaces-work/` on GitHub Pages. `node test/image-lessons.mjs` fails if a linked lesson directory is missing from the Docker build. GitHub Actions runs these scripts on every push and pull request. A wrong GGX height (using α in place of α²) fails the known-answer script.
 
 ## Stack
 

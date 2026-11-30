@@ -1,0 +1,8 @@
+.git
+.github
+test
+docs
+Dockerfile
+.dockerignore
+node_modules
+shots

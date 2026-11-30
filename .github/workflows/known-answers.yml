@@ -13,3 +13,5 @@ jobs:
         with:
           node-version: '20'
       - run: node test/known-answers.mjs
+      - run: node test/relative-paths.mjs
+      - run: node test/image-lessons.mjs
