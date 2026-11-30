@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="How Surfaces Work — Lesson 24. In a machine shop, roughness is a height, usually Ra. The root-mean-square height is a different number. Optics formulas that use a height use the root-mean-square, not Ra." />
+  <title>How Surfaces Work · Lesson 24 · How Rough Is Rough</title>
+  <meta property="og:title" content="How Surfaces Work · Lesson 24 · How Rough Is Rough" />
+  <meta property="og:description" content="Ra is the average height of the peaks and valleys. Rq is the root-mean-square of the same trace. They are not the same number, and neither one is a highlight slider." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23050505'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%23ff5a1f'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../lib/lesson.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div class="err" id="err" hidden></div>
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>Ra</span><span>Rq</span><span>Mean line</span><span>Stylus</span><span>Micrometers</span><span>RMS</span><span>Slope</span><span>Not a slider</span>
+      <span>Ra</span><span>Rq</span><span>Mean line</span><span>Stylus</span><span>Micrometers</span><span>RMS</span><span>Slope</span><span>Not a slider</span>
+    </div>
+  </div>
+  <div class="content">
+    <nav class="series-nav" aria-label="Lessons">
+      <a href="/">Lesson 01 · Surfaces</a>
+      <a href="/sheen/">Lesson 03 · Soft</a>
+      <a href="/index-mirror/">Lesson 14 · Index</a>
+      <a href="/wet/">Lesson 15 · Wet</a>
+      <a href="/sign/">Lesson 16 · Signs</a>
+      <a href="/spread/">Lesson 17 · Spread</a>
+      <a href="/matte/">Lesson 18 · Matte</a>
+      <a href="/budget/">Lesson 19 · Budget</a>
+      <a href="/gold/">Lesson 20 · Gold</a>
+      <a href="/glow/">Lesson 21 · Glow</a>
+      <a href="/thickness/">Lesson 22 · Thickness</a>
+      <a href="/gloss/">Lesson 23 · Gloss</a>
+      <a href="/trace/" aria-current="page">Lesson 24 · Trace</a>
+      <a href="/albedo/">Lesson 25 · Albedo</a>
+    </nav>
+    <header class="hero" id="top">
+      <div class="hero-copy">
+        <p class="hero-kicker">Lesson 24 · Measuring surfaces</p>
+        <h1>How rough is <em>rough</em></h1>
+        <p class="hero-sub">In a machine shop, roughness is a length, usually Ra, the average height of the little peaks and valleys along a trace. A highlight slider is not that length.</p>
+        <div class="in-short">
+          <h2 class="in-short-label">In short</h2>
+          <p>Ra is the average of the absolute height from the mean line. A second number, Rq, is the root-mean-square of the same heights. Ra is not Rq.</p>
+          <p>For a very smooth surface, the fraction of light thrown out of the mirror direction follows the root-mean-square height, not Ra.</p>
+          <p>Two traces can share an Ra and still have different slopes, so they do not have to look equally glossy. This page does not convert Ra into a highlight width.</p>
+        </div>
+        <div class="hero-meta">
+          <div>Time <span>15 min</span></div>
+          <div>You will learn <span>Ra, Rq, and why they are not a shine slider</span></div>
+          <div>Try first <span>switch the two traces with the same Ra</span></div>
+        </div>
+        <p class="scroll-cue"><a href="#s01">Enter the lab ↓</a></p>
+      </div>
+      <div class="hero-stage">
+        <div class="view" data-scene="hero" tabindex="0" aria-label="Two metal faces with the same average height and different slopes. Drag to see the real material under the dot pattern."></div>
+      </div>
+      <div class="hero-diagram" aria-label="Lesson map">
+        <h2>What you will see</h2>
+        <div class="diagram-rows">
+          <div><b>Trace</b><span>A magnified stylus profile. The mean line is removed first.</span></div>
+          <div><b>Ra</b><span>Average of the absolute heights.</span></div>
+          <div><b>Rq</b><span>Root-mean-square of those heights. The optics symbol σ is this kind of number.</span></div>
+          <div><b>Same Ra</b><span>Two shapes, one average height, different slopes.</span></div>
+          <div><b>Scatter</b><span>For a smooth surface, total integrated scatter uses σ / λ.</span></div>
+          <div><b>No shortcut</b><span>There is no Ra-to-highlight conversion on this page.</span></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="specimen" id="s01">
+      <div class="figure-wrap">
+        <div>
+          <svg id="profile" viewBox="0 0 640 280" role="img" aria-label="Stylus trace around its mean line.">
+            <rect width="640" height="280" fill="#100e0c" />
+            <line x1="36" y1="150" x2="610" y2="150" stroke="rgba(126,200,255,0.7)" stroke-width="1.5" />
+            <polyline id="trace-line" fill="none" stroke="#ff5a1f" stroke-width="2.5" />
+            <text x="40" y="28" fill="#e8dfd0" font-family="JetBrains Mono, monospace" font-size="11">HEIGHT FROM THE MEAN LINE</text>
+          </svg>
+          <p class="figure-caption">The blue line is the mean. Heights are measured from it, in the unit of this trace.</p>
+        </div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Specimen 01 — The trace</p>
+        <h2 class="specimen-title">Average height is not the root-mean-square</h2>
+        <div class="lesson">
+          <p>Scale the peaks. Ra is the average of the absolute heights after the mean is removed. Rq is the root-mean-square of the same list. On a square wave they can match. On the other trace they do not.</p>
+          <p>An offset that is already in the mean does not change Ra. Flipping the sign of every height does not change it either.</p>
+        </div>
+        <div class="try">
+          <strong>Try this</strong>
+          <p>Select the square trace and the stepped trace at the same scale. Read Ra and Rq. Then add a vertical offset in your head: the page removes the mean before it averages.</p>
+        </div>
+        <div class="chips" role="group" aria-label="Traces">
+          <button type="button" class="chip" data-trace="square" aria-pressed="true">Square</button>
+          <button type="button" class="chip" data-trace="step">Stepped</button>
+          <button type="button" class="chip" data-trace="offset">Square, shifted up</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl">Peak scale
+            <input id="scale" type="range" min="0.2" max="3" step="0.1" value="1" />
+            <output id="scale-out" for="scale">1.0</output>
+          </label>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>Ra</span><b id="ra-out">1.00</b></div>
+          <div class="stat"><span>Rq</span><b id="rq-out">1.00</b></div>
+        </div>
+        <p class="note" id="trace-note">Square trace. Ra and Rq are both 1 at scale 1.</p>
+      </aside>
+    </section>
+
+    <section class="specimen stack" id="s02">
+      <div class="views">
+        <div class="view-pane">
+          <div class="view-label">Same Ra, tight slopes</div>
+          <div class="view" data-scene="gentle" tabindex="0" aria-label="Face whose highlight follows gentler slopes"></div>
+        </div>
+        <div class="view-pane">
+          <div class="view-label">Same Ra, steep slopes</div>
+          <div class="view" data-scene="steep" tabindex="0" aria-label="Face whose highlight follows steeper slopes"></div>
+        </div>
+      </div>
+      <aside class="placard">
+        <div>
+          <p class="specimen-num">Specimen 02 — Same Ra, different slopes</p>
+          <h2 class="specimen-title">The light sees the slopes</h2>
+          <div class="lesson">
+            <p id="slope-read">Both traces are scaled to the same Ra. Their slopes are not the same, so the highlights in this picture are not the same.</p>
+            <p>That picture follows the slopes of the drawn trace. It is not a formula from Ra, and this lab does not offer one.</p>
+          </div>
+        </div>
+        <div class="try">
+          <strong>Try this</strong>
+          <p>Read the two Ra numbers. They match. Then look at the highlights. A pass on Ra would not, by itself, be a pass on gloss.</p>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>σ / λ = 0.01</span><b id="small-tis">0.0158</b></div>
+          <div class="stat"><span>Exponential TIS</span><b id="exp-tis">0.0157</b></div>
+        </div>
+        <p class="note">For a surface much smoother than the wavelength, at normal incidence, the small-roughness scatter is (4π σ / λ)². The check uses σ, the root-mean-square height. At σ/λ = 0.01 that value is 0.0158. Ra is not substituted in.</p>
+      </aside>
+    </section>
+
+    <section class="real-world" id="real-world" aria-labelledby="real-world-title">
+      <div>
+        <p class="kicker">After the lab</p>
+        <h2 id="real-world-title">Where you see this</h2>
+        <p class="lede">A profilometer and a gloss meter can disagree because they are not measuring the same thing.</p>
+      </div>
+      <ol class="real-list">
+        <li>
+          <span class="n" aria-hidden="true">01</span>
+          <div>
+            <h3>A bearing journal or a seal face</h3>
+            <p class="job">Machinist</p>
+            <p>A machinist checks a bearing journal, a sealing face, or a mold cavity against an Ra spec with a profilometer. The number is a height along a sampling length. Passing that height does not automatically pass a gloss spec.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n" aria-hidden="true">02</span>
+          <div>
+            <h3>A finish that also has to look right</h3>
+            <p class="job">Coatings quality technician</p>
+            <p>A coatings quality technician who also cares how the part looks has to remember that the optical measurement sees slopes and a different length scale. Two traces with the same Ra can still scatter differently.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="faq" id="common-mistakes" aria-labelledby="faq-title">
+      <div>
+        <p class="kicker">Check the idea</p>
+        <h2 id="faq-title">Common mistakes</h2>
+        <p class="lede">Ra, Rq, and a highlight width are three numbers with three jobs.</p>
+      </div>
+      <div class="faq-list">
+        <article class="teach-card">
+          <h3>Is Ra the root-mean-square height?</h3>
+          <p>No. Ra averages the absolute values. Rq squares them, averages, then takes the square root. On the stepped trace they differ. Calling Ra by the symbol σ mixes them up.</p>
+        </article>
+        <article class="teach-card">
+          <h3>Can I turn an Ra in micrometers into a highlight slider?</h3>
+          <p>Not with a rule this page is willing to teach. No such conversion is provided. The smooth-surface scatter formula uses σ and a wavelength, and only while the surface is much smoother than that wavelength.</p>
+        </article>
+        <article class="teach-card">
+          <h3>If two parts have the same Ra, will they look the same?</h3>
+          <p>Not necessarily. Spacing changes the slopes. Specimen 02 keeps Ra matched and lets the slopes differ.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="teachers" id="teachers">
+      <div>
+        <h2>For teachers</h2>
+        <p class="lede">Compute both heights from one pinned trace, then refuse the fake conversion.</p>
+      </div>
+      <div class="teach-grid">
+        <div class="teach-card">
+          <h3>Learning objectives</h3>
+          <ul>
+            <li>Compute Ra and Rq for a short list of heights, after the mean line.</li>
+            <li>State that the smooth-surface scatter formula uses σ, not Ra.</li>
+            <li>Explain why equal Ra does not force equal gloss.</li>
+          </ul>
+        </div>
+        <div class="teach-card">
+          <h3>10-minute classroom activity</h3>
+          <p>Give students the lists 1, −1, 1, −1 and 2, 0, −2, 0. They compute both averages by hand, then check the page. Finish by saying which number would enter a scatter formula, and why the page will not turn Ra into a slider.</p>
+        </div>
+        <div class="map-cols">
+          <div class="teach-card">
+            <h3>Art and design map</h3>
+            <p>A highlight slider is a picture of slopes. A machinist’s Ra is a height. They are related only loosely.</p>
+          </div>
+          <div class="teach-card">
+            <h3>Materials science map</h3>
+            <p>ISO 4287 Ra and Rq, and the smooth-surface total integrated scatter that uses RMS height over wavelength.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sources" id="sources">
+      <div>
+        <p class="kicker">Sources</p>
+        <h2>Where the numbers come from</h2>
+        <p class="lede">The trace math is the definition. The scatter check is the smooth-surface formula at one stated ratio.</p>
+      </div>
+      <ol>
+        <li>Ra, the arithmetical mean deviation of the roughness profile, is the average of the absolute height from the mean line over a sampling length. That is the ISO 4287 definition. For a discrete trace, Ra = (1/N) Σ |Zᵢ|. ASME B46.1 is the usual U.S. companion standard for surface texture. Rq is the root-mean-square of the same Z. The page computes both and does not label Ra as σ.</li>
+        <li>For an optically smooth surface at normal incidence, “Relation Between Surface Roughness and Specular Reflectance at Normal Incidence,” Journal of the Optical Society of America 51, 123–129 (1961), gives a specular fraction about exp[−(4π σ / λ)²]. Total integrated scatter is then about 1 − exp[−(4π σ / λ)²], which is about (4π σ / λ)² when that quantity is small. σ is the RMS height. At σ/λ = 0.01 the small-roughness value is 0.015791.</li>
+        <li>This page does not convert Ra in micrometers into a highlight width. The two spheres in Specimen 02 follow the slopes of two traces that were scaled to the same Ra. That is a picture of the traces, not a sourced conversion.</li>
+      </ol>
+    </section>
+
+    <footer>
+      <div>How Surfaces Work · Lesson 24 · How rough is rough</div>
+      <div><a href="/gloss/">Lesson 23</a> <a href="/albedo/">Lesson 25</a> <a href="#top">Back to top</a></div>
+    </footer>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
