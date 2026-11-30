@@ -6,3 +6,4 @@ Dockerfile
 .dockerignore
 node_modules
 shots
+research

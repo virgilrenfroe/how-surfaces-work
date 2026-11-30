@@ -1,10 +1,5 @@
-Sedan model
-Source pack: Car Kit
-Site: https://kenney.nl/assets/car-kit
-File: sedan.glb (colormap embedded so the model loads as one file)
+"Generic passenger car pack" (https://skfb.ly/6sUFy) by Comrade1280, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Sedan extracted, re-textured and recoloured for this lesson.
 
-License: Creative Commons Zero 1.0 Universal (CC0)
-https://creativecommons.org/publicdomain/zero/1.0/
-
-The pack is released CC0. Attribution is not required.
-No other repository in this series contained a car model that could be reused.
+Source page: https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5
+License: https://creativecommons.org/licenses/by/4.0/
+File in this lesson: sedan.glb
