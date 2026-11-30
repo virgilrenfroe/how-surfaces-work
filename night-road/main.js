@@ -465,9 +465,9 @@ const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 80);
 function frameCamera(width, height) {
   const aspect = width / Math.max(1, height);
   if (aspect < 0.85) {
-    camera.fov = 46;
-    camera.position.set(-1.35, 2.55, -7.6);
-    camera.lookAt(0.15, 0.4, -3.15);
+    camera.fov = 38;
+    camera.position.set(-0.7, 3.15, 4.35);
+    camera.lookAt(-0.42, 0.02, -3.85);
   } else {
     camera.fov = 36;
     camera.position.set(-2.55, 1.42, -1.15);
