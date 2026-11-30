@@ -253,7 +253,36 @@
         <li>ASTM D523 defines a highly polished plane black glass of refractive index 1.567 at the sodium D line, 589.3 nm, as 100 gloss units at 20°, 60°, and 85°. NIST Special Publication 250-70, Specular Gloss, restates that theoretical standard. The angle rule is the same standard’s: use 60° for most specimens, 20° when the 60° gloss is higher than 70, and 85° when it is lower than 10. NPL Measurement Good Practice Guide No. 94 states that rule in the same thresholds.</li>
         <li>For n = 1.567, NPL lists the unpolarized specular reflectance that equals 100 gloss units as 4.908% at 20°, 10.006% at 60°, and 61.915% at 85°. Gloss units are 100 times the specimen reflectance divided by the standard reflectance at that angle. Head-on F0 of the same glass is ((1.567 − 1) / (1.567 + 1))² = 0.04879.</li>
         <li>The panel’s finish spread is a classroom picture of a wider highlight. Roughness 0 returns the Fresnel reflectance, so the standard preset reads 100. It is not a measured paint coupon.</li>
+        <li>Hallway sheen bands are the Master Painters Institute Maintenance Repainting Manual, Interior Guide Specification, revision August 2024, section 2.5: flat (G1) 0–5 at 60° and 10 maximum at 85°; eggshell (G3) 10–25 at 60° and 10–35 at 85°; satin (G4) 20–35 at 60° and 35 minimum at 85°; semi-gloss (G5) 35–70 at 60°; gloss (G6) 70–85 at 60°. The same table lists velvet and high gloss. Those two are not choices in the hallway. MPI does not give a 20° band for gloss, and this page does not invent one. MPI’s note on a higher gloss: more stain resistance, and the finish shows texture and defects.</li>
       </ol>
+    </section>
+
+    <section class="specimen use-it" id="use-it">
+      <div class="view-wrap">
+        <div class="view" data-scene="use" tabindex="0" aria-label="A hallway wall under a ceiling light. Pick a sheen and watch the dents."></div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Use it</p>
+        <h2 class="specimen-title">Which paint sheen for a hallway?</h2>
+        <div class="lesson">
+          <p>Pick a sheen. The meter reads the published 60° band, then follows this page’s angle rule. The wall’s smoothness is only the order of those bands.</p>
+        </div>
+        <div class="chips" role="group" aria-label="Paint sheen">
+          <button type="button" class="chip" data-sheen="flat">Flat</button>
+          <button type="button" class="chip" data-sheen="eggshell">Eggshell</button>
+          <button type="button" class="chip" data-sheen="satin" aria-pressed="true">Satin</button>
+          <button type="button" class="chip" data-sheen="semi">Semi-gloss</button>
+          <button type="button" class="chip" data-sheen="gloss">Gloss</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>60° band</span><b id="use-band">20–35</b></div>
+          <div class="stat"><span>Meter angle</span><b id="use-meter">60°</b></div>
+        </div>
+        <p class="flag" id="use-advice"></p>
+        <p class="note" id="use-sheen-note"></p>
+        <p class="takeaway">Higher gloss shows every dent and roller mark under raking light, but wipes clean.</p>
+        <p class="note" id="use-source"></p>
+      </aside>
     </section>
 
         <footer>

@@ -2,11 +2,13 @@ import { mountLesson } from '../lib/stage.mjs';
 import {
   daimonWaterN,
   f0FromIndex,
+  fresnelUnpolarized,
   criticalAngleDeg,
   leknerTrappedFraction,
   leknerWetAlbedo,
   bodyAlbedo,
   angstromPair,
+  ASPHALT_MODEL_N_SOLID,
 } from '../lib/optics.mjs';
 
 const stage = mountLesson({ accent: '#ff5a1f', clear: 0x050505 });
@@ -194,6 +196,69 @@ for (const el of [wetnessEl, dryEl, nEl]) {
   el.addEventListener('change', sync);
 }
 
+const useScene = makeScene('[data-scene="use"]', { room: false, bg: 0x14110e, camZ: 2.6, camY: 1.5, fov: 38 });
+const useMat = new THREE.MeshStandardMaterial({ color: 0xb08960, roughness: 0.96, metalness: 0 });
+const usePatch = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 3.8), useMat);
+usePatch.rotation.x = -Math.PI / 2;
+useScene.add(usePatch);
+const useFilm = new THREE.Mesh(
+  new THREE.PlaneGeometry(5.4, 3.8),
+  new THREE.MeshBasicMaterial({ color: 0xf4f7fb, transparent: true, opacity: 0, depthWrite: false }),
+);
+useFilm.rotation.x = -Math.PI / 2;
+useFilm.position.y = 0.012;
+useScene.add(useFilm);
+addFloor(useScene, -0.55, 0x100e0c);
+const useKey = new THREE.DirectionalLight(0xfff2e6, 0.72);
+useKey.position.set(0.4, 2.5, 1.1);
+useScene.add(useKey);
+useScene.add(new THREE.HemisphereLight(0xfff0e4, 0x1a140f, 0.24));
+useScene.userData.controls.enabled = false;
+
+const useState = { wet: false, angle: 28 };
+const useAngleEl = document.getElementById('use-angle');
+
+function placeUseCamera() {
+  const camera = useScene.userData.camera;
+  const rad = (useState.angle * Math.PI) / 180;
+  const dist = 2.15;
+  camera.position.set(Math.sin(rad) * 1.15, Math.cos(rad) * dist + 0.08, Math.sin(rad) * dist);
+  camera.lookAt(0, 0, -0.15);
+  camera.up.set(0, 1, 0);
+}
+
+function paintUse() {
+  useState.angle = Number(useAngleEl.value);
+  const body = useState.wet ? 0.091 : 0.182;
+  const tint = TINTS.sand;
+  useMat.color.setRGB(
+    (tint.r * body) / 0.182,
+    (tint.g * body) / 0.182,
+    (tint.b * body) / 0.182,
+    THREE.LinearSRGBColorSpace,
+  );
+  const fresnel = fresnelUnpolarized(1, nWater, Math.cos((useState.angle * Math.PI) / 180));
+  useFilm.material.opacity = useState.wet ? Math.min(0.94, fresnel) : 0;
+  document.getElementById('use-body').textContent = body.toFixed(3);
+  document.getElementById('use-fresnel').textContent = fresnel.toFixed(3);
+  document.getElementById('use-angle-out').textContent = `${useState.angle}°`;
+  const model = leknerWetAlbedo(0.182, ASPHALT_MODEL_N_SOLID, nWater);
+  document.getElementById('use-model').textContent = useState.wet
+    ? `Measured wet sand is 0.091. The wet-albedo model for dry sand 0.182, with solid index ${ASPHALT_MODEL_N_SOLID}, predicts ${model.toFixed(3)}. The patch uses the measured 0.091.`
+    : `Measured dry sand is 0.182. Measured wet sand is 0.091. The soaked model predicts ${model.toFixed(3)}. It is not a substitute for the measured wet value.`;
+  document.getElementById('use-source').textContent = `Body: the 1925 sand table in the sources on this page, 0.182 dry and 0.091 wet. Model: the wet-albedo formulas on this page, solid index ${ASPHALT_MODEL_N_SOLID} (the index in that paper’s Figure 3), and water n = ${nWater.toFixed(5)} from the water source on this page. Glare: unpolarized Fresnel reflectance of that water at ${useState.angle}° from the normal.`;
+  document.getElementById('use-dry').setAttribute('aria-pressed', String(!useState.wet));
+  document.getElementById('use-wet').setAttribute('aria-pressed', String(useState.wet));
+  placeUseCamera();
+}
+
+useScene.userData.update = () => placeUseCamera();
+document.getElementById('use-dry').addEventListener('click', () => { useState.wet = false; paintUse(); });
+document.getElementById('use-wet').addEventListener('click', () => { useState.wet = true; paintUse(); });
+useAngleEl.addEventListener('input', paintUse);
+useAngleEl.addEventListener('change', paintUse);
+paintUse();
+
 const waterNEl = document.getElementById('water-n');
 const waterF0El = document.getElementById('water-f0');
 const thetaEl = document.getElementById('theta-c');
@@ -219,6 +284,8 @@ window.__HSW = {
   webglContexts: () => document.querySelectorAll('canvas').length,
   readings,
   bodyAlbedo,
+  useState,
+  paintUse,
 };
 
 start();

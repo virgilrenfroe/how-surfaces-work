@@ -369,6 +369,44 @@
       gap: clamp(1.75rem, 4vw, 3.5rem);
       align-items: start;
     }
+    .use-together {
+      border-top: 1px solid var(--line);
+      padding: clamp(2.25rem, 5.5vw, 4.5rem) clamp(1.25rem, 4vw, 3rem);
+      background: #100e0c;
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+      gap: clamp(1.25rem, 3vw, 2.5rem);
+      align-items: center;
+    }
+    .use-together h2 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(2rem, 4.6vw, 3.1rem);
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin: 0 0 0.75rem;
+    }
+    .apply-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      text-decoration: none;
+      color: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 1.25rem 1.35rem;
+      background: #141210;
+      pointer-events: auto;
+    }
+    .apply-card:hover { border-color: var(--accent); }
+    .apply-card strong {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(1.6rem, 3vw, 2.1rem);
+      letter-spacing: -0.03em;
+    }
+    .apply-card span { color: var(--mute); }
+    .apply-card .job { color: var(--accent2); }
     .real-world h2 {
       font-family: var(--display);
       font-weight: 500;
@@ -604,7 +642,7 @@
         padding-bottom: 2rem;
       }
       .hero h1 { max-width: none; }
-      .specimen, .centerpiece .placard, .teachers, .map-cols, .real-world, .faq {
+      .specimen, .centerpiece .placard, .teachers, .map-cols, .real-world, .faq, .use-together {
         grid-template-columns: 1fr;
       }
       .real-world, .faq { gap: 1.5rem; }
@@ -1121,6 +1159,19 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <section class="use-together" id="use-together">
+      <div>
+        <p class="real-world-kicker">Use it together</p>
+        <h2>Applied</h2>
+        <p class="lede">One night road puts the index, the wet film, and the signs in the same place. It is not another numbered lesson.</p>
+      </div>
+      <a class="apply-card" href="night-road/">
+        <span class="job">Applied</span>
+        <strong>Wet night road</strong>
+        <span>Headlights are points. Moonlight is a direction. Rain changes how much of that light the asphalt and the signs send back.</span>
+      </a>
     </section>
 
         <footer>

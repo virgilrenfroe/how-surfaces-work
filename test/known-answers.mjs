@@ -60,6 +60,30 @@ import {
   bennettPorteusTIS,
   ALBEDO_GUIDANCE,
   WARREN_LATE_WINTER_ALBEDO,
+  unit3,
+  dot3,
+  reflectTravel,
+  householderMatrix,
+  apply3,
+  det3,
+  yawMatrix,
+  apply4,
+  asPoint,
+  asDirection,
+  lambertTravel,
+  incidenceCosFromTravel,
+  WATER_FILM_N,
+  waterFilmFresnel,
+  waterFilmFresnelFromTravel,
+  ASPHALT_MODEL_N_SOLID,
+  leknerWetAlbedoEnds,
+  RETRO_VIEW_POWER,
+  retroViewPicture,
+  retroPictureReturn,
+  MPI_GLOSS_LEVELS,
+  mpiLevel,
+  meterAngleForRange,
+  meterAngleForLevel,
 } from '../lib/optics.mjs';
 
 const failures = [];
@@ -374,6 +398,95 @@ check('snow above asphalt', ALBEDO_GUIDANCE.freshSnow > ALBEDO_GUIDANCE.dryAspha
 check('0.82 inside Warren range', WARREN_LATE_WINTER_ALBEDO.min <= 0.82 && 0.82 <= WARREN_LATE_WINTER_ALBEDO.max, 'envelope');
 check('snow preview conserves', near(hemisphericalReflectanceLambert(ALBEDO_GUIDANCE.freshSnow), 0.82, 0.002), 'integral');
 check('albedo refuses ρ>1', !Number.isFinite(hemisphericalReflectanceLambert(1.2)), 'reject');
+
+// —— Reflection, point versus direction, water film, sheen bands ——
+const down = [0, -1, 0];
+const up = [0, 1, 0];
+const bounceUp = reflectTravel(down, up);
+check('reflect straight down', near(bounceUp[0], 0, 1e-12) && near(bounceUp[1], 1, 1e-12) && near(bounceUp[2], 0, 1e-12), JSON.stringify(bounceUp));
+const slantIn = [0.6, -0.8, 0];
+const slantOut = reflectTravel(slantIn, up);
+check('reflect 0.6, -0.8', near(slantOut[0], 0.6, 1e-12) && near(slantOut[1], 0.8, 1e-12) && near(slantOut[2], 0, 1e-12), JSON.stringify(slantOut));
+const tiltN = [0, 0.6, 0.8];
+const tiltD = [0, -0.8, -0.6];
+const tiltR = reflectTravel(tiltD, tiltN);
+check('reflect tilted normal', near(tiltR[0], 0, 1e-12) && near(tiltR[1], 0.352, 1e-12) && near(tiltR[2], 0.936, 1e-12), JSON.stringify(tiltR));
+const houseUp = householderMatrix(up);
+check('Householder det −1 on axis', near(det3(houseUp), -1, 1e-12), `det ${det3(houseUp)}`);
+const houseTilt = householderMatrix([1, 2, 2]);
+check('Householder det −1 off axis', near(det3(houseTilt), -1, 1e-9), `det ${det3(houseTilt)}`);
+const houseOnDown = apply3(houseUp, down);
+check('Householder matches the reflection formula', near(houseOnDown[0], bounceUp[0], 1e-12) && near(houseOnDown[1], bounceUp[1], 1e-12) && near(houseOnDown[2], bounceUp[2], 1e-12), JSON.stringify(houseOnDown));
+const houseOnTilt = apply3(householderMatrix(tiltN), tiltD);
+check('Householder matches the tilted case', near(houseOnTilt[0], tiltR[0], 1e-12) && near(houseOnTilt[1], tiltR[1], 1e-12) && near(houseOnTilt[2], tiltR[2], 1e-12), JSON.stringify(houseOnTilt));
+const flippedNormal = apply3(houseUp, up);
+check('Householder sends n to −n', near(flippedNormal[0], 0, 1e-12) && near(flippedNormal[1], -1, 1e-12) && near(flippedNormal[2], 0, 1e-12), JSON.stringify(flippedNormal));
+const roundTrip = reflectTravel(reflectTravel(tiltD, tiltN), tiltN);
+check('reflect twice returns d', near(roundTrip[0], tiltD[0], 1e-12) && near(roundTrip[1], tiltD[1], 1e-12) && near(roundTrip[2], tiltD[2], 1e-12), JSON.stringify(roundTrip));
+
+check('lambert of a downward ray', lambertTravel(up, down) === 1, `got ${lambertTravel(up, down)}`);
+check('lambert is dark when light travels away', lambertTravel(up, [0, 1, 0]) === 0, `got ${lambertTravel(up, [0, 1, 0])}`);
+check('lambert of a 45° arrival', near(lambertTravel(up, unit3([1, -1, 0])), Math.SQRT1_2, 1e-12), `got ${lambertTravel(up, unit3([1, -1, 0]))}`);
+check('travel dot is negative head-on', dot3(up, down) === -1, `got ${dot3(up, down)}`);
+check('Fresnel cosine is −n·d', incidenceCosFromTravel(up, down) === 1 && incidenceCosFromTravel(up, [0, 1, 0]) === 0, `got ${incidenceCosFromTravel(up, down)}`);
+check('water film n is 1.33', WATER_FILM_N === 1.33, `${WATER_FILM_N}`);
+check('water film F0', near(waterFilmFresnel(1), 0.020059, 0.000001) && near(waterFilmFresnel(1), f0FromIndex(1.33), 1e-12), `got ${waterFilmFresnel(1)}`);
+check('water film grazing', waterFilmFresnel(0) === 1, `got ${waterFilmFresnel(0)}`);
+check(
+  'water film uses the toward-light cosine',
+  near(waterFilmFresnelFromTravel(up, down), f0FromIndex(WATER_FILM_N), 1e-12),
+  `got ${waterFilmFresnelFromTravel(up, down)}`,
+);
+
+const slide = yawMatrix(1.25, 0, -0.4, 0);
+const movedPoint = apply4(slide, asPoint([0.2, 0.3, 0.5]));
+const stayedDirection = apply4(slide, asDirection([0.2, 0.3, 0.5]));
+check('a point picks up the translation', near(movedPoint[0], 1.45, 1e-12) && near(movedPoint[1], 0.3, 1e-12) && near(movedPoint[2], 0.1, 1e-12) && movedPoint[3] === 1, JSON.stringify(movedPoint));
+check('a direction ignores the translation', near(stayedDirection[0], 0.2, 1e-12) && near(stayedDirection[1], 0.3, 1e-12) && near(stayedDirection[2], 0.5, 1e-12) && stayedDirection[3] === 0, JSON.stringify(stayedDirection));
+const turned = yawMatrix(2, 0, 0, 90);
+const turnedPoint = apply4(turned, asPoint([1, 0, 0]));
+const turnedDirection = apply4(turned, asDirection([1, 0, 0]));
+check('yaw 90 turns a point and keeps w', near(turnedPoint[0], 2, 1e-12) && near(turnedPoint[1], 0, 1e-12) && near(turnedPoint[2], -1, 1e-12) && turnedPoint[3] === 1, JSON.stringify(turnedPoint));
+check('yaw 90 turns a direction and drops the translation', near(turnedDirection[0], 0, 1e-12) && near(turnedDirection[2], -1, 1e-12) && turnedDirection[3] === 0, JSON.stringify(turnedDirection));
+
+check('asphalt model index is the figure assumption', ASPHALT_MODEL_N_SOLID === 2, `${ASPHALT_MODEL_N_SOLID}`);
+const asphaltWet = leknerWetAlbedoEnds(0.09, 0.15, ASPHALT_MODEL_N_SOLID, 4 / 3);
+check('wet asphalt model stays below each dry end', asphaltWet.lowDry < 0.09 && asphaltWet.highDry < 0.15 && asphaltWet.lowDry > 0 && asphaltWet.highDry > asphaltWet.lowDry, JSON.stringify(asphaltWet));
+check('wet asphalt model is not the guidance figure 0.18', Math.abs(asphaltWet.lowDry - 0.18) > 0.01 && Math.abs(asphaltWet.highDry - 0.18) > 0.01, JSON.stringify(asphaltWet));
+const asphaltPinned = leknerWetAlbedoEnds(ALBEDO_GUIDANCE.dryAsphalt[0], ALBEDO_GUIDANCE.dryAsphalt[1], 2, 4 / 3);
+check('model ends match the single-albedo formula', near(asphaltPinned.lowDry, leknerWetAlbedo(0.09, 2, 4 / 3), 1e-12) && near(asphaltPinned.highDry, leknerWetAlbedo(0.15, 2, 4 / 3), 1e-12), JSON.stringify(asphaltPinned));
+
+check('retro picture power', RETRO_VIEW_POWER === 4, `${RETRO_VIEW_POWER}`);
+check('retro picture at alignment 1', retroViewPicture(1) === 1, `${retroViewPicture(1)}`);
+check('retro picture at alignment 0', retroViewPicture(0) === 0, `${retroViewPicture(0)}`);
+check('retro picture at one half', near(retroViewPicture(0.5), 0.0625, 1e-12), `${retroViewPicture(0.5)}`);
+check('Type XI picture at the eye is 1', near(retroPictureReturn(580, 1), 1, 1e-12), `${retroPictureReturn(580, 1)}`);
+check('Type III picture at the eye', near(retroPictureReturn(250, 1), 250 / 580, 1e-12), `${retroPictureReturn(250, 1)}`);
+check('Type I picture at the eye', near(retroPictureReturn(70, 1), 70 / 580, 1e-12), `${retroPictureReturn(70, 1)}`);
+check('picture return is zero beside the beam', retroPictureReturn(580, 0) === 0, `${retroPictureReturn(580, 0)}`);
+
+const flat = mpiLevel('flat');
+const eggshell = mpiLevel('eggshell');
+const satin = mpiLevel('satin');
+const semi = mpiLevel('semi');
+const gloss = mpiLevel('gloss');
+const velvet = mpiLevel('velvet');
+const high = mpiLevel('high');
+check('MPI flat 60°', flat.g60.min === 0 && flat.g60.max === 5 && flat.g85.max === 10 && flat.g85.min == null, JSON.stringify(flat));
+check('MPI eggshell 60°', eggshell.g60.min === 10 && eggshell.g60.max === 25 && eggshell.g85.min === 10 && eggshell.g85.max === 35, JSON.stringify(eggshell));
+check('MPI satin 60°', satin.g60.min === 20 && satin.g60.max === 35 && satin.g85.min === 35 && satin.g85.max == null, JSON.stringify(satin));
+check('MPI semi-gloss 60°', semi.g60.min === 35 && semi.g60.max === 70 && semi.g85 === null, JSON.stringify(semi));
+check('MPI gloss 60°', gloss.g60.min === 70 && gloss.g60.max === 85 && gloss.g85 === null, JSON.stringify(gloss));
+check('MPI velvet is max-only at 60°', velvet.g60.max === 10 && velvet.g60.min == null && velvet.g85.min === 10 && velvet.g85.max === 35, JSON.stringify(velvet));
+check('MPI high gloss is above 85', high.g60.above === 85 && high.g85 === null, JSON.stringify(high));
+check('MPI level count', MPI_GLOSS_LEVELS.levels.length === 7, `${MPI_GLOSS_LEVELS.levels.length}`);
+check('flat band moves to 85°', meterAngleForLevel(flat).angle === 85 && meterAngleForLevel(flat).split === false, JSON.stringify(meterAngleForLevel(flat)));
+check('eggshell band stays at 60°', meterAngleForLevel(eggshell).angle === 60 && meterAngleForLevel(eggshell).split === false, JSON.stringify(meterAngleForLevel(eggshell)));
+check('satin band stays at 60°', meterAngleForLevel(satin).angle === 60, JSON.stringify(meterAngleForLevel(satin)));
+check('semi-gloss band stays at 60°', meterAngleForLevel(semi).angle === 60 && meterAngleForLevel(semi).split === false, JSON.stringify(meterAngleForLevel(semi)));
+check('gloss band crosses 70', meterAngleForLevel(gloss).split === true && meterAngleForLevel(gloss).atMin === 60 && meterAngleForLevel(gloss).atMax === 20, JSON.stringify(meterAngleForLevel(gloss)));
+check('high gloss moves to 20°', meterAngleForLevel(high).angle === 20 && meterAngleForLevel(high).split === false, JSON.stringify(meterAngleForLevel(high)));
+check('velvet max-only band is not one angle', meterAngleForLevel(velvet).split === true && meterAngleForRange(0, 10).split === true, JSON.stringify(meterAngleForLevel(velvet)));
 
 if (failures.length) {
   console.error(`\n${failures.length} known-answer check(s) failed.`);
