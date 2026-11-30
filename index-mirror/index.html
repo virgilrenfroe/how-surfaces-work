@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="How Surfaces Work — Lesson 14. A clear material’s head-on mirror strength follows from its refractive index. Glass at n = 1.5 reflects four percent straight on." />
+  <title>How Surfaces Work · Lesson 14 · From Index to Mirror Strength</title>
+  <meta property="og:title" content="How Surfaces Work · Lesson 14 · From Index to Mirror Strength" />
+  <meta property="og:description" content="Dial the refractive index and watch the head-on reflectance. Water sits near two percent. Classroom glass sits at four percent. Diamond sits much higher." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23050505'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%23ff5a1f'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../lib/lesson.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div class="err" id="err" hidden></div>
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>Index</span><span>F0</span><span>Fresnel</span><span>Schlick</span><span>Water</span><span>Glass</span><span>Diamond</span><span>Glare</span>
+      <span>Index</span><span>F0</span><span>Fresnel</span><span>Schlick</span><span>Water</span><span>Glass</span><span>Diamond</span><span>Glare</span>
+    </div>
+  </div>
+  <div class="content">
+    <nav class="series-nav">
+      <a href="/">Lesson 01 · Surfaces</a>
+      <a href="/sheen/">Lesson 03 · Soft</a>
+      <a href="/index-mirror/" aria-current="page">Lesson 14 · Index</a>
+      <a href="/wet/">Lesson 15 · Wet</a>
+      <a href="/sign/">Lesson 16 · Signs</a>
+    </nav>
+    <header class="hero" id="top">
+      <div class="hero-copy">
+        <p class="hero-kicker">Lesson 14 · Light meets a surface</p>
+        <h1>From index to <em>mirror strength</em></h1>
+        <p class="hero-sub">A clear material’s head-on reflection is not a separate artistic slider. It follows from the refractive index.</p>
+        <div class="in-short">
+          <h2 class="in-short-label">In short</h2>
+          <p>When the other side is air, the straight-on reflectance is F0 = ((n − 1) / (n + 1))².</p>
+          <p>Everyday glass, with n = 1.5, reflects exactly four percent when you look straight at it.</p>
+          <p>Water sits near two percent. Diamond, with a much higher index, is already a stronger mirror on the face, before it sparkles.</p>
+        </div>
+        <div class="hero-meta">
+          <div>Time <span>15 min</span></div>
+          <div>You will learn <span>why index sets the glare</span></div>
+          <div>Try first <span>tap Glass, then Diamond</span></div>
+        </div>
+        <p class="scroll-cue"><a href="#s01">Enter the lab ↓</a></p>
+      </div>
+      <div class="hero-stage">
+        <div class="view" data-scene="hero" tabindex="0" aria-label="Clear sphere. Drag across it to see the real material under the dot pattern."></div>
+      </div>
+      <div class="hero-diagram" aria-label="Lesson map">
+        <h2>What you will see</h2>
+        <div class="diagram-rows">
+          <div><b>Index n</b><span>How much the material slows light, compared with air.</span></div>
+          <div><b>F0</b><span>The fraction reflected when you look straight on.</span></div>
+          <div><b>Angle</b><span>Reflectance rises toward the edge and reaches 1 at a grazing view.</span></div>
+          <div><b>Schlick</b><span>A simple fifth-power fit. It matches at 0° and at 90°.</span></div>
+          <div><b>Water</b><span>About two percent straight on.</span></div>
+          <div><b>Diamond</b><span>A much stronger face reflection than glass.</span></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="specimen" id="s01">
+      <div class="view-wrap">
+        <div class="view" data-scene="index" tabindex="0" aria-label="Clear sphere. Drag to turn it."></div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Specimen 01 — Index</p>
+        <h2 class="specimen-title">The face gets brighter as n rises</h2>
+        <div class="lesson">
+          <p>Dial the index, or tap a material. The sphere uses that index. The readout is F0 from the formula, not a free slider.</p>
+          <p>Water should sit near two percent. Classroom glass at n = 1.5 sits at exactly four percent. Crown glass is a real catalog index, a little above that. Diamond’s face is already a stronger mirror.</p>
+        </div>
+        <div class="try">
+          <strong>Try this</strong>
+          <p>Tap Water, then Glass, then Diamond. Watch the percent, and watch the reflection on the front of the sphere.</p>
+        </div>
+        <div class="chips" role="group" aria-label="Material presets">
+          <button type="button" class="chip" data-preset="water">Water</button>
+          <button type="button" class="chip" data-preset="glass" aria-pressed="true">Glass</button>
+          <button type="button" class="chip" data-preset="crown">Crown glass</button>
+          <button type="button" class="chip" data-preset="diamond">Diamond</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl">Index n
+            <input id="n-slider" type="range" min="1.1" max="2.5" step="0.001" value="1.5" />
+            <output id="n-out" for="n-slider">1.500</output>
+          </label>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>F0</span><b id="f0-out">0.0400</b></div>
+          <div class="stat"><span>Percent</span><b id="pct-out">4.00%</b></div>
+        </div>
+        <p class="note" id="preset-note">Classroom glass. n = 1.5 is the teaching value that gives F0 = 0.04 exactly.</p>
+      </aside>
+    </section>
+
+    <section class="specimen" id="s02">
+      <div class="figure-wrap">
+        <div>
+          <svg id="curve" viewBox="0 0 640 280" role="img" aria-label="Reflectance against angle. The exact Fresnel curve and Schlick’s approximation.">
+            <rect width="640" height="280" fill="#100e0c" />
+            <g id="grid" stroke="rgba(244,239,230,0.14)" stroke-width="1"></g>
+            <polyline id="fresnel-line" fill="none" stroke="#ff5a1f" stroke-width="2.5" />
+            <polyline id="schlick-line" fill="none" stroke="#7ec8ff" stroke-width="2.5" stroke-dasharray="6 4" />
+            <circle id="angle-dot" r="5" fill="#c8f542" />
+            <text x="40" y="24" fill="#e8dfd0" font-family="JetBrains Mono, monospace" font-size="11">REFLECTANCE</text>
+            <text x="560" y="268" fill="#7ec8ff" font-family="JetBrains Mono, monospace" font-size="11">ANGLE</text>
+          </svg>
+          <p class="figure-caption">Coral is the exact Fresnel curve. Blue is Schlick’s fifth-power fit.</p>
+        </div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Specimen 02 — The curve</p>
+        <h2 class="specimen-title">Same at the ends, a small drift in between</h2>
+        <div class="lesson">
+          <p>Reflectance climbs as you look toward the edge. At a grazing angle, 90° from the normal, a smooth dielectric reflects everything.</p>
+          <p>Schlick’s approximation is exact at 0° and at 90°. Between those ends it drifts a little away from the Fresnel curve. Move the angle and read both numbers.</p>
+        </div>
+        <div class="try">
+          <strong>Try this</strong>
+          <p>Set the angle to 0°, then to 90°, then to something in the middle. The two readouts meet at the ends and separate in between.</p>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl">Angle
+            <input id="angle" type="range" min="0" max="90" step="1" value="0" />
+            <output id="angle-out" for="angle">0°</output>
+          </label>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>Fresnel</span><b id="fresnel-out">0.0400</b></div>
+          <div class="stat"><span>Schlick</span><b id="schlick-out">0.0400</b></div>
+        </div>
+        <p class="note" id="drift-note">At 0° both curves return F0.</p>
+      </aside>
+    </section>
+
+    <section class="specimen stack" id="s03">
+      <div class="views trio">
+        <div class="view-pane">
+          <div class="view-label">Water</div>
+          <div class="view" data-scene="water" tabindex="0" aria-label="Water sphere"></div>
+        </div>
+        <div class="view-pane">
+          <div class="view-label">Glass n = 1.5</div>
+          <div class="view" data-scene="glass" tabindex="0" aria-label="Glass sphere"></div>
+        </div>
+        <div class="view-pane">
+          <div class="view-label">Diamond</div>
+          <div class="view" data-scene="diamond" tabindex="0" aria-label="Diamond sphere"></div>
+        </div>
+      </div>
+      <aside class="placard">
+        <div>
+          <p class="specimen-num">Specimen 03 — Three faces</p>
+          <h2 class="specimen-title">Same shape. Three indexes.</h2>
+          <div class="lesson">
+            <p>These three spheres share one light. Only the index changes.</p>
+            <p id="trio-read">Water, glass, and diamond, side by side.</p>
+          </div>
+        </div>
+        <div class="try">
+          <strong>Try this</strong>
+          <p>Look at the front of each sphere, not the bright rim. The diamond face is already a stronger mirror. The water face is the quietest.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="real-world" id="real-world" aria-labelledby="real-world-title">
+      <div>
+        <p class="kicker">After the lab</p>
+        <h2 id="real-world-title">Where you see this</h2>
+        <p class="lede">Two jobs start from the index before anyone talks about a coating or a photograph.</p>
+      </div>
+      <ol class="real-list">
+        <li>
+          <span class="n" aria-hidden="true">01</span>
+          <div>
+            <h3>Spectacle lenses</h3>
+            <p class="job">Ophthalmic lens technician</p>
+            <p>The technician chooses a lens index. A higher index bends light more in a thinner lens, and the bare surface glares more, because F0 rises with n. That is one reason a high-index lens is given an antireflection coating.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n" aria-hidden="true">02</span>
+          <div>
+            <h3>Uncoated reflectance</h3>
+            <p class="job">Coatings engineer</p>
+            <p>Before any coating is applied, the engineer predicts the straight-on reflectance from the index. The coating has done its job only if the finished surface reflects less than that F0.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n" aria-hidden="true">03</span>
+          <div>
+            <h3>Glass in a product shot</h3>
+            <p class="job">Product photographer</p>
+            <p>A bottle or a lens that glares too much in a straight-on view is showing this same percent. The photographer can change the angle, or the surface can be coated, but the bare glass still starts from F0.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="faq" id="common-mistakes" aria-labelledby="faq-title">
+      <div>
+        <p class="kicker">Check the idea</p>
+        <h2 id="faq-title">Common mistakes</h2>
+        <p class="lede">These mix-ups show up when the percent and the edge reflection get treated as two unrelated sliders.</p>
+      </div>
+      <div class="faq-list">
+        <article class="teach-card">
+          <h3>Is F0 a free artistic number?</h3>
+          <p>For a clear material in air, no. F0 is fixed once you know n. Glass at 1.5 is four percent. You do not get to pick two percent and still call it that glass.</p>
+        </article>
+        <article class="teach-card">
+          <h3>Does a higher index only matter at the edge?</h3>
+          <p>No. The edge of every smooth dielectric goes toward a full reflection. The index changes the face, the view straight on. That is why diamond looks livelier than glass before you ever tilt it.</p>
+        </article>
+        <article class="teach-card">
+          <h3>Is Schlick a different physical law?</h3>
+          <p>No. It is a fast fit to the Fresnel curve. It is built to land on F0 at 0° and on 1 at 90°. The interesting error is in the middle of the curve.</p>
+        </article>
+        <article class="teach-card">
+          <h3>Is crown glass the same as “n = 1.5”?</h3>
+          <p>Not quite. Classroom glass uses 1.5 so the percent is exactly four. A real crown glass, SCHOTT N-BK7, has n_d = 1.51680 at 587.6 nm, so F0 is 0.04216.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="teachers" id="teachers">
+      <div>
+        <h2>For teachers</h2>
+        <p class="lede">The quantitative link between refractive index and the head-on mirror strength.</p>
+      </div>
+      <div class="teach-grid">
+        <div class="teach-card">
+          <h3>Learning objectives</h3>
+          <ul>
+            <li>Compute F0 from n for a dielectric in air.</li>
+            <li>Place water, classroom glass, crown glass, and diamond in order of face reflectance.</li>
+            <li>State that Fresnel reflectance is 1 at a 90° grazing angle.</li>
+            <li>Compare Schlick’s fit with the Fresnel curve at the ends and in the middle.</li>
+          </ul>
+        </div>
+        <div class="teach-card">
+          <h3>10-minute classroom activity</h3>
+          <p>Hold a glass of water, a window pane, and a picture of a diamond under one lamp. Ask which face throws more light straight back. Then open Specimen 01 and check the percents. Finish on Specimen 02: students name the two angles where the simple fit is exact.</p>
+        </div>
+        <div class="map-cols">
+          <div class="teach-card">
+            <h3>Art and design map</h3>
+            <p>Product glare, glass in a still life, and why a gem reads as lively before the sparkles. The face reflection is the index, not a separate shine knob.</p>
+          </div>
+          <div class="teach-card">
+            <h3>Materials science map</h3>
+            <p>Normal-incidence Fresnel reflectance, catalog refractive index, and the reason an antireflection coating is judged against the uncoated F0.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sources" id="sources">
+      <div>
+        <p class="kicker">Sources</p>
+        <h2>Where the numbers come from</h2>
+        <p class="lede">The page computes every readout from these formulas. It does not store a hardcoded percent for diamond or water.</p>
+      </div>
+      <ol>
+        <li>Straight-on dielectric reflectance in air: F0 = ((n − 1) / (n + 1))². This is the normal-incidence case of the Fresnel equations. See Hecht, Optics, and the shading notes in Hoffman, “Background: Physics and Math of Shading,” SIGGRAPH physically based shading course. A full rendering treatment is in Pharr, Jakob, and Humphreys, Physically Based Rendering.</li>
+        <li>Schlick’s approximation: F(θ) ≈ F0 + (1 − F0)(1 − cos θ)⁵. C. Schlick, “An Inexpensive BRDF Model for Physically-based Rendering,” Computer Graphics Forum 13(3), 233–246 (1994). It is exact at 0° and at 90°.</li>
+        <li>Water, HPLC distilled, 20.0 °C: the Sellmeier formula of M. Daimon and A. Masumura, Applied Optics 46, 3811–3820 (2007), as published on refractiveindex.info. At 589.3 nm that formula gives n = 1.33335 and F0 = 0.02041.</li>
+        <li>Classroom glass: n = 1.5 gives F0 = 0.040000 exactly. SCHOTT N-BK7 catalog value n_d = 1.51680 at 587.6 nm gives F0 = 0.04216.</li>
+        <li>Diamond: F. Peter, Zeitschrift für Physik 15, 358–368 (1923), Sellmeier formula as published on refractiveindex.info. At 587.6 nm the page evaluates that formula and then computes F0. A separate teaching value n = 2.42 gives F0 = 0.1724 and is labeled as a teaching value, not as Peter’s measurement.</li>
+      </ol>
+    </section>
+
+    <footer>
+      <div>How Surfaces Work · Lesson 14 · From index to mirror strength · <a href="/">Lesson 01</a> · <a href="/sheen/">Lesson 03</a> · <a href="/wet/">Lesson 15</a> · <a href="/sign/">Lesson 16</a></div>
+      <div><a href="#top">Back to top</a></div>
+    </footer>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
