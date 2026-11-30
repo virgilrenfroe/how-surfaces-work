@@ -1,5 +1,5 @@
 /**
- * Known-answer checks for Lessons 14–25.
+ * Known-answer checks for Lessons 01–14.
  * Imports the same functions the pages use. Exits 1 on any miss.
  */
 import fs from 'fs';
@@ -77,7 +77,7 @@ function near(actual, expected, tol) {
   return Number.isFinite(actual) && Math.abs(actual - expected) <= tol;
 }
 
-// —— Lesson 14: index to F0 ——
+// —— Lesson 03: index to F0 ——
 check('f0 n=1.5', near(f0FromIndex(1.5), 0.04, 0.001), `got ${f0FromIndex(1.5)}`);
 check('f0 n=1.5 exact', near(f0FromIndex(1.5), 0.04, 1e-12), `got ${f0FromIndex(1.5)}`);
 
@@ -128,7 +128,7 @@ for (const n of [1.33335, 1.5, 1.5168, nDiamond]) {
 }
 check('Fresnel normal glass', near(fresnelUnpolarized(1, 1.5, 1), 0.04, 1e-6), `got ${fresnelUnpolarized(1, 1.5, 1)}`);
 
-// —— Lesson 15: wet surface ——
+// —— Lesson 04: wet surface ——
 const thetaC = criticalAngleDeg(1.33335, 1);
 check('critical angle water', near(thetaC, 48.61, 0.05), `got ${thetaC}`);
 check(
@@ -181,7 +181,7 @@ check('rough body darkens', roughWet < roughDry - 0.02, `wet ${roughWet} dry ${r
 check('polished body does not use the trapped-light albedo', polishWet === 0.45, `got ${polishWet}`);
 check('example input stays labeled by being inside (0,1)', roughDry === 0.45, `got ${roughDry}`);
 
-// —— Lesson 16: retroreflection ——
+// —— Lesson 05: retroreflection ——
 check('Type I white', minimumRetroreflection('I', 'white', 0.2, -4) === 70, `got ${minimumRetroreflection('I', 'white')}`);
 check('Type III white', minimumRetroreflection('III', 'white', 0.2, -4) === 250, `got ${minimumRetroreflection('III', 'white')}`);
 check('Type XI white', minimumRetroreflection('XI', 'white', 0.2, -4) === 580, `got ${minimumRetroreflection('XI', 'white')}`);
@@ -240,7 +240,7 @@ check(
   'Type III did not dim from 0.2°/−4° to 0.5°/−4°',
 );
 
-// —— Lesson 17: GGX spread ——
+// —— Lesson 06: GGX spread ——
 check('GGX α=0.2', near(ggxDNormal(0.2), 7.957747, 0.001), `got ${ggxDNormal(0.2)}`);
 check('GGX α=1', near(ggxDNormal(1), 1 / Math.PI, 0.0001), `got ${ggxDNormal(1)}`);
 check('GGX α=0.1', near(ggxDNormal(0.1), 31.830989, 0.001), `got ${ggxDNormal(0.1)}`);
@@ -254,7 +254,7 @@ check(
   `D(α)=${ggxDNormal(alphaMid)} D(r)=${ggxDNormal(0.5)}`,
 );
 
-// —— Lesson 18: Lambert ——
+// —— Lesson 07: Lambert ——
 check('E/E0 at 0°', near(irradianceFactor(0), 1, 0.001), `got ${irradianceFactor(0)}`);
 check('E/E0 at 60°', near(irradianceFactor(60), 0.5, 0.002), `got ${irradianceFactor(60)}`);
 check('E/E0 at 90°', near(irradianceFactor(90), 0, 0.001), `got ${irradianceFactor(90)}`);
@@ -272,7 +272,7 @@ check('hemisphere ρ=1', near(hemisphericalReflectanceLambert(1), 1, 0.002), `go
 check('hemisphere ρ=0.6', near(hemisphericalReflectanceLambert(0.6), 0.6, 0.002), `got ${hemisphericalReflectanceLambert(0.6)}`);
 check('ρ=1.2 rejected', !Number.isFinite(lambertianBrdf(1.2)) && !Number.isFinite(hemisphericalReflectanceLambert(1.2)), 'should reject');
 
-// —— Lesson 19: energy ——
+// —— Lesson 08: energy ——
 check('furnace ρ=1', near(whiteFurnaceOutgoing({ rho: 1, furnace: 1, conserve: true }), 1, 0.02), 'ρ=1');
 check('furnace ρ=0.5', near(whiteFurnaceOutgoing({ rho: 0.5, furnace: 1, conserve: true }), 0.5, 0.01), 'ρ=0.5');
 const glassSplit = interfaceSplit(1, 1.5, 1);
@@ -287,7 +287,7 @@ check(
   `got ${whiteFurnaceOutgoing({ rho: 1, specular: 0.04, conserve: true })}`,
 );
 
-// —— Lesson 20: metal color ——
+// —— Lesson 09: metal color ——
 check('gold F0 548.6 nm', near(goldF0, 0.7869, 0.001) && near(f0FromComplexIndex(0.43, 2.455), 0.7869, 0.001), `got ${goldF0}`);
 check('silver F0 548.6 nm', near(metalAt('silver', 0.5486).f0, 0.9828, 0.001), `got ${metalAt('silver', 0.5486).f0}`);
 check('copper F0 548.6 nm', near(metalAt('copper', 0.5486).f0, 0.6195, 0.001), `got ${metalAt('copper', 0.5486).f0}`);
@@ -308,13 +308,13 @@ const goldRgb = metalReflectanceRGB('gold');
 const dielectricGold = mirrorStrength({ conductor: false, n: 0.43, k: 2.455, dielectricN: 1.5 });
 check('dielectric control ignores conductor F0', near(dielectricGold, f0FromIndex(1.5), 1e-12) && Math.abs(dielectricGold - goldRgb.g) > 0.2, `dielectric ${dielectricGold} goldG ${goldRgb.g}`);
 
-// —— Lesson 21: glow versus shine ——
+// —— Lesson 10: glow versus shine ——
 check('lights off, no emission', near(lightsOffRadiance(0), 0, 1e-12), `got ${lightsOffRadiance(0)}`);
 check('lights off, emission L', near(lightsOffRadiance(0.8), 0.8, 0.016), `got ${lightsOffRadiance(0.8)}`);
 check('emitted term ignores the key light', outgoingRadiance(0.8, 0.1) - 0.1 === 0.8, 'emitted moved');
 check('shine-only cheat fails', shineOnlyCheat(0.2, true) === true && shineOnlyCheat(0, true) === false, 'cheat flag');
 
-// —— Lesson 22: Beer–Lambert ——
+// —— Lesson 11: Beer–Lambert ——
 const exampleBand = EXAMPLE_TINTED_GLASS.bands.find((band) => band.name === 'green');
 const exampleT = beerLambertTransmittance(exampleBand.k, exampleBand.wavelengthNm, 10);
 const exampleFormula = Math.exp((-4 * Math.PI * exampleBand.k * 10) / exampleBand.wavelengthNm);
@@ -330,7 +330,7 @@ const nbk7T = beerLambertTransmittance(NBK7_EXTINCTION.k, NBK7_EXTINCTION.wavele
 check('N-BK7 k pinned', NBK7_EXTINCTION.k === 6.9658e-9 && NBK7_EXTINCTION.measured === true, 'k');
 check('clear glass stays nearly clear', nbk7T > 0.99, `got ${nbk7T}`);
 
-// —— Lesson 23: gloss ——
+// —— Lesson 12: gloss ——
 check('gloss glass F0', near(f0FromIndex(GLOSS_STANDARD.n), 0.04879, 0.00005), `got ${f0FromIndex(GLOSS_STANDARD.n)}`);
 const r60 = 0.05;
 check('GU60 conversion', near(glossUnits(r60, 60), (100 * r60) / 0.10006, 0.2), `got ${glossUnits(r60, 60)}`);
@@ -345,7 +345,7 @@ const smooth60 = pictureGlossReflectance(60, 0, 1.567);
 check('smooth 60° matches NPL reflectance', near(smooth60, 0.10006, 0.00005), `got ${smooth60}`);
 check('smooth preset reads about 100 GU', near(glossUnits(smooth60, 60), 100, 0.2), `got ${glossUnits(smooth60, 60)}`);
 
-// —— Lesson 24: Ra and RMS ——
+// —— Lesson 13: Ra and RMS ——
 check('square profile Ra', near(arithmeticalMeanDeviation([1, -1, 1, -1]), 1, 0.001), 'Ra');
 check('square profile Rq', near(rootMeanSquareDeviation([1, -1, 1, -1]), 1, 0.001), 'Rq');
 check('other profile Ra', near(arithmeticalMeanDeviation([2, 0, -2, 0]), 1, 0.001), 'Ra');
@@ -364,7 +364,7 @@ check(
   'found a conversion helper',
 );
 
-// —— Lesson 25: albedo guidance ——
+// —— Lesson 14: albedo guidance ——
 check('fresh snow', ALBEDO_GUIDANCE.freshSnow === 0.82, `${ALBEDO_GUIDANCE.freshSnow}`);
 check('dry asphalt range', ALBEDO_GUIDANCE.dryAsphalt[0] === 0.09 && ALBEDO_GUIDANCE.dryAsphalt[1] === 0.15 && !Number.isFinite(ALBEDO_GUIDANCE.dryAsphalt), 'range');
 check('concrete range', ALBEDO_GUIDANCE.concrete[0] === 0.25 && ALBEDO_GUIDANCE.concrete[1] === 0.35, 'concrete');

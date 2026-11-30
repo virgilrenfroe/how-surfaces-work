@@ -6,7 +6,7 @@ A materials lab for art, design, and intro materials science.
 
 GitHub Pages (same source): https://seethesystems.com/how-surfaces-work/
 
-Lesson 01 at `/`. Lesson 03 at `/sheen/`. Lesson 14 at `/index-mirror/`. Lesson 15 at `/wet/`. Lesson 16 at `/sign/`. Lessons 17–25: `/spread/`, `/matte/`, `/budget/`, `/gold/`, `/glow/`, `/thickness/`, `/gloss/`, `/trace/`, `/albedo/`. Single-page three.js exhibits. One shared WebGL context; specimens render via scissor/viewport into DOM regions (three.js multiple-elements pattern).
+Lessons 01–14, slugs unchanged: `/` materials, `/sheen/` soft, `/index-mirror/` index, `/wet/`, `/sign/`, `/spread/`, `/matte/`, `/budget/`, `/gold/`, `/glow/`, `/thickness/`, `/gloss/`, `/trace/`, `/albedo/`. Single-page three.js exhibits. One shared WebGL context; specimens render via scissor/viewport into DOM regions (three.js multiple-elements pattern).
 
 Known-answer checks live in `test/known-answers.mjs` and import `lib/optics.mjs`, the same functions the lesson pages use. `node test/known-answers.mjs` exits non-zero when a check misses. A wrong F0 (half the Fresnel value) fails that script.
 
@@ -24,7 +24,7 @@ python3 -m http.server 8877
 node test/known-answers.mjs
 ```
 
-The node scripts check Lessons 14–25, relative internal links, and that every lesson directory linked from the home page is shipped by the image. They do not start a browser. `node test/relative-paths.mjs` fails if any HTML, JS, or CSS uses an internal root-absolute `href` or `src` (a path starting with `/`, other than a protocol-relative `//` URL). Lesson links are relative so the same files work at the Railway site root and under `/how-surfaces-work/` on GitHub Pages. `node test/image-lessons.mjs` fails if a linked lesson directory is missing from the Docker build. GitHub Actions runs these scripts on every push and pull request. A wrong GGX height (using α in place of α²) fails the known-answer script.
+The node scripts check Lessons 01–14, relative internal links, the shared lesson order, and that every lesson directory linked from the home page is shipped by the image. They do not start a browser. `node test/relative-paths.mjs` fails if any HTML, JS, or CSS uses an internal root-absolute `href` or `src` (a path starting with `/`, other than a protocol-relative `//` URL). Lesson links are relative so the same files work at the Railway site root and under `/how-surfaces-work/` on GitHub Pages. `node test/image-lessons.mjs` fails if a linked lesson directory is missing from the Docker build. GitHub Actions runs these scripts on every push and pull request. A wrong GGX height (using α in place of α²) fails the known-answer script.
 
 ## Stack
 
@@ -50,7 +50,7 @@ These used to appear as on-page copy. The page now speaks only to students and t
 - **Hosting:** Railway (Caddy static Dockerfile + Caddyfile + railway.toml), project `how-surfaces-work`.
 - **Workflow (from now on):** new lesson work goes on a branch with a GitHub PR and a separate preview deploy, not straight to `main`/production.
 
-## Lesson 03 — How Soft Surfaces Shimmer (`/sheen/`)
+## Lesson 02 — How Soft Surfaces Shimmer (`/sheen/`)
 
 Same static hosting pattern. Accent: violet `#b388ff` + cyan `#5ce1e6`.
 
@@ -68,21 +68,18 @@ Same static hosting pattern. Accent: violet `#b388ff` + cyan `#5ce1e6`.
 - QA hooks: `window.__HSW` on `/sheen/` (same shape as Lesson 01).
 - Preview workflow: branch + PR + separate Railway preview service — do not merge straight to production.
 
-## Lessons 14–16
+## Lessons 03–14
 
-- **Lesson 14** `/index-mirror/` — F0 = ((n−1)/(n+1))² from pinned indexes (Daimon water, classroom n = 1.5, SCHOTT N-BK7, Peter diamond). Fresnel versus Schlick.
-- **Lesson 15** `/wet/` — Lekner and Dorf wet-albedo model, plus Ångström’s measured sand (0.182 / 0.091) and black-mold (0.141 / 0.084) pairs quoted by that paper. The model is not substituted for those measurements. A polished plate does not use the trapped-light albedo.
-- **Lesson 16** `/sign/` — FHWA Table 1 (ASTM D4956-09) white minima at 0.2° / −4°: Type I 70, Type III 250, Type XI 580 cd/lx/m². Type I and III extra angles from ASTM D4956-19. MUTCD maintained white-on-red floors 35 and 7 with a 3:1 contrast rule, kept separate from the new-sheeting table.
-
-## Lessons 17–25
-
-- **Lesson 17** `/spread/` — GGX distribution. At the normal, D = 1/(π α²). α = 0.2 gives 7.9577. The art remap is α = roughness².
-- **Lesson 18** `/matte/` — Lambert irradiance E/E₀ = cos θᵢ. Matte radiance ρ E / π does not depend on view. ρ above 1 is rejected.
-- **Lesson 19** `/budget/` — White furnace and R + T = 1. An added specular term on top of ρ = 1 is flagged.
-- **Lesson 20** `/gold/` — Johnson and Christy 1972 n,k via refractiveindex.info, and Rakić 1995 for aluminum. Conductor F0. A dielectric control does not use that formula.
-- **Lesson 21** `/glow/` — Emitted plus reflected. Lights off leaves only emission. A “only shine” label that still emits fails.
-- **Lesson 22** `/thickness/` — Beer–Lambert T = exp(−4π k d / λ). The tint is a worked example (`measured: false`), not a catalog glass. N-BK7 k = 6.9658×10⁻⁹ at 0.546 µm is the published clear comparison.
-- **Lesson 23** `/gloss/` — ASTM D523 n = 1.567 is 100 gloss units. NPL reflectances 4.908%, 10.006%, 61.915%. Angle rule: 20° above 70 GU at 60°, 85° below 10.
-- **Lesson 24** `/trace/` — ISO 4287 Ra and Rq. Bennett–Porteus small-roughness TIS at σ/λ = 0.01 is 0.015791. No Ra-to-highlight conversion.
-- **Lesson 25** `/albedo/` — Sandia/PVsyst guidance ranges, not coupon measurements. Warren 1982 late-winter/early-spring envelope 0.75–0.90 contains 0.82. No ice albedo is stated.
+- **Lesson 03** `/index-mirror/` — F0 = ((n−1)/(n+1))² from pinned indexes (Daimon water, classroom n = 1.5, SCHOTT N-BK7, Peter diamond). Fresnel versus Schlick.
+- **Lesson 04** `/wet/` — Lekner and Dorf wet-albedo model, plus Ångström’s measured sand (0.182 / 0.091) and black-mold (0.141 / 0.084) pairs quoted by that paper. The model is not substituted for those measurements. A polished plate does not use the trapped-light albedo.
+- **Lesson 05** `/sign/` — FHWA Table 1 (ASTM D4956-09) white minima at 0.2° / −4°: Type I 70, Type III 250, Type XI 580 cd/lx/m². Type I and III extra angles from ASTM D4956-19. MUTCD maintained white-on-red floors 35 and 7 with a 3:1 contrast rule, kept separate from the new-sheeting table.
+- **Lesson 06** `/spread/` — GGX distribution. At the normal, D = 1/(π α²). α = 0.2 gives 7.9577. The art remap is α = roughness².
+- **Lesson 07** `/matte/` — Lambert irradiance E/E₀ = cos θᵢ. Matte radiance ρ E / π does not depend on view. ρ above 1 is rejected.
+- **Lesson 08** `/budget/` — White furnace and R + T = 1. An added specular term on top of ρ = 1 is flagged.
+- **Lesson 09** `/gold/` — Johnson and Christy 1972 n,k via refractiveindex.info, and Rakić 1995 for aluminum. Conductor F0. A dielectric control does not use that formula.
+- **Lesson 10** `/glow/` — Emitted plus reflected. Lights off leaves only emission. A “only shine” label that still emits fails.
+- **Lesson 11** `/thickness/` — Beer–Lambert T = exp(−4π k d / λ). The tint is a worked example (`measured: false`), not a catalog glass. N-BK7 k = 6.9658×10⁻⁹ at 0.546 µm is the published clear comparison.
+- **Lesson 12** `/gloss/` — ASTM D523 n = 1.567 is 100 gloss units. NPL reflectances 4.908%, 10.006%, 61.915%. Angle rule: 20° above 70 GU at 60°, 85° below 10.
+- **Lesson 13** `/trace/` — ISO 4287 Ra and Rq. Bennett–Porteus small-roughness TIS at σ/λ = 0.01 is 0.015791. No Ra-to-highlight conversion.
+- **Lesson 14** `/albedo/` — Sandia/PVsyst guidance ranges, not coupon measurements. Warren 1982 late-winter/early-spring envelope 0.75–0.90 contains 0.82. No ice albedo is stated.
 

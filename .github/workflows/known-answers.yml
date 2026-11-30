@@ -15,3 +15,4 @@ jobs:
       - run: node test/known-answers.mjs
       - run: node test/relative-paths.mjs
       - run: node test/image-lessons.mjs
+      - run: node test/lesson-numbers.mjs

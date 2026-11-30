@@ -1,5 +1,5 @@
 /**
- * Full QA for Lesson 03 (/sheen/) on preview URL
+ * Full QA for Lesson 02 (/sheen/) on preview URL
  */
 import fs from 'fs';
 import path from 'path';
@@ -162,7 +162,7 @@ async function runSuite(browserType, label, launchOpts, viewportOpts) {
 
   // kicker
   const kicker = await page.locator('.hero-kicker').textContent();
-  record(`${label}:kicker`, /Lesson 03/.test(kicker || ''), kicker?.trim());
+  record(`${label}:kicker`, /Lesson 02/.test(kicker || ''), kicker?.trim());
 
   // specimens non-blank
   const scenes = ['hero', 'sheen', 'iridescence', 'wax', 'cmp-sheen', 'cmp-iri', 'cmp-satin'];
