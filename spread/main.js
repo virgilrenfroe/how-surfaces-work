@@ -156,7 +156,6 @@ document.getElementById('pair-read').textContent =
   `α = 0.05 gives D = ${ggxDNormal(0.05).toFixed(2)}. α = 0.40 gives D = ${ggxDNormal(0.4).toFixed(2)}.`;
 
 paint();
-document.querySelector('.series-nav [aria-current="page"]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
 
 window.__HSW = {
   renderer: stage.renderer,

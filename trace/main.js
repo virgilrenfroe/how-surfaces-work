@@ -149,7 +149,6 @@ document.getElementById('slope-read').textContent =
   + `The highlights follow those slopes in this picture only.`;
 
 paint();
-document.querySelector('.series-nav [aria-current="page"]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
 
 window.__HSW = {
   renderer: stage.renderer,

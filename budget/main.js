@@ -148,7 +148,6 @@ document.getElementById('furnace-read').textContent =
   `The right sphere uses ρ = 1 plus specular 0.50 with the rule broken, so L/L_f = ${whiteFurnaceOutgoing({ rho: 1, specular: 0.5, conserve: false }).toFixed(2)}. That path is flagged. The left sphere stays at 1.`;
 
 paint();
-document.querySelector('.series-nav [aria-current="page"]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
 
 window.__HSW = {
   renderer: stage.renderer,

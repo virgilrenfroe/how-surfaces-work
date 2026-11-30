@@ -8,10 +8,10 @@ const EMITTED = 0.8;
 const panelGeo = new THREE.PlaneGeometry(1.7, 1.15);
 
 function addLamp(scene) {
-  const key = new THREE.DirectionalLight(0xfff3e6, 4.5);
-  key.position.set(1.4, 2.2, 3);
+  const key = new THREE.PointLight(0xfff6ee, 48, 7, 2);
+  key.position.set(-0.55, 0.35, 1.45);
   scene.add(key);
-  const fill = new THREE.AmbientLight(0x2a241c, 0.55);
+  const fill = new THREE.AmbientLight(0x120e0c, 0.04);
   scene.add(fill);
   scene.userData.meshes.key = key;
   scene.userData.meshes.fill = fill;
@@ -20,8 +20,8 @@ function addLamp(scene) {
 
 function makePlate(cheat) {
   const mat = new THREE.MeshStandardMaterial({
-    color: 0xf2efe8,
-    metalness: 0,
+    color: 0xe7e1d6,
+    metalness: 1,
     roughness: 0.12,
     envMapIntensity: 0,
   });
@@ -31,13 +31,14 @@ function makePlate(cheat) {
 
 function makePanel() {
   const mat = new THREE.MeshStandardMaterial({
-    color: 0x1a120e,
-    roughness: 0.85,
+    color: 0x000000,
+    roughness: 1,
     metalness: 0,
-    emissive: 0xffb089,
-    emissiveIntensity: EMITTED,
+    emissive: 0xfff1e4,
+    emissiveIntensity: 2.4,
     envMapIntensity: 0,
   });
+  mat.color.setRGB(0.02, 0.016, 0.014, THREE.LinearSRGBColorSpace);
   return mat;
 }
 
@@ -62,14 +63,18 @@ hero.background = null;
   panel.scale.setScalar(0.72);
   hero.add(plate, panel);
   addLamp(hero);
+  hero.userData.meshes.key.intensity = 36;
+  heroPost.hold = true;
+  heroPost.lens.x = 0.58;
+  heroPost.lens.y = 0.52;
+  heroPost.target.x = 0.58;
+  heroPost.target.y = 0.52;
   hero.userData.heroPost = heroPost;
   hero.userData.controls.enabled = false;
-  hero.userData.update = (t, dt) => {
+  hero.userData.update = (t) => {
     fitHero(hero, 1.55);
-    if (!stage.reducedMotion) {
-      const ang = 0.5 * Math.sin(t * 0.6);
-      hero.userData.meshes.key.position.set(Math.sin(ang) * 3, 1.6, Math.cos(ang) * 3);
-    }
+    const sway = stage.reducedMotion ? 0 : 0.08 * Math.sin(t * 0.5);
+    hero.userData.meshes.key.position.set(-1.25 + sway, 0.55, 1.15);
   };
   bindHeroPointer(hero.userData.element, heroPost);
 }
@@ -121,9 +126,9 @@ function paint() {
 
   const rad = (angle * Math.PI) / 180;
   for (const scene of [plateScene, panelScene]) {
-    scene.userData.meshes.key.intensity = 4.5 * lights;
-    scene.userData.meshes.fill.intensity = 0.55 * lights;
-    scene.userData.meshes.key.position.set(Math.sin(rad) * 3.2, 1.5, Math.cos(rad) * 3.2);
+    scene.userData.meshes.key.intensity = 48 * lights;
+    scene.userData.meshes.fill.intensity = 0.04 * lights;
+    scene.userData.meshes.key.position.set(Math.sin(rad) * 0.9, 0.25, 1.35);
     scene.background = new THREE.Color().setRGB(0.06 * lights, 0.05 * lights, 0.045 * lights);
   }
   if (cheat) plateMat.emissive.setRGB(EMITTED, EMITTED * 0.92, EMITTED * 0.75, THREE.LinearSRGBColorSpace);
@@ -142,7 +147,6 @@ cheatBtn.addEventListener('click', () => {
   paint();
 });
 paint();
-document.querySelector('.series-nav [aria-current="page"]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
 
 window.__HSW = {
   renderer: stage.renderer,

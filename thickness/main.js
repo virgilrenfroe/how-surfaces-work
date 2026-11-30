@@ -37,20 +37,38 @@ function glassMaterial(thicknessMm) {
 
 const cardTex = (() => {
   const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 512;
+  canvas.width = 1024;
+  canvas.height = 1024;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#f4efe6';
-  ctx.fillRect(0, 0, 512, 512);
-  ctx.fillStyle = '#ff5a1f';
-  ctx.fillRect(0, 0, 512, 18);
-  ctx.fillStyle = '#1a140f';
-  ctx.font = '700 72px Georgia, serif';
-  ctx.fillText('READ', 150, 230);
-  ctx.font = '500 36px Georgia, serif';
-  ctx.fillText('through the glass', 110, 290);
+  function paintCard() {
+    ctx.fillStyle = '#100e0c';
+    ctx.fillRect(0, 0, 1024, 1024);
+    const x = 112;
+    const y = 280;
+    const w = 800;
+    const h = 464;
+    ctx.fillStyle = '#f4efe6';
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#ff5a1f';
+    ctx.fillRect(x, y, w, 36);
+    ctx.fillStyle = '#050505';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 248px sans-serif';
+    ctx.fillText('READ', 512, 500);
+    ctx.font = '600 48px sans-serif';
+    ctx.fillText('THROUGH THE GLASS', 512, 660);
+  }
+  paintCard();
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(() => {
+      paintCard();
+      tex.needsUpdate = true;
+    });
+  }
   return tex;
 })();
 
@@ -169,7 +187,6 @@ function onThick() { paint(); }
 thickEl.addEventListener('input', onThick);
 thickEl.addEventListener('change', onThick);
 paint();
-document.querySelector('.series-nav [aria-current="page"]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
 
 window.__HSW = {
   renderer: stage.renderer,

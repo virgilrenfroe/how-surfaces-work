@@ -144,7 +144,6 @@ bind(lampEl);
 bind(viewEl);
 bind(rhoEl);
 paint();
-document.querySelector('.series-nav [aria-current="page"]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
 
 window.__HSW = {
   renderer: stage.renderer,

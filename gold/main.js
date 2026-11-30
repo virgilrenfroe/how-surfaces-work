@@ -200,7 +200,6 @@ waveEl.addEventListener('input', onWave);
 waveEl.addEventListener('change', onWave);
 
 paint();
-document.querySelector('.series-nav [aria-current="page"]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
 
 window.__HSW = {
   renderer: stage.renderer,

@@ -112,7 +112,6 @@ function onRough() { paint(); }
 roughEl.addEventListener('input', onRough);
 roughEl.addEventListener('change', onRough);
 paint();
-document.querySelector('.series-nav [aria-current="page"]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
 
 window.__HSW = {
   renderer: stage.renderer,

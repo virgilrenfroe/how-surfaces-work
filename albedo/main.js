@@ -136,7 +136,6 @@ rhoEl.addEventListener('input', onRho);
 rhoEl.addEventListener('change', onRho);
 rhoEl.disabled = true;
 paint();
-document.querySelector('.series-nav [aria-current="page"]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
 
 window.__HSW = {
   renderer: stage.renderer,
