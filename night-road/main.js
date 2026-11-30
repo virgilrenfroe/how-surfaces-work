@@ -67,7 +67,7 @@ const MOON_LOCAL = unit3([-0.48, -0.74, 0.32]);
 const LAMPS_LOCAL = [[-0.32, 0.4, -2.95], [0.32, 0.4, -2.95]];
 const HIT_LOCAL = [0, 0.05, -1.2];
 const SIGNS = [
-  { x: 1.85, z: -0.4, type: 'I', ra: typeI },
+  { x: 1.85, z: 2.8, type: 'I', ra: typeI },
   { x: 1.85, z: 1.5, type: 'III', ra: typeIII },
   { x: 1.85, z: 3.4, type: 'XI', ra: typeXI },
   { x: 1.85, z: 5.3, type: 'I', ra: typeI },
@@ -193,14 +193,17 @@ const paintMat = new THREE.MeshPhysicalMaterial({
   clearcoatRoughness: 0.07,
 });
 const glassMat = new THREE.MeshPhysicalMaterial({
-  color: 0xc5d8ee,
+  color: 0x1c2836,
   metalness: 0,
-  roughness: 0.04,
+  roughness: 0.2,
   ior: 1.5,
-  transmission: 0.45,
-  thickness: 0.04,
+  transmission: 0.06,
+  thickness: 0.2,
   transparent: true,
-  opacity: 0.92,
+  opacity: 0.88,
+  clearcoat: 0.55,
+  clearcoatRoughness: 0.14,
+  side: THREE.FrontSide,
 });
 const headMat = new THREE.MeshStandardMaterial({
   color: 0xfff4cc,
@@ -238,8 +241,8 @@ function splitBody(geo) {
     const z = (a.z + b.z + c.z) / 3;
     const x = Math.abs((a.x + b.x + c.x) / 3);
     let key = 'paint';
-    if (z > 1.12 && n.z > 0.6 && y > 0.4 && y < 0.56 && x > 0.28 && x < 0.55) key = 'head';
-    else if (z < -1.18 && n.z < -0.6 && y > 0.4 && y < 0.56 && x > 0.28 && x < 0.55) key = 'tail';
+    if (z > 1.12 && n.z > 0.65 && y > 0.4 && y < 0.56 && x > 0.3 && x < 0.55) key = 'head';
+    else if (z < -1.18 && n.z < -0.65 && y > 0.4 && y < 0.56 && x > 0.3 && x < 0.55) key = 'tail';
     else if (y > 0.58 && Math.abs(n.y) < 0.5 && z > -0.9 && z < 0.95) key = 'glass';
     buckets[key].push(i);
   }
@@ -268,30 +271,35 @@ car.scale.setScalar(CAR_SCALE);
 block.add(car);
 
 function placeLampsFromMesh(mesh) {
-  mesh.updateWorldMatrix(true, false);
   const pos = mesh.geometry.attributes.position;
+  block.updateMatrixWorld(true);
+  const toBlock = new THREE.Matrix4().copy(block.matrixWorld).invert().multiply(mesh.matrixWorld);
   const left = new THREE.Vector3();
   const right = new THREE.Vector3();
   let ln = 0;
   let rn = 0;
-  const v = new THREE.Vector3();
-  const inv = block.matrixWorld.clone().invert();
+  const local = new THREE.Vector3();
+  const parked = new THREE.Vector3();
   for (let i = 0; i < pos.count; i += 1) {
-    v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld).applyMatrix4(inv);
-    if (v.x >= 0) {
-      right.add(v);
+    local.fromBufferAttribute(pos, i);
+    parked.copy(local).applyMatrix4(toBlock);
+    if (local.x >= 0) {
+      right.add(parked);
       rn += 1;
     } else {
-      left.add(v);
+      left.add(parked);
       ln += 1;
     }
   }
-  if (ln && rn) {
-    left.multiplyScalar(1 / ln);
-    right.multiplyScalar(1 / rn);
-    LAMPS_LOCAL[0][0] = left.x; LAMPS_LOCAL[0][1] = left.y; LAMPS_LOCAL[0][2] = left.z;
-    LAMPS_LOCAL[1][0] = right.x; LAMPS_LOCAL[1][1] = right.y; LAMPS_LOCAL[1][2] = right.z;
-  }
+  if (!ln || !rn) return;
+  left.multiplyScalar(1 / ln);
+  right.multiplyScalar(1 / rn);
+  LAMPS_LOCAL[0][0] = left.x;
+  LAMPS_LOCAL[0][1] = left.y;
+  LAMPS_LOCAL[0][2] = left.z;
+  LAMPS_LOCAL[1][0] = right.x;
+  LAMPS_LOCAL[1][1] = right.y;
+  LAMPS_LOCAL[1][2] = right.z;
 }
 
 const loader = new GLTFLoader();
@@ -427,14 +435,14 @@ const lamps = LAMPS_LOCAL.map(() => {
   scene.add(light);
   return light;
 });
-const ringGeo = new THREE.RingGeometry(0.04, 0.055, 24);
+const ringGeo = new THREE.RingGeometry(0.035, 0.05, 24);
 const rings = LAMPS_LOCAL.map(() => {
-  const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xff5a1f, depthTest: false, transparent: true }));
-  ring.renderOrder = 4;
+  const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xff5a1f, depthTest: true, transparent: true }));
+  ring.renderOrder = 2;
   scene.add(ring);
   return ring;
 });
-const poolGeo = new THREE.CircleGeometry(1.15, 32);
+const poolGeo = new THREE.CircleGeometry(1, 32);
 const pools = LAMPS_LOCAL.map(() => {
   const pool = new THREE.Mesh(poolGeo, new THREE.MeshBasicMaterial({
     color: 0xffc56a,
@@ -457,13 +465,13 @@ const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 80);
 function frameCamera(width, height) {
   const aspect = width / Math.max(1, height);
   if (aspect < 0.85) {
-    camera.fov = 44;
-    camera.position.set(-0.35, 4.6, -9.0);
-    camera.lookAt(-0.25, 0.15, -2.2);
+    camera.fov = 46;
+    camera.position.set(-1.35, 2.55, -7.6);
+    camera.lookAt(0.15, 0.4, -3.15);
   } else {
     camera.fov = 36;
-    camera.position.set(-0.7, 3.15, -9.6);
-    camera.lookAt(0.7, 0.45, 1.3);
+    camera.position.set(-2.55, 1.42, -1.15);
+    camera.lookAt(0.05, 0.42, -3.65);
   }
   camera.aspect = aspect;
   camera.updateProjectionMatrix();
@@ -550,12 +558,24 @@ function apply(now) {
   moonBulb.position.copy(moon.position);
 
   const lampWorld = LAMPS_LOCAL.map((local) => apply4(matrix, asPoint(local)));
+  const ahead = apply4(matrix, asDirection([0, 0, 1]));
+  const span = Math.hypot(ahead[0], ahead[2]) || 1;
+  const fwdX = ahead[0] / span;
+  const fwdZ = ahead[2] / span;
+  const beam = new THREE.Matrix4().makeBasis(
+    new THREE.Vector3(-fwdZ, 0, fwdX),
+    new THREE.Vector3(fwdX, 0, fwdZ),
+    new THREE.Vector3(0, 1, 0),
+  );
   lampWorld.forEach((world, index) => {
     lamps[index].position.set(world[0], world[1], world[2]);
     rings[index].position.set(world[0], world[1], world[2]);
     rings[index].quaternion.copy(camera.quaternion);
-    pools[index].position.set(world[0], origin[1] + 0.03, world[2]);
-    pools[index].material.opacity = 0.1 + 0.22 * state.wet;
+    const reach = 1.15;
+    pools[index].position.set(world[0] + fwdX * reach, origin[1] + 0.025, world[2] + fwdZ * reach);
+    pools[index].quaternion.setFromRotationMatrix(beam);
+    pools[index].scale.set(0.42, 1.15, 1);
+    pools[index].material.opacity = 0.28 + 0.22 * state.wet;
   });
   moonArrow.position.set(origin[0], origin[1] + 1.7, origin[2]);
   moonArrow.setDirection(new THREE.Vector3(moonWorld[0], moonWorld[1], moonWorld[2]));
@@ -623,6 +643,7 @@ function apply(now) {
   reading.albedo = [low, high];
   reading.moon = moonWorld;
   reading.lamp = lampWorld[0];
+  reading.lampsLocal = LAMPS_LOCAL.map((point) => point.slice());
   reading.normal = normal;
   reading.travel = travel;
   reading.reflected = reflected;

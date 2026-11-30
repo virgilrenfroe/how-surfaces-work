@@ -165,7 +165,13 @@ th { text-align: left; color: var(--dim); font-weight: 500; }
   font-size: 12px;
 }
 @media (max-width: 800px) {
-  .hud { right: 12px; max-width: none; }
+  .hud {
+    right: 12px;
+    max-width: none;
+    padding: 0.15rem 0.35rem 0.85rem;
+    background: linear-gradient(180deg, rgba(7, 11, 20, 0.94) 0%, rgba(7, 11, 20, 0.82) 62%, rgba(7, 11, 20, 0) 100%);
+    border-radius: 12px;
+  }
   .idea { font-size: 14px; }
   h1 { font-size: 1.55rem; margin-bottom: 0.3rem; }
   .card {
