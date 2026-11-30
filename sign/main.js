@@ -81,6 +81,9 @@ function placeRig(camera, light, bulb, entranceDeg, observationDeg) {
   if (bulb) bulb.position.set(Math.sin(ent) * 1.55, 0.95, Math.cos(ent) * 1.55);
 }
 
+const SIGN_W = 1.02;
+const SIGN_H = 1.28;
+
 function makePlate(color, mirror) {
   const mat = new THREE.MeshPhysicalMaterial({
     color,
@@ -89,48 +92,104 @@ function makePlate(color, mirror) {
     envMapIntensity: 0,
     clearcoat: 0,
   });
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.15, 0.06), mat);
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(mirror ? 1.15 : SIGN_W, mirror ? 1.15 : SIGN_H, 0.05),
+    mat,
+  );
   return { mesh, mat };
 }
 
-function pattern(kind) {
-  const size = 128;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#f4efe6';
-  ctx.fillRect(0, 0, size, size);
-  ctx.fillStyle = 'rgba(20,16,12,0.45)';
+/** Post sits on the back of the plate, so the face hides it from the front. */
+function makePost(x) {
+  const mesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.032, 0.038, 1.7, 10),
+    new THREE.MeshStandardMaterial({ color: 0x3a342c, roughness: 0.88, metalness: 0.04 }),
+  );
+  mesh.position.set(x, -0.42, -0.1);
+  return mesh;
+}
+
+const BG = {
+  white: '#f4f1ea',
+  yellow: '#f0c93a',
+  green: '#1c7a42',
+  red: '#c4322f',
+};
+
+function paintSheeting(ctx, w, h, kind) {
+  ctx.save();
+  ctx.globalAlpha = 0.22;
+  ctx.fillStyle = '#1a120c';
   if (kind === 'XI') {
-    for (let y = 8; y < size; y += 18) {
-      for (let x = 8; x < size; x += 18) {
+    for (let y = 18; y < h - 10; y += 22) {
+      for (let x = 16; x < w - 10; x += 22) {
         ctx.beginPath();
-        ctx.moveTo(x, y + 12);
-        ctx.lineTo(x + 7, y);
-        ctx.lineTo(x + 14, y + 12);
+        ctx.moveTo(x, y + 14);
+        ctx.lineTo(x + 8, y);
+        ctx.lineTo(x + 16, y + 14);
         ctx.fill();
       }
     }
   } else {
-    const step = kind === 'I' ? 16 : 11;
-    const r = kind === 'I' ? 4.5 : 2.6;
-    for (let y = step / 2; y < size; y += step) {
-      for (let x = step / 2; x < size; x += step) {
+    const step = kind === 'I' ? 20 : 14;
+    const radius = kind === 'I' ? 5 : 3;
+    for (let y = step; y < h - 8; y += step) {
+      for (let x = step; x < w - 8; x += step) {
         ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
         ctx.fill();
       }
     }
   }
+  ctx.restore();
+}
+
+/** White regulatory speed-limit face. Black ink does not return light. */
+function speedLimitTexture(colorName, kind) {
+  const w = 512;
+  const h = 640;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = BG[colorName] || BG.white;
+  ctx.fillRect(0, 0, w, h);
+  paintSheeting(ctx, w, h, kind);
+  ctx.strokeStyle = '#14110e';
+  ctx.lineWidth = 26;
+  ctx.strokeRect(18, 18, w - 36, h - 36);
+  ctx.fillStyle = '#14110e';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 108px Gabarito, sans-serif';
+  ctx.fillText('SPEED', w / 2, 175);
+  ctx.fillText('LIMIT', w / 2, 292);
+  ctx.font = '700 270px Gabarito, sans-serif';
+  ctx.fillText('45', w / 2, 478);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2, 2);
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
   return tex;
 }
 
-const textures = { I: pattern('I'), III: pattern('III'), XI: pattern('XI') };
+const legendCache = new Map();
+function legendTexture(colorName, kind) {
+  const key = `${colorName}:${kind}`;
+  if (!legendCache.has(key)) legendCache.set(key, speedLimitTexture(colorName, kind));
+  return legendCache.get(key);
+}
+
+function applyLegend(mat, colorName, kind, intensity) {
+  const tex = legendTexture(colorName, kind);
+  mat.map = tex;
+  mat.emissiveMap = tex;
+  mat.color.set(0xffffff);
+  mat.emissive.set(0xffffff);
+  mat.emissiveIntensity = intensity;
+  mat.roughness = kind === 'XI' ? 0.4 : 0.58;
+  mat.needsUpdate = true;
+}
 
 function buildPair(scene, includeBulb) {
   scene.environment = null;
@@ -150,14 +209,9 @@ function buildPair(scene, includeBulb) {
     scene.add(bulb);
   }
   scene.add(mirror.mesh, sign.mesh);
-  const stand = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.04, 0.04, 1.1, 8),
-    new THREE.MeshStandardMaterial({ color: 0x2a2622, roughness: 0.8, metalness: 0.1 })
-  );
-  stand.position.set(0.85, -0.55, 0);
-  const stand2 = stand.clone();
-  stand2.position.x = -0.85;
-  scene.add(stand, stand2);
+  const signPost = makePost(0.85);
+  const mirrorPost = makePost(-0.85);
+  scene.add(signPost, mirrorPost);
   scene.userData.controls.enabled = false;
   scene.userData.parts = { mirror, sign, light, bulb };
   scene.userData.update = () => {
@@ -191,10 +245,7 @@ hero.userData.update = (t) => {
   if (parts.bulb) parts.bulb.position.set(Math.sin(ent) * 1.7, 0.95, Math.cos(ent) * 1.7);
   const mirror = mirrorReturn(sweep, 0);
   const ra = minimumRetroreflection('XI', 'white', 0.2, -4);
-  parts.sign.mat.color.setHex(COLORS.white);
-  parts.sign.mat.emissive.setHex(COLORS.white);
-  parts.sign.mat.emissiveIntensity = 0.28 + 0.45 * signReturn(ra);
-  parts.sign.mat.roughness = 0.45;
+  applyLegend(parts.sign.mat, 'white', 'XI', 0.32);
   parts.light.intensity = 1.4 + mirror * 6;
 };
 bindHeroPointer(hero.userData.element, heroPost);
@@ -207,16 +258,17 @@ const sheet = makeScene('[data-scene="sheet"]', { room: false, bg: 0x100e0c, cam
 sheet.environment = null;
 sheet.userData.controls.enabled = false;
 const face = new THREE.Mesh(
-  new THREE.BoxGeometry(1.5, 1.5, 0.07),
+  new THREE.BoxGeometry(1.15, 1.44, 0.05),
   new THREE.MeshPhysicalMaterial({
-    color: 0xf2efe6,
+    color: 0xffffff,
     roughness: 0.5,
     metalness: 0,
     envMapIntensity: 0,
-    map: textures.III,
   })
 );
+face.position.y = 0.08;
 sheet.add(face);
+sheet.add(makePost(0));
 sheet.add(new THREE.AmbientLight(0xffffff, 0.25));
 const sheetLight = new THREE.DirectionalLight(0xfff4e4, 2);
 sheetLight.position.set(0.4, 1.4, 3);
@@ -241,11 +293,10 @@ function sync() {
   const picture = signMinimumForPicture();
   const sign = signReturn(picture.ra);
   parts.mirror.mat.color.set(0xd5dbe4);
-  parts.sign.mat.color.setHex(COLORS[state.color]);
-  parts.sign.mat.emissive.setHex(COLORS[state.color]);
-  parts.sign.mat.emissiveIntensity = 0.15 + 2.8 * sign;
-  parts.sign.mat.map = textures[state.type];
-  parts.sign.mat.roughness = state.type === 'XI' ? 0.35 : 0.62;
+  parts.mirror.mat.map = null;
+  parts.mirror.mat.emissiveMap = null;
+  parts.mirror.mat.emissive.set(0x000000);
+  applyLegend(parts.sign.mat, state.color, state.type, 0.12 + 1.6 * sign);
   mirrorOut.textContent = mirror.toFixed(2);
   signOut.textContent = sign.toFixed(2);
 
@@ -271,11 +322,8 @@ function sync() {
     raNote.textContent = `Minimum R_A = ${direct} cd/lx/m² for Type ${state.type} ${state.color} at ${observation}° observation and ${entrance}° entrance. Units stay cd/lx/m². Type III / Type I white at the meter geometry is ${meterWhiteIII} / ${meterWhiteI}.`;
   }
 
-  face.material.color.setHex(COLORS[state.color]);
-  face.material.emissive.setHex(COLORS[state.color]);
-  face.material.map = textures[state.type];
   const faceRa = direct === null ? meterHere : direct;
-  face.material.emissiveIntensity = 0.12 + 2.4 * signReturn(faceRa);
+  applyLegend(face.material, state.color, state.type, 0.1 + 1.35 * signReturn(faceRa));
 
   document.querySelectorAll('[data-geom]').forEach((button) => {
     const offAxis = button.dataset.geom !== 'head' && button.dataset.geom !== 'meter';
@@ -323,6 +371,12 @@ document.getElementById('contrast-fail').className = fail ? 'pass' : 'fail';
 document.getElementById('mutcd-note').textContent = `Maintained floors ${MUTCD_WHITE_ON_RED.whiteMin} and ${MUTCD_WHITE_ON_RED.redMin}, contrast at least ${MUTCD_WHITE_ON_RED.contrastMin}:1. White 35 over red 7 is ${whiteOnRedContrast(35, 7).toFixed(2)}, so it passes. White 20 over red 7 is ${whiteOnRedContrast(20, 7).toFixed(2)}, so it fails. Black-on-white white floor is ${MUTCD_WHITE_ON_RED.blackOnWhiteMin}. Source: ${FHWA_TABLE1.source}`;
 
 sync();
+if (document.fonts?.ready) {
+  document.fonts.ready.then(() => {
+    legendCache.clear();
+    sync();
+  });
+}
 
 window.__HSW = {
   renderer: stage.renderer,
