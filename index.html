@@ -671,7 +671,8 @@
       padding: 0.45rem 0.85rem;
       transition: background 0.18s ease, color 0.18s ease;
     }
-    .series-nav a:hover {
+    .series-nav a:hover,
+    .series-nav a[aria-current="page"] {
       background: var(--accent);
       color: #0a0a0a;
       border-color: var(--accent);
@@ -766,9 +767,12 @@
       top: auto !important;
       right: auto !important;
       display: flex;
+      flex-wrap: wrap;
       justify-content: flex-end;
+      max-width: none;
       padding: 0.9rem clamp(1.25rem, 4vw, 3rem) 0;
     }
+    .series-nav a { flex: 0 0 auto; white-space: nowrap; }
     @media (max-width: 860px) {
       .hero { grid-template-columns: 1fr !important; padding-top: 0.75rem; }
       .hero-stage {
@@ -778,7 +782,15 @@
       }
       .hero-copy { padding-bottom: 0; }
       .hero-gloss .diagram-rows { grid-template-columns: 1fr; }
-      .series-nav { padding-top: 0.75rem; }
+      .series-nav {
+        padding-top: 0.75rem;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        justify-content: flex-start;
+        overscroll-behavior-x: contain;
+        scrollbar-width: thin;
+        padding-bottom: 0.55rem;
+      }
     }
 
   </style>
@@ -811,7 +823,23 @@
     </div>
   </div>
   <div class="content">
-    <nav class="series-nav"><a href="sheen/">Lesson 03 · Soft</a> <a href="index-mirror/">Lesson 14 · Index</a> <a href="wet/">Lesson 15 · Wet</a> <a href="sign/">Lesson 16 · Signs</a> <a href="https://how-textures-work-production.up.railway.app/">Series · Textures</a></nav>
+        <nav class="series-nav" aria-label="Lessons">
+      <a href="./" aria-current="page">Lesson 01 · Surfaces</a>
+      <a href="sheen/">Lesson 02 · Soft</a>
+      <a href="index-mirror/">Lesson 03 · Index</a>
+      <a href="wet/">Lesson 04 · Wet</a>
+      <a href="sign/">Lesson 05 · Signs</a>
+      <a href="spread/">Lesson 06 · Spread</a>
+      <a href="matte/">Lesson 07 · Matte</a>
+      <a href="budget/">Lesson 08 · Budget</a>
+      <a href="gold/">Lesson 09 · Gold</a>
+      <a href="glow/">Lesson 10 · Glow</a>
+      <a href="thickness/">Lesson 11 · Thickness</a>
+      <a href="gloss/">Lesson 12 · Gloss</a>
+      <a href="trace/">Lesson 13 · Trace</a>
+      <a href="albedo/">Lesson 14 · Albedo</a>
+      <a href="https://how-textures-work-production.up.railway.app/">How Textures Work</a>
+    </nav>
     <header class="hero" id="top">
       <div class="hero-copy">
         <p class="hero-kicker">Lesson 01 · Materials</p>
@@ -1095,9 +1123,9 @@
       </div>
     </section>
 
-    <footer>
-      <div>How Surfaces Work · Lesson 01 · Materials · <a href="sheen/">Lesson 03</a> · <a href="index-mirror/">Lesson 14</a> · <a href="wet/">Lesson 15</a> · <a href="sign/">Lesson 16</a> · <a href="https://how-textures-work-production.up.railway.app/">Series · Textures</a></div>
-      <div><a href="#top">Back to top</a></div>
+        <footer>
+      <div>How Surfaces Work · Lesson 01 · Materials · <a href="sheen/">Lesson 02</a> · <a href="index-mirror/">Lesson 03</a> · <a href="wet/">Lesson 04</a> · <a href="sign/">Lesson 05</a> · <a href="spread/">Lesson 06</a> · <a href="matte/">Lesson 07</a> · <a href="budget/">Lesson 08</a> · <a href="gold/">Lesson 09</a> · <a href="glow/">Lesson 10</a> · <a href="thickness/">Lesson 11</a> · <a href="gloss/">Lesson 12</a> · <a href="trace/">Lesson 13</a> · <a href="albedo/">Lesson 14</a> · <a href="https://how-textures-work-production.up.railway.app/">How Textures Work</a></div>
+      <div><a href="albedo/">Lesson 14</a> <a href="sheen/">Lesson 02</a> <a href="#top">Back to top</a></div>
     </footer>
   </div>
 
