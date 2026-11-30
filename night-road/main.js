@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
   yawMatrix,
   apply4,
@@ -183,23 +184,151 @@ film.rotation.x = -Math.PI / 2;
 film.position.y = 0.012;
 block.add(film);
 
-const carMat = new THREE.MeshStandardMaterial({ color: 0x5c6778, roughness: 0.5, metalness: 0.2 });
+const CAR_SCALE = 0.78;
+const paintMat = new THREE.MeshPhysicalMaterial({
+  color: 0x1a2744,
+  metalness: 0.12,
+  roughness: 0.34,
+  clearcoat: 1,
+  clearcoatRoughness: 0.07,
+});
+const glassMat = new THREE.MeshPhysicalMaterial({
+  color: 0xc5d8ee,
+  metalness: 0,
+  roughness: 0.04,
+  ior: 1.5,
+  transmission: 0.45,
+  thickness: 0.04,
+  transparent: true,
+  opacity: 0.92,
+});
+const headMat = new THREE.MeshStandardMaterial({
+  color: 0xfff4cc,
+  emissive: 0xfff1c2,
+  emissiveIntensity: 1.6,
+  roughness: 0.18,
+});
+const tailMat = new THREE.MeshStandardMaterial({
+  color: 0xc41818,
+  emissive: 0xff2222,
+  emissiveIntensity: 1.15,
+  roughness: 0.32,
+});
+const tireMat = new THREE.MeshStandardMaterial({
+  color: 0x161616,
+  roughness: 0.94,
+  metalness: 0.06,
+});
+
+function splitBody(geo) {
+  const pos = geo.attributes.position;
+  const nor = geo.attributes.normal;
+  const idx = geo.index;
+  const buckets = { paint: [], glass: [], head: [], tail: [] };
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  const n = new THREE.Vector3();
+  for (let i = 0; i < idx.count; i += 3) {
+    a.fromBufferAttribute(pos, idx.getX(i));
+    b.fromBufferAttribute(pos, idx.getX(i + 1));
+    c.fromBufferAttribute(pos, idx.getX(i + 2));
+    n.fromBufferAttribute(nor, idx.getX(i));
+    const y = (a.y + b.y + c.y) / 3;
+    const z = (a.z + b.z + c.z) / 3;
+    const x = Math.abs((a.x + b.x + c.x) / 3);
+    let key = 'paint';
+    if (z > 1.12 && n.z > 0.6 && y > 0.4 && y < 0.56 && x > 0.28 && x < 0.55) key = 'head';
+    else if (z < -1.18 && n.z < -0.6 && y > 0.4 && y < 0.56 && x > 0.28 && x < 0.55) key = 'tail';
+    else if (y > 0.58 && Math.abs(n.y) < 0.5 && z > -0.9 && z < 0.95) key = 'glass';
+    buckets[key].push(i);
+  }
+  const out = {};
+  for (const [key, tris] of Object.entries(buckets)) {
+    const positions = [];
+    const normals = [];
+    for (const i of tris) {
+      for (let k = 0; k < 3; k += 1) {
+        const vi = idx.getX(i + k);
+        positions.push(pos.getX(vi), pos.getY(vi), pos.getZ(vi));
+        normals.push(nor.getX(vi), nor.getY(vi), nor.getZ(vi));
+      }
+    }
+    const next = new THREE.BufferGeometry();
+    next.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    next.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+    out[key] = next;
+  }
+  return out;
+}
+
 const car = new THREE.Group();
-const body = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.36, 2.05), carMat);
-body.position.y = 0.36;
-body.castShadow = true;
-body.receiveShadow = true;
-const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.32, 1.05), carMat);
-cabin.position.set(0, 0.68, -0.18);
-cabin.castShadow = true;
-const bulbMat = new THREE.MeshBasicMaterial({ color: 0xfff1c8 });
-const bulbL = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 8), bulbMat);
-bulbL.position.set(-0.32, 0.4, 1.05);
-const bulbR = bulbL.clone();
-bulbR.position.x = 0.32;
-car.add(body, cabin, bulbL, bulbR);
-car.position.set(0, 0, -4);
+car.position.set(0, 0.02, -4);
+car.scale.setScalar(CAR_SCALE);
 block.add(car);
+
+function placeLampsFromMesh(mesh) {
+  mesh.updateWorldMatrix(true, false);
+  const pos = mesh.geometry.attributes.position;
+  const left = new THREE.Vector3();
+  const right = new THREE.Vector3();
+  let ln = 0;
+  let rn = 0;
+  const v = new THREE.Vector3();
+  const inv = block.matrixWorld.clone().invert();
+  for (let i = 0; i < pos.count; i += 1) {
+    v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld).applyMatrix4(inv);
+    if (v.x >= 0) {
+      right.add(v);
+      rn += 1;
+    } else {
+      left.add(v);
+      ln += 1;
+    }
+  }
+  if (ln && rn) {
+    left.multiplyScalar(1 / ln);
+    right.multiplyScalar(1 / rn);
+    LAMPS_LOCAL[0][0] = left.x; LAMPS_LOCAL[0][1] = left.y; LAMPS_LOCAL[0][2] = left.z;
+    LAMPS_LOCAL[1][0] = right.x; LAMPS_LOCAL[1][1] = right.y; LAMPS_LOCAL[1][2] = right.z;
+  }
+}
+
+const loader = new GLTFLoader();
+loader.load(new URL('./sedan.glb', import.meta.url).href, (gltf) => {
+  let headMesh = null;
+  gltf.scene.traverse((obj) => {
+    if (!obj.isMesh) return;
+    obj.castShadow = true;
+    obj.receiveShadow = true;
+    if (obj.name.startsWith('wheel')) {
+      obj.material = tireMat;
+      return;
+    }
+    if (obj.name !== 'body') return;
+    const parts = splitBody(obj.geometry);
+    const specs = [
+      ['paint', paintMat],
+      ['glass', glassMat],
+      ['head', headMat],
+      ['tail', tailMat],
+    ];
+    for (const [key, mat] of specs) {
+      if (!parts[key].getAttribute('position')?.count) continue;
+      const mesh = new THREE.Mesh(parts[key], mat);
+      mesh.castShadow = key !== 'glass';
+      mesh.receiveShadow = true;
+      obj.add(mesh);
+      if (key === 'head') headMesh = mesh;
+    }
+    obj.geometry.dispose();
+    obj.material?.dispose?.();
+    obj.geometry = new THREE.BufferGeometry();
+  });
+  car.add(gltf.scene);
+  block.updateMatrixWorld(true);
+  if (headMesh) placeLampsFromMesh(headMesh);
+});
 
 const postGeo = new THREE.CylinderGeometry(0.04, 0.05, 1.15, 8);
 const postMat = new THREE.MeshStandardMaterial({ color: 0x3a3e44, roughness: 0.7, metalness: 0.25 });
@@ -487,7 +616,7 @@ function apply(now) {
   });
   $('signs').textContent = `Type I ${typeI} · III ${typeIII} · XI ${typeXI} ${FHWA_TABLE1.unit}. Picture I ${f2(best.I)} · III ${f2(best.III)} · XI ${f2(best.XI)}.`;
   $('sheet-summary').textContent = `Headlights move. Moonlight holds. Film ${f2(fresnel)}.`;
-  $('sources').textContent = `Headlights are points (w = 1) and moonlight is a direction (w = 0), placed from this matrix rather than parented to the car. Bounce: r = d − 2(d·n)n, with d the way the light travels, so Lambert brightness is max(0, −n·d) = ${f2(lambertTravel(normal, travel))}. Film: unpolarized Fresnel at n = ${WATER_FILM_N}, the three-digit water index. The wet lesson’s pinned water is ${nWater.toFixed(5)}. Asphalt: the dry guidance range ${dryAsphalt[0].toFixed(2)}–${dryAsphalt[1].toFixed(2)} from the albedo lesson. No measured wet-asphalt albedo is used. Signs: FHWA Table 1 and ASTM D4956, white minima ${typeI} / ${typeIII} / ${typeXI} ${FHWA_TABLE1.unit} at 0.2° and −4°. The picture shrinks as the headlight leaves your eye. It is not a new table cell. The near row is Type I, then III, then XI.`;
+  $('sources').textContent = `Headlights are points (w = 1) and moonlight is a direction (w = 0), placed from this matrix rather than parented to the car. Bounce: r = d − 2(d·n)n, with d the way the light travels, so Lambert brightness is max(0, −n·d) = ${f2(lambertTravel(normal, travel))}. Film: unpolarized Fresnel at n = ${WATER_FILM_N}, the three-digit water index. The wet lesson’s pinned water is ${nWater.toFixed(5)}. Asphalt: the dry guidance range ${dryAsphalt[0].toFixed(2)}–${dryAsphalt[1].toFixed(2)} from the albedo lesson. No measured wet-asphalt albedo is used. Signs: FHWA Table 1 and ASTM D4956, white minima ${typeI} / ${typeIII} / ${typeXI} ${FHWA_TABLE1.unit} at 0.2° and −4°. The picture shrinks as the headlight leaves your eye. It is not a new table cell. The near row is Type I, then III, then XI. The sedan shape is the Car Kit model, CC0 1.0 (kenney.nl/assets/car-kit). Cabin glass uses index 1.5, so straight-on reflectance is 0.04. The paint carries a clear coat.`;
 
   reading.det = determinant;
   reading.fresnel = fresnel;
