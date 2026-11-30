@@ -1,4 +1,5 @@
 import { mountLesson } from '../lib/stage.mjs';
+import { mountIndexUse } from '../lib/use-it.mjs';
 import {
   f0FromIndex,
   schlick,
@@ -219,5 +220,9 @@ window.__HSW = {
   webglContexts: () => document.querySelectorAll('canvas').length,
   optics: { f0FromIndex, schlick, fresnelUnpolarized, nWater, nDiamond },
 };
+
+mountIndexUse(makeScene('[data-scene="use"]', { bg: 0x14110e, camZ: 2.8, fov: 36 }), {
+  envMap: stage.envMap,
+});
 
 start();

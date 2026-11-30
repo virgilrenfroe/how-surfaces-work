@@ -296,6 +296,37 @@
       </ol>
     </section>
 
+    <section class="specimen use-it compact-phone" id="use-it">
+      <div class="view-wrap">
+        <div class="view" data-scene="use" tabindex="0" aria-label="A clear sphere. Switch water, glass, crown glass, and diamond, then tilt toward the edge."></div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Use it</p>
+        <h2 class="specimen-title">Why does a higher-index lens glare more, straight on?</h2>
+        <div class="stats">
+          <div class="stat"><span>Face F0</span><b id="use-f0">0.040000</b></div>
+          <div class="stat"><span>Curve · fit</span><b id="use-angle-read">0.0400 · 0.0400</b></div>
+        </div>
+        <div class="lesson">
+          <p>Read the face, then tilt toward the edge. The edge of every smooth clear material climbs toward a full reflection. The index changes the face.</p>
+        </div>
+        <div class="chips" role="group" aria-label="Material">
+          <button type="button" class="chip" data-index="water">Water</button>
+          <button type="button" class="chip" data-index="glass" aria-pressed="true">Glass</button>
+          <button type="button" class="chip" data-index="crown">Crown glass</button>
+          <button type="button" class="chip" data-index="diamond">Diamond</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl">From the normal
+            <input id="use-angle" type="range" min="0" max="86" step="1" value="8" />
+            <output id="use-angle-out" for="use-angle">8°</output>
+          </label>
+        </div>
+        <p class="takeaway">For a clear material in air, straight-on glare is fixed by the index: F0 = ((n − 1)/(n + 1))².</p>
+        <p class="note" id="use-source"></p>
+      </aside>
+    </section>
+
         <footer>
       <div>How Surfaces Work · Lesson 03 · From Index to Mirror Strength</div>
       <div><a href="../sheen/">Lesson 02</a> <a href="../wet/">Lesson 04</a> <a href="#top">Back to top</a></div>

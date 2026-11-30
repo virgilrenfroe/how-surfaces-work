@@ -1,4 +1,5 @@
 import { mountLesson } from '../lib/stage.mjs';
+import { mountGoldUse } from '../lib/use-it.mjs';
 import {
   METAL_NK,
   metalRows,
@@ -221,5 +222,9 @@ window.__HSW = {
     };
   },
 };
+
+mountGoldUse(makeScene('[data-scene="use"]', { bg: 0x14110e, camZ: 2.6, fov: 36, room: true }), {
+  envMap: stage.envMap,
+});
 
 start();

@@ -238,6 +238,36 @@
       </ol>
     </section>
 
+    <section class="specimen use-it compact-phone" id="use-it">
+      <div class="view-wrap">
+        <div class="view" data-scene="use" tabindex="0" aria-label="A white card behind a thin glass chip and a doubled pane. Compare the worked example, clear optical glass, and a milky finish."></div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Use it</p>
+        <h2 class="specimen-title">Will the thick pane be much deeper than the chip?</h2>
+        <div class="stats">
+          <div class="stat"><span>Transmittance T</span><b id="use-t">—</b></div>
+          <div class="stat"><span>Doubled path</span><b id="use-t2">—</b></div>
+        </div>
+        <div class="lesson">
+          <p>The chip is the sample book. The other pane is twice as thick. In clear colored glass the doubled path should be the square of the chip, not half the light.</p>
+        </div>
+        <div class="chips" role="group" aria-label="Glass">
+          <button type="button" class="chip" data-glass="example" aria-pressed="true">Example tint</button>
+          <button type="button" class="chip" data-glass="clear">Clear optical</button>
+          <button type="button" class="chip" data-glass="milky">Milky</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl">Chip thickness
+            <input id="use-thick" type="range" min="1" max="20" step="1" value="10" />
+            <output id="use-thick-out" for="use-thick">10 mm</output>
+          </label>
+        </div>
+        <p class="takeaway">Doubling the thickness squares the transmittance. A thin chip lies about a longer path.</p>
+        <p class="note" id="use-source"></p>
+      </aside>
+    </section>
+
         <footer>
       <div>How Surfaces Work · Lesson 11 · Color That Builds with Thickness</div>
       <div><a href="../glow/">Lesson 10</a> <a href="../gloss/">Lesson 12</a> <a href="#top">Back to top</a></div>

@@ -1,4 +1,5 @@
 import { mountLesson } from '../lib/stage.mjs';
+import { mountTraceUse } from '../lib/use-it.mjs';
 import {
   arithmeticalMeanDeviation,
   rootMeanSquareDeviation,
@@ -169,5 +170,9 @@ window.__HSW = {
     };
   },
 };
+
+mountTraceUse(makeScene('[data-scene="use"]', { bg: 0x14110e, camZ: 2.5, fov: 36 }), {
+  envMap: stage.envMap,
+});
 
 start();

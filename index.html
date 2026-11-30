@@ -831,6 +831,45 @@
       }
     }
 
+    .use-it { min-height: 0; }
+    .use-it .view, .use-it .view-wrap { min-height: 42vh; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0.7rem 0.8rem;
+      background: #141210;
+    }
+    .stat span {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--steel);
+      margin-bottom: 0.25rem;
+    }
+    .stat b {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: 1.2rem;
+      letter-spacing: -0.03em;
+      color: var(--paper);
+    }
+    .takeaway {
+      margin: 0;
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: 1.2rem;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+    }
+    .note { font-size: 13.5px; color: var(--mute); margin: 0; }
+    .use-it .specimen-num { color: var(--accent2); }
+    @media (max-width: 700px) {
+      .use-it.compact-phone .view,
+      .use-it.compact-phone .view-wrap { min-height: 30vh; }
+    }
   </style>
   <script type="importmap">
   {
@@ -1172,6 +1211,36 @@
         <strong>Wet night road</strong>
         <span>Headlights are points. Moonlight is a direction. Rain changes how much of that light the asphalt and the signs send back.</span>
       </a>
+    </section>
+
+    <section class="specimen use-it compact-phone" id="use-it">
+      <div class="view-wrap">
+        <div class="view" data-scene="use" tabindex="0" aria-label="A kettle. Switch chrome, satin, clay, and car paint, and compare a stored highlight with one that follows the lamp."></div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Use it</p>
+        <h2 class="specimen-title">Can you trust a baked preview when the lamp moves?</h2>
+        <div class="stats">
+          <div class="stat"><span>Finish</span><b id="use-finish">Chrome</b></div>
+          <div class="stat"><span>Preview</span><b id="use-preview">Tracks the lamp</b></div>
+        </div>
+        <div class="lesson">
+          <p>Same kettle, one moving lamp. Choose the finish, then choose whether the preview is stored or follows the lamp.</p>
+        </div>
+        <div class="chips" role="group" aria-label="Finish">
+          <button type="button" class="chip" data-finish="chrome" aria-pressed="true">Chrome</button>
+          <button type="button" class="chip" data-finish="satin">Satin</button>
+          <button type="button" class="chip" data-finish="clay">Clay</button>
+          <button type="button" class="chip" data-finish="paint">Car paint</button>
+        </div>
+        <div class="chips" role="group" aria-label="Preview">
+          <button type="button" class="chip" data-preview="matcap">MatCap</button>
+          <button type="button" class="chip" data-preview="track" aria-pressed="true">Tracks the lamp</button>
+          <button type="button" class="chip" data-preview="coat">Add a coat</button>
+        </div>
+        <p class="takeaway">Roughness, metalness, and a coat survive a moving lamp. A MatCap ignores that lamp.</p>
+        <p class="note" id="use-source"></p>
+      </aside>
     </section>
 
         <footer>

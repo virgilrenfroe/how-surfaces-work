@@ -223,6 +223,35 @@
       </ol>
     </section>
 
+    <section class="specimen use-it compact-phone" id="use-it">
+      <div class="view-wrap">
+        <div class="view" data-scene="use" tabindex="0" aria-label="A shiny plate beside a glowing exit panel. Turn the room lights down. The lamp keeps moving."></div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Use it</p>
+        <h2 class="specimen-title">Will it still be visible if the lamps fail?</h2>
+        <div class="stats">
+          <div class="stat"><span>Plate, lamps off</span><b id="use-plate">0.00</b></div>
+          <div class="stat"><span>Panel emitted</span><b id="use-panel">0.80</b></div>
+        </div>
+        <div class="lesson">
+          <p>Match them under the room lights, then turn the lights off. The plate’s highlight follows the moving lamp. The panel’s emitted term does not.</p>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl">Room lights
+            <input id="use-lights" type="range" min="0" max="1" step="0.01" value="0.70" />
+            <output id="use-lights-out" for="use-lights">0.70</output>
+          </label>
+        </div>
+        <div class="chips" role="group" aria-label="Only-shine cheat">
+          <button type="button" class="chip" id="use-cheat" aria-pressed="false">Only-shine cheat</button>
+        </div>
+        <p class="flag" id="use-flag">The plate is only shine</p>
+        <p class="takeaway">Turn the lamps off: shine goes dark, and the glow stays.</p>
+        <p class="note" id="use-source"></p>
+      </aside>
+    </section>
+
         <footer>
       <div>How Surfaces Work · Lesson 10 · Glow versus Shine</div>
       <div><a href="../gold/">Lesson 09</a> <a href="../thickness/">Lesson 11</a> <a href="#top">Back to top</a></div>

@@ -1,4 +1,5 @@
 import { mountLesson } from '../lib/stage.mjs';
+import { mountSignUse } from '../lib/use-it.mjs';
 import {
   minimumRetroreflection,
   sheetingRatio,
@@ -392,5 +393,9 @@ window.__HSW = {
   minimumRetroreflection,
   pinnedAtPose,
 };
+
+mountSignUse(makeScene('[data-scene="use"]', { bg: 0x10141a, camZ: 2.8, fov: 38 }), {
+  envMap: stage.envMap,
+});
 
 start();

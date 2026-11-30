@@ -1,4 +1,5 @@
 import { mountLesson } from '../lib/stage.mjs';
+import { mountThicknessUse } from '../lib/use-it.mjs';
 import {
   beerLambertTransmittance,
   absorptionCoefficient,
@@ -208,5 +209,9 @@ window.__HSW = {
     };
   },
 };
+
+mountThicknessUse(makeScene('[data-scene="use"]', { bg: 0x14110e, camZ: 2.6, fov: 36 }), {
+  envMap: stage.envMap,
+});
 
 start();
