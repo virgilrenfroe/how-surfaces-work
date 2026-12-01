@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createStage, bindReadout, isPhone, frameSubject, subjectSpot } from '../assets/applied-stage.mjs';
-import { sheenReading, CUSHION_VIEW, CUSHION_LAMP, SATIN_ROUGHNESS, SATIN_N } from '../assets/applied-readout.mjs';
+import { sheenReading, CUSHION_VIEW, CUSHION_LAMP, CUSHION_LEAN, CUSHION_DEFAULT, SATIN_ROUGHNESS, SATIN_N } from '../assets/applied-readout.mjs';
 
 bindReadout();
 
@@ -19,9 +19,9 @@ const phone = isPhone();
 const params = new URLSearchParams(window.location.search);
 const state = {
   cover: params.get('cover') === 'satin' ? 'satin' : 'velvet',
-  turn: Number(params.get('turn') || (shot ? 55 : 45)),
+  turn: Number(params.get('turn') || CUSHION_DEFAULT.turn),
   sheen: 1,
-  roughness: 0.5,
+  roughness: CUSHION_DEFAULT.roughness,
 };
 const $ = (id) => document.getElementById(id);
 const tex = new THREE.TextureLoader();
@@ -33,6 +33,7 @@ function dirDeg(az, el) {
   return new THREE.Vector3(Math.sin(rad(az)) * Math.cos(rad(el)), Math.sin(rad(el)), Math.cos(rad(az)) * Math.cos(rad(el)));
 }
 
+const SMOOTH_PASSES = Number(new URLSearchParams(window.location.search).get('smooth') || 30);
 const DECK_R = 0.36;
 const DECK_H = 0.035;
 const CENTER = new THREE.Vector3(0, DECK_H + 0.22, 0);
@@ -58,10 +59,11 @@ function paint() {
   $('turn').value = String(state.turn);
   $('sheen').value = String(state.sheen);
   $('rough').value = String(state.roughness);
+  paintPlan();
   let note;
-  if (liveReading.viewDeg > 70) note = 'Nearly edge-on. The velvet glow climbs toward the rim. Satin has passed its one highlight.';
-  else if (liveReading.satinShare > liveReading.velvetShare * 4) note = 'Here the satin highlight lines up with the lamp. The velvet face stays soft.';
-  else note = 'Drag the turntable, or use the slider. The camera never moves.';
+  if (liveReading.satinShare > 100) note = 'The satin streak is on. The mirror line between lamp and camera now runs across the face. Turn a few degrees either way and it is gone.';
+  else if (liveReading.viewDeg > 70) note = 'Looking almost along the face. The velvet glows at its edges and folds. Satin has already passed its one streak.';
+  else note = 'Drag the cushion, or use the slider. The camera and the lamp never move.';
   $('sheen-note').textContent = note;
   document.querySelectorAll('[data-cover]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cover === state.cover)));
   turntable.rotation.y = rad(state.turn);
@@ -70,6 +72,26 @@ function paint() {
     velvetMat.sheenRoughness = state.roughness;
   }
   if (cushion) cushion.material = state.cover === 'satin' ? satinMat : velvetMat;
+}
+
+// Top-down inset: camera ray, lamp ray, face normal and the turn angle between camera ray and normal.
+function paintPlan() {
+  const cx = 100;
+  const cy = 66;
+  const at = (azDeg, r) => [cx + Math.sin(rad(azDeg)) * r, cy + Math.cos(rad(azDeg)) * r];
+  const [nx, ny] = at(state.turn, 44);
+  const [ax, ay] = at(state.turn + 90, 24);
+  const [bx, by] = at(state.turn - 90, 24);
+  const set = (id, attrs) => { const el = $(id); if (el) Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v)); };
+  set('plan-normal', { x2: nx.toFixed(1), y2: ny.toFixed(1) });
+  set('plan-card', { x1: ax.toFixed(1), y1: ay.toFixed(1), x2: bx.toFixed(1), y2: by.toFixed(1) });
+  const [sx, sy] = at(0, 26);
+  const [ex, ey] = at(state.turn, 26);
+  set('plan-arc', { d: `M ${sx.toFixed(1)} ${sy.toFixed(1)} A 26 26 0 0 0 ${ex.toFixed(1)} ${ey.toFixed(1)}` });
+  const [lx, ly] = at(state.turn / 2, 38);
+  set('plan-label', { x: lx.toFixed(1), y: (ly + 3).toFixed(1) });
+  const label = $('plan-label');
+  if (label) label.textContent = `${Math.round(state.turn)}°`;
 }
 
 document.querySelectorAll('[data-cover]').forEach((b) => b.addEventListener('click', () => { state.cover = b.dataset.cover; paint(); }));
@@ -122,9 +144,69 @@ function frameCamera() {
     target: CENTER,
     radius: phone && !shot ? 0.36 : 0.34,
     dir: view,
-    fill: shot ? 0.78 : (phone ? 0.92 : 0.62),
-    screen: shot || phone ? subjectSpot(shot) : [0.5, 0.66],
+    fill: shot ? 0.78 : (phone ? 1.12 : 0.62),
+    screen: shot ? subjectSpot(shot) : (phone ? [0.5, 0.55] : [0.5, 0.66]),
   });
+}
+
+/** Weld the scan's seams, relax the lumps (Taubin smoothing keeps the volume), and give smooth shading across seams. */
+function smoothCushion(geo) {
+  const pos = geo.attributes.position;
+  const key = (i) => `${Math.round(pos.getX(i) * 1e4)},${Math.round(pos.getY(i) * 1e4)},${Math.round(pos.getZ(i) * 1e4)}`;
+  const ids = new Map();
+  const group = new Int32Array(pos.count);
+  for (let i = 0; i < pos.count; i += 1) {
+    const k = key(i);
+    if (!ids.has(k)) ids.set(k, ids.size);
+    group[i] = ids.get(k);
+  }
+  const n = ids.size;
+  const xyz = new Float32Array(n * 3);
+  for (let i = 0; i < pos.count; i += 1) {
+    xyz[group[i] * 3] = pos.getX(i);
+    xyz[group[i] * 3 + 1] = pos.getY(i);
+    xyz[group[i] * 3 + 2] = pos.getZ(i);
+  }
+  const index = geo.index ? geo.index.array : Array.from({ length: pos.count }, (_, i) => i);
+  const nbr = Array.from({ length: n }, () => new Set());
+  for (let t = 0; t < index.length; t += 3) {
+    const a = group[index[t]];
+    const b = group[index[t + 1]];
+    const c = group[index[t + 2]];
+    nbr[a].add(b).add(c);
+    nbr[b].add(a).add(c);
+    nbr[c].add(a).add(b);
+  }
+  const pass = (lambda) => {
+    const next = new Float32Array(xyz);
+    for (let v = 0; v < n; v += 1) {
+      const list = [...nbr[v]];
+      if (!list.length) continue;
+      for (let k = 0; k < 3; k += 1) {
+        let m = 0;
+        for (const u of list) m += xyz[u * 3 + k];
+        next[v * 3 + k] = xyz[v * 3 + k] + lambda * (m / list.length - xyz[v * 3 + k]);
+      }
+    }
+    xyz.set(next);
+  };
+  for (let it = 0; it < SMOOTH_PASSES; it += 1) { pass(0.5); pass(-0.53); }
+  for (let i = 0; i < pos.count; i += 1) pos.setXYZ(i, xyz[group[i] * 3], xyz[group[i] * 3 + 1], xyz[group[i] * 3 + 2]);
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+  const nor = geo.attributes.normal;
+  const acc = new Float32Array(n * 3);
+  for (let i = 0; i < pos.count; i += 1) {
+    acc[group[i] * 3] += nor.getX(i);
+    acc[group[i] * 3 + 1] += nor.getY(i);
+    acc[group[i] * 3 + 2] += nor.getZ(i);
+  }
+  for (let i = 0; i < pos.count; i += 1) {
+    const g = group[i] * 3;
+    const l = Math.hypot(acc[g], acc[g + 1], acc[g + 2]) || 1;
+    nor.setXYZ(i, acc[g] / l, acc[g + 1] / l, acc[g + 2] / l);
+  }
+  nor.needsUpdate = true;
 }
 
 const gltfLoader = new GLTFLoader();
@@ -143,7 +225,26 @@ Promise.all([
   sweep.receiveShadow = true;
   scene.add(sweep);
 
-  // Turntable: a gray deck with a coral rim. It is the only thing that turns.
+  // A near-black card stands behind the cushion so the glow along its edge reads against dark.
+  const cardShape = new THREE.Shape();
+  const CW = 0.5;
+  const CH = 0.9;
+  const CR = 0.2;
+  cardShape.moveTo(-CW, 0);
+  cardShape.lineTo(CW, 0);
+  cardShape.lineTo(CW, CH - CR);
+  cardShape.absarc(CW - CR, CH - CR, CR, 0, Math.PI / 2, false);
+  cardShape.lineTo(-CW + CR, CH);
+  cardShape.absarc(-CW + CR, CH - CR, CR, Math.PI / 2, Math.PI, false);
+  cardShape.lineTo(-CW, 0);
+  const card = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(cardShape, { depth: 0.02, bevelEnabled: false, curveSegments: 24 }),
+    new THREE.MeshStandardMaterial({ color: 0x08090a, roughness: 1, metalness: 0, envMapIntensity: 0.2 }),
+  );
+  card.position.set(0, 0, -0.46);
+  scene.add(card);
+
+  // Turntable: a gray deck with a bright rim. It is the only thing that turns.
   const deck = new THREE.Mesh(
     new THREE.CylinderGeometry(DECK_R, DECK_R + 0.006, DECK_H, 96),
     new THREE.MeshStandardMaterial({ color: 0x5e6267, roughness: 0.9, metalness: 0 }),
@@ -167,28 +268,26 @@ Promise.all([
   scene.add(foot);
 
   const lean = new THREE.Group();
-  lean.position.set(0, DECK_H, 0);
   turntable.add(lean);
 
   velvetMat = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff,
-    map: loadMap('velour_velvet_diff.webp', true, [5, 5]),
-    normalMap: loadMap('velour_velvet_nor.webp', false, [5, 5]),
-    normalScale: new THREE.Vector2(0.3, 0.3),
-    roughness: 0.9,
+    color: 0x16171a,
+    normalMap: loadMap('velour_velvet_nor.webp', false, [7, 7]),
+    normalScale: new THREE.Vector2(0.1, 0.1),
+    roughness: 1,
     specularIntensity: 0,
     sheen: state.sheen,
     sheenRoughness: state.roughness,
-    sheenColor: new THREE.Color(0xc6cad1),
-    envMapIntensity: 0.6,
+    sheenColor: new THREE.Color(0xd8dde6),
+    envMapIntensity: 0.45,
   });
   satinMat = new THREE.MeshPhysicalMaterial({
-    color: 0x5b5955,
+    color: 0x3c3a38,
     roughness: SATIN_ROUGHNESS,
     ior: SATIN_N,
     normalMap: loadMap('crepe_satin_nor.webp', false, [4, 4]),
-    normalScale: new THREE.Vector2(0.5, 0.5),
-    envMapIntensity: 0.6,
+    normalScale: new THREE.Vector2(0.18, 0.18),
+    envMapIntensity: 0.12,
   });
 
   // One cushion from the model, standing as it was modeled, turned so its face looks along +z at turn 0.
@@ -221,19 +320,27 @@ Promise.all([
   geo.computeBoundingBox();
   const gb = geo.boundingBox;
   geo.translate(-(gb.min.x + gb.max.x) / 2, -gb.min.y, -(gb.min.z + gb.max.z) / 2);
+  smoothCushion(geo);
   geo.computeBoundingBox();
-  geo.computeVertexNormals();
+  geo.translate(0, -geo.boundingBox.min.y, 0);
+  geo.computeBoundingBox();
   mesh = new THREE.Mesh(geo, velvetMat);
   mesh.position.set(0, 0.002, 0);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   lean.add(mesh);
+  // The cushion leans back a little, as against a sofa; the face normal is dirDeg(turn, CUSHION_LEAN).
+  lean.rotation.x = -rad(CUSHION_LEAN);
+  lean.position.set(0, DECK_H, 0);
+  lean.updateMatrixWorld(true);
+  const leanBox = new THREE.Box3().setFromObject(mesh);
+  lean.position.y += DECK_H - leanBox.min.y;
   window.__CUSHION = { size: geo.boundingBox.getSize(new THREE.Vector3()).toArray().map((v) => +v.toFixed(3)), wideDeg: +(wide * 180 / Math.PI).toFixed(1) };
   cushion = mesh;
 
-  // Raking lamp: fixed in the room, the same direction the readout uses.
+  // One lamp behind and beside the cushion, level with its middle: fixed in the room, the same direction the readout uses.
   const lampDir = dirDeg(CUSHION_LAMP.az, CUSHION_LAMP.el);
-  const lamp = new THREE.SpotLight(0xfff7ef, shot ? 32 : 28, 6, 0.4, 0.85, 1.4);
+  const lamp = new THREE.SpotLight(0xfff7ef, shot ? 14 : 14, 6, 0.4, 0.7, 1.4);
   lamp.position.copy(CENTER).addScaledVector(lampDir, 1.8);
   lamp.target.position.copy(CENTER);
   lamp.castShadow = true;
@@ -243,7 +350,7 @@ Promise.all([
   lamp.shadow.radius = 9;
   lamp.shadow.blurSamples = 16;
   scene.add(lamp, lamp.target);
-  scene.add(new THREE.HemisphereLight(0xeef0f3, 0xa7aaae, 0.25));
+  scene.add(new THREE.HemisphereLight(0xeef0f3, 0xa7aaae, 0.12));
 
   if (params.has('debug')) window.__dbg = { THREE, scene, lamp, velvetMat, satinMat, mesh, renderer };
   frameCamera();

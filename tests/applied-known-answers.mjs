@@ -52,6 +52,9 @@ import {
   sheenReading,
   satinLobe,
   WHITE_CARD,
+  CUSHION_DEFAULT,
+  CUSHION_LEAN,
+  CUSHION_LAMP,
 } from '../assets/applied-readout.mjs';
 import { charlieD, neubeltV, sheenLobe, sheenRoughnessClamp, SHEEN_SIN2_FLOOR } from '../assets/optics-17.mjs';
 
@@ -252,11 +255,22 @@ const faceOn = sheenReading({ turn: 30 });
 const edgeOn = sheenReading({ turn: 85 });
 const mirrorLine = sheenReading({ turn: 60 });
 const unlit = sheenReading({ turn: 15 });
-check('cushion view angle follows the turn', near(faceOn.viewDeg, 32.10, 0.05) && near(edgeOn.viewDeg, 85.11, 0.05), `${faceOn.viewDeg} ${edgeOn.viewDeg}`);
+const hero = sheenReading(CUSHION_DEFAULT);
+check('cushion view angle follows the turn', near(faceOn.viewDeg, 29.33, 0.05) && near(edgeOn.viewDeg, 82.73, 0.05), `${faceOn.viewDeg} ${edgeOn.viewDeg}`);
+check('page opens near edge-on, between 78 and 80 degrees', CUSHION_DEFAULT.turn >= 78 && CUSHION_DEFAULT.turn <= 80 && hero.viewDeg > 75, `${CUSHION_DEFAULT.turn} ${hero.viewDeg}`);
+check('at the opening view velvet is well above satin', hero.velvet > 4 * hero.satin, `${hero.velvetShare} ${hero.satinShare}`);
+check('opening velvet share is 0.0809 of a white card', near(hero.velvetShare, 0.0809, 0.0005) && near(hero.satinShare, 0.0155, 0.0005), `${hero.velvetShare} ${hero.satinShare}`);
 check('velvet glow climbs toward edge-on', edgeOn.velvet > 5 * faceOn.velvet && edgeOn.velvet > mirrorLine.velvet * 8, `${faceOn.velvet} ${edgeOn.velvet}`);
-check('velvet edge-on share is 0.0861 of a white card', near(edgeOn.velvetShare, 0.0861, 0.0005), `${edgeOn.velvetShare}`);
-check('satin peaks where the mirror lines up', mirrorLine.satin > 2.5 * sheenReading({ turn: 40 }).satin && mirrorLine.satin > 1.4 * edgeOn.satin && mirrorLine.satin > sheenReading({ turn: 50 }).satin && mirrorLine.satin > sheenReading({ turn: 70 }).satin, `${mirrorLine.satin}`);
-check('satin peak share is 0.0376 of a white card', near(mirrorLine.satinShare, 0.0376, 0.0005), `${mirrorLine.satinShare}`);
+check('velvet edge-on share is 0.0213 of a white card', near(edgeOn.velvetShare, 0.0213, 0.0005), `${edgeOn.velvetShare}`);
+let peakTurn = 0;
+let peakSatin = 0;
+for (let t = 0; t <= 85; t += 0.5) {
+  const v = sheenReading({ turn: t }).satin;
+  if (v > peakSatin) { peakSatin = v; peakTurn = t; }
+}
+check('satin has one tight streak that peaks at a turn of 60', peakTurn === 60 && mirrorLine.satin > 50 * sheenReading({ turn: 50 }).satin && mirrorLine.satin > 50 * sheenReading({ turn: 70 }).satin && mirrorLine.satin > 500 * hero.satin, `${peakTurn} ${mirrorLine.satin}`);
+check('satin streak is gone 10 degrees away', sheenReading({ turn: 70 }).satinShare < 0.2 && sheenReading({ turn: 50 }).satinShare < 0.2, `${sheenReading({ turn: 70 }).satinShare}`);
+check('satin peak share is 12.42 white cards', near(mirrorLine.satinShare, 12.42, 0.05), `${mirrorLine.satinShare}`);
 check('sheen slider scales only the velvet row', near(sheenReading({ turn: 85, sheen: 0.5 }).velvet, edgeOn.velvet / 2, 1e-12) && sheenReading({ turn: 85, sheen: 0.5 }).satin === edgeOn.satin, 'scale');
 check('face is dark while the lamp is behind it', unlit.velvet === 0 && unlit.satin === 0 && unlit.lampDeg > 90, `${unlit.lampDeg}`);
 check('white card is 1/π', near(WHITE_CARD, 1 / Math.PI, 1e-15), `${WHITE_CARD}`);
@@ -372,6 +386,14 @@ check('cushion rows use sheenReading', /const r = sheenReading\(\{ turn: state\.
 check('cushion material uses the readout satin and sheen values', sheenSrc.includes('roughness: SATIN_ROUGHNESS') && sheenSrc.includes('ior: SATIN_N')
   && sheenSrc.includes('velvetMat.sheenRoughness = state.roughness') && sheenSrc.includes('velvetMat.sheen = state.sheen'), 'material');
 check('cushion camera and lamp come from the readout directions', sheenSrc.includes('dirDeg(CUSHION_VIEW.az, CUSHION_VIEW.el)') && sheenSrc.includes('dirDeg(CUSHION_LAMP.az, CUSHION_LAMP.el)') && sheenSrc.includes('turntable.rotation.y = rad(state.turn)'), 'directions');
+check('cushion leans back by the readout lean and opens at the readout default', sheenSrc.includes('lean.rotation.x = -rad(CUSHION_LEAN)') && sheenSrc.includes('CUSHION_DEFAULT.turn') && sheenSrc.includes('CUSHION_DEFAULT.roughness') && CUSHION_LEAN === 12, 'lean');
+check('lamp stays behind and level with the cushion', CUSHION_LAMP.az > 90 && CUSHION_LAMP.az < 150 && CUSHION_LAMP.el === 0, `${CUSHION_LAMP.az} ${CUSHION_LAMP.el}`);
+const sheenHtml = read('applied/02-sheen.html');
+check('page sliders open at the readout default', sheenHtml.includes(`id="turn" type="range" min="0" max="85" step="1" value="${CUSHION_DEFAULT.turn}"`) && sheenHtml.includes(`id="rough" type="range" min="0.07" max="1" step="0.01" value="${CUSHION_DEFAULT.roughness}"`), 'defaults');
+check('page has a top-down inset with the camera, lamp and face normal', ['plan-normal', 'plan-arc', 'plan-view', 'plan-lamp'].every((id) => sheenHtml.includes(id)) && sheenSrc.includes('function paintPlan') && /const \[nx, ny\] = at\(state\.turn/.test(sheenSrc), 'plan');
+const sheenCopy = (sheenHtml + sheenSrc).replace(/<style[\s\S]*?<\/style>/g, '').replace(/\/\/[^\n]*/g, '');
+check('page copy does not name the accent colour', !/coral|orange/i.test(sheenCopy), 'color name');
+check('page puts a near-black card behind the cushion', /color: 0x08090a/.test(sheenSrc) && sheenSrc.includes('card.position.set(0,'), 'card');
 const sheenLesson = read('demos/02-sheen.html');
 check('lesson 02 has the See it applied card', sheenLesson.includes('href="../applied/02-sheen.html"') && sheenLesson.includes('See it applied') && sheenLesson.includes('../applied/02-sheen-still.jpg'), 'callout');
 

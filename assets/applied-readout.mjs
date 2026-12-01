@@ -337,14 +337,17 @@ export function traceReading(id, amplitude) {
 /**
  * Cushion turntable, lesson 02. The camera and the lamp stay put; only the cushions turn.
  * Directions are in degrees: azimuth about the vertical, elevation above the floor.
- * The camera looks from azimuth 0, 12° up. The lamp rakes from azimuth 110°, 12° up.
- * The cushion stands upright; its face turns by the turntable angle.
+ * The camera looks from azimuth 0, 12° up. The lamp sits behind and beside the cushion at azimuth 118°, level with its middle.
+ * The cushion leans back 12°, so its face normal is at the turntable azimuth, 12° up;
+ * at a turn of 60° that normal lines up with the mirror line between camera and lamp.
  */
 export const CUSHION_VIEW = { az: 0, el: 12 };
-export const CUSHION_LAMP = { az: 110, el: 12 };
-export const CUSHION_LEAN = 0;
-export const SATIN_ROUGHNESS = 0.45;
+export const CUSHION_LAMP = { az: 118, el: 0 };
+export const CUSHION_LEAN = 12;
+export const SATIN_ROUGHNESS = 0.22;
 export const SATIN_N = 1.5;
+/** The page opens nearly edge-on, where the velvet glow is the idea. */
+export const CUSHION_DEFAULT = { turn: 79, roughness: 0.85 };
 
 function dirDeg(az, el) {
   const a = (az * Math.PI) / 180;

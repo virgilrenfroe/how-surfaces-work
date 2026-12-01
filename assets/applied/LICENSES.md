@@ -77,7 +77,7 @@ Checked live on 1 December 2026. https://polyhaven.com/license states that all P
 
 Processing: the cushion is the 1k model with its printed cover textures removed, so only the geometry ships; one of the two cushions is shown. The satin normal map is the 1k map cropped square and stored as WebP. The velvet maps are the same charcoal recolor used on the ring tray.
 
-Drawn for this lesson: the turntable with its coral rim, its foot, and the booth sweep (02).
+Drawn for this lesson: the ringed turntable, its foot, the black card, and the booth sweep (02).
 
 ## Made for this lesson
 
