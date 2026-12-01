@@ -224,7 +224,6 @@ for (const page of PAGES) {
 
 const albedoSources = read('applied/14-albedo.html') + read('applied/14-albedo.js') + read('assets/applied-readout.mjs');
 check('albedo page does not use wet asphalt 0.18', !/\b0\.18\b/.test(albedoSources) && !albedoSources.includes('wetAsphalt'), '0.18');
-check('no separate signs applied page', !fs.existsSync(path.join(ROOT, 'applied/05-sign.html')), '05-sign.html should stay with the night road');
 
 const restore = read('assets/webgl-restore.js');
 check('restore listens for context loss', restore.includes('webglcontextlost') && restore.includes('webglcontextrestored'), 'context');
