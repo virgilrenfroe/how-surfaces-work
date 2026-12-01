@@ -190,3 +190,8 @@ body.capture .hud-top, body.capture .card, body.capture .hint, body.capture .foo
   background: #c97a5a;
 }
 .card-toggle .lamp-swatch { width: 12px; height: 12px; margin-right: 6px; }
+
+.elsewhere {
+  font: 700 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--mute); margin: 12px 0 4px;
+}
