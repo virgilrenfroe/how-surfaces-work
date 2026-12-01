@@ -2,18 +2,17 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { createStage, bindReadout, isPhone } from '../assets/applied-stage.mjs';
 import {
   glowReading,
   glowLook,
+  glowFloor,
   glowIntroLights,
-  glowLampAzimuth,
+  glowLampSwing,
   GLOW_REST_LIGHTS,
 } from '../assets/applied-glow.mjs';
 
 bindReadout();
-RectAreaLightUniformsLib.init();
 
 const BOOTH = 0x1c1c1e;
 const stage = createStage(document.getElementById('scene'), {
@@ -26,45 +25,57 @@ const { renderer, scene, camera, shot } = stage;
 const phone = isPhone();
 const $ = (id) => document.getElementById(id);
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const state = { lights: shot || reduced ? GLOW_REST_LIGHTS : 1, angle: 25, cheat: false, touched: Boolean(shot) || reduced };
+const state = { lights: shot || reduced ? GLOW_REST_LIGHTS : 1, angle: 25, touched: Boolean(shot) || reduced };
 const tagEls = [...document.querySelectorAll('[data-tag]')];
 
 const LENS_FOV = 20;
 const SCALE = 11;
-const GAP = phone ? 0.62 : 0.8;
+const GAP = phone ? 0.56 : 0.62;
 const SOCKET_TOP = 0.46;
 const SPOTS = [-GAP, GAP];
 const AXIS_MAX = 1.6;
 
-// What the picture does follows the numbers in glowReading and glowLook.
-const mats = { litGlass: null, litBase: null, chromeBase: null, chromeShell: null, chromeShellMesh: null };
-const lampTarget = new THREE.Vector3(0, 0.75, 0);
-const softbox = new THREE.RectAreaLight(0xfff1e2, 0, 1.9, 2.4);
+// The room lamp: a real pendant model on a cord. It swings from its pivot; the light follows it.
+const PEND_SCALE = 1.8;
+const PEND_TOP = 1.173; // model units: where the model's cord ends
+const PEND_GLOBE_Y = 0.437; // model units: centre of the frosted globe
+const PEND_PIVOT = phone ? new THREE.Vector3(0.3, 4.45, 0) : new THREE.Vector3(0.7, 4.05, 0);
+const PEND_DROP = (PEND_TOP - PEND_GLOBE_Y) * PEND_SCALE;
+const LIT_COLOR = 0xffecc4;
+
+// What the picture does follows the numbers in glowReading, glowLook and glowFloor.
+const mats = { chromeGlobe: null, chromeBase: null, pendantGlobe: null, pendantBulb: null };
+const pendant = new THREE.Group();
+const globeAnchor = new THREE.Object3D();
+const lamp = new THREE.PointLight(0xfff0dc, 0, 0, 0);
+const globePos = new THREE.Vector3();
 let contacts = [];
 let wallMat = null;
-let ready = false;
+
+// Candela of the lamp that reads as full room light on the mirrored bulb, and the share of the
+// room reflection that stays at full lights. Both scale with the room lights, so the mirrored
+// bulb has no highlight left at 0.
+const LAMP_FULL = 0.06;
+const ROOM_FULL = 0.25;
+const ROOM_CAP = 4;
 
 function applyLook() {
-  const reading = glowReading(state.lights, { cheat: state.cheat });
+  const reading = glowReading(state.lights);
   const look = glowLook(reading);
-  scene.environmentIntensity = 0.55 * look.room;
-  softbox.intensity = 5.2 * look.lamp;
-  const az = glowLampAzimuth(state.angle);
-  softbox.position.set(Math.sin(az) * 3.2, 1.7, Math.cos(az) * 3.2);
-  softbox.lookAt(lampTarget);
+  scene.environmentIntensity = ROOM_FULL * look.mirrorRoom;
+  lamp.intensity = LAMP_FULL * look.mirrorLamp;
+  pendant.rotation.z = glowLampSwing(state.angle);
+  pendant.updateMatrixWorld(true);
+  globeAnchor.getWorldPosition(globePos);
+  lamp.position.copy(globePos);
   contacts.forEach((c) => { c.material.opacity = 0.5 * look.contact; });
   if (wallMat) {
     const k = 0.12 + 0.88 * look.wall;
     wallMat.color.setRGB(0.43 * k, 0.44 * k, 0.455 * k);
   }
-  if (mats.litBase) {
-    mats.litBase.emissiveIntensity = 16 * look.litEmissive;
-    mats.litGlass.emissiveIntensity = 0.55 * look.litEmissive;
-  }
-  if (mats.chromeBase) {
-    mats.chromeBase.emissiveIntensity = 16 * look.chromeEmissive;
-    mats.chromeShell.emissiveIntensity = 0.55 * look.chromeEmissive;
-    mats.chromeShellMesh.visible = look.chromeEmissive > 0;
+  if (mats.pendantGlobe) {
+    mats.pendantGlobe.uniforms.uStrength.value = look.pendant;
+    mats.pendantBulb.emissiveIntensity = 3 * look.pendant;
   }
   return reading;
 }
@@ -110,9 +121,10 @@ function showSum(r) {
 let lastShown = '';
 function showReading() {
   const r = applyLook();
-  const key = `${r.lights.toFixed(2)}|${state.cheat}`;
+  const key = r.lights.toFixed(2);
   if (key === lastShown) return;
   lastShown = key;
+  const floor = glowFloor(r);
   $('lights-out').textContent = r.lights.toFixed(2);
   $('m-lights').textContent = r.lights.toFixed(2);
   $('m-glow').textContent = r.litOut.toFixed(2);
@@ -125,17 +137,16 @@ function showReading() {
   $('dark-0').textContent = r.chromeDark.toFixed(2);
   $('dark-1').textContent = r.litDark.toFixed(2);
   const outs = [r.chromeOut, r.lights, r.litOut];
-  tagEls.forEach((tag, i) => {
+  tagEls.slice(0, 3).forEach((tag, i) => {
     tag.querySelector('[data-out]').textContent = outs[i].toFixed(2);
     tag.querySelector('.mini s').style.width = i === 1 ? `${Math.round(r.lights * 100)}%` : barWidth(outs[i]);
   });
-  $('flag').classList.toggle('bad', r.fails);
-  $('flag').textContent = r.fails ? 'Fails the lights-off check' : 'The mirrored bulb is only shine';
+  tagEls[3].querySelector('[data-out]').textContent = floor.underMirrored.toFixed(2);
+  tagEls[4].querySelector('[data-out]').textContent = floor.underLit.toFixed(2);
   $('glow-note').textContent = r.lights < 0.02
     ? `The lights are off. The mirrored bulb reads ${r.chromeDark.toFixed(2)}. The lit bulb still reads ${r.litDark.toFixed(2)}.`
     : `The lit bulb's emitted part stays ${r.litEmitted.toFixed(2)} at every setting. Only the reflected part follows the room.`;
   showSum(r);
-  $('cheat').setAttribute('aria-pressed', String(state.cheat));
   $('lights').value = String(r.lights);
 }
 
@@ -147,7 +158,6 @@ $('angle').addEventListener('input', () => {
   $('angle-out').textContent = `${state.angle}°`;
   applyLook();
 });
-$('cheat').addEventListener('click', () => { touch(); state.cheat = !state.cheat; lastShown = ''; showReading(); });
 buildSum();
 showReading();
 
@@ -194,50 +204,62 @@ function socketGeometry() {
 }
 
 const root = '../assets/applied/';
-const key = new THREE.DirectionalLight(0xfff3e4, 0);
 
-// A globe that adds its own light on top of whatever is behind it. Brightest facing the
-// viewer, a little softer toward the rim, so it reads round.
-function glowShellMaterial() {
-  const mat = new THREE.MeshStandardMaterial({
-    color: 0x000000,
-    roughness: 1,
-    metalness: 0,
-    transparent: true,
-    blending: THREE.AdditiveBlending,
-    emissive: 0xffc98e,
-    emissiveIntensity: 0.55,
-    side: THREE.FrontSide,
+// Light a globe adds by itself. It does not read the room: the same colour at every setting,
+// a little softer toward the rim so it reads round. The strength is the share that is on.
+function glowGlobeMaterial(strength) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uColor: { value: new THREE.Color(LIT_COLOR) }, uStrength: { value: strength } },
+    vertexShader: `
+      varying vec3 vN; varying vec3 vV;
+      void main() {
+        vN = normalize(normalMatrix * normal);
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vV = -mv.xyz;
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      uniform vec3 uColor; uniform float uStrength;
+      varying vec3 vN; varying vec3 vV;
+      void main() {
+        float facing = abs(dot(normalize(vN), normalize(vV)));
+        gl_FragColor = vec4(uColor * uStrength * mix(0.8, 1.0, pow(facing, 0.7)), 1.0);
+        #include <colorspace_fragment>
+      }`,
+    toneMapped: false,
     depthWrite: false,
-    envMapIntensity: 0,
   });
-  mat.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <emissivemap_fragment>',
-      `#include <emissivemap_fragment>
-      float facing = abs(dot(normalize(vNormal), normalize(vViewPosition)));
-      totalEmissiveRadiance *= mix(0.5, 1.0, pow(facing, 0.6));`,
-    );
-  };
-  return mat;
 }
 
 function chromeMaterial(map) {
   return new THREE.MeshStandardMaterial({
     color: 0xe6e9ec,
     metalness: 1,
-    roughness: 0.1,
+    roughness: 0.24,
     envMapIntensity: 1,
-    emissive: 0xffe2b8,
-    emissiveIntensity: 0,
-    ...(map ? { normalMap: map, normalScale: new THREE.Vector2(0.35, 0.35) } : {}),
+    ...(map ? { normalMap: map, normalScale: new THREE.Vector2(0.3, 0.3) } : {}),
   });
 }
 
+function cordCurve(x, dir) {
+  return new THREE.CatmullRomCurve3([
+    new THREE.Vector3(x, 0.24, -0.2),
+    new THREE.Vector3(x + 0.1 * dir, 0.05, -0.34),
+    new THREE.Vector3(x + 0.6 * dir, 0.024, -0.26),
+    new THREE.Vector3(x + 1.6 * dir, 0.024, -0.42),
+    new THREE.Vector3(x + 5 * dir, 0.024, -0.5),
+  ]);
+}
+
 Promise.all([
-  new RGBELoader().loadAsync(`${root}studio_small_09_1k.hdr`),
+  new RGBELoader().setDataType(THREE.FloatType).loadAsync(`${root}studio_small_09_1k.hdr`),
   new GLTFLoader().loadAsync(`${root}bulb-01.glb`),
-]).then(([hdr, gltf]) => {
+  new GLTFLoader().loadAsync(`${root}ceiling-lamp-01.glb`),
+]).then(([hdr, gltf, lampGltf]) => {
+  // The studio's softboxes are far brighter than anything else in the picture. Cap them so a
+  // reflection of one can never read as a white window, however the room lights are set.
+  const px = hdr.image.data;
+  for (let k = 0; k < px.length; k += 1) if (px[k] > ROOM_CAP) px[k] = ROOM_CAP;
   hdr.mapping = THREE.EquirectangularReflectionMapping;
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromEquirectangular(hdr).texture;
@@ -245,7 +267,9 @@ Promise.all([
   scene.background = new THREE.Color(BOOTH);
 
   wallMat = new THREE.MeshBasicMaterial({ color: 0x6d7074, vertexColors: true, side: THREE.DoubleSide });
-  scene.add(new THREE.Mesh(sweepGeometry(), wallMat));
+  const wall = new THREE.Mesh(sweepGeometry(), wallMat);
+  wall.renderOrder = -3;
+  scene.add(wall);
 
   const parts = [];
   gltf.scene.traverse((obj) => { if (obj.isMesh) parts.push(obj); });
@@ -254,6 +278,8 @@ Promise.all([
   const baseSrc = base.material;
 
   const socketMat = new THREE.MeshStandardMaterial({ color: 0x3a3b3f, roughness: 0.55, metalness: 0.05, envMapIntensity: 0.8 });
+  const collarMat = new THREE.MeshStandardMaterial({ color: 0x6b6e73, roughness: 0.4, metalness: 0.85, envMapIntensity: 0.8 });
+  const cordMat = new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: 0.7, metalness: 0, envMapIntensity: 0.4 });
   const socketGeo = socketGeometry();
   contacts = [];
 
@@ -262,34 +288,26 @@ Promise.all([
     const lit = i === 1;
     let globeMat;
     let baseMat;
-    let shell = null;
     if (lit) {
-      globeMat = glowShellMaterial();
+      // The lit bulb: a globe that makes its own light, drawn first, with the filament on top of it.
+      globeMat = glowGlobeMaterial(1);
       baseMat = baseSrc.clone();
       baseMat.emissive = new THREE.Color(1, 0.86, 0.6);
       baseMat.emissiveMap = baseSrc.emissiveMap;
       baseMat.emissiveIntensity = 16;
       baseMat.envMapIntensity = 1;
-      mats.litGlass = globeMat;
-      mats.litBase = baseMat;
     } else {
       globeMat = chromeMaterial(glass.material.normalMap);
       globeMat.side = THREE.FrontSide;
       baseMat = chromeMaterial(baseSrc.normalMap);
-      baseMat.emissiveMap = baseSrc.emissiveMap;
       baseMat.color.set(0xd5d9dd);
+      mats.chromeGlobe = globeMat;
       mats.chromeBase = baseMat;
-      // The cheat: the mirrored bulb is given the same emitted glow as the lit one.
-      mats.chromeShell = glowShellMaterial();
-      shell = new THREE.Mesh(glass.geometry, mats.chromeShell);
-      shell.renderOrder = 2;
-      mats.chromeShellMesh = shell;
     }
     const globe = new THREE.Mesh(glass.geometry, globeMat);
     const stem = new THREE.Mesh(base.geometry, baseMat);
-    globe.renderOrder = lit ? 2 : 0;
+    if (lit) globe.renderOrder = -2;
     bulb.add(stem, globe);
-    if (shell) bulb.add(shell);
     bulb.scale.setScalar(SCALE);
     bulb.position.set(x, SOCKET_TOP + 0.016, 0);
     bulb.rotation.y = 0.5;
@@ -298,6 +316,11 @@ Promise.all([
     const socket = new THREE.Mesh(socketGeo, socketMat);
     socket.position.set(x, 0, 0);
     scene.add(socket);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.245, 0.075, 48), collarMat);
+    collar.position.set(x, SOCKET_TOP - 0.09, 0);
+    scene.add(collar);
+    const dir = lit ? 1 : -1;
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(cordCurve(x, dir), 48, 0.022, 8), cordMat));
 
     const contact = new THREE.Mesh(
       new THREE.CircleGeometry(0.42, 40),
@@ -310,11 +333,43 @@ Promise.all([
     contacts.push(contact);
   });
 
-  scene.add(softbox);
-  key.intensity = 0;
+  // The room lamp: the model's frosted globe is drawn as light that follows the room lights;
+  // its fittings and its own bulb keep the model's materials.
+  const lampModel = lampGltf.scene;
+  lampModel.traverse((obj) => {
+    if (!obj.isMesh) return;
+    obj.geometry.computeBoundingBox();
+    const bb = obj.geometry.boundingBox;
+    const verts = obj.geometry.attributes.position.count;
+    if (bb.max.y > 1) {
+      obj.material = obj.material.clone();
+      obj.material.envMapIntensity = 0.6;
+    } else if (verts < 400) {
+      obj.material = obj.material.clone();
+      obj.material.emissive = new THREE.Color(1, 0.86, 0.6);
+      obj.material.emissiveIntensity = 3;
+      mats.pendantBulb = obj.material;
+    } else {
+      mats.pendantGlobe = glowGlobeMaterial(1);
+      obj.material = mats.pendantGlobe;
+      obj.renderOrder = -2;
+    }
+  });
+  lampModel.scale.setScalar(PEND_SCALE);
+  lampModel.position.set(0, -PEND_TOP * PEND_SCALE, 0);
+  const cord = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.009, 0.009, 4, 8),
+    new THREE.MeshStandardMaterial({ color: 0x232325, roughness: 0.6, metalness: 0.2 }),
+  );
+  cord.position.set(0, 2, 0);
+  pendant.add(lampModel, cord);
+  globeAnchor.position.set(0, -PEND_DROP, 0);
+  pendant.add(globeAnchor);
+  pendant.position.copy(PEND_PIVOT);
+  scene.add(pendant, lamp);
+
   lastShown = '';
   showReading();
-  ready = true;
 
   let t0 = null;
   stage.setLoop(() => {
@@ -338,20 +393,22 @@ Promise.all([
 });
 
 const tagPoint = new THREE.Vector3();
-// The room-lights tag sits above the pair on a wide screen, and under it on a phone,
-// where the title panel would cover it.
-const TAG_Y = [1.72, phone ? -0.12 : 2.34, 1.72];
-const TAG_X = [SPOTS[0], 0, SPOTS[1]];
-const TAG_Z = [0, phone ? 1.5 : 0, 0];
+// Tags: the two bulbs, the room lamp (hung on its cord just above the globe), and the floor
+// under each bulb.
+const BULB_TAG_Y = 1.47;
+function tagWorld(i, out) {
+  if (i === 0 || i === 2) return out.set(SPOTS[i === 0 ? 0 : 1], BULB_TAG_Y, 0);
+  if (i === 1) return out.copy(globePos).add(new THREE.Vector3(0, -0.4, 0));
+  return out.set(SPOTS[i - 3], 0, 0.55);
+}
 function placeTags() {
   const w = shot === 'og' ? 1200 : window.innerWidth;
   const h = shot === 'og' ? 630 : window.innerHeight;
   tagEls.forEach((el, i) => {
-    tagPoint.set(TAG_X[i], TAG_Y[i], TAG_Z[i]).project(camera);
+    tagWorld(i, tagPoint).project(camera);
     const px = (tagPoint.x * 0.5 + 0.5) * w;
     const py = (-tagPoint.y * 0.5 + 0.5) * h;
-    const below = phone && i === 1;
-    el.style.transform = `translate(${px}px, ${py}px) translate(-50%, ${below ? '0%' : '-100%'})`;
+    el.style.transform = `translate(${px}px, ${py}px) translate(-50%, ${i === 1 ? '22px' : i >= 3 ? '0%' : '-100%'})`;
     el.classList.add('on');
   });
 }
@@ -360,7 +417,7 @@ const ELEV = 4 * Math.PI / 180;
 camera.fov = LENS_FOV;
 camera.position.set(0, 2, 10);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 0.8, 0);
+controls.target.set(0, 1.2, 0);
 controls.enableDamping = true;
 controls.enablePan = false;
 controls.minPolarAngle = Math.PI / 2 - 0.2;
@@ -371,6 +428,7 @@ controls.minDistance = 4;
 controls.maxDistance = 22;
 controls.update();
 
+const TARGET_Y = 1.3;
 function frameCamera() {
   const w = window.innerWidth;
   const h = window.innerHeight;
@@ -381,18 +439,18 @@ function frameCamera() {
   let heightShare;
   let widthShare;
   let spot;
-  if (shot === 'still') { heightShare = 0.62; widthShare = 0.7; spot = [0.5, 0.56]; }
-  else if (shot) { heightShare = 0.7; widthShare = 0.7; spot = [0.5, 0.62]; }
-  else if (cardOpen) { heightShare = 0.2; widthShare = 0.7; spot = [0.5, 0.36]; }
-  else if (phone) { heightShare = 0.4; widthShare = 0.96; spot = [0.5, 0.57]; }
-  else { heightShare = 0.62; widthShare = 0.5; spot = [0.43, 0.72]; }
-  const subjectH = shot ? 1.7 : 2.6;
+  if (shot === 'still') { heightShare = 0.84; widthShare = 0.7; spot = [0.5, 0.52]; }
+  else if (shot) { heightShare = 0.9; widthShare = 0.7; spot = [0.5, 0.52]; }
+  else if (cardOpen) { heightShare = 0.3; widthShare = 0.7; spot = [0.5, 0.36]; }
+  else if (phone) { heightShare = 0.6; widthShare = 0.96; spot = [0.5, 0.65]; }
+  else { heightShare = 0.96; widthShare = 0.52; spot = [0.43, 0.5]; }
+  const subjectH = 3.6;
   const dist = Math.max((subjectH / heightShare) / (2 * half), rowW / (widthShare * 2 * half * aspect));
-  camera.position.set(0, 0.8 + dist * Math.tan(ELEV), dist);
+  camera.position.set(0, TARGET_Y + dist * Math.tan(ELEV), dist);
   const fullW = 1000 * aspect;
   camera.setViewOffset(fullW, 1000, (0.5 - spot[0]) * fullW, (0.5 - spot[1]) * 1000, fullW, 1000);
   camera.updateProjectionMatrix();
-  controls.target.set(0, 0.8, 0);
+  controls.target.set(0, TARGET_Y, 0);
   controls.update();
 }
 frameCamera();

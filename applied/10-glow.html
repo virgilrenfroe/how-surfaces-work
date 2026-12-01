@@ -11,7 +11,7 @@
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Two light bulbs in a dark room. The mirrored bulb is almost invisible. The lit bulb still glows.">
+  <meta property="og:image:alt" content="A room lamp hangs over two light bulbs in a dark room. The mirrored bulb is almost invisible. The lit bulb still glows.">
   <meta property="og:url" content="https://seethesystems.com/how-surfaces-work/applied/10-glow.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="How Surfaces Work">
@@ -19,7 +19,7 @@
   <meta name="twitter:title" content="Glow and shine, applied — How Surfaces Work">
   <meta name="twitter:description" content="Turn the room lights down. A mirrored bulb goes dark. A lit bulb keeps the light it makes.">
   <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/applied-10.png">
-  <meta name="twitter:image:alt" content="Two light bulbs in a dark room. The mirrored bulb is almost invisible. The lit bulb still glows.">
+  <meta name="twitter:image:alt" content="A room lamp hangs over two light bulbs in a dark room. The mirrored bulb is almost invisible. The lit bulb still glows.">
   <meta name="theme-color" content="#1c1c1e">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231c1c1e'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%235b7088'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,12 +37,14 @@
 </head>
 <body class="showcase glow">
   <div class="stage" id="stage">
-    <canvas id="scene" aria-label="Two light bulbs of one shape in a dark room. The mirrored bulb on the left is almost gone. The lit bulb on the right still glows."></canvas>
+    <canvas id="scene" aria-label="A room lamp hangs over two light bulbs of one shape. The mirrored bulb on the left is almost gone. The lit bulb on the right still glows."></canvas>
   </div>
   <div class="tags" id="tags" aria-hidden="true">
     <div class="tag" data-tag="0"><b>Mirrored bulb · shine</b><span>out <i data-out>0.12</i></span><em class="mini"><s></s></em></div>
-    <div class="tag mine" data-tag="1"><b>Room lights</b><span>level <i data-out>0.15</i></span><em class="mini"><s></s></em></div>
+    <div class="tag mine under" data-tag="1"><b>Room lamp · lights</b><span>level <i data-out>0.15</i></span><em class="mini"><s></s></em></div>
     <div class="tag" data-tag="2"><b>Lit bulb · glow</b><span>out <i data-out>0.81</i></span><em class="mini"><s></s></em></div>
+    <div class="tag floor" data-tag="3"><span>floor <i data-out>0.15</i></span></div>
+    <div class="tag floor" data-tag="4"><span>floor <i data-out>0.15</i></span></div>
   </div>
   <header class="hud-top">
     <nav class="crumbs" aria-label="Back to the lesson">
@@ -67,13 +69,11 @@
         <span class="ends"><span>off</span><span>full</span></span>
       </label>
       <label class="slider plain">
-        <span class="row"><span>Lamp angle</span><output id="angle-out">25°</output></span>
+        <span class="row"><span>Lamp swing</span><output id="angle-out">25°</output></span>
         <input id="angle" type="range" min="-70" max="70" step="1" value="25">
         <span class="ends"><span>left</span><span>right</span></span>
       </label>
-      <div class="chips" role="group" aria-label="Cheat">
-        <button type="button" class="chip" id="cheat" aria-pressed="false">Label the mirrored bulb “only shine,” but add glow</button>
-      </div>
+      <p class="try"><b>Try this</b>Drop the room lights to 0. Which bulb can you still see?</p>
       <table class="nums" aria-label="What leaves each bulb">
         <thead><tr><th>Bulb</th><th>Emitted</th><th>Reflected</th><th>Out</th></tr></thead>
         <tbody>
@@ -87,13 +87,12 @@
         <p class="key"><span><i class="e"></i>emitted</span><span><i class="r"></i>reflected</span></p>
         <p class="dark">Lights off<br><b>mirrored <span id="dark-0">0.00</span> · lit <span id="dark-1">0.80</span></b></p>
       </figure>
-      <p class="flag" id="flag">The mirrored bulb is only shine</p>
       <p class="note" id="glow-note"></p>
-      <p class="note credit">Bulb shape: Lightbulb 01 by Josh Dean. Room light: Studio Small 09 by Sergej Majboroda. Poly Haven, CC0. The glow is drawn on the bulb. It does not light the floor or the wall here.</p>
+      <p class="note credit">Bulb shape: Lightbulb 01 by Josh Dean. Room lamp: Modern Ceiling Lamp 01 by James Ray Cock. Room light: Studio Small 09 by Sergej Majboroda. Poly Haven, CC0. The glow is drawn on the bulb. It does not light the floor or the wall here.</p>
       <a class="lesson-link" href="../demos/10-glow.html">Back to lesson 10 →</a>
     </div>
   </aside>
-  <p class="hint">The room lights come down by themselves. Drag the slider to take over.</p>
+  <p class="hint">The room lamp dims by itself. Drag the slider to take over.</p>
   <footer class="foot"><a href="../">All lessons</a></footer>
   <p class="status" id="status">Setting the bulbs…</p>
   <script type="module" src="./10-glow.js"></script>

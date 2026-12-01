@@ -15,8 +15,10 @@ export const GLOW_SURFACE_GAIN = 0.05;
 /** Where the room lights come to rest when nobody touches anything. */
 export const GLOW_REST_LIGHTS = 0.15;
 /** The intro holds the lights up, then brings them down. Seconds. */
-export const GLOW_INTRO_HOLD = 0.9;
-export const GLOW_INTRO_FADE = 2.4;
+export const GLOW_INTRO_HOLD = 0.5;
+export const GLOW_INTRO_FADE = 1.5;
+/** The room lamp swings this many degrees for every degree on the lamp-angle slider. */
+export const GLOW_SWING_PER_DEGREE = 20 / 70;
 
 const clamp01 = (v) => Math.min(1, Math.max(0, Number.isFinite(v) ? v : 0));
 
@@ -43,7 +45,8 @@ export function glowReading(lights, { cheat = false } = {}) {
 
 /**
  * What the picture does at one reading. Everything that comes from a lamp scales with
- * the room lights. Everything that is emitted does not.
+ * the room lights: the lamp itself, the room around the bulbs, and every reflection in the
+ * mirrored bulb. Everything that is emitted does not: the lit bulb's globe and filament.
  */
 export function glowLook(reading) {
   const l = reading.lights;
@@ -52,8 +55,22 @@ export function glowLook(reading) {
     room: l,
     contact: l,
     wall: l,
-    litEmissive: reading.litEmitted / GLOW_EMITTED,
-    chromeEmissive: reading.chromeEmitted / GLOW_EMITTED,
+    mirrorLamp: l,
+    mirrorRoom: l,
+    pendant: l,
+    litGlobe: reading.litEmitted / GLOW_EMITTED,
+    litFilament: reading.litEmitted / GLOW_EMITTED,
+  };
+}
+
+/**
+ * Brightness of the floor under each bulb, as a share of full room light. Only the room
+ * lights the floor. The lit bulb's glow is drawn on the bulb and adds nothing to it.
+ */
+export function glowFloor(reading) {
+  return {
+    underMirrored: reading.lights,
+    underLit: reading.lights,
   };
 }
 
@@ -65,7 +82,7 @@ export function glowIntroLights(seconds, rest = GLOW_REST_LIGHTS) {
   return 1 + (rest - 1) * ease;
 }
 
-/** Lamp azimuth in radians for the lamp-angle slider, in degrees. */
-export function glowLampAzimuth(degrees) {
-  return (Math.min(70, Math.max(-70, degrees)) * Math.PI) / 180;
+/** How far the room lamp swings, in radians, for the lamp-angle slider in degrees. */
+export function glowLampSwing(degrees) {
+  return (Math.min(70, Math.max(-70, degrees)) * GLOW_SWING_PER_DEGREE * Math.PI) / 180;
 }
