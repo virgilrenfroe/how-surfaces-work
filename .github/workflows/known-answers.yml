@@ -16,3 +16,4 @@ jobs:
       - run: node tests/relative-paths.mjs
       - run: node tests/image-lessons.mjs
       - run: node tests/lesson-numbers.mjs
+      - run: node tests/applied-known-answers.mjs

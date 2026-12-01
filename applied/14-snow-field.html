@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snow field, applied — How Surfaces Work</title>
+  <meta name="description" content="Lesson 14 applied: a solar field in snow. The ground sends light onto the backs of the panels. Fresh snow is 0.82. Dry asphalt stays the range 0.09 to 0.15. Ice has no number.">
+  <meta property="og:title" content="Snow field, applied — How Surfaces Work">
+  <meta property="og:description" content="Fresh snow feeds the backs of a solar field. Dry asphalt does not. Ranges stay ranges. Lesson 14 of How Surfaces Work.">
+  <meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/applied-14-snow.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A field of solar panels in snow, with the panel backs lit by light the snow sends back. A coral edge marks the back to watch.">
+  <meta property="og:url" content="https://seethesystems.com/how-surfaces-work/applied/14-snow-field.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="How Surfaces Work">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Snow field, applied — How Surfaces Work">
+  <meta name="twitter:description" content="Fresh snow feeds the backs of a solar field. Dry asphalt does not. Ranges stay ranges.">
+  <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/applied-14-snow.png">
+  <meta name="twitter:image:alt" content="A field of solar panels in snow, with the panel backs lit by light the snow sends back. A coral edge marks the back to watch.">
+  <meta name="theme-color" content="#1c1c1e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231c1c1e'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%23ff5a1f'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/applied-showcase.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  } }
+  </script>
+  <script src="../assets/webgl-restore.js"></script>
+</head>
+<body class="showcase">
+  <div class="stage" id="stage">
+    <canvas id="scene" aria-label="A solar field. The coral edge marks a panel back. That back brightens when the ground sends more daylight back, and it dims when the ground is dark. An ice block on the stand has no albedo number."></canvas>
+  </div>
+
+  <header class="hud-top">
+    <nav class="crumbs" aria-label="Back to the lesson">
+      <a href="../demos/albedo/">← Lesson 14 · Albedo</a>
+      <span>How Surfaces Work · Applied</span>
+    </nav>
+    <h1>Snow feeds the <em>back</em> of the panel.</h1>
+    <p class="idea"><b>This is lesson 14's idea</b>
+      Albedo is the fraction of daylight the ground sends back, not a paint chip.
+      The <span class="watch">coral edge</span> marks a panel back. Tap the ground and watch that back.
+      A range stays a range. The ice on the stand is given no number.</p>
+  </header>
+
+  <aside class="card" id="card" aria-label="Readout">
+    <button class="card-toggle" id="card-toggle" type="button" aria-expanded="false">
+      <span class="watch" id="m-ground">Fresh snow</span>
+      <span id="m-fraction">0.82</span>
+      <span aria-hidden="true">▴</span>
+    </button>
+    <div class="card-body">
+      <div class="card-head"><span>Field · lesson 14</span><span class="fps" id="fps">—</span></div>
+      <div class="chips" role="group" aria-label="Ground">
+        <button type="button" class="chip" data-ground="freshSnow" aria-pressed="true">Fresh snow</button>
+        <button type="button" class="chip" data-ground="wetSnow">Wet snow</button>
+        <button type="button" class="chip" data-ground="dryAsphalt">Dry asphalt</button>
+        <button type="button" class="chip" data-ground="concrete">Concrete</button>
+        <button type="button" class="chip" data-ground="grass">Grass</button>
+      </div>
+      <label class="slider" id="range-slider">
+        <span class="row"><span>Inside the range</span><output id="slider-out">0.82</output></span>
+        <input id="rho" type="range" min="0.82" max="0.82" step="0.01" value="0.82">
+      </label>
+      <div class="swatches" aria-hidden="true">
+        <div class="swatch watch" id="swatch"><b>Back face</b><span id="swatch-n">0.82</span></div>
+        <div class="swatch" id="swatch-ice"><b>Ice</b><span>No number</span></div>
+      </div>
+      <table class="nums" aria-label="Guidance">
+        <thead><tr><th>Guidance</th><th>Value</th></tr></thead>
+        <tbody id="guide-rows"></tbody>
+      </table>
+      <p class="note" id="ground-note"></p>
+      <p class="note" id="envelope-note"></p>
+      <a class="lesson-link" href="../demos/albedo/">Back to lesson 14 →</a>
+    </div>
+  </aside>
+
+  <p class="hint">Drag to look at the panel backs. The coral edge is the one to watch.</p>
+  <footer class="foot"><a href="../">All lessons</a></footer>
+  <p class="status" id="status">Placing the field…</p>
+  <script type="module" src="./14-snow-field.js"></script>
+</body>
+</html>
