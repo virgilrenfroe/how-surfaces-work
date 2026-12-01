@@ -26,6 +26,11 @@ import {
   yawMatrix,
   RETRO_VIEW_POWER,
 } from './optics.mjs';
+import {
+  metalAt,
+  arithmeticalMeanDeviation,
+  rootMeanSquareDeviation,
+} from './optics-17.mjs';
 
 export { RETRO_VIEW_POWER };
 
@@ -219,3 +224,39 @@ export function snowFieldCount(phone) {
   if (phone) return { cols: 14, rows: 10, panels: 140, clumps: 900 };
   return { cols: 36, rows: 28, panels: 36 * 28, clumps: 4200 };
 }
+
+/** Head-on reflectance at the nearest tabulated row. Paint uses glass, not the metal formula. */
+export function goldBand(wavelengthUm) {
+  return {
+    wavelengthUm,
+    gold: metalAt('gold', wavelengthUm).f0,
+    silver: metalAt('silver', wavelengthUm).f0,
+    copper: metalAt('copper', wavelengthUm).f0,
+    paint: f0FromIndex(1.5),
+  };
+}
+
+/** Linear F0 of a metal in three bands: red 617 nm, green 549 nm, blue 451 nm. The ring color comes from this. */
+export const RGB_BANDS_UM = [0.6168, 0.5486, 0.4509];
+export function metalF0Rgb(id) {
+  return RGB_BANDS_UM.map((um) => metalAt(id, um).f0);
+}
+
+export const TRACE_SHAPES = {
+  square: [1, -1, 1, -1],
+  other: [2, 0, -2, 0],
+};
+
+/** Ra and Rq of a trace. Amplitude scales the heights. There is no conversion into a highlight width. */
+export function traceReading(id, amplitude) {
+  const shape = TRACE_SHAPES[id] || TRACE_SHAPES.square;
+  const scale = Number.isFinite(amplitude) ? amplitude : 0;
+  const heights = shape.map((value) => value * scale);
+  return {
+    id: TRACE_SHAPES[id] ? id : 'square',
+    heights,
+    ra: arithmeticalMeanDeviation(heights),
+    rq: rootMeanSquareDeviation(heights),
+  };
+}
+

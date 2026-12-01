@@ -79,6 +79,7 @@ export function createStage(canvas, {
 
   let frame = 0;
   let loop = () => {};
+  let draw = () => renderer.render(scene, camera);
   function animate() {
     requestAnimationFrame(animate);
     const gl = renderer.getContext();
@@ -86,7 +87,7 @@ export function createStage(canvas, {
     frame += 1;
     window.__frames = frame;
     loop(frame);
-    renderer.render(scene, camera);
+    draw();
   }
   requestAnimationFrame(animate);
 
@@ -97,10 +98,49 @@ export function createStage(canvas, {
     shot,
     resize,
     setLoop(fn) { loop = fn; },
+    setRender(fn) { draw = fn; },
     markReady(extra = {}) {
       const status = document.getElementById('status');
       if (status) status.hidden = true;
       window.__APPLIED = { ready: true, frame, phone: isPhone(), shot, ...extra };
     },
   };
+}
+
+/**
+ * Point the camera at a subject from a direction, far enough that a sphere of
+ * the given radius fills the view, then slide the frame so the subject sits at
+ * a chosen spot on screen, clear of the text panels.
+ */
+export function frameSubject(camera, controls, {
+  target,
+  radius,
+  dir,
+  fill = 1,
+  screen = [0.5, 0.5],
+}) {
+  const vHalf = (camera.fov * Math.PI / 180) / 2;
+  const hHalf = Math.atan(Math.tan(vHalf) * camera.aspect);
+  const half = Math.min(vHalf, hHalf);
+  const dist = radius / Math.sin(half) / fill;
+  const d = dir.clone().normalize();
+  camera.position.copy(target).addScaledVector(d, dist);
+  const fullW = 1000 * camera.aspect;
+  const fullH = 1000;
+  camera.setViewOffset(fullW, fullH, (0.5 - screen[0]) * fullW, (0.5 - screen[1]) * fullH, fullW, fullH);
+  camera.updateProjectionMatrix();
+  if (controls) {
+    controls.target.copy(target);
+    controls.update();
+  } else {
+    camera.lookAt(target);
+  }
+  return dist;
+}
+
+/** Where the subject should sit on screen so the title and readout do not cover it. */
+export function subjectSpot(shot) {
+  if (shot) return [0.5, 0.5];
+  if (window.innerWidth < 761) return [0.5, 0.62];
+  return [0.5, 0.6];
 }
