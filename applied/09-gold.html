@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gold and silver, applied — How Surfaces Work</title>
+  <meta name="description" content="Lesson 09 applied: a gold ring, a silver ring, and a gold-painted ring in a velvet ring tray. The gold glint shifts as the lamp sweeps from blue to red. The paint keeps the lamp’s highlight.">
+  <meta property="og:title" content="Gold and silver, applied — How Surfaces Work">
+  <meta property="og:description" content="A gold ring and a silver ring in a velvet ring tray under one lamp. The gold glint shifts from blue to red. Lesson 09 of How Surfaces Work.">
+  <meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/applied-09.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A gold ring, a silver ring, and a gold-painted ring in a velvet ring tray. A coral price tag is tied to the gold ring. One lamp lights them.">
+  <meta property="og:url" content="https://seethesystems.com/how-surfaces-work/applied/09-gold.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="How Surfaces Work">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Gold and silver, applied — How Surfaces Work">
+  <meta name="twitter:description" content="The gold glint shifts as the lamp sweeps from blue to red. The paint keeps the lamp’s highlight.">
+  <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/applied-09.png">
+  <meta name="twitter:image:alt" content="A gold ring, a silver ring, and a gold-painted ring in a velvet ring tray. A coral price tag is tied to the gold ring. One lamp lights them.">
+  <meta name="theme-color" content="#1c1c1e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231c1c1e'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%23ff5a1f'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/applied-showcase.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  } }
+  </script>
+  <script src="../assets/webgl-restore.js"></script>
+</head>
+<body class="showcase">
+  <div class="stage" id="stage">
+    <canvas id="scene" aria-label="A gold ring, a silver ring, and a gold-painted ring in a velvet ring tray. A coral price tag is tied to the gold ring. One lamp lights them."></canvas>
+  </div>
+  <header class="hud-top">
+    <nav class="crumbs" aria-label="Back to the lesson">
+      <a href="../demos/09-gold.html">← Lesson 09 · Gold</a>
+      <span>How Surfaces Work · Applied</span>
+    </nav>
+    <h1>The gold glint <em>shifts</em>.</h1>
+    <p class="idea"><b>This is lesson 09's idea</b>
+      Gold’s mirror is weak in the blue and strong in the red. Silver stays high. Paint of a gold hue keeps the lamp’s highlight.
+      The <span class="watch">coral tag</span> is tied to the gold ring.</p>
+  </header>
+  <aside class="card" id="card" aria-label="Readout">
+    <button class="card-toggle" id="card-toggle" type="button" aria-expanded="false">
+      <span class="watch"><span class="lamp-swatch" id="m-lamp" title="Lamp colour"></span> <span id="m-nm">617 nm</span></span>
+      <span>Gold F0 <span id="m-gold">0.9310</span></span>
+      <span aria-hidden="true">▴</span>
+    </button>
+    <div class="card-body">
+      <div class="card-head"><span>Ring tray · lesson 09</span></div>
+      <div class="chips" role="group" aria-label="Band">
+        <button type="button" class="chip" data-band="0.4509">Blue</button>
+        <button type="button" class="chip" data-band="0.5486">Middle</button>
+        <button type="button" class="chip" data-band="0.6168" aria-pressed="true">Red</button>
+      </div>
+      <label class="slider">
+        <span class="row"><span>Wavelength</span><span class="lamp-row"><span class="lamp-swatch" id="lamp-swatch" title="Lamp colour"></span><output id="nm-out">617</output></span></span>
+        <input id="wave" type="range" min="0.4509" max="0.7045" step="0.0001" value="0.6168">
+      </label>
+      <table class="nums" aria-label="Reflectance">
+        <tbody>
+          <tr><td>Gold F0</td><td id="gold-out">0.9310</td></tr>
+          <tr><td>Silver F0</td><td id="silver-out">0.9828</td></tr>
+          <tr><td>Paint F0</td><td id="paint-out">0.04000</td></tr>
+        </tbody>
+      </table>
+      <p class="note" id="gold-note"></p>
+      <p class="note">Velvet: Velour Velvet by colormass and Rico Cilliers, Poly Haven, CC0, recolored. Wood grain: Plywood by Rob Tuytel, Poly Haven, CC0. Counter: Painted Plaster Wall by Amal Kumar, Poly Haven, CC0. Light: Studio Small 09 by Sergej Majboroda, Poly Haven, CC0. The ring tray, the rings, and the tag are drawn for this lesson.</p>
+      <a class="lesson-link" href="../demos/09-gold.html">Back to lesson 09 →</a>
+    </div>
+  </aside>
+  <p class="hint">Sweep the lamp from blue to red. The gold glint climbs. The paint highlight stays with the lamp.</p>
+  <footer class="foot"><a href="../">All lessons</a></footer>
+  <p class="status" id="status">Setting the rings…</p>
+  <script type="module" src="./09-gold.js"></script>
+</body>
+</html>

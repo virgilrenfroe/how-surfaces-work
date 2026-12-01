@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Machine trace, applied — How Surfaces Work</title>
+  <meta name="description" content="Lesson 13 applied: a part in a vise. Ridges grow as the tool passes. Ra and Rq are heights, not a shine width.">
+  <meta property="og:title" content="Machine trace, applied — How Surfaces Work">
+  <meta property="og:description" content="A part in a vise. The ridges grow as the tool passes. Lesson 13 of How Surfaces Work.">
+  <meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/applied-13.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A bench vise holding a metal part. A tool passes and ridges grow on the face. A coral edge marks that face.">
+  <meta property="og:url" content="https://seethesystems.com/how-surfaces-work/applied/13-trace.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="How Surfaces Work">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Machine trace, applied — How Surfaces Work">
+  <meta name="twitter:description" content="Ridges grow as the tool passes. Ra and Rq are heights of that trace.">
+  <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/applied-13.png">
+  <meta name="twitter:image:alt" content="A bench vise holding a metal part. A tool passes and ridges grow on the face. A coral edge marks that face.">
+  <meta name="theme-color" content="#1c1c1e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231c1c1e'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%23ff5a1f'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/applied-showcase.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  } }
+  </script>
+  <script src="../assets/webgl-restore.js"></script>
+</head>
+<body class="showcase">
+  <div class="stage" id="stage">
+    <canvas id="scene" aria-label="A bench vise holding an aluminium part. An end mill passes and ridges grow behind it. A coral line marks where the cutter is."></canvas>
+  </div>
+  <header class="hud-top">
+    <nav class="crumbs" aria-label="Back to the lesson">
+      <a href="../demos/13-trace.html">← Lesson 13 · Trace</a>
+      <span>How Surfaces Work · Applied</span>
+    </nav>
+    <h1>The ridges grow as the <em>tool</em> passes.</h1>
+    <p class="idea"><b>This is lesson 13's idea</b>
+      Ra is the average height of a trace. Rq is the root-mean-square of the same heights. They are not a shine width.
+      The <span class="watch">coral line</span> marks where the cutter is now.</p>
+  </header>
+  <aside class="card" id="card" aria-label="Readout">
+    <button class="card-toggle" id="card-toggle" type="button" aria-expanded="false">
+      <span>Ra <span class="watch" id="m-ra">0.350</span></span>
+      <span>Rq <span id="m-rq">0.350</span></span>
+      <span aria-hidden="true">▴</span>
+    </button>
+    <div class="card-body">
+      <div class="card-head"><span>Machine table · lesson 13</span></div>
+      <div class="chips" role="group" aria-label="Trace">
+        <button type="button" class="chip" data-trace="square" aria-pressed="true">Square trace</button>
+        <button type="button" class="chip" data-trace="other">Other trace</button>
+      </div>
+      <label class="slider">
+        <span class="row"><span>Tool pass</span><output id="pass-out">0.35</output></span>
+        <input id="pass" type="range" min="0" max="1" step="0.01" value="0.35">
+      </label>
+      <figure class="trace-panel">
+        <figcaption><span>Trace across the face</span><span>height</span></figcaption>
+        <canvas id="trace-plot" width="640" height="150" aria-label="The height trace across the machined face"></canvas>
+      </figure>
+      <table class="nums" aria-label="Roughness">
+        <tbody>
+          <tr><td>Ra</td><td id="ra-out">0.350</td></tr>
+          <tr><td>Rq</td><td id="rq-out">0.350</td></tr>
+        </tbody>
+      </table>
+      <p class="note" id="trace-note"></p>
+      <p class="note">Vise: Bench Vice 01 by Antanas Kep and Yann Kervran, Poly Haven, CC0. Brushed metal: Metal 009, ambientCG, CC0. Bench: Painted Plaster Wall by Amal Kumar, Poly Haven, CC0. Sky: Kloofendal Overcast (Pure Sky) by Greg Zaal, Poly Haven, CC0. The part and the end mill are drawn for this lesson.</p>
+      <a class="lesson-link" href="../demos/13-trace.html">Back to lesson 13 →</a>
+    </div>
+  </aside>
+  <p class="hint">Move the tool. The ridges rise behind it. Ra and Rq follow that trace.</p>
+  <footer class="foot"><a href="../">All lessons</a></footer>
+  <p class="status" id="status">Setting the vise…</p>
+  <script type="module" src="./13-trace.js"></script>
+</body>
+</html>

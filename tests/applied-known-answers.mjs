@@ -40,6 +40,9 @@ import {
   centerStuds,
   cobbleCount,
   snowFieldCount,
+  goldBand,
+  traceReading,
+  metalF0Rgb,
 } from '../assets/applied-readout.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -168,12 +171,45 @@ const field = snowFieldCount(false);
 const fieldPhone = snowFieldCount(true);
 check('applied panels and clumps', field.panels >= 1000 && field.clumps >= 4000 && fieldPhone.panels < field.panels && fieldPhone.clumps < field.clumps, JSON.stringify(field));
 
+const blue = goldBand(0.4509);
+const middle = goldBand(0.5486);
+const red = goldBand(0.6168);
+check('applied gold rises blue to red', blue.gold < middle.gold && middle.gold < red.gold, `${blue.gold} ${middle.gold} ${red.gold}`);
+check('applied silver stays high', blue.silver > 0.97 && red.silver > 0.97, `${blue.silver}`);
+check('applied paint is not the metal formula', near(middle.paint, 0.04, 1e-12) && middle.paint < middle.gold - 0.2, `${middle.paint}`);
+const goldRgb = metalF0Rgb('gold');
+const silverRgb = metalF0Rgb('silver');
+check('applied gold ring color is yellow (R > G > B)', goldRgb[0] > goldRgb[1] && goldRgb[1] > goldRgb[2] && goldRgb[2] < 0.5, goldRgb.join(' '));
+check('applied gold green channel is the middle F0', near(goldRgb[1], 0.7869, 0.001), `${goldRgb[1]}`);
+check('applied silver ring color is neutral', Math.max(...silverRgb) - Math.min(...silverRgb) < 0.01 && silverRgb[2] > 0.97, silverRgb.join(' '));
+const square = traceReading('square', 1);
+const other = traceReading('other', 1);
+check('applied square trace Ra equals Rq', near(square.ra, 1, 1e-12) && near(square.rq, 1, 1e-12), `${square.ra}`);
+check('applied other trace Rq is larger', near(other.ra, 1, 1e-12) && near(other.rq, Math.sqrt(2), 1e-12), `${other.rq}`);
+check(
+  'applied trace has no Ra conversion',
+  !/alphaFromRa|roughnessFromRa|raTo/.test(fs.readFileSync(new URL('../assets/applied-readout.mjs', import.meta.url), 'utf8')),
+  'conversion',
+);
+
 const PAGES = [
   {
     file: 'applied/04-wet.html',
     image: 'og/applied-04.png',
     url: 'https://seethesystems.com/how-surfaces-work/applied/04-wet.html',
     lesson: '../demos/04-wet.html',
+  },
+  {
+    file: 'applied/09-gold.html',
+    image: 'og/applied-09.png',
+    url: 'https://seethesystems.com/how-surfaces-work/applied/09-gold.html',
+    lesson: '../demos/09-gold.html',
+  },
+  {
+    file: 'applied/13-trace.html',
+    image: 'og/applied-13.png',
+    url: 'https://seethesystems.com/how-surfaces-work/applied/13-trace.html',
+    lesson: '../demos/13-trace.html',
   },
   {
     file: 'applied/14-albedo.html',
