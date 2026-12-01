@@ -113,9 +113,10 @@ roughnessFactor = mix(roughnessFactor, max(roughnessFactor, 0.86), gGrout);
 vec3 nDx = dFdx(vNormal);
 vec3 nDy = dFdy(vNormal);
 roughnessFactor = clamp(roughnessFactor + sqrt(max(dot(nDx, nDx), dot(nDy, nDy))) * 1.6, 0.0, 1.0);`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-float d = abs(vW.x - frontAt(vW.z));
-totalEmissiveRadiance += vec3(1.0, 0.27, 0.05) * exp(-d * d * 22000.0) * 0.45;`);
+      .replace('#include <fog_fragment>', `#include <fog_fragment>
+float dLine = abs(vW.x - frontAt(vW.z));
+float line = exp(-dLine * dLine * 22000.0);
+gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.357, 0.439, 0.533), line);`);
   };
   const square = new THREE.Mesh(geo, mat);
   square.rotation.x = -Math.PI / 2;

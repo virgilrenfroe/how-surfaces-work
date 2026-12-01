@@ -247,14 +247,14 @@ Promise.all([
   const watch = new THREE.Group();
   watch.position.set(watchX, 1.35, watchZ);
   watch.rotation.set(tilt, 0, 0);
-  const steel = new THREE.MeshStandardMaterial({
+  const rimSteel = new THREE.MeshStandardMaterial({
     color: 0x5b7088,
     emissive: 0x5b7088,
     emissiveIntensity: 0.8,
     roughness: 0.4,
   });
   function rim(w, h, x, y) {
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.012), steel);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.012), rimSteel);
     bar.position.set(x, y, -0.02);
     watch.add(bar);
   }
