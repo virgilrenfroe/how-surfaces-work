@@ -27,6 +27,10 @@ import {
   RETRO_VIEW_POWER,
 } from './optics.mjs';
 import {
+  whiteFurnaceOutgoing,
+  whiteFurnaceIllegal,
+  conductorSplit,
+  interfaceSplit,
   metalAt,
   arithmeticalMeanDeviation,
   rootMeanSquareDeviation,
@@ -240,6 +244,37 @@ export function goldBand(wavelengthUm) {
 export const RGB_BANDS_UM = [0.6168, 0.5486, 0.4509];
 export function metalF0Rgb(id) {
   return RGB_BANDS_UM.map((um) => metalAt(id, um).f0);
+}
+
+
+/** Finish-wall budget. Gold absorption is 1 − F0 at the 548.6 nm row. */
+export function budgetReading({ rho = 1, specular = 0.04, conserve = true } = {}) {
+  const gold = metalAt('gold', 0.5486);
+  const split = conductorSplit(gold.f0);
+  const glass = interfaceSplit(1, 1.5, 1);
+  return {
+    rho,
+    specular,
+    conserve,
+    outgoing: whiteFurnaceOutgoing({ rho, specular, conserve }),
+    illegal: whiteFurnaceIllegal(rho, specular),
+    goldF0: gold.f0,
+    goldA: split.A,
+    goldT: split.T,
+    glassR: glass.R,
+    glassT: glass.T,
+  };
+}
+
+/**
+ * Bar shares for one finish board on the budget wall.
+ * Keeping the rule: soft color gets what the mirror did not take, so the bar is full.
+ * Breaking it: a full soft color with the mirror stacked on top, so the bar passes full.
+ */
+export function budgetBar(specular, conserve = true) {
+  const mirror = Math.min(1, Math.max(0, specular));
+  if (conserve) return { soft: 1 - mirror, mirror, over: 0, total: 1 };
+  return { soft: 1, mirror, over: mirror, total: 1 + mirror };
 }
 
 export const TRACE_SHAPES = {
