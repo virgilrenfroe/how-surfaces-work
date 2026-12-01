@@ -520,3 +520,41 @@ export function meterAngleForLevel(level) {
   if (band.min == null && band.max != null) return meterAngleForRange(0, band.max);
   return meterAngleForRange(band.min, band.max);
 }
+
+/**
+ * Lesson 02: fiber sheen.
+ * The renderer draws velvet sheen with the “Charlie” sheen distribution and the
+ * Neubelt visibility term (Estevez and Kulla, “Production Friendly Microfacet Sheen BRDF,”
+ * SIGGRAPH 2017; Neubelt and Pettineo, SIGGRAPH 2013 course notes). These mirror the
+ * shader in three.js r170 (lights_physical_pars_fragment): sheen roughness is clamped to
+ * [0.07, 1], α = roughness², and sin²θh is floored at 2⁻⁷.
+ *
+ * D(θh) = (2 + 1/α) · sin^(1/α) θh / (2π). It weights fibers whose half vector lies
+ * along the cloth, so it is zero head-on and largest at a grazing half vector.
+ * Over the hemisphere, ∫ D cosθh dω = 1 for every α.
+ */
+export const SHEEN_SIN2_FLOOR = 0.0078125;
+export function sheenRoughnessClamp(roughness) {
+  if (!Number.isFinite(roughness)) return NaN;
+  return Math.min(1, Math.max(0.07, roughness));
+}
+export function charlieD(roughness, cosH, { floor = true } = {}) {
+  const r = sheenRoughnessClamp(roughness);
+  if (!Number.isFinite(r) || !Number.isFinite(cosH)) return NaN;
+  const alpha = r * r;
+  const inv = 1 / alpha;
+  const sin2 = Math.max(1 - cosH * cosH, floor ? SHEEN_SIN2_FLOOR : 0);
+  return (2 + inv) * Math.pow(sin2, inv * 0.5) / (2 * Math.PI);
+}
+/** V = 1 / (4 (n·l + n·v − n·l n·v)), clamped to [0, 1]. */
+export function neubeltV(cosV, cosL) {
+  if (!Number.isFinite(cosV) || !Number.isFinite(cosL)) return NaN;
+  const den = 4 * (cosL + cosV - cosL * cosV);
+  if (!(den > 0)) return 1;
+  return Math.min(1, Math.max(0, 1 / den));
+}
+/** Sheen light sent to the eye per unit lamp: sheen · D · V · n·l. Zero when the lamp or the eye is behind the cloth. */
+export function sheenLobe(sheen, roughness, cosH, cosV, cosL) {
+  if (!(cosL > 0) || !(cosV > 0)) return 0;
+  return sheen * charlieD(roughness, cosH) * neubeltV(cosV, cosL) * cosL;
+}

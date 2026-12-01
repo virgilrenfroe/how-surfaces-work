@@ -49,7 +49,11 @@ import {
   metalF0Rgb,
   budgetReading,
   budgetBar,
+  sheenReading,
+  satinLobe,
+  WHITE_CARD,
 } from '../assets/applied-readout.mjs';
+import { charlieD, neubeltV, sheenLobe, sheenRoughnessClamp, SHEEN_SIN2_FLOOR } from '../assets/optics-17.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const failures = [];
@@ -226,6 +230,36 @@ check(
   !/alphaFromRa|roughnessFromRa|raTo/.test(fs.readFileSync(new URL('../assets/applied-readout.mjs', import.meta.url), 'utf8')),
   'conversion',
 );
+// —— Lesson 02: the cushion turntable ——
+check('sheen D head-on is zero without the floor', charlieD(0.5, 1, { floor: false }) === 0, `${charlieD(0.5, 1, { floor: false })}`);
+check('sheen D at a grazing half vector, roughness 1', near(charlieD(1, 0), 3 / (2 * Math.PI), 1e-12), `${charlieD(1, 0)}`);
+check('sheen D at roughness 0.5, cos 0.6', near(charlieD(0.5, 0.6), 6 * 0.64 * 0.64 / (2 * Math.PI), 1e-12), `${charlieD(0.5, 0.6)}`);
+check('sheen roughness is clamped like the renderer', sheenRoughnessClamp(0) === 0.07 && sheenRoughnessClamp(2) === 1 && SHEEN_SIN2_FLOOR === 2 ** -7, `${sheenRoughnessClamp(0)}`);
+for (const r of [0.3, 0.5, 0.8, 1]) {
+  let sum = 0;
+  const steps = 4000;
+  for (let i = 0; i < steps; i += 1) {
+    const th = ((i + 0.5) / steps) * (Math.PI / 2);
+    sum += charlieD(r, Math.cos(th), { floor: false }) * Math.cos(th) * Math.sin(th) * 2 * Math.PI * (Math.PI / 2 / steps);
+  }
+  check(`sheen D is normalized at roughness ${r}`, near(sum, 1, 1e-4), `${sum}`);
+}
+check('Neubelt V head-on is 1/4', near(neubeltV(1, 1), 0.25, 1e-12), `${neubeltV(1, 1)}`);
+check('Neubelt V at 0.5, 0.5 is 1/3', near(neubeltV(0.5, 0.5), 1 / 3, 1e-12), `${neubeltV(0.5, 0.5)}`);
+check('Neubelt V is clamped to 1 edge-on', neubeltV(0, 0) === 1 && neubeltV(0.05, 0.05) === 1, `${neubeltV(0.05, 0.05)}`);
+check('no sheen from an unlit side', sheenLobe(1, 0.5, 0.2, 0.5, -0.1) === 0, 'unlit');
+const faceOn = sheenReading({ turn: 20 });
+const edgeOn = sheenReading({ turn: 85 });
+const mirrorLine = sheenReading({ turn: 50 });
+check('cushion view angle follows the turn', near(faceOn.viewDeg, 19.40, 0.05) && near(edgeOn.viewDeg, 81.47, 0.05), `${faceOn.viewDeg} ${edgeOn.viewDeg}`);
+check('velvet glow climbs toward edge-on', edgeOn.velvet > 5 * faceOn.velvet && edgeOn.velvet > mirrorLine.velvet * 20, `${faceOn.velvet} ${edgeOn.velvet}`);
+check('velvet edge-on share is 0.0710 of a white card', near(edgeOn.velvetShare, 0.0710, 0.0005), `${edgeOn.velvetShare}`);
+check('satin peaks where the mirror lines up', mirrorLine.satin > 2.5 * sheenReading({ turn: 40 }).satin && mirrorLine.satin > 5 * edgeOn.satin, `${mirrorLine.satin}`);
+check('satin peak share is 0.0599 of a white card', near(mirrorLine.satinShare, 0.0599, 0.0005), `${mirrorLine.satinShare}`);
+check('sheen slider scales only the velvet row', near(sheenReading({ turn: 85, sheen: 0.5 }).velvet, edgeOn.velvet / 2, 1e-12) && sheenReading({ turn: 85, sheen: 0.5 }).satin === edgeOn.satin, 'scale');
+check('white card is 1/π', near(WHITE_CARD, 1 / Math.PI, 1e-15), `${WHITE_CARD}`);
+check('satin is dark from behind', satinLobe(0.9, 0.5, -0.2, 0.9) === 0, 'behind');
+
 const PAGES = [
   {
     file: 'applied/01-materials.html',
