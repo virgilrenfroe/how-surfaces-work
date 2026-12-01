@@ -374,11 +374,27 @@ export function spreadLobe(alpha, thetaRad) {
   return 2 * Math.PI * ggxD(Math.cos(thetaRad), alpha) * Math.cos(thetaRad) * Math.sin(thetaRad);
 }
 
-/** Area under the lobe, by Simpson's rule on a fine grid. */
-export function spreadLobeArea(alpha, steps = 40000) {
+/** The inset and the area label both cover this range: 0 to 90 degrees. */
+export const SPREAD_LOBE_MAX_RAD = Math.PI / 2;
+
+/**
+ * Share of the lobe's light that sits inside angle theta.
+ * Closed form for the cos-weighted GGX lobe: tan²θ / (α² + tan²θ).
+ * At 90 degrees this is 1 for every alpha.
+ */
+export function spreadLobeShare(alpha, thetaRad) {
+  if (!(alpha > 0)) return thetaRad > 0 ? 1 : 0;
+  if (thetaRad <= 0) return 0;
+  if (thetaRad >= SPREAD_LOBE_MAX_RAD) return 1;
+  const t2 = Math.tan(thetaRad) ** 2;
+  return t2 / (alpha * alpha + t2);
+}
+
+/** Area under the lobe from 0 to thetaMax, by Simpson's rule on a fine grid. Defaults to 0–90°. */
+export function spreadLobeArea(alpha, steps = 40000, thetaMax = SPREAD_LOBE_MAX_RAD) {
   const n = steps % 2 === 0 ? steps : steps + 1;
-  const h = (Math.PI / 2) / n;
-  let sum = spreadLobe(alpha, 0) + spreadLobe(alpha, Math.PI / 2);
+  const h = thetaMax / n;
+  let sum = spreadLobe(alpha, 0) + spreadLobe(alpha, thetaMax);
   for (let i = 1; i < n; i += 1) sum += spreadLobe(alpha, i * h) * (i % 2 === 0 ? 2 : 4);
   return (sum * h) / 3;
 }

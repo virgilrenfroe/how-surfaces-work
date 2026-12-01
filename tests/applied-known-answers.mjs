@@ -29,6 +29,8 @@ import {
   spreadTrio,
   spreadLobe,
   spreadLobeArea,
+  spreadLobeShare,
+  SPREAD_LOBE_MAX_RAD,
   SPREAD_POLISHED_ROUGHNESS,
   SPREAD_DUSTY_ROUGHNESS,
   formatFilm,
@@ -215,10 +217,36 @@ const lobeAreas = lobeAlphas.map((alpha) => spreadLobeArea(alpha));
 check('applied spread lobes all enclose the same area, 1', lobeAreas.every((area) => near(area, 1, 1e-4)), lobeAreas.map((a) => a.toFixed(6)).join(' '));
 check('applied spread trio lobes have equal area', trio.every((row) => near(spreadLobeArea(row.alpha), spreadLobeArea(trio[0].alpha), 1e-4)), trio.map((row) => spreadLobeArea(row.alpha).toFixed(6)).join(' '));
 check('applied spread a rougher lobe is lower and wider', (() => {
-  const peak = (alpha) => { let best = 0; for (let i = 0; i <= 3000; i += 1) best = Math.max(best, spreadLobe(alpha, (i / 3000) * Math.PI / 2)); return best; };
-  const half = (alpha) => { const top = peak(alpha); let w = 0; for (let i = 0; i <= 3000; i += 1) if (spreadLobe(alpha, (i / 3000) * Math.PI / 2) > top / 2) w += 1; return w; };
+  const peak = (alpha) => { let best = 0; for (let i = 0; i <= 3000; i += 1) best = Math.max(best, spreadLobe(alpha, (i / 3000) * SPREAD_LOBE_MAX_RAD)); return best; };
+  const half = (alpha) => { const top = peak(alpha); let w = 0; for (let i = 0; i <= 3000; i += 1) if (spreadLobe(alpha, (i / 3000) * SPREAD_LOBE_MAX_RAD) > top / 2) w += 1; return w; };
   return peak(0.04) > peak(0.16) && peak(0.16) > peak(0.36) && half(0.04) < half(0.16) && half(0.16) < half(0.36);
 })(), 'lobes');
+const at60 = 60 * Math.PI / 180;
+const shareClosed = (alpha, theta) => {
+  const t2 = Math.tan(theta) ** 2;
+  return t2 / (alpha * alpha + t2);
+};
+check('applied spread share is 0 at 0° and 1 at 90°',
+  spreadLobeShare(0.16, 0) === 0
+  && near(spreadLobeShare(0.16, SPREAD_LOBE_MAX_RAD), 1, 1e-12)
+  && near(spreadLobeShare(0.36, SPREAD_LOBE_MAX_RAD), 1, 1e-12)
+  && near(spreadLobeShare(0.64, SPREAD_LOBE_MAX_RAD), 1, 1e-12),
+  'ends at 1');
+check('applied spread closed-form share tan²θ/(α²+tan²θ) at 60° for alpha 0.16, 0.36, 0.64', (() => {
+  const got = [0.16, 0.36, 0.64].map((alpha) => spreadLobeShare(alpha, at60));
+  return got.every((value, i) => near(value, shareClosed([0.16, 0.36, 0.64][i], at60), 1e-12))
+    && got[0].toFixed(4) === '0.9915'
+    && got[1].toFixed(3) === '0.959'
+    && got[2].toFixed(3) === '0.880';
+})(), [0.16, 0.36, 0.64].map((alpha) => spreadLobeShare(alpha, at60).toFixed(4)).join(' '));
+check('applied spread Simpson covers the 0–90° range the label claims',
+  near(SPREAD_LOBE_MAX_RAD, Math.PI / 2, 1e-12)
+  && lobeAreas.every((area) => near(area, 1, 1e-4))
+  && [0.16, 0.36, 0.64].every((alpha) => near(spreadLobeArea(alpha, 40000, SPREAD_LOBE_MAX_RAD), 1, 1e-4)),
+  'area to 90');
+check('applied spread Simpson to 60° matches the closed-form share',
+  [0.16, 0.36, 0.64].every((alpha) => near(spreadLobeArea(alpha, 40000, at60), spreadLobeShare(alpha, at60), 1e-4)),
+  [0.16, 0.36, 0.64].map((alpha) => spreadLobeArea(alpha, 40000, at60).toFixed(4)).join(' '));
 check('applied spread references stay fixed', trio[0].roughness === SPREAD_POLISHED_ROUGHNESS && trio[2].roughness === SPREAD_DUSTY_ROUGHNESS && spreadTrio(0.9, false)[0].peak === trio[0].peak, 'fixed');
 
 const budget = budgetReading({ rho: 1, specular: 0.04, conserve: true });
@@ -362,6 +390,17 @@ check('spread page rows use spreadTrio', /const trio = spreadTrio\(state\.rough,
   && spreadSrc.includes("$(`a-${i}`).textContent = row.alpha.toFixed(3)")
   && spreadSrc.includes('mats[i].roughness = row.renderRoughness'), 'trio');
 check('spread page plots the shared lobe and names them pitchers', /spreadLobe\(row\.alpha|spreadLobe\(alpha/.test(read('applied/06-spread.js')) && /A · Same light, three lobes/.test(read('applied/06-spread.html')) && !/fittings/i.test(read('applied/06-spread.html')) && read('applied/06-spread.html').includes('Same area under each'), 'lobes page');
+const spreadJs = read('applied/06-spread.js');
+const lobeBlock = spreadJs.slice(spreadJs.indexOf('function lobePath'), spreadJs.indexOf('function showReading'));
+check('spread page plots 0–90° and a linear cumulative strip',
+  /LOBE_MAX_DEG = SPREAD_LOBE_MAX_RAD/.test(spreadJs)
+  && spreadJs.includes('spreadLobeShare')
+  && spreadJs.includes('cum-line-')
+  && spreadJs.includes('spreadLobeArea(row.alpha, 4000, SPREAD_LOBE_MAX_RAD)')
+  && /0 to 90 degrees/.test(read('applied/06-spread.html'))
+  && !/0 to 60 degrees/.test(read('applied/06-spread.html'))
+  && !/Math\.log/.test(lobeBlock),
+  'inset 0-90 linear');
 check('spread page has no second GGX formula', !/Math\.PI \* [a-z]+ \* [a-z]+/.test(read('applied/06-spread.js')) && !/function\s+ggx/.test(read('applied/06-spread.js')), 'formula');
 const spreadVisible = read('applied/06-spread.html').replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]*>/g, ' ');
 check('spread page does not name an accent colour', !/coral|orange|steel|chrome/i.test(spreadVisible) && !/coral|orange|steel|chrome/i.test(read('demos/06-spread.html').match(/applied-callout-desc">[^<]*/)?.[0] || ''), 'colour');

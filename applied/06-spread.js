@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createStage, bindReadout, isPhone } from '../assets/applied-stage.mjs';
-import { spreadTrio, spreadLobe, spreadLobeArea } from '../assets/applied-readout.mjs';
+import { spreadTrio, spreadLobe, spreadLobeArea, spreadLobeShare, SPREAD_LOBE_MAX_RAD } from '../assets/applied-readout.mjs';
 
 bindReadout();
 
@@ -41,60 +41,95 @@ function barWidth(peak) {
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 const LOBE_W = 280;
-const LOBE_H = 126;
-const LOBE_X0 = 10;
+const LOBE_H = 176;
+const LOBE_X0 = 22;
 const LOBE_X1 = 270;
-const LOBE_BASE = 110;
-const LOBE_TOP = 10;
-const LOBE_MAX_DEG = 60;
+const LOBE_BASE = 86;
+const LOBE_TOP = 8;
+const CUM_TOP = 118;
+const CUM_BASE = 152;
+const LOBE_MAX_DEG = SPREAD_LOBE_MAX_RAD * 180 / Math.PI;
 const LOBE_STYLE = [
   { fill: 'rgba(226, 230, 234, 0.30)', stroke: '#e2e6ea' },
   { fill: 'rgba(91, 112, 136, 0.55)', stroke: '#93a9c0' },
   { fill: 'rgba(150, 154, 160, 0.30)', stroke: '#9a9ea4' },
 ];
 
+function lobeX(deg) {
+  return LOBE_X0 + (deg / LOBE_MAX_DEG) * (LOBE_X1 - LOBE_X0);
+}
+
+function sampleDeg(i, steps) {
+  return LOBE_MAX_DEG * (i / steps) ** 2;
+}
+
 function lobePath(alpha, top, close) {
   const pts = [];
-  const steps = 160;
+  const steps = 200;
   for (let i = 0; i <= steps; i += 1) {
-    const deg = LOBE_MAX_DEG * (i / steps) ** 2;
+    const deg = sampleDeg(i, steps);
     const y = spreadLobe(alpha, deg * Math.PI / 180);
-    const px = LOBE_X0 + (deg / LOBE_MAX_DEG) * (LOBE_X1 - LOBE_X0);
     const py = LOBE_BASE - (y / top) * (LOBE_BASE - LOBE_TOP);
-    pts.push(`${px.toFixed(1)},${py.toFixed(1)}`);
+    pts.push(`${lobeX(deg).toFixed(1)},${py.toFixed(1)}`);
   }
   return close ? `M${LOBE_X0},${LOBE_BASE} L${pts.join(' L')} L${LOBE_X1},${LOBE_BASE} Z` : `M${pts.join(' L')}`;
+}
+
+function sharePath(alpha) {
+  const pts = [];
+  const steps = 200;
+  for (let i = 0; i <= steps; i += 1) {
+    const deg = sampleDeg(i, steps);
+    const y = spreadLobeShare(alpha, deg * Math.PI / 180);
+    const py = CUM_BASE - y * (CUM_BASE - CUM_TOP);
+    pts.push(`${lobeX(deg).toFixed(1)},${py.toFixed(1)}`);
+  }
+  return `M${pts.join(' L')}`;
+}
+
+function axisTicks(y, labelY) {
+  const parts = [`<line x1="${LOBE_X0}" y1="${y}" x2="${LOBE_X1}" y2="${y}" stroke="rgba(242,241,238,.35)" />`];
+  [0, 30, 60, 90].forEach((deg) => {
+    const x = lobeX(deg);
+    parts.push(`<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 4}" stroke="rgba(242,241,238,.5)" />`);
+    parts.push(`<text x="${x}" y="${labelY}" text-anchor="middle">${deg}°</text>`);
+  });
+  return parts.join('');
 }
 
 function buildLobes() {
   const svg = $('lobes');
   svg.setAttribute('viewBox', `0 0 ${LOBE_W} ${LOBE_H}`);
   const parts = [];
-  parts.push(`<line x1="${LOBE_X0}" y1="${LOBE_BASE}" x2="${LOBE_X1}" y2="${LOBE_BASE}" stroke="rgba(242,241,238,.35)" />`);
-  [0, 15, 30, 45, 60].forEach((deg) => {
-    const x = LOBE_X0 + (deg / LOBE_MAX_DEG) * (LOBE_X1 - LOBE_X0);
-    parts.push(`<line x1="${x}" y1="${LOBE_BASE}" x2="${x}" y2="${LOBE_BASE + 4}" stroke="rgba(242,241,238,.5)" />`);
-    parts.push(`<text x="${x}" y="${LOBE_BASE + 14}" text-anchor="middle">${deg}°</text>`);
-  });
+  parts.push(axisTicks(LOBE_BASE, LOBE_BASE + 14));
   [2, 0, 1].forEach((i) => {
     parts.push(`<path id="lobe-fill-${i}" fill="${LOBE_STYLE[i].fill}" />`);
     parts.push(`<path id="lobe-line-${i}" fill="none" stroke="${LOBE_STYLE[i].stroke}" stroke-width="${i === 1 ? 2 : 1.4}" />`);
   });
+  parts.push(`<text x="${LOBE_X0}" y="112" fill="#a7a6a2" style="font:700 9px var(--mono);letter-spacing:.08em">LIGHT WITHIN θ</text>`);
+  parts.push(`<line x1="${LOBE_X0}" y1="${CUM_TOP}" x2="${LOBE_X1}" y2="${CUM_TOP}" stroke="rgba(242,241,238,.2)" />`);
+  parts.push(`<text x="${LOBE_X0 - 4}" y="${CUM_TOP + 3}" text-anchor="end">1</text>`);
+  parts.push(`<text x="${LOBE_X0 - 4}" y="${CUM_BASE + 3}" text-anchor="end">0</text>`);
+  [2, 0, 1].forEach((i) => {
+    parts.push(`<path id="cum-line-${i}" fill="none" stroke="${LOBE_STYLE[i].stroke}" stroke-width="${i === 1 ? 2 : 1.4}" />`);
+  });
+  parts.push(axisTicks(CUM_BASE, CUM_BASE + 14));
   svg.innerHTML = parts.join('');
 }
 
 function showLobes(trio) {
   const peaks = trio.map((row) => {
     let best = 0;
-    for (let i = 0; i <= 400; i += 1) best = Math.max(best, spreadLobe(row.alpha, (LOBE_MAX_DEG * (i / 400) ** 2) * Math.PI / 180));
+    for (let i = 0; i <= 400; i += 1) best = Math.max(best, spreadLobe(row.alpha, sampleDeg(i, 400) * Math.PI / 180));
     return best;
   });
   const top = Math.max(...peaks) * 1.06;
   trio.forEach((row, i) => {
     $(`lobe-fill-${i}`).setAttribute('d', lobePath(row.alpha, top, true));
     $(`lobe-line-${i}`).setAttribute('d', lobePath(row.alpha, top, false));
+    $(`cum-line-${i}`).setAttribute('d', sharePath(row.alpha));
   });
-  const areas = trio.map((row) => spreadLobeArea(row.alpha, 4000));
+  const areas = trio.map((row) => spreadLobeArea(row.alpha, 4000, SPREAD_LOBE_MAX_RAD));
   $('lobe-area').textContent = areas.map((a) => a.toFixed(3)).join(' · ');
 }
 
@@ -284,7 +319,7 @@ function frameCamera() {
   if (shot === 'still') { heightShare = 0.74; widthShare = 0.86; spot = [0.5, 0.56]; }
   else if (shot) { heightShare = 0.58; widthShare = 0.8; spot = [0.5, 0.6]; }
   else if (cardOpen) { heightShare = 0.22; widthShare = 0.7; spot = [0.5, 0.35]; }
-  else if (phone) { heightShare = 0.4; widthShare = 0.97; spot = [0.5, 0.62]; }
+  else if (phone) { heightShare = 0.4; widthShare = 0.97; spot = [0.5, 0.50]; }
   else { heightShare = 0.46; widthShare = 0.6; spot = [0.385, 0.69]; }
   const dist = Math.max((1.2 / heightShare) / (2 * half), rowW / (widthShare * 2 * half * aspect));
   camera.position.set(0, 0.6 + dist * Math.tan(ELEV), dist);
