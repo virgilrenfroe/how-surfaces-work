@@ -33,7 +33,7 @@ Checked live on 1 December 2026. The library page states “Public domain (CC0)�
 The file in this folder is that GLB. Meshopt quantization pulled the thin cell and glass edges apart, so the shipped file is the original, about 1.1 MB.
 
 
-## Ring tray and vise — CC0
+## Finish wall, ring tray, and vise — CC0
 
 Checked live on 1 December 2026. https://polyhaven.com/license states that all Poly Haven HDRIs, textures, and models are licensed CC0. https://docs.ambientcg.com/license/ states that all ambientCG assets are provided under CC0 1.0 Universal. Each asset page below returned successfully that day.
 
@@ -41,15 +41,15 @@ Checked live on 1 December 2026. https://polyhaven.com/license states that all P
 |---|---|---|---|---|
 | Bench Vice 01 | Antanas Kep, Yann Kervran | https://polyhaven.com/a/bench_vice_01 | bench-vice.glb | 13 |
 | Kloofendal Overcast (Pure Sky) | Greg Zaal | https://polyhaven.com/a/kloofendal_overcast_puresky | kloofendal_overcast_puresky_1k.hdr | 13 |
-| Studio Small 09 | Sergej Majboroda | https://polyhaven.com/a/studio_small_09 | studio_small_09_1k.hdr | 09 |
+| Studio Small 09 | Sergej Majboroda | https://polyhaven.com/a/studio_small_09 | studio_small_09_1k.hdr | 08, 09 |
 | Velour Velvet | colormass, Rico Cilliers | https://polyhaven.com/a/velour_velvet | velour_velvet_diff/nor.webp | 09 |
 | Plywood | Rob Tuytel | https://polyhaven.com/a/plywood | plywood_diff.webp | 09 |
-| Painted Plaster Wall | Amal Kumar | https://polyhaven.com/a/painted_plaster_wall | painted_plaster_wall_diff/nor.webp | 09, 13 |
+| Painted Plaster Wall | Amal Kumar | https://polyhaven.com/a/painted_plaster_wall | painted_plaster_wall_diff/nor.webp | 08, 09, 13 |
 | Metal 009 (brushed metal) | ambientCG | https://ambientcg.com/view?id=Metal009 | metal009_color/nor/rough.webp | 13 |
 
-Processing: the 1k maps were resized (512 px for the velvet and plywood) and stored as WebP. The velvet color map was turned to a dark charcoal from its original red, so the tray reads as a jeweler's black velvet. The vise is the 1k model, meshopt-compressed. The studio HDRI is the 1k file.
+Processing: the 1k maps were resized (512 px for the velvet and plywood) and stored as WebP. The velvet color map was turned to a dark charcoal from its original red, so the tray reads as a jeweler's black velvet. The vise is the 1k model, meshopt-compressed. The studio HDRI is the 1k file; on the finish wall it is combined with a bank of drawn tube lights so the gloss boards show a reflection.
 
-Drawn for these lessons: the ring tray, the three rings (a comfort-fit band turned on a lathe profile), the tag, and the thread (09); the aluminium part, the four-flute end mill, the collet, and the spindle (13).
+Drawn for these lessons: the slatwall, the sample boards, the hooks, and the labels (08); the ring tray, the three rings (a comfort-fit band turned on a lathe profile), the tag, and the thread (09); the aluminium part, the four-flute end mill, the collet, and the spindle (13).
 
 ## Made for this lesson
 

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finish wall, applied — How Surfaces Work</title>
+  <meta name="description" content="Lesson 08 applied: a slatwall of painted sample boards. Shine and color share one budget. Gold absorbs 0.213 of a head-on beam.">
+  <meta property="og:title" content="Finish wall, applied — How Surfaces Work">
+  <meta property="og:description" content="Painted sample boards from flat to gloss. Each energy bar stays full while the rule holds. Lesson 08 of How Surfaces Work.">
+  <meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/applied-08.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A slatwall of painted sample boards from flat to gloss. An energy bar sits under each board. A coral frame marks the board you can push past full.">
+  <meta property="og:url" content="https://seethesystems.com/how-surfaces-work/applied/08-budget.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="How Surfaces Work">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Finish wall, applied — How Surfaces Work">
+  <meta name="twitter:description" content="Shine and color share one budget. The bar stays full while the rule holds.">
+  <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/applied-08.png">
+  <meta name="twitter:image:alt" content="A slatwall of painted sample boards from flat to gloss. An energy bar sits under each board. A coral frame marks the board you can push past full.">
+  <meta name="theme-color" content="#1c1c1e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231c1c1e'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%23ff5a1f'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/applied-showcase.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  } }
+  </script>
+  <script src="../assets/webgl-restore.js"></script>
+</head>
+<body class="showcase">
+  <div class="stage" id="stage">
+    <canvas id="scene" aria-label="A slatwall of painted sample boards from flat to gloss. An energy bar sits under each board. A coral frame marks the board you can push past full."></canvas>
+  </div>
+  <header class="hud-top">
+    <nav class="crumbs" aria-label="Back to the lesson">
+      <a href="../demos/08-budget.html">← Lesson 08 · Budget</a>
+      <span>How Surfaces Work · Applied</span>
+    </nav>
+    <h1>Shine and color share <em>one</em> budget.</h1>
+    <p class="idea"><b>This is lesson 08's idea</b>
+      A clear face splits a beam into reflected and transmitted parts that add to 1. An opaque metal absorbs what it does not reflect.
+      The <span class="watch">coral frame</span> marks the board whose bar you can push past full.</p>
+  </header>
+  <aside class="card" id="card" aria-label="Readout">
+    <button class="card-toggle" id="card-toggle" type="button" aria-expanded="false">
+      <span class="watch" id="m-mode">Keeps the rule</span>
+      <span id="m-out">1.00</span>
+      <span aria-hidden="true">▴</span>
+    </button>
+    <div class="card-body">
+      <div class="card-head"><span>Finish wall · lesson 08</span></div>
+      <div class="chips" role="group" aria-label="Rule">
+        <button type="button" class="chip" data-rule="keep" aria-pressed="true">Keeps the rule</button>
+        <button type="button" class="chip" data-rule="break">Breaks the rule</button>
+      </div>
+      <label class="slider">
+        <span class="row"><span>Specular share</span><output id="spec-out">0.40</output></span>
+        <input id="spec" type="range" min="0" max="1" step="0.01" value="0.40">
+      </label>
+      <table class="nums" aria-label="This board">
+        <tbody>
+          <tr><td>Color share</td><td id="color-share">0.60</td></tr>
+          <tr><td>Specular share</td><td id="spec-share">0.40</td></tr>
+          <tr><td>Sum</td><td id="sum-out">1.00</td></tr>
+        </tbody>
+      </table>
+      <p class="elsewhere">Same rule elsewhere</p>
+      <table class="nums" aria-label="Same rule elsewhere">
+        <tbody>
+          <tr><td>Glass R</td><td id="glass-r">0.04000</td></tr>
+          <tr><td>Glass T</td><td id="glass-t">0.96000</td></tr>
+          <tr><td>Gold F0</td><td id="gold-f0">0.7869</td></tr>
+          <tr><td>Gold absorbed</td><td id="gold-a">0.213</td></tr>
+        </tbody>
+      </table>
+      <p class="note" id="budget-note"></p>
+      <p class="note">Raise the specular share. The color gives way to shine while the rule holds. Break the rule and the bar passes full.</p>
+      <p class="note">Paint texture: Painted Plaster Wall by Amal Kumar, Poly Haven, CC0. Light: Studio Small 09 by Sergej Majboroda, Poly Haven, CC0. The slatwall and the sample boards are drawn for this lesson.</p>
+      <a class="lesson-link" href="../demos/08-budget.html">Back to lesson 08 →</a>
+    </div>
+  </aside>
+  <footer class="foot"><a href="../">All lessons</a></footer>
+  <p class="status" id="status">Hanging the boards…</p>
+  <script type="module" src="./08-budget.js"></script>
+</body>
+</html>

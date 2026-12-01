@@ -43,6 +43,8 @@ import {
   goldBand,
   traceReading,
   metalF0Rgb,
+  budgetReading,
+  budgetBar,
 } from '../assets/applied-readout.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -171,6 +173,12 @@ const field = snowFieldCount(false);
 const fieldPhone = snowFieldCount(true);
 check('applied panels and clumps', field.panels >= 1000 && field.clumps >= 4000 && fieldPhone.panels < field.panels && fieldPhone.clumps < field.clumps, JSON.stringify(field));
 
+const budget = budgetReading({ rho: 1, specular: 0.04, conserve: true });
+check('applied glass R+T is 1', near(budget.glassR, 0.04, 1e-12) && near(budget.glassR + budget.glassT, 1, 1e-12), `${budget.glassR}`);
+check('applied gold absorbed is 0.213', budget.goldA.toFixed(3) === '0.213' && budget.goldT === 0 && near(budget.goldF0, 0.7869, 0.001), `${budget.goldA}`);
+check('applied legal furnace stays at 1', near(budget.outgoing, 1, 1e-12) && budget.illegal === true, `${budget.outgoing}`);
+const broken = budgetReading({ rho: 1, specular: 0.04, conserve: false });
+check('applied broken furnace passes full', broken.outgoing > 1, `${broken.outgoing}`);
 const blue = goldBand(0.4509);
 const middle = goldBand(0.5486);
 const red = goldBand(0.6168);
@@ -182,6 +190,12 @@ const silverRgb = metalF0Rgb('silver');
 check('applied gold ring color is yellow (R > G > B)', goldRgb[0] > goldRgb[1] && goldRgb[1] > goldRgb[2] && goldRgb[2] < 0.5, goldRgb.join(' '));
 check('applied gold green channel is the middle F0', near(goldRgb[1], 0.7869, 0.001), `${goldRgb[1]}`);
 check('applied silver ring color is neutral', Math.max(...silverRgb) - Math.min(...silverRgb) < 0.01 && silverRgb[2] > 0.97, silverRgb.join(' '));
+for (const spec of [0, 0.04, 0.4, 0.72, 1]) {
+  const keep = budgetBar(spec, true);
+  check(`applied budget bar is full at ${spec}`, near(keep.soft + keep.mirror, 1, 1e-12) && keep.over === 0, `${keep.soft + keep.mirror}`);
+}
+const over = budgetBar(0.72, false);
+check('applied broken budget bar passes full', near(over.total, 1.72, 1e-12) && over.soft === 1 && near(over.over, 0.72, 1e-12), `${over.total}`);
 const square = traceReading('square', 1);
 const other = traceReading('other', 1);
 check('applied square trace Ra equals Rq', near(square.ra, 1, 1e-12) && near(square.rq, 1, 1e-12), `${square.ra}`);
@@ -198,6 +212,12 @@ const PAGES = [
     image: 'og/applied-04.png',
     url: 'https://seethesystems.com/how-surfaces-work/applied/04-wet.html',
     lesson: '../demos/04-wet.html',
+  },
+  {
+    file: 'applied/08-budget.html',
+    image: 'og/applied-08.png',
+    url: 'https://seethesystems.com/how-surfaces-work/applied/08-budget.html',
+    lesson: '../demos/08-budget.html',
   },
   {
     file: 'applied/09-gold.html',
@@ -257,6 +277,13 @@ for (const page of PAGES) {
   const size = fs.existsSync(imagePath) ? pngSize(imagePath) : null;
   check(`${page.image} is 1200x630`, size && size.width === 1200 && size.height === 630, JSON.stringify(size));
 }
+
+const budgetSrc = read('applied/08-budget.js') + read('applied/08-budget.html');
+check('budget live rows use budgetBar', /const liveBar = budgetBar\(state\.specular, state\.conserve\)/.test(budgetSrc)
+  && budgetSrc.includes("$('color-share').textContent = liveBar.soft")
+  && budgetSrc.includes("$('spec-share').textContent = liveBar.mirror")
+  && budgetSrc.includes("$('sum-out').textContent = liveBar.total"), 'liveBar');
+check('budget page keeps constants under the same rule', budgetSrc.includes('Same rule elsewhere') && budgetSrc.includes('id="glass-r"') && budgetSrc.includes('id="gold-f0"'), 'elsewhere');
 
 const albedoSources = read('applied/14-albedo.html') + read('applied/14-albedo.js') + read('assets/applied-readout.mjs');
 check('albedo page does not use wet asphalt 0.18', !/\b0\.18\b/.test(albedoSources) && !albedoSources.includes('wetAsphalt'), '0.18');
