@@ -52,6 +52,31 @@
     }
     .sts-lessons .sts-clip video { display: none; }
   }
+
+  .sts-subtitle { max-width: 44rem; text-wrap: balance; }
+  @media (max-width: 899px) {
+    .sts-hero .sts-motif { width: 6rem; height: 6rem; right: var(--sts-padr); top: 0.9rem; opacity: 0.9; }
+    .sts-hero .sts-title { padding-right: 6.4rem; }
+  }
+  @media (min-width: 900px) {
+    .sts-lessons a {
+      grid-template-columns: auto minmax(0, 5fr) minmax(0, 7fr);
+      grid-template-rows: auto 1fr;
+      column-gap: 1.2rem;
+      align-items: start;
+    }
+    .sts-lessons .num { grid-column: 1; grid-row: 1 / span 2; }
+    .sts-lessons .name { grid-column: 2; grid-row: 1; }
+    .sts-lessons .desc { grid-column: 2; grid-row: 2; }
+    .sts-lessons a .sts-clip {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+      margin-top: 0;
+      width: 100%;
+      max-width: 640px;
+      justify-self: end;
+    }
+  }
 </style>
 </head>
 <body class="sts">
@@ -73,7 +98,7 @@
         <span class="name">Materials</span>
         <span class="desc">Matcap, physically based, and physical materials. The same shapes drawn with three different sets of light rules.</span>
         <span class="sts-clip" style="--clip-poster:url(assets/hub/01-materials.jpg)">
-          <video muted loop playsinline preload="metadata" poster="assets/hub/01-materials.jpg" width="960" height="600" aria-label="Clip of the Materials lesson: a roughness slider takes a chrome knot from a sharp mirror to a soft, dull metal.">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/01-materials.jpg" width="1280" height="800" aria-label="Clip of the Materials lesson: a roughness slider takes a chrome knot from a sharp mirror to a soft, dull metal.">
             <source src="assets/hub/01-materials.webm" type="video/webm" />
             <source src="assets/hub/01-materials.mp4" type="video/mp4" />
           </video>
@@ -86,7 +111,7 @@
         <span class="name">Soft</span>
         <span class="desc">Sheen, iridescence, and soft transmission for fabric, thin films, and wax.</span>
         <span class="sts-clip" style="--clip-poster:url(assets/hub/02-sheen.jpg)">
-          <video muted loop playsinline preload="metadata" poster="assets/hub/02-sheen.jpg" width="960" height="600" aria-label="Clip of the Soft lesson: a sheen slider adds a soft glow to the edges of a purple fabric-like shape.">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/02-sheen.jpg" width="1280" height="800" aria-label="Clip of the Soft lesson: a sheen slider adds a soft glow to the edges of a purple fabric-like shape.">
             <source src="assets/hub/02-sheen.webm" type="video/webm" />
             <source src="assets/hub/02-sheen.mp4" type="video/mp4" />
           </video>
@@ -99,7 +124,7 @@
         <span class="name">Index</span>
         <span class="desc">A clear material’s head-on mirror strength follows from its refractive index. Glass at n = 1.5 reflects four percent straight on.</span>
         <span class="sts-clip" style="--clip-poster:url(assets/hub/03-index-mirror.jpg)">
-          <video muted loop playsinline preload="metadata" poster="assets/hub/03-index-mirror.jpg" width="960" height="600" aria-label="Clip of the Index lesson: a refractive-index slider changes how strongly a glass sphere mirrors the room.">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/03-index-mirror.jpg" width="1280" height="800" aria-label="Clip of the Index lesson: a refractive-index slider changes how strongly a glass sphere mirrors the room.">
             <source src="assets/hub/03-index-mirror.webm" type="video/webm" />
             <source src="assets/hub/03-index-mirror.mp4" type="video/mp4" />
           </video>
@@ -112,7 +137,7 @@
         <span class="name">Wet</span>
         <span class="desc">A rough surface looks darker when a thin film of water covers it, because some light is trapped and absorbed.</span>
         <span class="sts-clip" style="--clip-poster:url(assets/hub/04-wet.jpg)">
-          <video muted loop playsinline preload="metadata" poster="assets/hub/04-wet.jpg" width="960" height="600" aria-label="Clip of the Wet lesson: a wetness slider darkens the right half of a sand-colored slab while the left half stays dry.">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/04-wet.jpg" width="1280" height="800" aria-label="Clip of the Wet lesson: a wetness slider darkens the right half of a sand-colored slab while the left half stays dry.">
             <source src="assets/hub/04-wet.webm" type="video/webm" />
             <source src="assets/hub/04-wet.mp4" type="video/mp4" />
           </video>
@@ -125,7 +150,7 @@
         <span class="name">Signs</span>
         <span class="desc">A road sign sends headlight back toward the driver. White Type I sheeting is specified at 70, Type III at 250, and Type XI at 580 cd/lx/m².</span>
         <span class="sts-clip" style="--clip-poster:url(assets/hub/05-sign.jpg)">
-          <video muted loop playsinline preload="metadata" poster="assets/hub/05-sign.jpg" width="960" height="600" aria-label="Clip of the Signs lesson: a speed limit sign lit by a headlight, shown in three grades of sheeting in turn.">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/05-sign.jpg" width="1280" height="800" aria-label="Clip of the Signs lesson: a speed limit sign lit by a headlight, shown in three grades of sheeting in turn.">
             <source src="assets/hub/05-sign.webm" type="video/webm" />
             <source src="assets/hub/05-sign.mp4" type="video/mp4" />
           </video>
@@ -138,7 +163,7 @@
         <span class="name">Spread</span>
         <span class="desc">A rough surface spreads a highlight because its tiny facets tilt over a wider range.</span>
         <span class="sts-clip" style="--clip-poster:url(assets/hub/06-spread.jpg)">
-          <video muted loop playsinline preload="metadata" poster="assets/hub/06-spread.jpg" width="960" height="600" aria-label="Clip of the Spread lesson: a roughness slider widens the highlight on a cream-colored sphere.">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/06-spread.jpg" width="1280" height="800" aria-label="Clip of the Spread lesson: a roughness slider widens the highlight on a cream-colored sphere.">
             <source src="assets/hub/06-spread.webm" type="video/webm" />
             <source src="assets/hub/06-spread.mp4" type="video/mp4" />
           </video>
@@ -151,7 +176,7 @@
         <span class="name">Matte</span>
         <span class="desc">A matte wall that follows Lambert’s law does not look darker as you walk past it. The cosine belongs to the arriving light.</span>
         <span class="sts-clip" style="--clip-poster:url(assets/hub/07-matte.jpg)">
-          <video muted loop playsinline preload="metadata" poster="assets/hub/07-matte.jpg" width="960" height="600" aria-label="Clip of the Matte lesson: a lamp tilts across a matte card and a shiny card side by side.">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/07-matte.jpg" width="1280" height="800" aria-label="Clip of the Matte lesson: a lamp tilts across a matte card and a shiny card side by side.">
             <source src="assets/hub/07-matte.webm" type="video/webm" />
             <source src="assets/hub/07-matte.mp4" type="video/mp4" />
           </video>
@@ -164,7 +189,7 @@
         <span class="name">Budget</span>
         <span class="desc">A surface cannot be a bright mirror and a bright paint at once. Light that leaves as a sharp reflection is not also available as soft color.</span>
         <span class="sts-clip" style="--clip-poster:url(assets/hub/08-budget.jpg)">
-          <video muted loop playsinline preload="metadata" poster="assets/hub/08-budget.jpg" width="960" height="600" aria-label="Clip of the Budget lesson: a diffuse slider changes how bright the soft color of a sphere is, next to its small mirror highlight.">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/08-budget.jpg" width="1280" height="800" aria-label="Clip of the Budget lesson: a diffuse slider changes how bright the soft color of a sphere is, next to its small mirror highlight.">
             <source src="assets/hub/08-budget.webm" type="video/webm" />
             <source src="assets/hub/08-budget.mp4" type="video/mp4" />
           </video>
@@ -177,7 +202,7 @@
         <span class="name">Gold</span>
         <span class="desc">Gold looks gold because its mirror color changes with wavelength.</span>
         <span class="sts-clip" style="--clip-poster:url(assets/hub/09-gold.jpg)">
-          <video muted loop playsinline preload="metadata" poster="assets/hub/09-gold.jpg" width="960" height="600" aria-label="Clip of the Gold lesson: a gold sphere and a gold-painted sphere side by side as the wavelength of the light changes.">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/09-gold.jpg" width="1280" height="800" aria-label="Clip of the Gold lesson: a gold sphere and a gold-painted sphere side by side as the wavelength of the light changes.">
             <source src="assets/hub/09-gold.webm" type="video/webm" />
             <source src="assets/hub/09-gold.mp4" type="video/mp4" />
           </video>
@@ -190,7 +215,7 @@
         <span class="name">Glow</span>
         <span class="desc">A shiny plate returns light from a lamp. A glowing panel sends out light of its own. Turn the lamps down and only the panel remains.</span>
         <span class="sts-clip" style="--clip-poster:url(assets/hub/10-glow.jpg)">
-          <video muted loop playsinline preload="metadata" poster="assets/hub/10-glow.jpg" width="960" height="600" aria-label="Clip of the Glow lesson: as the room lights change, the shiny plate fades and the glowing panel stays bright.">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/10-glow.jpg" width="1280" height="800" aria-label="Clip of the Glow lesson: as the room lights change, the shiny plate fades and the glowing panel stays bright.">
             <source src="assets/hub/10-glow.webm" type="video/webm" />
             <source src="assets/hub/10-glow.mp4" type="video/mp4" />
           </video>
@@ -203,7 +228,7 @@
         <span class="name">Thickness</span>
         <span class="desc">In a clear colored glass, color gets deeper as the piece gets thicker.</span>
         <span class="sts-clip" style="--clip-poster:url(assets/hub/11-thickness.jpg)">
-          <video muted loop playsinline preload="metadata" poster="assets/hub/11-thickness.jpg" width="960" height="600" aria-label="Clip of the Thickness lesson: a thickness slider deepens the color of a slab of tinted glass.">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/11-thickness.jpg" width="1280" height="800" aria-label="Clip of the Thickness lesson: a thickness slider deepens the color of a slab of tinted glass.">
             <source src="assets/hub/11-thickness.webm" type="video/webm" />
             <source src="assets/hub/11-thickness.mp4" type="video/mp4" />
           </video>
@@ -216,7 +241,7 @@
         <span class="name">Gloss</span>
         <span class="desc">A gloss meter compares a surface with polished black glass. That glass is 100 gloss units. The everyday angle is 60 degrees.</span>
         <span class="sts-clip" style="--clip-poster:url(assets/hub/12-gloss.jpg)">
-          <video muted loop playsinline preload="metadata" poster="assets/hub/12-gloss.jpg" width="960" height="600" aria-label="Clip of the Gloss lesson: a finish slider changes how a black panel returns the light of a lamp.">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/12-gloss.jpg" width="1280" height="800" aria-label="Clip of the Gloss lesson: a finish slider changes how a black panel returns the light of a lamp.">
             <source src="assets/hub/12-gloss.webm" type="video/webm" />
             <source src="assets/hub/12-gloss.mp4" type="video/mp4" />
           </video>
@@ -229,7 +254,7 @@
         <span class="name">Trace</span>
         <span class="desc">In a machine shop, roughness is a height. Optics formulas that use a height use the root-mean-square, not Ra.</span>
         <span class="sts-clip" style="--clip-poster:url(assets/hub/13-trace.jpg)">
-          <video muted loop playsinline preload="metadata" poster="assets/hub/13-trace.jpg" width="960" height="600" aria-label="Clip of the Trace lesson: a peak-scale slider changes the height of the tiny ridges on two machined surfaces.">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/13-trace.jpg" width="1280" height="800" aria-label="Clip of the Trace lesson: a peak-scale slider changes the height of the tiny ridges on two machined surfaces.">
             <source src="assets/hub/13-trace.webm" type="video/webm" />
             <source src="assets/hub/13-trace.mp4" type="video/mp4" />
           </video>
@@ -242,7 +267,7 @@
         <span class="name">Albedo</span>
         <span class="desc">Albedo is the fraction of incoming light a surface sends back. Fresh snow guidance is 0.82. Dry asphalt is a range, 0.09 to 0.15.</span>
         <span class="sts-clip" style="--clip-poster:url(assets/hub/14-albedo.jpg)">
-          <video muted loop playsinline preload="metadata" poster="assets/hub/14-albedo.jpg" width="960" height="600" aria-label="Clip of the Albedo lesson: a bright sphere turns under a single lamp.">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/14-albedo.jpg" width="1280" height="800" aria-label="Clip of the Albedo lesson: a bright sphere turns under a single lamp.">
             <source src="assets/hub/14-albedo.webm" type="video/webm" />
             <source src="assets/hub/14-albedo.mp4" type="video/mp4" />
           </video>
@@ -251,7 +276,7 @@
     </li>
   </ol>
   <h2 class="sts-sec" id="applied">See it applied</h2>
-  <p class="sts-sec-lead">Three real places where a lesson matters. Each page is a scene you can explore.</p>
+  <p class="sts-sec-lead">Five real places where a lesson matters. Each page is a scene you can explore.</p>
   <ol class="sts-lessons">
     <li>
       <a href="applied/04-wet.html">
@@ -259,7 +284,7 @@
         <span class="name">Wet square</span>
         <span class="desc">A cobblestone square goes dark and glary as a water film crosses it.</span>
         <span class="sts-clip" style="--clip-poster:url(assets/hub/applied-04-wet.jpg)">
-          <video muted loop playsinline preload="metadata" poster="assets/hub/applied-04-wet.jpg" width="960" height="600" aria-label="Clip of the Wet square: a drying front crosses a cobblestone square as the wetness changes.">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/applied-04-wet.jpg" width="1280" height="800" aria-label="Clip of the Wet square: a drying front crosses a cobblestone square as the wetness changes.">
             <source src="assets/hub/applied-04-wet.webm" type="video/webm" />
             <source src="assets/hub/applied-04-wet.mp4" type="video/mp4" />
           </video>
@@ -272,9 +297,35 @@
         <span class="name">Wet night road</span>
         <span class="desc">Headlights are points. Moonlight is a direction. Rain changes how much of that light the asphalt and the signs send back.</span>
         <span class="sts-clip" style="--clip-poster:url(assets/hub/applied-05-sign.jpg)">
-          <video muted loop playsinline preload="metadata" poster="assets/hub/applied-05-sign.jpg" width="960" height="600" aria-label="Clip of the Wet night road: a car moves across a wet road at night and the signs brighten near its headlights.">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/applied-05-sign.jpg" width="1280" height="800" aria-label="Clip of the Wet night road: a car moves across a wet road at night and the signs brighten near its headlights.">
             <source src="assets/hub/applied-05-sign.webm" type="video/webm" />
             <source src="assets/hub/applied-05-sign.mp4" type="video/mp4" />
+          </video>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a href="applied/09-gold.html">
+        <span class="num">09</span>
+        <span class="name">Gold and silver</span>
+        <span class="desc">Gold, silver, and painted rings in a velvet tray under one lamp. The gold glint shifts from blue to red.</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/applied-09-gold.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/applied-09-gold.jpg" width="1280" height="800" aria-label="Clip of Gold and silver: a velvet jeweler’s tray holds gold, silver, and painted rings under one lamp as the light changes.">
+            <source src="assets/hub/applied-09-gold.webm" type="video/webm" />
+            <source src="assets/hub/applied-09-gold.mp4" type="video/mp4" />
+          </video>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a href="applied/13-trace.html">
+        <span class="num">13</span>
+        <span class="name">Machine trace</span>
+        <span class="desc">An aluminium part in a vise. The ridges grow as the end mill passes. Ra and Rq are heights of that trace.</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/applied-13-trace.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/applied-13-trace.jpg" width="1280" height="800" aria-label="Clip of Machine trace: an end mill passes over an aluminium part in a vise and the ridges grow behind it.">
+            <source src="assets/hub/applied-13-trace.webm" type="video/webm" />
+            <source src="assets/hub/applied-13-trace.mp4" type="video/mp4" />
           </video>
         </span>
       </a>
@@ -285,7 +336,7 @@
         <span class="name">Snow field</span>
         <span class="desc">Fresh snow feeds the backs of a solar field. Dry asphalt does not. Ranges stay ranges.</span>
         <span class="sts-clip" style="--clip-poster:url(assets/hub/applied-14-albedo.jpg)">
-          <video muted loop playsinline preload="metadata" poster="assets/hub/applied-14-albedo.jpg" width="960" height="600" aria-label="Clip of the Snow field: the view turns around rows of solar panels standing in snow.">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/applied-14-albedo.jpg" width="1280" height="800" aria-label="Clip of the Snow field: the view turns around rows of solar panels standing in snow.">
             <source src="assets/hub/applied-14-albedo.webm" type="video/webm" />
             <source src="assets/hub/applied-14-albedo.mp4" type="video/mp4" />
           </video>
