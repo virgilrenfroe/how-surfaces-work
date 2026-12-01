@@ -54,7 +54,6 @@ import {
   glowReading,
   glowLook,
   glowFloor,
-  glowMirrorCurve,
   glowShadeCool,
   GLOW_GLOBE_COLOR,
   GLOW_FILAMENT_CORE,
@@ -383,13 +382,16 @@ check('applied glow picture: the lamp, the room and every reflection in the mirr
   lookOff.lamp === 0 && lookOff.room === 0 && lookOff.contact === 0 && lookOff.wall === 0
   && lookOff.mirrorLamp === 0 && lookOff.mirrorRoom === 0 && lookOff.pendant === 0
   && lookFull.lamp === 1 && lookFull.room === 1 && lookFull.mirrorLamp === 1 && lookFull.mirrorRoom === 1 && lookFull.pendant === 1
-  && near(lookRest.mirrorLamp, GLOW_REST_LIGHTS ** 2, 1e-12) && near(lookRest.mirrorRoom, GLOW_REST_LIGHTS ** 2, 1e-12) && near(lookRest.pendant, GLOW_REST_LIGHTS, 1e-12)
+  && near(lookRest.mirrorLamp, GLOW_REST_LIGHTS, 1e-12) && near(lookRest.mirrorRoom, GLOW_REST_LIGHTS, 1e-12) && near(lookRest.pendant, GLOW_REST_LIGHTS, 1e-12)
   && Array.from({ length: 21 }, (_, i) => i / 20).every((l, i, all) => i === 0 || glowLook(glowReading(l)).mirrorLamp > glowLook(glowReading(all[i - 1])).mirrorLamp),
   JSON.stringify(lookOff));
-check('applied glow reflections follow a curve: gone at 0, full at 1, and a faint dot at the resting level',
-  glowMirrorCurve(0) === 0 && glowMirrorCurve(1) === 1 && glowMirrorCurve(GLOW_REST_LIGHTS) < 0.05 && glowMirrorCurve(GLOW_REST_LIGHTS) > 0
-  && glowMirrorCurve(0.5) < 0.5,
-  `${glowMirrorCurve(GLOW_REST_LIGHTS)}`);
+const mirrorAt = (l) => ({ lamp: glowLook(glowReading(l)).mirrorLamp, room: glowLook(glowReading(l)).mirrorRoom, table: glowReading(l).chromeReflected });
+check('applied glow mirror: reflected light and env track the table linearly, half the room lights is half the light',
+  near(mirrorAt(0.5).lamp / mirrorAt(1).lamp, 0.5, 1e-9) && near(mirrorAt(0.5).room / mirrorAt(1).room, 0.5, 1e-9)
+  && near(mirrorAt(0.5).table / mirrorAt(1).table, 0.5, 1e-9)
+  && near(mirrorAt(0.25).lamp / mirrorAt(1).lamp, 0.25, 1e-9) && near(mirrorAt(0.25).room / mirrorAt(1).room, 0.25, 1e-9)
+  && mirrorAt(0).lamp === 0 && mirrorAt(0).room === 0,
+  `${mirrorAt(0.5).lamp / mirrorAt(1).lamp} ${mirrorAt(0.5).room / mirrorAt(1).room}`);
 check('applied glow lamp shade goes greyer and cooler as it dims, and is untouched at full lights',
   glowShadeCool(1) === 0 && glowShadeCool(0) > glowShadeCool(GLOW_REST_LIGHTS) && glowShadeCool(GLOW_REST_LIGHTS) > glowShadeCool(0.5) && glowShadeCool(0) <= 0.7 + 1e-12
   && glowLook(glowReading(GLOW_REST_LIGHTS)).shadeCool === glowShadeCool(GLOW_REST_LIGHTS),
@@ -457,13 +459,14 @@ const lampFull = Number(glowSrc.match(/const LAMP_FULL = ([0-9.]+);/)?.[1]);
 check('glow page paints the filament from the fixed hot colours, never from the room, and the cord ends past the base',
   glowSrc.includes('hotFilament(baseMat)') && glowSrc.includes('GLOW_FILAMENT_CORE') && glowSrc.includes('GLOW_FILAMENT_EDGE')
   && !/hotFilament\([^)]*(look|state|lights)/.test(glowSrc) && !/emissiveIntensity = 16/.test(glowSrc)
-  && /x \+ 1\.05 \* dir/.test(glowSrc) && !/x \+ 5 \* dir/.test(glowSrc)
+  && /x \+ 0\.8 \* dir/.test(glowSrc) && !/x \+ 5 \* dir/.test(glowSrc) && glowSrc.includes('new THREE.SphereGeometry(CORD_R')
   && glowSrc.includes('uCool.value = look.shadeCool')
   && glowSrc.includes('gl_FragColor = vec4(mix(uEdge, uCore, pow(f, 0.5)), 1.0)') && /const FILAMENT_SPLIT = 0\.0[0-9]+;/.test(glowSrc),
   'filament and cord');
-check('glow page: at the resting level no reflection can reach a white window (room cap x share x level stays small, and the cap is applied)',
-  roomFull > 0 && roomCap > 0 && lampFull > 0 && roomFull * roomCap * glowMirrorCurve(GLOW_REST_LIGHTS) <= 0.2 && lampFull * glowMirrorCurve(GLOW_REST_LIGHTS) <= 0.012 && roomFull * roomCap >= 4
-  && /if \(px\[k\] > ROOM_CAP\) px\[k\] = ROOM_CAP/.test(glowSrc),
+check('glow page: the studio light is capped before use, and the mirror is fed straight from the look with no extra curve',
+  roomFull > 0 && roomCap > 0 && lampFull > 0 && roomFull * roomCap >= 4
+  && /if \(px\[k\] > ROOM_CAP\) px\[k\] = ROOM_CAP/.test(glowSrc)
+  && /lamp\.intensity = LAMP_FULL \* look\.mirrorLamp;/.test(glowSrc) && /environmentIntensity = ROOM_FULL \* look\.mirrorRoom;/.test(glowSrc) && !/(?:Math\.pow|\*\*)/.test(glowSrc.slice(glowSrc.indexOf('function applyLook'), glowSrc.indexOf('function barWidth'))),
   `${roomFull} ${roomCap} ${lampFull}`);
 const glowVisible = glowHtml.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]*>/g, ' ');
 check('glow page does not name an accent colour', !/coral|orange|steel|chrome/i.test(glowVisible) && !/coral|orange|steel|chrome/i.test(read('demos/10-glow.html').match(/applied-callout-desc">[^<]*/)?.[0] || ''), 'colour');

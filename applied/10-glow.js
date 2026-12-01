@@ -267,29 +267,15 @@ function chromeMaterial(map) {
   });
 }
 
-// A cord that leaves the holder, lies on the floor a little past the base and thins out to nothing.
-function cordGeometry(x, dir) {
-  const curve = new THREE.CatmullRomCurve3([
+// A short cord that leaves the holder, lies on the floor a little past the base and ends round.
+const CORD_R = 0.022;
+function cordCurve(x, dir) {
+  return new THREE.CatmullRomCurve3([
     new THREE.Vector3(x, 0.24, -0.2),
     new THREE.Vector3(x + 0.1 * dir, 0.05, -0.34),
-    new THREE.Vector3(x + 0.55 * dir, 0.024, -0.28),
-    new THREE.Vector3(x + 1.05 * dir, 0.02, -0.4),
+    new THREE.Vector3(x + 0.45 * dir, CORD_R, -0.3),
+    new THREE.Vector3(x + 0.8 * dir, CORD_R, -0.34),
   ]);
-  const N = 48;
-  const SIDES = 8;
-  const geo = new THREE.TubeGeometry(curve, N, 0.022, SIDES);
-  const pos = geo.attributes.position;
-  for (let i = 0; i <= N; i += 1) {
-    const u = i / N;
-    const k = u < 0.55 ? 1 : Math.max(0.04, 1 - ((u - 0.55) / 0.45) ** 1.5);
-    const c = curve.getPointAt(u);
-    for (let j = 0; j <= SIDES; j += 1) {
-      const idx = i * (SIDES + 1) + j;
-      pos.setXYZ(idx, c.x + (pos.getX(idx) - c.x) * k, c.y + (pos.getY(idx) - c.y) * k, c.z + (pos.getZ(idx) - c.z) * k);
-    }
-  }
-  geo.computeVertexNormals();
-  return geo;
 }
 
 Promise.all([
@@ -359,7 +345,11 @@ Promise.all([
     collar.position.set(x, SOCKET_TOP - 0.09, 0);
     scene.add(collar);
     const dir = lit ? 1 : -1;
-    scene.add(new THREE.Mesh(cordGeometry(x, dir), cordMat));
+    const cord = cordCurve(x, dir);
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(cord, 40, CORD_R, 8), cordMat));
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(CORD_R, 12, 8), cordMat);
+    tip.position.copy(cord.getPoint(1));
+    scene.add(tip);
 
     const contact = new THREE.Mesh(
       new THREE.CircleGeometry(0.42, 40),
@@ -421,7 +411,7 @@ Promise.all([
       showReading();
     }
   });
-  stage.markReady({ lesson: 10, bulbs: 2 });
+  stage.markReady({ lesson: 10, bulbs: 2, probe: probeMirror });
 }).catch((err) => {
   console.error(err);
   const status = $('status');
@@ -430,6 +420,47 @@ Promise.all([
     status.textContent = 'The bulbs could not load. Reload the page.';
   }
 });
+
+// Debug read: the mirrored bulb's linear radiance, rendered without tone mapping or output
+// encoding, at a given room level. Returns the brightest and the mean value over the bulb.
+const probeBox = { x0: 0, x1: 0, y0: 0, y1: 0 };
+function probeMirror(level, box) {
+  const prev = state.lights;
+  const prevBg = scene.background;
+  state.lights = level;
+  applyLook();
+  wallMat.visible = false;
+  contacts.forEach((c) => { c.material.visible = false; });
+  scene.background = new THREE.Color(0x000000);
+  const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+  const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.FloatType });
+  const oldTone = renderer.toneMapping;
+  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.setRenderTarget(rt);
+  renderer.render(scene, camera);
+  renderer.setRenderTarget(null);
+  renderer.toneMapping = oldTone;
+  Object.assign(probeBox, box);
+  const w = probeBox.x1 - probeBox.x0;
+  const h = probeBox.y1 - probeBox.y0;
+  const buf = new Float32Array(w * h * 4);
+  renderer.readRenderTargetPixels(rt, probeBox.x0, size.y - probeBox.y1, w, h, buf);
+  rt.dispose();
+  let max = 0;
+  let sum = 0;
+  let count = 0;
+  for (let i = 0; i < buf.length; i += 4) {
+    const v = 0.2126 * buf[i] + 0.7152 * buf[i + 1] + 0.0722 * buf[i + 2];
+    max = Math.max(max, v);
+    if (v > 1e-9) { sum += v; count += 1; }
+  }
+  wallMat.visible = true;
+  contacts.forEach((c) => { c.material.visible = true; });
+  scene.background = prevBg;
+  state.lights = prev;
+  applyLook();
+  return { max, mean: sum / Math.max(1, count) };
+}
 
 const tagPoint = new THREE.Vector3();
 // Tags: the two bulbs, the room lamp (hung on its cord just above the globe), and the floor

@@ -48,14 +48,6 @@ export const GLOW_GLOBE_COLOR = 0xfae2b0;
 export const GLOW_FILAMENT_CORE = 0xfffdf4;
 export const GLOW_FILAMENT_EDGE = 0xffeec8;
 
-/**
- * Reflections in the mirrored bulb follow the room lights on a curve: 0 stays 0, full stays full,
- * and the resting level stays a faint dot instead of a window.
- */
-export function glowMirrorCurve(level) {
-  return level * level;
-}
-
 /** How much the room lamp's globe goes grey and cool as it dims: 0 at full lights, 0.7 at none. */
 export function glowShadeCool(level) {
   return 0.7 * (1 - level) * (1 - level);
@@ -73,8 +65,8 @@ export function glowLook(reading) {
     room: l,
     contact: l,
     wall: l,
-    mirrorLamp: glowMirrorCurve(l),
-    mirrorRoom: glowMirrorCurve(l),
+    mirrorLamp: l,
+    mirrorRoom: l,
     shadeCool: glowShadeCool(l),
     pendant: l,
     litGlobe: reading.litEmitted / GLOW_EMITTED,
