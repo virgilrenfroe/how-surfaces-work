@@ -39,6 +39,8 @@ import {
   rootMeanSquareDeviation,
   irradianceFactor,
   lambertianRadiance,
+  ggxDNormal,
+  alphaFromRoughness,
 } from './optics-17.mjs';
 
 export { RETRO_VIEW_POWER };
@@ -330,4 +332,33 @@ export function traceReading(id, amplitude) {
     ra: arithmeticalMeanDeviation(heights),
     rq: rootMeanSquareDeviation(heights),
   };
+}
+
+/**
+ * Highlight spread on the pitchers. The width is set by alpha; the peak at the
+ * surface normal is D = 1 / (pi alpha^2). With the usual remap alpha = roughness squared.
+ * With the remap off, alpha equals the slider. renderRoughness is the value the
+ * renderer takes, because it squares whatever it is given.
+ */
+export const SPREAD_POLISHED_ROUGHNESS = 0.2;
+export const SPREAD_DUSTY_ROUGHNESS = 0.6;
+
+export function spreadReading(roughness, remap = true) {
+  const r = Math.min(1, Math.max(0.02, roughness));
+  const alpha = remap ? alphaFromRoughness(r) : r;
+  return {
+    roughness: r,
+    alpha,
+    peak: ggxDNormal(alpha),
+    renderRoughness: remap ? r : Math.sqrt(alpha),
+  };
+}
+
+/** The three pitchers: two fixed references and the one the slider moves. */
+export function spreadTrio(sliderRoughness, remap = true) {
+  return [
+    { id: 'polished', label: 'Polished', ...spreadReading(SPREAD_POLISHED_ROUGHNESS, true) },
+    { id: 'yours', label: 'Your finish', ...spreadReading(sliderRoughness, remap) },
+    { id: 'dusty', label: 'Dusty', ...spreadReading(SPREAD_DUSTY_ROUGHNESS, true) },
+  ];
 }

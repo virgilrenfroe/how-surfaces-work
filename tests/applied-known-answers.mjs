@@ -25,6 +25,10 @@ import {
   indexPreset,
   fresnelPair,
   matteReading,
+  spreadReading,
+  spreadTrio,
+  SPREAD_POLISHED_ROUGHNESS,
+  SPREAD_DUSTY_ROUGHNESS,
   formatFilm,
   wetPicture,
   newWhiteMinimum,
@@ -194,6 +198,18 @@ const horizon = matteReading(90, 0.6);
 check('applied matte cosine', headOn.factor === 1 && near(sixty.factor, 0.5, 1e-12) && horizon.factor === 0, `${sixty.factor}`);
 check('applied matte radiance halves at 60', near(sixty.radiance, headOn.radiance * 0.5, 1e-12), `${sixty.radiance}`);
 
+const polishedSpread = spreadReading(SPREAD_POLISHED_ROUGHNESS, true);
+check('applied spread polished alpha and peak', near(polishedSpread.alpha, 0.04, 1e-12) && near(polishedSpread.peak, 1 / (Math.PI * 0.04 * 0.04), 1e-9) && polishedSpread.peak.toFixed(2) === '198.94', `${polishedSpread.peak}`);
+const midSpread = spreadReading(0.5, true);
+check('applied spread remap: roughness 0.50 is alpha 0.25', near(midSpread.alpha, 0.25, 1e-12) && midSpread.peak.toFixed(4) === '5.0930', `${midSpread.alpha} ${midSpread.peak}`);
+check('applied spread lesson worked checks', near(spreadReading(0.2, false).peak, 7.9577, 1e-3) && near(spreadReading(1, true).peak, 1 / Math.PI, 1e-12), `${spreadReading(0.2, false).peak}`);
+const noRemap = spreadReading(0.5, false);
+check('applied spread remap off keeps alpha = slider', near(noRemap.alpha, 0.5, 1e-12) && near(noRemap.renderRoughness ** 2, 0.5, 1e-12) && noRemap.peak < midSpread.peak, `${noRemap.alpha}`);
+check('applied spread renderer gets roughness whose square is alpha', near(midSpread.renderRoughness ** 2, midSpread.alpha, 1e-12), `${midSpread.renderRoughness}`);
+const trio = spreadTrio(0.4, true);
+check('applied spread rougher means a shorter peak', trio[0].peak > trio[1].peak && trio[1].peak > trio[2].peak && near(trio[1].alpha, 0.16, 1e-12) && near(trio[2].alpha, 0.36, 1e-12) && trio[2].peak.toFixed(3) === '2.456', trio.map((row) => row.peak.toFixed(3)).join(' '));
+check('applied spread references stay fixed', trio[0].roughness === SPREAD_POLISHED_ROUGHNESS && trio[2].roughness === SPREAD_DUSTY_ROUGHNESS && spreadTrio(0.9, false)[0].peak === trio[0].peak, 'fixed');
+
 const budget = budgetReading({ rho: 1, specular: 0.04, conserve: true });
 check('applied glass R+T is 1', near(budget.glassR, 0.04, 1e-12) && near(budget.glassR + budget.glassT, 1, 1e-12), `${budget.glassR}`);
 check('applied gold absorbed is 0.213', budget.goldA.toFixed(3) === '0.213' && budget.goldT === 0 && near(budget.goldF0, 0.7869, 0.001), `${budget.goldA}`);
@@ -244,6 +260,12 @@ const PAGES = [
     image: 'og/applied-04.png',
     url: 'https://seethesystems.com/how-surfaces-work/applied/04-wet.html',
     lesson: '../demos/04-wet.html',
+  },
+  {
+    file: 'applied/06-spread.html',
+    image: 'og/applied-06.png',
+    url: 'https://seethesystems.com/how-surfaces-work/applied/06-spread.html',
+    lesson: '../demos/06-spread.html',
   },
   {
     file: 'applied/07-matte.html',
@@ -322,6 +344,15 @@ check('budget live rows use budgetBar', /const liveBar = budgetBar\(state\.specu
   && budgetSrc.includes("$('spec-share').textContent = liveBar.mirror")
   && budgetSrc.includes("$('sum-out').textContent = liveBar.total"), 'liveBar');
 check('budget page keeps constants under the same rule', budgetSrc.includes('Same rule elsewhere') && budgetSrc.includes('id="glass-r"') && budgetSrc.includes('id="gold-f0"'), 'elsewhere');
+
+const spreadSrc = read('applied/06-spread.js') + read('applied/06-spread.html');
+check('spread page rows use spreadTrio', /const trio = spreadTrio\(state\.rough, state\.remap\)/.test(spreadSrc)
+  && spreadSrc.includes("$(`d-${i}`).textContent = row.peak.toFixed(2)")
+  && spreadSrc.includes("$(`a-${i}`).textContent = row.alpha.toFixed(3)")
+  && spreadSrc.includes('mats[i].roughness = row.renderRoughness'), 'trio');
+check('spread page has no second GGX formula', !/Math\.PI \* [a-z]+ \* [a-z]+/.test(read('applied/06-spread.js')) && !/function\s+ggx/.test(read('applied/06-spread.js')), 'formula');
+const spreadVisible = read('applied/06-spread.html').replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]*>/g, ' ');
+check('spread page does not name an accent colour', !/coral|orange|steel|chrome/i.test(spreadVisible) && !/coral|orange|steel|chrome/i.test(read('demos/06-spread.html').match(/applied-callout-desc">[^<]*/)?.[0] || ''), 'colour');
 
 const albedoSources = read('applied/14-albedo.html') + read('applied/14-albedo.js') + read('assets/applied-readout.mjs');
 check('albedo page does not use wet asphalt 0.18', !/\b0\.18\b/.test(albedoSources) && !albedoSources.includes('wetAsphalt'), '0.18');

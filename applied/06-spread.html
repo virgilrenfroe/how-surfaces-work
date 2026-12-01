@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Metal pitchers, applied — How Surfaces Work</title>
+  <meta name="description" content="Lesson 06 applied: three metal pitchers under one hard lamp. A rougher finish spreads the same highlight and makes its peak shorter, not brighter.">
+  <meta property="og:title" content="Metal pitchers, applied — How Surfaces Work">
+  <meta property="og:description" content="Three pitchers, one hard lamp. A rougher finish spreads the highlight and lowers its peak. Lesson 06 of How Surfaces Work.">
+  <meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/applied-06.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Three metal pitchers in a row under one lamp. The polished one has a thin bright streak, the dusty one a wide dim one.">
+  <meta property="og:url" content="https://seethesystems.com/how-surfaces-work/applied/06-spread.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="How Surfaces Work">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Metal pitchers, applied — How Surfaces Work">
+  <meta name="twitter:description" content="A rougher metal finish spreads the same highlight and makes its peak shorter, not brighter.">
+  <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/applied-06.png">
+  <meta name="twitter:image:alt" content="Three metal pitchers in a row under one lamp. The polished one has a thin bright streak, the dusty one a wide dim one.">
+  <meta name="theme-color" content="#1c1c1e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231c1c1e'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%235b7088'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/applied-showcase.css">
+  <link rel="stylesheet" href="./06-spread.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  } }
+  </script>
+  <script src="../assets/webgl-restore.js"></script>
+</head>
+<body class="showcase spread">
+  <div class="stage" id="stage">
+    <canvas id="scene" aria-label="Three identical metal pitchers in a row under one hard lamp. Polished, your finish, and dusty. The polished pitcher has a thin bright streak. The dusty one has a wide dim streak."></canvas>
+  </div>
+  <div class="tags" id="tags" aria-hidden="true">
+    <div class="tag" data-tag="0"><b>Polished</b><span>α <i data-a>0.04</i></span><span>peak <i data-d>198.9</i></span><em class="mini"><s></s></em></div>
+    <div class="tag mine" data-tag="1"><b>Your finish</b><span>α <i data-a>0.16</i></span><span>peak <i data-d>12.4</i></span><em class="mini"><s></s></em></div>
+    <div class="tag" data-tag="2"><b>Dusty</b><span>α <i data-a>0.36</i></span><span>peak <i data-d>2.5</i></span><em class="mini"><s></s></em></div>
+  </div>
+  <header class="hud-top">
+    <nav class="crumbs" aria-label="Back to the lesson">
+      <a href="../demos/06-spread.html">← Lesson 06 · Spread</a>
+      <span>How Surfaces Work · Applied</span>
+    </nav>
+    <h1>Rougher spreads the <em>same</em> light.</h1>
+    <p class="idea"><b>This is lesson 06's idea</b>
+      Three pitchers, one hard lamp. A rougher finish spreads the highlight wider and makes its peak <span class="watch">shorter</span>, not brighter.
+      The peak is D = 1 / (π α²), and α is the roughness squared.</p>
+  </header>
+  <aside class="card" id="card" aria-label="Readout">
+    <button class="card-toggle" id="card-toggle" type="button" aria-expanded="false">
+      <span>Your finish <span class="watch" id="m-rough">0.40</span></span>
+      <span>peak <span id="m-peak">12.4</span></span>
+      <span aria-hidden="true">▴</span>
+    </button>
+    <div class="card-body">
+      <div class="card-head"><span>Metal fittings · lesson 06</span></div>
+      <label class="slider">
+        <span class="row"><span>Roughness of the middle pitcher</span><output id="rough-out">0.40</output></span>
+        <input id="rough" type="range" min="0.05" max="1" step="0.01" value="0.4">
+        <span class="ends"><span>polished</span><span>dusty</span></span>
+      </label>
+      <div class="seg" role="group" aria-label="Roughness remap">
+        <button type="button" id="remap-on" aria-pressed="true">α = roughness²</button>
+        <button type="button" id="remap-off" aria-pressed="false">α = slider</button>
+      </div>
+      <table class="nums" aria-label="Highlight peak for each pitcher">
+        <thead><tr><th>Pitcher</th><th>α</th><th>Peak D</th></tr></thead>
+        <tbody>
+          <tr><td>Polished</td><td id="a-0">0.040</td><td id="d-0">198.94</td></tr>
+          <tr><td class="watch">Your finish</td><td class="watch" id="a-1">0.160</td><td class="watch" id="d-1">12.43</td></tr>
+          <tr><td>Dusty</td><td id="a-2">0.360</td><td id="d-2">2.46</td></tr>
+        </tbody>
+      </table>
+      <div class="bars" aria-hidden="true">
+        <div class="bar"><i id="bar-0"></i></div>
+        <div class="bar mine"><i id="bar-1"></i></div>
+        <div class="bar"><i id="bar-2"></i></div>
+      </div>
+      <p class="note" id="spread-note"></p>
+      <p class="note">Pitcher: Brass Vase 04 by Rico Cilliers, Poly Haven, CC0, with its worn texture left off. Sky: Kloofendal Overcast (Pure Sky) by Greg Zaal, Poly Haven, CC0. The lamp is drawn for this lesson.</p>
+      <a class="lesson-link" href="../demos/06-spread.html">Back to lesson 06 →</a>
+    </div>
+  </aside>
+  <p class="hint">A low lamp off to the left lights all three. Drag the slider: the middle streak widens and its peak drops.</p>
+  <footer class="foot"><a href="../">All lessons</a></footer>
+  <p class="status" id="status">Setting the pitchers…</p>
+  <script type="module" src="./06-spread.js"></script>
+</body>
+</html>

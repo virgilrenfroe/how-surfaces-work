@@ -1,0 +1,57 @@
+/* Page accent for the pitchers: chrome steel. Fills and lines use the steel itself;
+   small text uses a lighter steel so it stays readable on the dark panels. */
+body.spread {
+  --coral: #a9bdd3;
+  --steel: #5b7088;
+  --steel-text: #a9bdd3;
+}
+body.spread .hud-top h1 em, body.spread .idea b, body.spread .idea .watch,
+body.spread .nums td.watch, body.spread .nums .watch, body.spread .card-toggle .watch,
+body.spread .lesson-link { color: var(--steel-text); }
+body.spread .lesson-link { border-bottom-color: var(--steel); }
+body.spread .crumbs a:hover { color: var(--steel-text); border-color: var(--steel); }
+body.spread .slider input { accent-color: var(--steel); }
+body.spread .seg button { flex: 1; }
+body.spread .seg button[aria-pressed="true"] { background: var(--steel); color: #fff; border-color: var(--steel); }
+
+.tags { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
+.tag {
+  position: absolute; left: 0; top: 0; transform: translate(-50%, -100%);
+  min-width: 112px; padding: 6px 10px 7px; text-align: left;
+  background: rgba(14, 14, 16, 0.86); border: 1px solid rgba(242, 241, 238, 0.22);
+  font: 500 12px/1.35 var(--mono); color: var(--ink); white-space: nowrap;
+  opacity: 0; transition: opacity .25s;
+}
+.tag.on { opacity: 1; }
+.tag::after {
+  content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 22px;
+  background: rgba(242, 241, 238, 0.4);
+}
+.tag b { display: block; font: 700 10px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin-bottom: 2px; }
+.tag span { display: block; }
+.tag i { font-style: normal; font-weight: 700; }
+.tag.mine { background: var(--steel); border-color: #8ea4bb; color: #fff; }
+.tag.mine b { color: #e3ebf3; }
+.tag.mine::after { background: #8ea4bb; width: 2px; margin-left: -1px; }
+body.capture .tags .tag { opacity: 1; }
+body.capture .tags { display: block; }
+
+.tag .mini { display: block; height: 5px; margin-top: 5px; background: #000; border: 1px solid rgba(242,241,238,.25); position: relative; font-style: normal; }
+.tag .mini s { position: absolute; left: 0; top: 0; bottom: 0; background: #8d98a4; width: 0; text-decoration: none; }
+.tag.mine .mini { background: rgba(0,0,0,.35); border-color: rgba(255,255,255,.45); }
+.tag.mine .mini s { background: #fff; }
+
+.bars { display: grid; gap: 4px; margin: 2px 0 6px; }
+.bar { height: 6px; background: #111; border: 1px solid var(--rule); position: relative; }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #7d8791; width: 0; transition: width .2s; }
+.bar.mine i { background: var(--steel); }
+
+@media (max-width: 760px), ((pointer: coarse) and (max-height: 600px)) {
+  .tag { min-width: 0; padding: 4px 6px 5px; font-size: 10.5px; }
+  .tag b { font-size: 9px; }
+}
+
+@media (max-width: 760px), ((pointer: coarse) and (max-height: 600px)) {
+  body.spread.card-open .idea { display: none; }
+}
+body.capture-still .tags { display: none; }

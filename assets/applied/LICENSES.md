@@ -67,3 +67,14 @@ Drawn for these lessons: the slatwall, the sample boards, the hooks, and the lab
 ## Made for this lesson
 
 The drying line on the wet square, the racking, the snow mounds at the legs, and the coral edge are drawn for this lesson.
+
+## Metal pitchers — CC0
+
+Checked live on 1 December 2026. https://polyhaven.com/license states that all Poly Haven assets are CC0. The asset page below returned successfully, and https://api.polyhaven.com lists the asset under its author.
+
+| Asset | Author | Page | File | Used on |
+|---|---|---|---|---|
+| Brass Vase 04 (a tall metal pitcher, 2,760 triangles) | Rico Cilliers | https://polyhaven.com/a/brass_vase_04 | pitcher-04.glb | 06 |
+| Kloofendal Overcast (Pure Sky) | Greg Zaal | https://polyhaven.com/a/kloofendal_overcast_puresky | kloofendal_overcast_puresky_1k.hdr | 06 |
+
+The model file is the 1k glTF from Poly Haven with its three textures removed, so the shape is unchanged and the page gives it plain metal, one roughness per pitcher. The mesh is not smoothed or deformed. The sky file is shared with the wet square. The lamp head and the sweep are drawn for this lesson.
