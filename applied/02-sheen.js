@@ -14,7 +14,7 @@ const stage = createStage(document.getElementById('scene'), {
 });
 const { renderer, scene, camera, shot } = stage;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 const phone = isPhone();
 const params = new URLSearchParams(window.location.search);
 const state = {
@@ -135,18 +135,18 @@ Promise.all([
   hdr.mapping = THREE.EquirectangularReflectionMapping;
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromEquirectangular(hdr).texture;
-  scene.environmentIntensity = 0.7;
+  scene.environmentIntensity = 1.05;
   pmrem.dispose();
   scene.background = new THREE.Color(BOOTH);
 
-  const sweep = new THREE.Mesh(sweepGeometry(), new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: 0.95 }));
+  const sweep = new THREE.Mesh(sweepGeometry(), new THREE.MeshStandardMaterial({ color: 0xbfc2c6, roughness: 0.95 }));
   sweep.receiveShadow = true;
   scene.add(sweep);
 
   // Turntable: a gray deck with a coral rim. It is the only thing that turns.
   const deck = new THREE.Mesh(
     new THREE.CylinderGeometry(DECK_R, DECK_R + 0.006, DECK_H, 96),
-    new THREE.MeshStandardMaterial({ color: 0x6f7378, roughness: 0.88, metalness: 0 }),
+    new THREE.MeshStandardMaterial({ color: 0x5e6267, roughness: 0.9, metalness: 0 }),
   );
   deck.position.y = DECK_H / 2;
   deck.castShadow = true;
@@ -179,7 +179,7 @@ Promise.all([
     specularIntensity: 0,
     sheen: state.sheen,
     sheenRoughness: state.roughness,
-    sheenColor: new THREE.Color(0xf2f4f7),
+    sheenColor: new THREE.Color(0xc6cad1),
     envMapIntensity: 0.6,
   });
   satinMat = new THREE.MeshPhysicalMaterial({
@@ -233,14 +233,15 @@ Promise.all([
 
   // Raking lamp: fixed in the room, the same direction the readout uses.
   const lampDir = dirDeg(CUSHION_LAMP.az, CUSHION_LAMP.el);
-  const lamp = new THREE.SpotLight(0xfff7ef, shot ? 52 : 44, 6, 0.36, 0.75, 1.4);
+  const lamp = new THREE.SpotLight(0xfff7ef, shot ? 32 : 28, 6, 0.4, 0.85, 1.4);
   lamp.position.copy(CENTER).addScaledVector(lampDir, 1.8);
   lamp.target.position.copy(CENTER);
   lamp.castShadow = true;
   lamp.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048);
   lamp.shadow.bias = -0.0002;
   lamp.shadow.normalBias = 0.012;
-  lamp.shadow.radius = 4;
+  lamp.shadow.radius = 9;
+  lamp.shadow.blurSamples = 16;
   scene.add(lamp, lamp.target);
   scene.add(new THREE.HemisphereLight(0xeef0f3, 0xa7aaae, 0.25));
 
