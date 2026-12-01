@@ -248,15 +248,17 @@ check('Neubelt V head-on is 1/4', near(neubeltV(1, 1), 0.25, 1e-12), `${neubeltV
 check('Neubelt V at 0.5, 0.5 is 1/3', near(neubeltV(0.5, 0.5), 1 / 3, 1e-12), `${neubeltV(0.5, 0.5)}`);
 check('Neubelt V is clamped to 1 edge-on', neubeltV(0, 0) === 1 && neubeltV(0.05, 0.05) === 1, `${neubeltV(0.05, 0.05)}`);
 check('no sheen from an unlit side', sheenLobe(1, 0.5, 0.2, 0.5, -0.1) === 0, 'unlit');
-const faceOn = sheenReading({ turn: 20 });
+const faceOn = sheenReading({ turn: 30 });
 const edgeOn = sheenReading({ turn: 85 });
-const mirrorLine = sheenReading({ turn: 50 });
-check('cushion view angle follows the turn', near(faceOn.viewDeg, 19.40, 0.05) && near(edgeOn.viewDeg, 81.47, 0.05), `${faceOn.viewDeg} ${edgeOn.viewDeg}`);
-check('velvet glow climbs toward edge-on', edgeOn.velvet > 5 * faceOn.velvet && edgeOn.velvet > mirrorLine.velvet * 20, `${faceOn.velvet} ${edgeOn.velvet}`);
-check('velvet edge-on share is 0.0710 of a white card', near(edgeOn.velvetShare, 0.0710, 0.0005), `${edgeOn.velvetShare}`);
-check('satin peaks where the mirror lines up', mirrorLine.satin > 2.5 * sheenReading({ turn: 40 }).satin && mirrorLine.satin > 5 * edgeOn.satin, `${mirrorLine.satin}`);
-check('satin peak share is 0.0599 of a white card', near(mirrorLine.satinShare, 0.0599, 0.0005), `${mirrorLine.satinShare}`);
+const mirrorLine = sheenReading({ turn: 60 });
+const unlit = sheenReading({ turn: 15 });
+check('cushion view angle follows the turn', near(faceOn.viewDeg, 32.10, 0.05) && near(edgeOn.viewDeg, 85.11, 0.05), `${faceOn.viewDeg} ${edgeOn.viewDeg}`);
+check('velvet glow climbs toward edge-on', edgeOn.velvet > 5 * faceOn.velvet && edgeOn.velvet > mirrorLine.velvet * 8, `${faceOn.velvet} ${edgeOn.velvet}`);
+check('velvet edge-on share is 0.0861 of a white card', near(edgeOn.velvetShare, 0.0861, 0.0005), `${edgeOn.velvetShare}`);
+check('satin peaks where the mirror lines up', mirrorLine.satin > 2.5 * sheenReading({ turn: 40 }).satin && mirrorLine.satin > 1.4 * edgeOn.satin && mirrorLine.satin > sheenReading({ turn: 50 }).satin && mirrorLine.satin > sheenReading({ turn: 70 }).satin, `${mirrorLine.satin}`);
+check('satin peak share is 0.0376 of a white card', near(mirrorLine.satinShare, 0.0376, 0.0005), `${mirrorLine.satinShare}`);
 check('sheen slider scales only the velvet row', near(sheenReading({ turn: 85, sheen: 0.5 }).velvet, edgeOn.velvet / 2, 1e-12) && sheenReading({ turn: 85, sheen: 0.5 }).satin === edgeOn.satin, 'scale');
+check('face is dark while the lamp is behind it', unlit.velvet === 0 && unlit.satin === 0 && unlit.lampDeg > 90, `${unlit.lampDeg}`);
 check('white card is 1/π', near(WHITE_CARD, 1 / Math.PI, 1e-15), `${WHITE_CARD}`);
 check('satin is dark from behind', satinLobe(0.9, 0.5, -0.2, 0.9) === 0, 'behind');
 
