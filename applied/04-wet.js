@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { createStage, bindReadout, isPhone } from '../assets/applied-stage.mjs';
 import {
   WATER_N,
@@ -12,55 +13,31 @@ import {
 bindReadout();
 
 const stage = createStage(document.getElementById('scene'), {
-  clear: 0x8a8c90,
+  clear: 0x7c7e82,
   exposure: 1,
   shotExposure: 1,
 });
 const { renderer, scene, camera, shot } = stage;
 renderer.toneMapping = THREE.NoToneMapping;
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+scene.background = new THREE.Color(0x7c7e82);
+scene.fog = new THREE.Fog(0x7c7e82, 9, 22);
 
 const phone = isPhone();
 const { cols, rows, count } = cobbleCount(phone);
-const pitchX = 0.232;
-const pitchZ = 0.142;
+const pitchX = 0.214;
+const pitchZ = 0.132;
 const spanX = (cols - 1) * pitchX;
 const spanZ = (rows - 1) * pitchZ;
-const LAMP = new THREE.Vector3(2.15, 2.55, 1.35);
-const SUN = new THREE.Vector3(-0.35, 0.86, 0.38).normalize();
+const LAMP = new THREE.Vector3(-1.35, 0.55, 0.15);
+const SUN = new THREE.Vector3(-0.25, 0.92, 0.32).normalize();
+const gain = shot ? 1.28 : 1;
 
 const state = { surface: 'example', wetness: 0.52, dryExample: 0.45, nSolid: 1.5 };
 
-scene.add(new THREE.HemisphereLight(0xd5d6da, 0x3a3a3c, 0.85));
-const sun = new THREE.DirectionalLight(0xfff4ea, 1.15);
-sun.position.copy(SUN).multiplyScalar(8);
-scene.add(sun);
-const point = new THREE.PointLight(0xffe2b8, 8, 18, 2);
-point.position.copy(LAMP);
-scene.add(point);
-
-const wallMat = new THREE.MeshLambertMaterial({ color: 0x6e7074 });
-const backWall = new THREE.Mesh(new THREE.PlaneGeometry(spanX + 8, 4.2), wallMat);
-backWall.position.set(0, 2.0, -spanZ * 0.5 - 1.4);
-scene.add(backWall);
-const sideWall = new THREE.Mesh(new THREE.PlaneGeometry(spanZ + 6, 3.6), wallMat);
-sideWall.position.set(-spanX * 0.5 - 1.6, 1.7, 0);
-sideWall.rotation.y = Math.PI / 2;
-scene.add(sideWall);
-
 function settGeometry() {
-  const geo = new THREE.BoxGeometry(0.214, 0.055, 0.124);
-  const pos = geo.attributes.position;
-  for (let i = 0; i < pos.count; i += 1) {
-    const y = pos.getY(i);
-    if (y > 0) {
-      pos.setX(i, pos.getX(i) * 0.86);
-      pos.setZ(i, pos.getZ(i) * 0.86);
-      pos.setY(i, 0.034);
-    }
-  }
-  geo.translate(0, 0.02, 0);
-  geo.computeVertexNormals();
+  const geo = new RoundedBoxGeometry(0.204, 0.052, 0.122, phone ? 1 : 2, 0.009);
+  geo.translate(0, 0.012, 0);
   return geo;
 }
 
@@ -75,6 +52,7 @@ const uniforms = {
   uSpan: { value: new THREE.Vector2(spanX, spanZ) },
   uLamp: { value: LAMP },
   uSun: { value: SUN },
+  uGain: { value: gain },
 };
 
 const vert = `
@@ -110,11 +88,11 @@ uniform float uDark;
 uniform vec2 uSpan;
 uniform vec3 uLamp;
 uniform vec3 uSun;
+uniform float uGain;
 float frontAt(float z) {
-  return (uWet - 0.5) * uSpan.x
-    + sin(z * 0.72) * 0.62
-    + sin(z * 1.85 + 1.4) * 0.28
-    + sin(z * 0.31 + 0.6) * 0.36;
+  return (uWet - 0.5) * uSpan.x - 0.42
+    + sin(z * 0.7) * 0.16
+    + sin(z * 1.8 + 0.6) * 0.06;
 }
 float wetness(vec3 w) {
   float edge = w.x - frontAt(w.z);
@@ -135,16 +113,20 @@ const stoneMat = new THREE.ShaderMaterial({
       vec3 V = normalize(cameraPosition - vW);
       float wet = wetness(vW);
       float grit = fract(sin(vSeed * 47.1 + vW.x * 0.2) * 137.0);
-      vec3 granite = mix(vec3(0.62, 0.58, 0.52), vec3(0.78, 0.74, 0.66), grit);
-      vec3 body = mix(granite * 1.15, vec3(0.07, 0.065, 0.06) + granite * uDark * 0.12, wet);
-      body *= 0.35 + 0.9 * max(dot(N, uSun), 0.0);
-      vec3 R = reflect(-V, N);
-      float lamp = pow(max(dot(R, normalize(uLamp - vW)), 0.0), 12.0);
-      float fres = pow(1.0 - max(dot(N, V), 0.0), 2.0);
-      body += (skyOf(R) * fres * 0.85 + vec3(1.0, 0.96, 0.86) * lamp * 1.6) * wet;
+      vec3 dryShow = mix(vec3(0.56, 0.53, 0.48), vec3(0.66, 0.62, 0.55), grit);
+      float ndl = max(dot(N, uSun), 0.0);
+      float form = 0.9 + 0.14 * ndl;
+      vec3 shown = mix(dryShow, dryShow * uDark, wet) * form;
+      vec3 body = pow(max(shown, 0.0), vec3(2.2));
+      vec3 L = normalize(uLamp - vW);
+      vec3 H = normalize(L + V);
+      float spec = pow(max(dot(N, H), 0.0), 48.0);
+      float broad = pow(max(dot(N, H), 0.0), 10.0);
+      float fres = pow(1.0 - max(dot(N, V), 0.0), 4.0);
+      body += (vec3(1.15, 1.05, 0.9) * (spec * 1.1 + broad * 0.55) + skyOf(reflect(-V, N)) * fres * 0.22) * wet;
       float d = abs(vW.x - frontAt(vW.z));
-      body += vec3(1.0, 0.32, 0.08) * exp(-d * d * 180.0);
-      gl_FragColor = vec4(pow(max(body, 0.0), vec3(0.4545)), 1.0);
+      body += vec3(0.85, 0.2, 0.04) * exp(-d * d * 14000.0) * 0.42;
+      gl_FragColor = vec4(pow(max(body * uGain, 0.0), vec3(0.4545)), 1.0);
     }
   `,
 });
@@ -158,10 +140,10 @@ for (let i = 0; i < count; i += 1) {
   const r = Math.floor(i / cols);
   const seed = seeds[i];
   const bond = (r % 2) * pitchX * 0.5;
-  const len = 0.92 + seed * 0.16;
-  dummy.position.set(-halfX + c * pitchX + bond, -0.028, -halfZ + r * pitchZ);
-  dummy.rotation.set(0, (seed - 0.5) * 0.22, 0);
-  dummy.scale.set(len, 0.72 + ((i * 13) % 10) * 0.045, 0.86 + ((i * 7) % 10) * 0.03);
+  const hy = 0.76 + seed * 0.42;
+  dummy.position.set(-halfX + c * pitchX + bond, -0.008, -halfZ + r * pitchZ);
+  dummy.rotation.set((seed - 0.5) * 0.04, (seed - 0.5) * 0.08, 0);
+  dummy.scale.set(0.98 + seed * 0.06, hy, 0.96 + ((i * 7) % 8) * 0.01);
   dummy.updateMatrix();
   mesh.setMatrixAt(i, dummy.matrix);
 }
@@ -174,10 +156,12 @@ const groundMat = new THREE.ShaderMaterial({
   vertexShader: `
     varying vec3 vW;
     varying vec3 vN;
+    varying float vSeed;
     void main() {
       vec4 wp = modelMatrix * vec4(position, 1.0);
       vW = wp.xyz;
       vN = normalize(mat3(modelMatrix) * normal);
+      vSeed = 0.0;
       gl_Position = projectionMatrix * viewMatrix * wp;
     }
   `,
@@ -188,24 +172,23 @@ const groundMat = new THREE.ShaderMaterial({
       vec3 V = normalize(cameraPosition - vW);
       float wet = wetness(vW);
       float grain = fract(sin(dot(vW.xz, vec2(3.1, 8.7))) * 12543.2);
-      vec3 dry = vec3(0.34, 0.31, 0.27) * (0.9 + 0.15 * grain);
-      vec3 mud = vec3(0.045, 0.044, 0.048);
-      vec3 R = reflect(-V, N);
-      float fres = pow(1.0 - max(dot(N, V), 0.0), 2.2);
-      float lamp = pow(max(dot(R, normalize(uLamp - vW)), 0.0), 18.0);
-      float pocket = smoothstep(0.42, 0.62, fract(sin(dot(floor(vW.xz * 2.4), vec2(9.1, 4.7))) * 40.0));
-      float puddle = wet * (0.45 + 0.55 * pocket);
-      vec3 col = mix(dry, mud, wet);
-      col = mix(col, skyOf(R) * 0.85 + vec3(1.0, 0.93, 0.78) * lamp * 2.8, puddle * (0.35 + 0.65 * fres));
+      vec3 sand = vec3(0.46, 0.41, 0.32) * (0.94 + 0.08 * grain);
+      vec3 shown = mix(sand, sand * 0.62, wet);
+      vec3 col = pow(max(shown, 0.0), vec3(2.2));
+      vec3 L = normalize(uLamp - vW);
+      float spec = pow(max(dot(N, normalize(L + V)), 0.0), 24.0);
+      float fres = pow(1.0 - max(dot(N, V), 0.0), 3.2);
+      col += vec3(0.75, 0.82, 0.9) * fres * wet * 0.14;
+      col += vec3(1.0, 0.96, 0.9) * spec * wet * 0.35;
       float d = abs(vW.x - frontAt(vW.z));
-      col += vec3(1.0, 0.34, 0.1) * exp(-d * d * 140.0);
-      gl_FragColor = vec4(pow(max(col, 0.0), vec3(0.4545)), 1.0);
+      col += vec3(0.85, 0.22, 0.05) * exp(-d * d * 16000.0) * 0.5;
+      gl_FragColor = vec4(pow(max(col * uGain, 0.0), vec3(0.4545)), 1.0);
     }
   `,
 });
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(spanX + 3.2, spanZ + 3.2), groundMat);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(spanX + 24, spanZ + 24), groundMat);
 ground.rotation.x = -Math.PI / 2;
-ground.position.y = 0.012;
+ground.position.y = 0;
 scene.add(ground);
 
 const wood = new THREE.MeshLambertMaterial({ color: 0x6a5344 });
@@ -224,22 +207,52 @@ bench.add(seat, backrest);
 bench.position.set(-2.15, 0, 2.55);
 scene.add(bench);
 
-const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 2.3, 8), iron);
-pole.position.set(LAMP.x, 1.15, LAMP.z);
+const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.034, 0.55, 8), iron);
+pole.position.set(LAMP.x, 0.22, LAMP.z);
 const head = new THREE.Mesh(
-  new THREE.BoxGeometry(0.34, 0.1, 0.34),
-  new THREE.MeshLambertMaterial({ color: 0xfff1d2, emissive: 0xffe0a8, emissiveIntensity: 0.8 }),
+  new THREE.BoxGeometry(0.22, 0.06, 0.16),
+  new THREE.MeshLambertMaterial({ color: 0xfff1d2, emissive: 0xffe0a8, emissiveIntensity: 0.9 }),
 );
 head.position.copy(LAMP);
 scene.add(pole, head);
 
-const plate = new THREE.Mesh(
-  new THREE.BoxGeometry(0.62, 0.045, 0.42),
-  new THREE.MeshLambertMaterial({ color: 0xc4beb4 }),
+const plateMat = new THREE.ShaderMaterial({
+  uniforms,
+  vertexShader: `
+    varying vec3 vW;
+    varying vec3 vN;
+    varying float vSeed;
+    void main() {
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      vW = wp.xyz;
+      vN = normalize(mat3(modelMatrix) * normal);
+      vSeed = 0.0;
+      gl_Position = projectionMatrix * viewMatrix * wp;
+    }
+  `,
+  fragmentShader: `
+    ${fragHead}
+    void main() {
+      vec3 N = normalize(vN);
+      vec3 V = normalize(cameraPosition - vW);
+      vec3 body = pow(vec3(0.64, 0.62, 0.58), vec3(2.2));
+      vec3 L = normalize(uLamp - vW);
+      float spec = pow(max(dot(N, normalize(L + V)), 0.0), 28.0);
+      float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+      float film = clamp(uWet, 0.0, 1.0);
+      body += (vec3(0.7, 0.66, 0.58) * spec * 0.9 + skyOf(reflect(-V, N)) * fres * 0.22) * film;
+      gl_FragColor = vec4(pow(clamp(body * uGain, 0.0, 1.15), vec3(0.4545)), 1.0);
+    }
+  `,
+});
+const plate = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.016, 0.32), plateMat);
+plate.position.set(0.18, 0.055, -0.42);
+plate.rotation.set(-0.22, 0.35, 0);
+const stand = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.1, 0.11, 0.04, 12),
+  new THREE.MeshLambertMaterial({ color: 0xb0b4b8 }),
 );
-plate.position.set(1.55, 0.28, 2.35);
-const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.16, 12), iron);
-stand.position.set(1.55, 0.08, 2.35);
+stand.position.set(0.18, 0.02, -0.42);
 scene.add(plate, stand);
 
 const $ = (id) => document.getElementById(id);
@@ -252,8 +265,6 @@ function paint() {
   const reading = wetPicture(state);
   uniforms.uWet.value = state.wetness;
   uniforms.uDark.value = reading.dry > 0 ? reading.soaked / reading.dry : 1;
-  const tint = state.surface === 'sand' ? 0.72 : state.surface === 'mold' ? 0.55 : 1;
-  plate.material.color.setScalar(0.55 * tint * reading.polished / 0.45);
   $('wet-out').textContent = state.wetness.toFixed(2);
   $('dry-out').textContent = state.dryExample.toFixed(2);
   $('n-out').textContent = state.nSolid.toFixed(1);
@@ -295,13 +306,10 @@ document.querySelectorAll('[data-surface]').forEach((button) => {
 });
 paint();
 
-if (shot) {
-  camera.position.set(1.6, shot === 'og' ? 5.4 : 2.4, 6.2);
-} else {
-  camera.position.set(0.25, 1.28, 3.55);
-}
+if (shot === 'og') camera.position.set(0.85, 1.55, 2.35);
+else camera.position.set(0.12, 0.62, 1.48);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0.05, 0.18, shot ? -0.4 : 0.6);
+controls.target.set(0.02, 0.03, shot === 'og' ? 0.15 : 0.22);
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI * 0.48;
 controls.minDistance = 1.2;
