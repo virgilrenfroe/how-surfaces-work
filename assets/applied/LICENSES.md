@@ -32,6 +32,18 @@ Checked live on 1 December 2026. The library page states “Public domain (CC0)�
 
 The file in this folder is that GLB. Meshopt quantization pulled the thin cell and glass edges apart, so the shipped file is the original, about 1.1 MB.
 
+## Batch 2 — CC0
+
+Checked live on 1 December 2026 against https://polyhaven.com/license (every Poly Haven asset is CC0) and each asset page.
+
+| Asset | Author | Page | File |
+|---|---|---|---|
+| Vintage Electric Kettle | SV Garip | https://polyhaven.com/a/vintage_electric_kettle | vintage-electric-kettle.glb |
+| Camera 01 | Rajil Jose Macatangay | https://polyhaven.com/a/Camera_01 | camera-01.glb |
+| Patterned Plaster Wall | Amal Kumar | https://polyhaven.com/a/patterned_plaster_wall | patterned_plaster_wall_*.webp |
+| Kloofendal Overcast (Pure Sky) | Greg Zaal | https://polyhaven.com/a/kloofendal_overcast_puresky | kloofendal_overcast_puresky_1k.hdr |
+
+The kettle and camera files are meshopt-compressed for phones. The sky file is shared with the wet square.
 
 ## Finish wall, ring tray, and vise — CC0
 
