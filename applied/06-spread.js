@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createStage, bindReadout, isPhone } from '../assets/applied-stage.mjs';
-import { spreadTrio } from '../assets/applied-readout.mjs';
+import { spreadTrio, spreadLobe, spreadLobeArea } from '../assets/applied-readout.mjs';
 
 bindReadout();
 
@@ -11,11 +11,9 @@ const BOOTH = 0x3a3c3f;
 const stage = createStage(document.getElementById('scene'), {
   clear: BOOTH,
   exposure: 1,
-  shotExposure: 1.45,
+  shotExposure: 1.25,
 });
 const { renderer, scene, camera, shot } = stage;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const phone = isPhone();
 const $ = (id) => document.getElementById(id);
@@ -23,15 +21,81 @@ const state = { rough: 0.4, remap: true };
 const mats = [];
 const tagEls = [...document.querySelectorAll('[data-tag]')];
 
+// A long lens and a distant lamp keep the half-vector level all the way up the
+// pitcher, so each streak runs the full height. The lamp sits as far below the
+// pitcher's mid-height as the camera sits above it.
+const LENS_FOV = 13;
+const ELEV = 7 * Math.PI / 180;
+const LAMP_AZIMUTH = -38 * Math.PI / 180;
 const SCALE = 7;
-const GAP = phone ? 0.66 : 0.86;
+const GAP = phone ? 0.58 : 0.9;
 const SPOTS = [-GAP, 0, GAP];
 const BAR_LOW = 0.5;
 const BAR_HIGH = 200;
+camera.fov = LENS_FOV;
 
 function barWidth(peak) {
   const t = Math.log(peak / BAR_LOW) / Math.log(BAR_HIGH / BAR_LOW);
   return `${Math.round(Math.min(1, Math.max(0.02, t)) * 100)}%`;
+}
+
+const SVGNS = 'http://www.w3.org/2000/svg';
+const LOBE_W = 280;
+const LOBE_H = 126;
+const LOBE_X0 = 10;
+const LOBE_X1 = 270;
+const LOBE_BASE = 110;
+const LOBE_TOP = 10;
+const LOBE_MAX_DEG = 60;
+const LOBE_STYLE = [
+  { fill: 'rgba(226, 230, 234, 0.30)', stroke: '#e2e6ea' },
+  { fill: 'rgba(91, 112, 136, 0.55)', stroke: '#93a9c0' },
+  { fill: 'rgba(150, 154, 160, 0.30)', stroke: '#9a9ea4' },
+];
+
+function lobePath(alpha, top, close) {
+  const pts = [];
+  const steps = 160;
+  for (let i = 0; i <= steps; i += 1) {
+    const deg = LOBE_MAX_DEG * (i / steps) ** 2;
+    const y = spreadLobe(alpha, deg * Math.PI / 180);
+    const px = LOBE_X0 + (deg / LOBE_MAX_DEG) * (LOBE_X1 - LOBE_X0);
+    const py = LOBE_BASE - (y / top) * (LOBE_BASE - LOBE_TOP);
+    pts.push(`${px.toFixed(1)},${py.toFixed(1)}`);
+  }
+  return close ? `M${LOBE_X0},${LOBE_BASE} L${pts.join(' L')} L${LOBE_X1},${LOBE_BASE} Z` : `M${pts.join(' L')}`;
+}
+
+function buildLobes() {
+  const svg = $('lobes');
+  svg.setAttribute('viewBox', `0 0 ${LOBE_W} ${LOBE_H}`);
+  const parts = [];
+  parts.push(`<line x1="${LOBE_X0}" y1="${LOBE_BASE}" x2="${LOBE_X1}" y2="${LOBE_BASE}" stroke="rgba(242,241,238,.35)" />`);
+  [0, 15, 30, 45, 60].forEach((deg) => {
+    const x = LOBE_X0 + (deg / LOBE_MAX_DEG) * (LOBE_X1 - LOBE_X0);
+    parts.push(`<line x1="${x}" y1="${LOBE_BASE}" x2="${x}" y2="${LOBE_BASE + 4}" stroke="rgba(242,241,238,.5)" />`);
+    parts.push(`<text x="${x}" y="${LOBE_BASE + 14}" text-anchor="middle">${deg}°</text>`);
+  });
+  [2, 0, 1].forEach((i) => {
+    parts.push(`<path id="lobe-fill-${i}" fill="${LOBE_STYLE[i].fill}" />`);
+    parts.push(`<path id="lobe-line-${i}" fill="none" stroke="${LOBE_STYLE[i].stroke}" stroke-width="${i === 1 ? 2 : 1.4}" />`);
+  });
+  svg.innerHTML = parts.join('');
+}
+
+function showLobes(trio) {
+  const peaks = trio.map((row) => {
+    let best = 0;
+    for (let i = 0; i <= 400; i += 1) best = Math.max(best, spreadLobe(row.alpha, (LOBE_MAX_DEG * (i / 400) ** 2) * Math.PI / 180));
+    return best;
+  });
+  const top = Math.max(...peaks) * 1.06;
+  trio.forEach((row, i) => {
+    $(`lobe-fill-${i}`).setAttribute('d', lobePath(row.alpha, top, true));
+    $(`lobe-line-${i}`).setAttribute('d', lobePath(row.alpha, top, false));
+  });
+  const areas = trio.map((row) => spreadLobeArea(row.alpha, 4000));
+  $('lobe-area').textContent = areas.map((a) => a.toFixed(3)).join(' · ');
 }
 
 function showReading() {
@@ -42,7 +106,7 @@ function showReading() {
     $(`d-${i}`).textContent = row.peak.toFixed(2);
     $(`bar-${i}`).style.width = barWidth(row.peak);
     const tag = tagEls[i];
-    tag.querySelector('[data-a]').textContent = row.alpha.toFixed(row.alpha < 0.1 ? 2 : 2);
+    tag.querySelector('[data-a]').textContent = row.alpha.toFixed(2);
     tag.querySelector('.mini s').style.width = barWidth(row.peak);
     tag.querySelector('[data-d]').textContent = row.peak >= 100 ? row.peak.toFixed(0) : row.peak.toFixed(1);
   });
@@ -55,16 +119,19 @@ function showReading() {
   $('spread-note').textContent = state.remap
     ? `Roughness ${state.rough.toFixed(2)} is α = ${mine.alpha.toFixed(3)}. The peak is ${mine.peak.toFixed(2)}, ${mine.peak > trio[2].peak ? 'taller' : 'shorter'} than the dusty pitcher's ${trio[2].peak.toFixed(2)}.`
     : `The remap is off, so α is the slider itself, ${mine.alpha.toFixed(3)}. The same slider position now gives a wider, lower highlight.`;
+  showLobes(trio);
 }
 
 $('rough').addEventListener('input', () => { state.rough = Number($('rough').value); showReading(); });
 $('remap-on').addEventListener('click', () => { state.remap = true; showReading(); });
 $('remap-off').addEventListener('click', () => { state.remap = false; showReading(); });
+buildLobes();
 showReading();
 
-function sweepGeometry() {
-  const geo = new THREE.PlaneGeometry(16, 1, 1, 48);
+function sweepGeometry(bright) {
+  const geo = new THREE.PlaneGeometry(40, 1, 80, 48);
   const pos = geo.attributes.position;
+  const shade = new Float32Array(pos.count * 3);
   for (let i = 0; i < pos.count; i += 1) {
     const v = pos.getY(i) + 0.5;
     let y;
@@ -72,29 +139,37 @@ function sweepGeometry() {
     if (v < 0.4) {
       const u = v / 0.4;
       y = 0;
-      z = 6 * (1 - u) - 0.2 * u;
+      z = 8 * (1 - u) - 0.5 * u;
     } else if (v < 0.52) {
       const u = (v - 0.4) / 0.12;
       const a = u * Math.PI * 0.5;
-      y = 0.8 * (1 - Math.cos(a));
-      z = -0.2 - 0.8 * Math.sin(a);
+      y = 1.2 * (1 - Math.cos(a));
+      z = -0.5 - 1.2 * Math.sin(a);
     } else {
       const u = (v - 0.52) / 0.48;
-      y = 0.8 + u * 5;
-      z = -1.0;
+      y = 1.2 + u * 8;
+      z = -1.7;
     }
-    pos.setXYZ(i, pos.getX(i), y, z);
+    const x = pos.getX(i);
+    // Baked light-booth gradient: brightest behind the pitchers, falling off to the sides and up.
+    const side = Math.max(0.3, 1 - (Math.abs(x) / 8) ** 1.6);
+    const up = y > 1.2 ? Math.max(0.55, 1 - (y - 1.2) / 9) : 1;
+    const floor = y < 0.01 ? Math.max(0.5, 1 - Math.max(0, z - 1) / 9) : 1;
+    const t = side * up * floor * (bright ? 1.15 : 1);
+    pos.setXYZ(i, x, y, z);
+    shade[i * 3] = shade[i * 3 + 1] = shade[i * 3 + 2] = t;
   }
-  geo.computeVertexNormals();
+  geo.setAttribute('color', new THREE.BufferAttribute(shade, 3));
   return geo;
 }
 
 const root = '../assets/applied/';
 const gltfLoader = new GLTFLoader();
-const key = new THREE.SpotLight(0xfff3e4, 0, 40, 0.95, 1, 2);
-const lampHome = new THREE.Vector3(-3.7, 0.2, 3.9);
-const aim = new THREE.Vector3(0, 0.55, 0);
-let lampHead = null;
+const key = new THREE.DirectionalLight(0xfff3e4, 0);
+const aim = new THREE.Vector3(0, 0.6, 0);
+// The lamp is the only hard light. The room is a whisper.
+const LAMP_PUSH = shot ? 0.3 : 0.27;
+const ENV_WHISPER = 0.07;
 
 Promise.all([
   new RGBELoader().loadAsync(`${root}kloofendal_overcast_puresky_1k.hdr`),
@@ -103,79 +178,60 @@ Promise.all([
   hdr.mapping = THREE.EquirectangularReflectionMapping;
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromEquirectangular(hdr).texture;
-  scene.environmentIntensity = shot ? 0.07 : 0.12;
+  scene.environmentIntensity = ENV_WHISPER;
   pmrem.dispose();
   scene.background = new THREE.Color(BOOTH);
 
   const sweep = new THREE.Mesh(
-    sweepGeometry(),
-    new THREE.MeshStandardMaterial({ color: shot ? 0xa4a6a9 : 0x8b8d90, roughness: 0.92, metalness: 0 }),
+    sweepGeometry(Boolean(shot)),
+    new THREE.MeshBasicMaterial({ color: 0x6d7074, vertexColors: true, side: THREE.DoubleSide }),
   );
-  sweep.receiveShadow = true;
   scene.add(sweep);
 
   let source = null;
   gltf.scene.traverse((obj) => { if (obj.isMesh && !source) source = obj; });
   const geo = source.geometry;
   geo.computeBoundingBox();
-  const size = geo.boundingBox.getSize(new THREE.Vector3());
   const lift = -geo.boundingBox.min.y;
 
   SPOTS.forEach((x, i) => {
     const mat = new THREE.MeshStandardMaterial({
-      color: 0xdfe2e6,
+      color: 0xe4e7ea,
       metalness: 1,
       roughness: 0.4,
-      envMapIntensity: 1,
       side: THREE.DoubleSide,
     });
     mats.push(mat);
     const pitcher = new THREE.Mesh(geo, mat);
     pitcher.scale.setScalar(SCALE);
     pitcher.position.set(x, lift * SCALE, 0);
-    pitcher.rotation.y = -1.05;
-    pitcher.castShadow = true;
-    pitcher.receiveShadow = true;
+    // Same angle on all three: the spout faces the lamp, the handle goes to the back right.
+    pitcher.rotation.y = -2.36;
     scene.add(pitcher);
 
     const contact = new THREE.Mesh(
-      new THREE.CircleGeometry(0.34, 32),
-      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.4, depthWrite: false }),
+      new THREE.CircleGeometry(0.29, 40),
+      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.42, depthWrite: false }),
     );
     contact.rotation.x = -Math.PI / 2;
-    contact.position.set(x, 0.004, 0);
+    contact.scale.set(1.2, 1, 1);
+    contact.position.set(x + 0.06, 0.004, -0.02);
     scene.add(contact);
   });
   showReading();
 
-  const steel = new THREE.MeshStandardMaterial({ color: 0x2c2e30, roughness: 0.45, metalness: 0.6 });
-  lampHead = new THREE.Group();
-  const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.26, 0.42, 28), steel);
-  housing.rotation.x = Math.PI / 2;
-  const face = new THREE.Mesh(
-    new THREE.CircleGeometry(0.235, 28),
-    new THREE.MeshStandardMaterial({ color: 0xfffaf2, emissive: 0xfff3e0, emissiveIntensity: shot ? 2.4 : 1.8, roughness: 0.4 }),
+  const dir = new THREE.Vector3(
+    Math.sin(LAMP_AZIMUTH) * Math.cos(ELEV),
+    -Math.sin(ELEV),
+    Math.cos(LAMP_AZIMUTH) * Math.cos(ELEV),
   );
-  face.position.z = 0.215;
-  lampHead.add(housing, face);
-  scene.add(lampHead);
-
-  key.castShadow = false;
-  scene.add(key, key.target);
+  key.position.copy(aim).addScaledVector(dir, 20);
   key.target.position.copy(aim);
-  scene.add(new THREE.HemisphereLight(0xe4e6e8, 0x6a6c6e, 0.35));
-
-  const baseIntensity = shot ? 38 : 24;
+  key.intensity = LAMP_PUSH;
+  scene.add(key, key.target);
+  
   stage.setLoop(() => {
     controls.update();
-    const sway = shot ? 0 : Math.sin(performance.now() * 0.0004) * 0.07;
-    const c = Math.cos(sway);
-    const s = Math.sin(sway);
-    key.position.set(lampHome.x * c + lampHome.z * s, lampHome.y, -lampHome.x * s + lampHome.z * c);
-    key.intensity = baseIntensity;
-    lampHead.position.copy(key.position);
-    lampHead.lookAt(aim);
-    key.target.updateMatrixWorld();
     placeTags();
   });
   stage.markReady({ lesson: 6, pitchers: 3 });
@@ -190,29 +246,29 @@ Promise.all([
 
 const tagPoint = new THREE.Vector3();
 function placeTags() {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
+  const w = shot === 'og' ? 1200 : window.innerWidth;
+  const h = shot === 'og' ? 630 : window.innerHeight;
   SPOTS.forEach((x, i) => {
-    tagPoint.set(x, 1.38, 0).project(camera);
+    tagPoint.set(x, 1.24, 0).project(camera);
     const el = tagEls[i];
-    const px = (tagPoint.x * 0.5 + 0.5) * (shot === 'og' ? 1200 : w);
-    const py = (-tagPoint.y * 0.5 + 0.5) * (shot === 'og' ? 630 : h);
+    const px = (tagPoint.x * 0.5 + 0.5) * w;
+    const py = (-tagPoint.y * 0.5 + 0.5) * h;
     el.style.transform = `translate(${px}px, ${py}px) translate(-50%, -100%)`;
     el.classList.add('on');
   });
 }
 
-camera.position.set(0.15, 1, 4.8);
+camera.position.set(0, 2, 10);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 0.62, 0);
+controls.target.set(0, 0.6, 0);
 controls.enableDamping = true;
 controls.enablePan = false;
-controls.maxPolarAngle = Math.PI * 0.5;
-controls.minPolarAngle = Math.PI * 0.32;
-controls.minAzimuthAngle = -0.7;
-controls.maxAzimuthAngle = 0.7;
-controls.minDistance = 2.2;
-controls.maxDistance = phone ? 11 : 9;
+controls.minPolarAngle = Math.PI / 2 - 0.2;
+controls.maxPolarAngle = Math.PI / 2 - 0.05;
+controls.minAzimuthAngle = -0.45;
+controls.maxAzimuthAngle = 0.45;
+controls.minDistance = 5;
+controls.maxDistance = 22;
 controls.update();
 
 function frameCamera() {
@@ -220,13 +276,18 @@ function frameCamera() {
   const h = window.innerHeight;
   const aspect = Math.max(0.3, w / h);
   const half = Math.tan((camera.fov * Math.PI / 180) / 2);
-  const rowW = GAP * 2 + 0.9;
   const cardOpen = phone && document.body.classList.contains('card-open');
-  const heightShare = shot === 'still' ? 0.68 : shot ? 0.56 : (cardOpen ? 0.22 : (phone ? 0.3 : 0.36));
-  const widthShare = shot ? 0.86 : (phone ? 0.97 : 0.6);
+  const rowW = GAP * 2 + (phone ? 0.62 : 0.8);
+  let heightShare;
+  let widthShare;
+  let spot;
+  if (shot === 'still') { heightShare = 0.74; widthShare = 0.86; spot = [0.5, 0.56]; }
+  else if (shot) { heightShare = 0.58; widthShare = 0.8; spot = [0.5, 0.6]; }
+  else if (cardOpen) { heightShare = 0.22; widthShare = 0.7; spot = [0.5, 0.35]; }
+  else if (phone) { heightShare = 0.4; widthShare = 0.97; spot = [0.5, 0.62]; }
+  else { heightShare = 0.46; widthShare = 0.6; spot = [0.385, 0.69]; }
   const dist = Math.max((1.2 / heightShare) / (2 * half), rowW / (widthShare * 2 * half * aspect));
-  const spot = shot === 'still' ? [0.5, 0.56] : shot ? [0.5, 0.6] : (cardOpen ? [0.5, 0.345] : (phone ? [0.5, 0.64] : [0.4, 0.73]));
-  camera.position.set(0.12 * dist * 0.2, 0.6 + 0.0775 * dist, dist);
+  camera.position.set(0, 0.6 + dist * Math.tan(ELEV), dist);
   const fullW = 1000 * aspect;
   camera.setViewOffset(fullW, 1000, (0.5 - spot[0]) * fullW, (0.5 - spot[1]) * 1000, fullW, 1000);
   camera.updateProjectionMatrix();

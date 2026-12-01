@@ -51,8 +51,7 @@
     </nav>
     <h1>Rougher spreads the <em>same</em> light.</h1>
     <p class="idea"><b>This is lesson 06's idea</b>
-      Three pitchers, one hard lamp. A rougher finish spreads the highlight wider and makes its peak <span class="watch">shorter</span>, not brighter.
-      The peak is D = 1 / (π α²), and α is the roughness squared.</p>
+      Three pitchers, one hard lamp. A rougher finish spreads the highlight wider and makes its peak <span class="watch">shorter</span>, not brighter. The peak is D = 1 / (π α²).</p>
   </header>
   <aside class="card" id="card" aria-label="Readout">
     <button class="card-toggle" id="card-toggle" type="button" aria-expanded="false">
@@ -61,9 +60,9 @@
       <span aria-hidden="true">▴</span>
     </button>
     <div class="card-body">
-      <div class="card-head"><span>Metal fittings · lesson 06</span></div>
+      <div class="card-head"><span>Pitchers · lesson 06</span></div>
       <label class="slider">
-        <span class="row"><span>Roughness of the middle pitcher</span><output id="rough-out">0.40</output></span>
+        <span class="row"><span>Middle pitcher roughness</span><output id="rough-out">0.40</output></span>
         <input id="rough" type="range" min="0.05" max="1" step="0.01" value="0.4">
         <span class="ends"><span>polished</span><span>dusty</span></span>
       </label>
@@ -84,12 +83,17 @@
         <div class="bar mine"><i id="bar-1"></i></div>
         <div class="bar"><i id="bar-2"></i></div>
       </div>
+      <figure class="lobes">
+        <figcaption><span>A · Same light, three lobes</span></figcaption>
+        <svg id="lobes" role="img" aria-label="Three curves against tilt angle from 0 to 60 degrees. The polished pitcher's curve is tall and narrow, the middle one medium, the dusty one low and wide. Each has the same area under it."></svg>
+        <p class="area">Same area under each<br><b id="lobe-area">1.000 · 1.000 · 1.000</b></p>
+      </figure>
       <p class="note" id="spread-note"></p>
-      <p class="note">Pitcher: Brass Vase 04 by Rico Cilliers, Poly Haven, CC0, with its worn texture left off. Sky: Kloofendal Overcast (Pure Sky) by Greg Zaal, Poly Haven, CC0. The lamp is drawn for this lesson.</p>
+      <p class="note credit">Pitcher shape: Brass Vase 04 by Rico Cilliers. Sky: Kloofendal Overcast by Greg Zaal. Poly Haven, CC0.</p>
       <a class="lesson-link" href="../demos/06-spread.html">Back to lesson 06 →</a>
     </div>
   </aside>
-  <p class="hint">A low lamp off to the left lights all three. Drag the slider: the middle streak widens and its peak drops.</p>
+  <p class="hint">One low lamp on the left. Drag the slider: the middle streak widens, its peak drops.</p>
   <footer class="foot"><a href="../">All lessons</a></footer>
   <p class="status" id="status">Setting the pitchers…</p>
   <script type="module" src="./06-spread.js"></script>

@@ -27,6 +27,8 @@ import {
   matteReading,
   spreadReading,
   spreadTrio,
+  spreadLobe,
+  spreadLobeArea,
   SPREAD_POLISHED_ROUGHNESS,
   SPREAD_DUSTY_ROUGHNESS,
   formatFilm,
@@ -208,6 +210,15 @@ check('applied spread remap off keeps alpha = slider', near(noRemap.alpha, 0.5, 
 check('applied spread renderer gets roughness whose square is alpha', near(midSpread.renderRoughness ** 2, midSpread.alpha, 1e-12), `${midSpread.renderRoughness}`);
 const trio = spreadTrio(0.4, true);
 check('applied spread rougher means a shorter peak', trio[0].peak > trio[1].peak && trio[1].peak > trio[2].peak && near(trio[1].alpha, 0.16, 1e-12) && near(trio[2].alpha, 0.36, 1e-12) && trio[2].peak.toFixed(3) === '2.456', trio.map((row) => row.peak.toFixed(3)).join(' '));
+const lobeAlphas = [0.0025, 0.04, 0.16, 0.36, 0.64, 1];
+const lobeAreas = lobeAlphas.map((alpha) => spreadLobeArea(alpha));
+check('applied spread lobes all enclose the same area, 1', lobeAreas.every((area) => near(area, 1, 1e-4)), lobeAreas.map((a) => a.toFixed(6)).join(' '));
+check('applied spread trio lobes have equal area', trio.every((row) => near(spreadLobeArea(row.alpha), spreadLobeArea(trio[0].alpha), 1e-4)), trio.map((row) => spreadLobeArea(row.alpha).toFixed(6)).join(' '));
+check('applied spread a rougher lobe is lower and wider', (() => {
+  const peak = (alpha) => { let best = 0; for (let i = 0; i <= 3000; i += 1) best = Math.max(best, spreadLobe(alpha, (i / 3000) * Math.PI / 2)); return best; };
+  const half = (alpha) => { const top = peak(alpha); let w = 0; for (let i = 0; i <= 3000; i += 1) if (spreadLobe(alpha, (i / 3000) * Math.PI / 2) > top / 2) w += 1; return w; };
+  return peak(0.04) > peak(0.16) && peak(0.16) > peak(0.36) && half(0.04) < half(0.16) && half(0.16) < half(0.36);
+})(), 'lobes');
 check('applied spread references stay fixed', trio[0].roughness === SPREAD_POLISHED_ROUGHNESS && trio[2].roughness === SPREAD_DUSTY_ROUGHNESS && spreadTrio(0.9, false)[0].peak === trio[0].peak, 'fixed');
 
 const budget = budgetReading({ rho: 1, specular: 0.04, conserve: true });
@@ -350,6 +361,7 @@ check('spread page rows use spreadTrio', /const trio = spreadTrio\(state\.rough,
   && spreadSrc.includes("$(`d-${i}`).textContent = row.peak.toFixed(2)")
   && spreadSrc.includes("$(`a-${i}`).textContent = row.alpha.toFixed(3)")
   && spreadSrc.includes('mats[i].roughness = row.renderRoughness'), 'trio');
+check('spread page plots the shared lobe and names them pitchers', /spreadLobe\(row\.alpha|spreadLobe\(alpha/.test(read('applied/06-spread.js')) && /A · Same light, three lobes/.test(read('applied/06-spread.html')) && !/fittings/i.test(read('applied/06-spread.html')) && read('applied/06-spread.html').includes('Same area under each'), 'lobes page');
 check('spread page has no second GGX formula', !/Math\.PI \* [a-z]+ \* [a-z]+/.test(read('applied/06-spread.js')) && !/function\s+ggx/.test(read('applied/06-spread.js')), 'formula');
 const spreadVisible = read('applied/06-spread.html').replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]*>/g, ' ');
 check('spread page does not name an accent colour', !/coral|orange|steel|chrome/i.test(spreadVisible) && !/coral|orange|steel|chrome/i.test(read('demos/06-spread.html').match(/applied-callout-desc">[^<]*/)?.[0] || ''), 'colour');

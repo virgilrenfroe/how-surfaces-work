@@ -39,6 +39,7 @@ import {
   rootMeanSquareDeviation,
   irradianceFactor,
   lambertianRadiance,
+  ggxD,
   ggxDNormal,
   alphaFromRoughness,
 } from './optics-17.mjs';
@@ -361,4 +362,23 @@ export function spreadTrio(sliderRoughness, remap = true) {
     { id: 'yours', label: 'Your finish', ...spreadReading(sliderRoughness, remap) },
     { id: 'dusty', label: 'Dusty', ...spreadReading(SPREAD_DUSTY_ROUGHNESS, true) },
   ];
+}
+
+/**
+ * The lobe the inset plots: the share of the surface whose facets tilt by theta
+ * from the normal, per radian. It is 2 pi D cos(theta) sin(theta). GGX is normalized so that
+ * the area under this curve from 0 to 90 degrees is 1 for every alpha: a rougher
+ * finish spreads the same light, it does not add any.
+ */
+export function spreadLobe(alpha, thetaRad) {
+  return 2 * Math.PI * ggxD(Math.cos(thetaRad), alpha) * Math.cos(thetaRad) * Math.sin(thetaRad);
+}
+
+/** Area under the lobe, by Simpson's rule on a fine grid. */
+export function spreadLobeArea(alpha, steps = 40000) {
+  const n = steps % 2 === 0 ? steps : steps + 1;
+  const h = (Math.PI / 2) / n;
+  let sum = spreadLobe(alpha, 0) + spreadLobe(alpha, Math.PI / 2);
+  for (let i = 1; i < n; i += 1) sum += spreadLobe(alpha, i * h) * (i % 2 === 0 ? 2 : 4);
+  return (sum * h) / 3;
 }

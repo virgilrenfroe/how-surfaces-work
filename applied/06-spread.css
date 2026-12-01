@@ -1,15 +1,19 @@
 /* Page accent for the pitchers: chrome steel. Fills and lines use the steel itself;
    small text uses a lighter steel so it stays readable on the dark panels. */
 body.spread {
-  --coral: #a9bdd3;
   --steel: #5b7088;
   --steel-text: #a9bdd3;
+  --coral: #f2f1ee;
 }
-body.spread .hud-top h1 em, body.spread .idea b, body.spread .idea .watch,
-body.spread .nums td.watch, body.spread .nums .watch, body.spread .card-toggle .watch,
-body.spread .lesson-link { color: var(--steel-text); }
-body.spread .lesson-link { border-bottom-color: var(--steel); }
-body.spread .crumbs a:hover { color: var(--steel-text); border-color: var(--steel); }
+/* One accent, one meaning: steel marks the middle pitcher only (its label, row, slider, curve).
+   Everything else is ink and weight. */
+body.spread .hud-top h1 em { color: var(--ink); font-weight: 700; }
+body.spread .idea b { color: var(--mute); }
+body.spread .idea .watch { color: var(--ink); font-weight: 700; }
+body.spread .lesson-link { color: var(--ink); border-bottom-color: var(--ink); }
+body.spread .crumbs a:hover { color: var(--ink); border-color: var(--ink); }
+body.spread .nums td.watch, body.spread .nums .watch { color: var(--steel-text); font-weight: 700; }
+body.spread .card-toggle .watch { color: var(--steel-text); }
 body.spread .slider input { accent-color: var(--steel); }
 body.spread .seg button { flex: 1; }
 body.spread .seg button[aria-pressed="true"] { background: var(--steel); color: #fff; border-color: var(--steel); }
@@ -28,7 +32,8 @@ body.spread .seg button[aria-pressed="true"] { background: var(--steel); color: 
   background: rgba(242, 241, 238, 0.4);
 }
 .tag b { display: block; font: 700 10px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin-bottom: 2px; }
-.tag span { display: block; }
+.tag span { display: inline; }
+.tag span + span::before { content: " · "; }
 .tag i { font-style: normal; font-weight: 700; }
 .tag.mine { background: var(--steel); border-color: #8ea4bb; color: #fff; }
 .tag.mine b { color: #e3ebf3; }
@@ -49,9 +54,32 @@ body.capture .tags { display: block; }
 @media (max-width: 760px), ((pointer: coarse) and (max-height: 600px)) {
   .tag { min-width: 0; padding: 4px 6px 5px; font-size: 10.5px; }
   .tag b { font-size: 9px; }
+  .tag span { display: block; }
+  .tag span + span::before { content: none; }
 }
 
 @media (max-width: 760px), ((pointer: coarse) and (max-height: 600px)) {
   body.spread.card-open .idea { display: none; }
 }
 body.capture-still .tags { display: none; }
+
+.lobes { margin: 6px 0 8px; padding: 8px 10px 6px; background: rgba(14, 14, 16, 0.6); border: 1px solid var(--rule); }
+.lobes figcaption {
+  display: flex; justify-content: space-between;
+  font: 700 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin-bottom: 4px;
+}
+.lobes svg { display: block; width: 100%; height: auto; }
+.lobes svg text { fill: #a7a6a2; font: 9px var(--mono); }
+.lobes .area { margin: 2px 0 0; font: 11px/1.35 var(--mono); color: var(--mute); }
+.lobes .area b { color: var(--ink); font-weight: 700; }
+.note.credit { font-size: 11.5px; }
+
+@media (min-width: 761px) and (min-height: 601px) {
+  body.spread .card { width: 300px; right: 18px; top: 18px; max-height: calc(100vh - 36px); padding: 12px 14px 14px; }
+  body.spread .foot { left: auto; right: calc(18px + 300px + 20px); transform: none; bottom: 22px; }
+  body.spread .hint { max-width: none; white-space: nowrap; }
+}
+
+@media (max-width: 760px), ((pointer: coarse) and (max-height: 600px)) {
+  body.spread .card.open { max-height: min(50vh, calc(100dvh - 9rem)); }
+}

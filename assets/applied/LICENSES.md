@@ -77,4 +77,4 @@ Checked live on 1 December 2026. https://polyhaven.com/license states that all P
 | Brass Vase 04 (a tall metal pitcher, 2,760 triangles) | Rico Cilliers | https://polyhaven.com/a/brass_vase_04 | pitcher-04.glb | 06 |
 | Kloofendal Overcast (Pure Sky) | Greg Zaal | https://polyhaven.com/a/kloofendal_overcast_puresky | kloofendal_overcast_puresky_1k.hdr | 06 |
 
-The model file is the 1k glTF from Poly Haven with its three textures removed, so the shape is unchanged and the page gives it plain metal, one roughness per pitcher. The mesh is not smoothed or deformed. The sky file is shared with the wet square. The lamp head and the sweep are drawn for this lesson.
+The model file is the 1k glTF from Poly Haven with its three textures removed, so the shape is unchanged and the page gives it plain metal, one roughness per pitcher. The mesh is not smoothed or deformed. The sky file is shared with the wet square. The lamp is a plain directional light and the backdrop sweep is drawn for this lesson.
