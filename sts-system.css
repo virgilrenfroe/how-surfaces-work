@@ -364,7 +364,9 @@ html[data-lab="geometry"] body.demo > .top .brand { display: none; }
   margin-left: 0;
 }
 
-/* —— How Surfaces Work lab token. Coral is the current value (the colour the lesson pages already use);
-   it is not final. Candidate colours are on the swatch sheet. */
-:root { --sts-coral: #ff5a1f; }
-html[data-lab="surfaces"] { --sts-lab: var(--sts-coral); --sts-on-lab: var(--sts-ink); }
+/* —— How Surfaces Work lab token. Chrome steel #5b7088 is the accent.
+   Numbers on paper use a darker shade so body-sized type holds 4.5:1.
+   Text on a steel fill is white (ink on steel is short of 4.5:1). */
+:root { --sts-steel: #5b7088; --sts-steel-text: #4e6074; }
+html[data-lab="surfaces"] { --sts-lab: var(--sts-steel); --sts-on-lab: #fff; }
+html[data-lab="surfaces"] .sts-lessons .num { color: var(--sts-steel-text); }

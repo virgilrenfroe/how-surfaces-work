@@ -190,13 +190,13 @@ Promise.all([
   strip.receiveShadow = true;
   scene.add(strip);
 
-  const coral = new THREE.MeshStandardMaterial({
-    color: 0xff5a1f,
-    emissive: 0xff5a1f,
+  const steel = new THREE.MeshStandardMaterial({
+    color: 0x5b7088,
+    emissive: 0x5b7088,
     emissiveIntensity: 0.45,
     roughness: 0.45,
   });
-  const edge = new THREE.Mesh(new THREE.BoxGeometry(wallW, 0.01, 0.01), coral);
+  const edge = new THREE.Mesh(new THREE.BoxGeometry(wallW, 0.01, 0.01), steel);
   edge.position.set(0, floorY + wallH - 0.02, 0.06);
   scene.add(edge);
 

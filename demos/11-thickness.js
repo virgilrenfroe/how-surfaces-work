@@ -7,7 +7,7 @@ import {
   NBK7_EXTINCTION,
 } from '../assets/optics-core.mjs';
 
-const stage = mountLesson({ accent: '#ff5a1f', clear: 0x050505 });
+const stage = mountLesson({ accent: '#5b7088', clear: 0x050505 });
 const { THREE, makeScene, makeHeroPost, bindHeroPointer, fitHero, start } = stage;
 
 const bands = Object.fromEntries(EXAMPLE_TINTED_GLASS.bands.map((band) => [band.name, band]));
@@ -50,7 +50,7 @@ const cardTex = (() => {
     const h = 464;
     ctx.fillStyle = '#f4efe6';
     ctx.fillRect(x, y, w, h);
-    ctx.fillStyle = '#ff5a1f';
+    ctx.fillStyle = '#5b7088';
     ctx.fillRect(x, y, w, 36);
     ctx.fillStyle = '#050505';
     ctx.textAlign = 'center';
@@ -97,7 +97,7 @@ function addSlab(scene, thicknessMm, scale = 1) {
   return mat;
 }
 
-const heroPost = makeHeroPost('#ff5a1f');
+const heroPost = makeHeroPost('#5b7088');
 const hero = makeScene('[data-scene="hero"]', { background: null, room: false, camZ: 3.1 });
 hero.background = null;
 {

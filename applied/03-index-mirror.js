@@ -132,7 +132,7 @@ gltfLoader.loadAsync(`${root}camera-01.glb`).then((gltf) => {
   const tube = Math.max(ringRadius * 0.035, 0.0014);
   const ring = new THREE.Mesh(
     new THREE.TorusGeometry(ringRadius * 0.98, tube, 8, 72),
-    new THREE.MeshStandardMaterial({ color: 0xff5a1f, emissive: 0xff5a1f, emissiveIntensity: 0.85, roughness: 0.32 }),
+    new THREE.MeshStandardMaterial({ color: 0x5b7088, emissive: 0x5b7088, emissiveIntensity: 0.85, roughness: 0.32 }),
   );
   ring.position.set(rimCenter.x, rimCenter.y, lensBox.max.z + tube * 0.35);
   scene.add(ring);

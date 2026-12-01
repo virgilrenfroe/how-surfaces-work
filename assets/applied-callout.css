@@ -1,11 +1,12 @@
 /* Applied callout. A framed card on the lesson, just after the title and lede.
-   The whole card is the hit target. Coral is the accent, so the card stands
+   The whole card is the hit target. Steel is the accent, so the card stands
    out on the dark lesson page. */
 
 .applied-callout {
   --ink: #1a1c1a;
   --vellum: #f4f1e6;
-  --signal: #ff5a1f;
+  --signal: #5b7088;
+  --signal-text: #4e6074;
   --ground: #2a2a2c;
   --mono: "JetBrains Mono", ui-monospace, monospace;
   margin: 0.85rem 0 0.95rem;
@@ -83,7 +84,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--signal);
+  color: var(--signal-text);
   line-height: 1.2;
 }
 
@@ -132,7 +133,7 @@
 
 .applied-callout-card:hover .applied-callout-btn,
 .applied-callout-card:focus-within .applied-callout-btn {
-  background: #d44312;
+  background: #4e6074;
 }
 
 .applied-callout-card:focus-within {

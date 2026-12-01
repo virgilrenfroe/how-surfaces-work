@@ -186,7 +186,7 @@ Promise.all([
   deck.receiveShadow = true;
   const ring = new THREE.Mesh(
     new THREE.TorusGeometry(rimRadius, 0.0032, 8, 64),
-    new THREE.MeshStandardMaterial({ color: 0xff5a1f, emissive: 0xff5a1f, emissiveIntensity: 0.5, roughness: 0.4 }),
+    new THREE.MeshStandardMaterial({ color: 0x5b7088, emissive: 0x5b7088, emissiveIntensity: 0.5, roughness: 0.4 }),
   );
   ring.rotation.x = Math.PI / 2;
   ring.position.y = 0.014;

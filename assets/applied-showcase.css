@@ -1,4 +1,4 @@
-/* Applied pages. A light booth: neutral gray, one coral accent on the thing to watch.
+/* Applied pages. A light booth: neutral gray, one steel accent on the thing to watch.
    The readout is a sample card. On a phone it collapses to a bar. */
 :root {
   --booth: #1c1c1e;
@@ -7,7 +7,9 @@
   --ink: #f2f1ee;
   --mute: #a7a6a2;
   --rule: rgba(242, 241, 238, 0.16);
-  --coral: #ff5a1f;
+  --accent: #5b7088;
+  --accent-text: #7f92a9;
+  --accent-on: #fff;
   --chip: #3a3a3c;
   --display: "Space Grotesk", "Arial Narrow", sans-serif;
   --sans: "Gabarito", "Helvetica Neue", sans-serif;
@@ -38,13 +40,13 @@ a { color: inherit; }
   font: 700 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase;
 }
 .crumbs a { text-decoration: none; border-bottom: 1px solid var(--ink); padding-bottom: 2px; }
-.crumbs a:hover { color: var(--coral); border-color: var(--coral); }
+.crumbs a:hover { color: var(--accent-text); border-color: var(--accent); }
 .crumbs span { color: var(--mute); }
 .hud-top h1 {
   font: 500 clamp(30px, 4.2vw, 58px)/0.95 var(--display);
   letter-spacing: -0.04em; margin: 16px 0 12px; text-wrap: balance;
 }
-.hud-top h1 em { font-style: normal; color: var(--coral); }
+.hud-top h1 em { font-style: normal; color: var(--accent-text); }
 .idea {
   margin: 0; max-width: 460px; font-size: 15px; color: var(--ink);
   background: var(--panel); border: 1px solid var(--rule); padding: 10px 12px;
@@ -52,9 +54,9 @@ a { color: inherit; }
 }
 .idea b {
   font-family: var(--mono); font-size: 11px; letter-spacing: .08em;
-  text-transform: uppercase; display: block; margin-bottom: 4px; color: var(--coral);
+  text-transform: uppercase; display: block; margin-bottom: 4px; color: var(--accent-text);
 }
-.idea .watch { color: var(--coral); font-weight: 600; }
+.idea .watch { color: var(--accent-text); font-weight: 600; }
 
 .card {
   z-index: 5; position: fixed; right: 22px; top: 22px; width: 360px;
@@ -84,20 +86,20 @@ a { color: inherit; }
 }
 .swatch b { font: 700 11px/1.2 var(--mono); letter-spacing: .04em; text-transform: uppercase; }
 .swatch span { font: 500 12px/1.2 var(--mono); color: var(--ink); }
-.swatch.watch { outline: 1px solid var(--coral); outline-offset: 2px; }
+.swatch.watch { outline: 1px solid var(--accent); outline-offset: 2px; }
 .meter { margin: 8px 0 4px; }
 .meter .row, .slider .row, .sumline {
   display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
 }
 .slider { display: block; margin: 8px 0; font: 700 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 .slider output, .meter output { font: 500 22px/1 var(--display); letter-spacing: -0.03em; text-transform: none; }
-.slider input, .ctrl input[type="range"] { width: 100%; margin: 8px 0 2px; accent-color: var(--coral); }
+.slider input, .ctrl input[type="range"] { width: 100%; margin: 8px 0 2px; accent-color: var(--accent); }
 .slider .ends { display: flex; justify-content: space-between; color: var(--mute); font-weight: 400; letter-spacing: 0; text-transform: none; }
 .track {
   position: relative; height: 8px; margin: 8px 0 2px; background: #111; border: 1px solid var(--rule);
 }
 .track i {
-  position: absolute; top: -3px; width: 3px; height: 14px; background: var(--coral); margin-left: -1px;
+  position: absolute; top: -3px; width: 3px; height: 14px; background: var(--accent); margin-left: -1px;
 }
 .chips, .seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
 .card button.chip, .seg button {
@@ -105,7 +107,7 @@ a { color: inherit; }
   border: 1px solid var(--rule); background: var(--chip); color: var(--ink); cursor: pointer;
 }
 .card button.chip[aria-pressed="true"], .seg button[aria-pressed="true"] {
-  background: var(--coral); color: #1a100c; border-color: var(--coral);
+  background: var(--accent); color: var(--accent-on); border-color: var(--accent);
 }
 .nums { width: 100%; border-collapse: collapse; font: 12px/1.35 var(--mono); margin: 4px 0 8px; }
 .nums th {
@@ -114,7 +116,7 @@ a { color: inherit; }
 }
 .nums td { padding: 4px 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; }
 .nums td:last-child, .nums th:last-child { text-align: right; }
-.nums td.watch, .nums .watch { color: var(--coral); font-weight: 700; }
+.nums td.watch, .nums .watch { color: var(--accent-text); font-weight: 700; }
 .note { margin: 6px 0 0; color: var(--mute); font-size: 12.5px; }
 .service {
   margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rule);
@@ -123,7 +125,7 @@ a { color: inherit; }
 .lesson-link {
   display: inline-block; margin-top: 12px;
   font: 700 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase;
-  color: var(--coral); text-decoration: none; border-bottom: 1px solid var(--coral); padding-bottom: 2px;
+  color: var(--accent-text); text-decoration: none; border-bottom: 1px solid var(--accent); padding-bottom: 2px;
 }
 .hint {
   position: fixed; left: 28px; bottom: 22px; margin: 0; z-index: 4;
@@ -159,7 +161,7 @@ body.capture .hud-top, body.capture .card, body.capture .hint, body.capture .foo
     background: none; border: 0; padding: 6px 0; font: 700 11px var(--mono); color: var(--ink);
     cursor: pointer; letter-spacing: .04em; text-transform: uppercase;
   }
-  .card-toggle .watch { color: var(--coral); }
+  .card-toggle .watch { color: var(--accent-text); }
   .card-head { display: none; }
   .card:not(.open) .card-body { display: none; }
   .card.open {

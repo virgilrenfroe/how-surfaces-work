@@ -262,8 +262,8 @@ new RGBELoader().loadAsync(`${root}studio_small_09_1k.hdr`).then((hdr) => {
     scene.add(ring);
   });
 
-  // A coral price tag tied to the gold ring.
-  const tag = new THREE.Mesh(tagGeometry(), new THREE.MeshPhysicalMaterial({ color: 0xe8501c, roughness: 0.75 }));
+  // A steel price tag tied to the gold ring.
+  const tag = new THREE.Mesh(tagGeometry(), new THREE.MeshPhysicalMaterial({ color: 0x5b7088, roughness: 0.75 }));
   const tagPos = new THREE.Vector3(-0.042, rollTop + 0.0002, slotZ + ROLL_R * 1.55);
   tag.position.copy(tagPos);
   tag.rotation.set(0.12, 0.5, 0);

@@ -39,7 +39,7 @@ These used to appear as on-page copy. The page now speaks only to students and t
 
 - **Stack:** three.js 0.170 via CDN import map. Static `index.html` + `main.js`.
 - **One shared WebGL canvas** (`canvas#c`, fixed, full viewport). Each specimen, plus the hero, is a scissor/viewport region aligned to a DOM `.view[data-scene]` box (three.js multiple-elements pattern). There is no second canvas or context.
-- **Hero:** Chrome PBR torus knot. Rendered into a small render target (320 px wide, sized to the hero aspect), then drawn into the hero scissor region with a fullscreen-quad glyph/halftone shader tinted coral #ff5a1f. A reveal edge (slow sweep, or pointer drag/hover) shows the true PBR render. The post pass disables tone mapping, so ACES runs only once.
+- **Hero:** Chrome PBR torus knot. Rendered into a small render target (320 px wide, sized to the hero aspect), then drawn into the hero scissor region with a fullscreen-quad glyph/halftone shader tinted steel #5b7088. A reveal edge (slow sweep, or pointer drag/hover) shows the true PBR render. The post pass disables tone mapping, so ACES runs only once.
 - **DPR cap:** about 1.5 on mobile/coarse pointers and about 2 on desktop.
 - **Offscreen skip:** a region whose DOM box is outside the viewport is not drawn. This includes the hero once you scroll past it.
 - **Visibility:** the animation loop pauses while the tab is hidden.
