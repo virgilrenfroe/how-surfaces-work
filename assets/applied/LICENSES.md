@@ -67,3 +67,14 @@ Drawn for these lessons: the slatwall, the sample boards, the hooks, and the lab
 ## Made for this lesson
 
 The drying line on the wet square, the racking, the snow mounds at the legs, and the coral edge are drawn for this lesson.
+
+## Bulbs — CC0
+
+Checked live on 1 December 2026. https://polyhaven.com/license states that all Poly Haven HDRIs, textures, and models are licensed CC0. Each asset page below returned successfully that day.
+
+| Asset | Author | Page | Files | Used on |
+|---|---|---|---|---|
+| Lightbulb 01 | Josh Dean | https://polyhaven.com/a/lightbulb_01 | bulb-01.glb | 10 |
+| Studio Small 09 | Sergej Majboroda | https://polyhaven.com/a/studio_small_09 | studio_small_09_1k.hdr | 10 |
+
+Processing: the 1k glTF maps were resized to 512 px and stored as WebP in one glb. The mesh is unchanged: nothing is smoothed or deformed. The page replaces the glass and base materials so one bulb is mirror-plated and the other glows; the original emissive map marks the filament on the lit bulb. The printed lettering on the glass texture is not used. The bulb holders and the backdrop are drawn for this lesson.
