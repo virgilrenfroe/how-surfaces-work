@@ -24,17 +24,12 @@ if (new Set(LESSONS.map((lesson) => lesson.dir)).size !== LESSONS.length) {
   fail('shared list has a duplicate directory');
 }
 
-function hrefFor(lesson, fromDir) {
-  if (fromDir === '.') return lesson.dir === '.' ? './' : `${lesson.dir}/`;
-  if (lesson.dir === '.') return '../../';
-  const slug = lesson.dir.replace(/^demos\//, '');
-  return `../${slug}/`;
+function hrefFor(lesson) {
+  return lesson.dir.split('/').pop();
 }
 
 function pageFile(lesson) {
-  return lesson.dir === '.'
-    ? path.join(ROOT, 'index.html')
-    : path.join(ROOT, lesson.dir, 'index.html');
+  return path.join(ROOT, lesson.dir);
 }
 
 for (let index = 0; index < LESSONS.length; index += 1) {
@@ -47,6 +42,18 @@ for (let index = 0; index < LESSONS.length; index += 1) {
   for (const [name, value] of [['title', title], ['og:title', ogTitle], ['kicker', kicker]]) {
     if (!value.includes(`Lesson ${pad}`)) fail(`${lesson.dir} ${name} does not say Lesson ${pad}: ${value}`);
   }
+  const file = hrefFor(lesson);
+  const canonical = (html.match(/rel="canonical" href="([^"]*)"/) || [])[1] || '';
+  const ogUrl = (html.match(/property="og:url" content="([^"]*)"/) || [])[1] || '';
+  const ogImage = (html.match(/property="og:image" content="([^"]*)"/) || [])[1] || '';
+  const wantPage = `https://seethesystems.com/how-surfaces-work/demos/${file}`;
+  const wantImage = `https://seethesystems.com/how-surfaces-work/og/lesson-${pad}.png`;
+  if (canonical !== wantPage) fail(`${lesson.dir} canonical is ${canonical}`);
+  if (ogUrl !== wantPage) fail(`${lesson.dir} og:url is ${ogUrl}`);
+  if (ogImage !== wantImage) fail(`${lesson.dir} og:image is ${ogImage}`);
+  if (!html.includes('property="og:image:width" content="1200"')) fail(`${lesson.dir} og:image width`);
+  if (!html.includes('property="og:image:height" content="630"')) fail(`${lesson.dir} og:image height`);
+  if (!html.includes('name="twitter:card" content="summary_large_image"')) fail(`${lesson.dir} twitter card`);
   for (const attr of ['name="description"', 'property="og:description"']) {
     const content = (html.match(new RegExp(`${attr} content="([^"]*)"`)) || [])[1] || '';
     const mentioned = content.match(/Lesson (\d+)/);
@@ -64,7 +71,7 @@ for (let index = 0; index < LESSONS.length; index += 1) {
   LESSONS.forEach((item, i) => {
     const pill = numbered[i];
     if (!pill) return;
-    const wantHref = hrefFor(item, lesson.dir);
+    const wantHref = hrefFor(item);
     const wantText = `Lesson ${lessonPad(item.n)} · ${item.pill}`;
     if (pill.href !== wantHref || pill.text !== wantText) {
       fail(`${lesson.dir} nav ${i + 1} is "${pill.text}" ${pill.href}, expected "${wantText}" ${wantHref}`);
@@ -83,8 +90,8 @@ for (let index = 0; index < LESSONS.length; index += 1) {
   const prev = neighbor(index, -1);
   const next = neighbor(index, 1);
   const footer = (html.match(/<footer>[\s\S]*?<\/footer>/) || [''])[0];
-  const prevHref = hrefFor(prev, lesson.dir);
-  const nextHref = hrefFor(next, lesson.dir);
+  const prevHref = hrefFor(prev);
+  const nextHref = hrefFor(next);
   if (!footer.includes(`href="${prevHref}">Lesson ${lessonPad(prev.n)}`)) {
     fail(`${lesson.dir} footer previous should be Lesson ${lessonPad(prev.n)} at ${prevHref}`);
   }

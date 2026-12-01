@@ -84,7 +84,7 @@ import {
   mpiLevel,
   meterAngleForRange,
   meterAngleForLevel,
-} from '../assets/optics.mjs';
+} from '../assets/optics-core.mjs';
 
 const failures = [];
 
@@ -380,7 +380,7 @@ const smallTis = bennettPorteusSmallTIS(0.01);
 const expTis = bennettPorteusTIS(0.01);
 check('Bennett–Porteus small TIS', near(smallTis, 0.015791, 0.00002), `got ${smallTis}`);
 check('Bennett–Porteus exponential', near(expTis, 1 - Math.exp(-((4 * Math.PI * 0.01) ** 2)), 0.00002), `got ${expTis}`);
-const opticsSource = fs.readFileSync(new URL('../assets/optics.mjs', import.meta.url), 'utf8')
+const opticsSource = fs.readFileSync(new URL('../assets/optics-core.mjs', import.meta.url), 'utf8')
   + fs.readFileSync(new URL('../assets/optics-17.mjs', import.meta.url), 'utf8');
 check(
   'no unlabeled Ra-to-roughness conversion',

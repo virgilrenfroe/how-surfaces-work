@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="How Surfaces Work — a materials lab for art, design, and intro materials science. MatCap vs PBR, roughness, metalness, clearcoat, anisotropy." />
+  <title>How Surfaces Work · Lesson 01 · Materials</title>
+  <meta property="og:title" content="How Surfaces Work · Lesson 01 · Materials" />
+  <meta property="og:description" content="How Surfaces Work — Lesson 01 · Materials. See why chrome, satin, clay, and car paint look different under the same light." />
+  <meta property="og:type" content="website" />
+  <link rel="canonical" href="https://seethesystems.com/how-surfaces-work/demos/01-materials.html" />
+  <meta property="og:url" content="https://seethesystems.com/how-surfaces-work/demos/01-materials.html" />
+  <meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-01.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="How Surfaces Work, lesson 01: Materials." />
+  <meta property="og:site_name" content="How Surfaces Work" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="How Surfaces Work · Lesson 01 · Materials" />
+  <meta name="twitter:description" content="How Surfaces Work — Lesson 01 · Materials. See why chrome, satin, clay, and car paint look different under the same light." />
+  <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-01.png" />
+  <meta name="twitter:image:alt" content="How Surfaces Work, lesson 01: Materials." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #050505;
+      --paper: #f4efe6;
+      --cream: #e8dfd0;
+      --mute: rgba(244, 239, 230, 0.58);
+      --dim: rgba(244, 239, 230, 0.28);
+      --accent: #ff5a1f;
+      --accent2: #c8f542;
+      --steel: #7ec8ff;
+      --line: rgba(244, 239, 230, 0.14);
+      --card: #101010;
+      --placard: #0e0e0e;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+      --display: "Space Grotesk", sans-serif;
+      --body: "Gabarito", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+    body {
+      margin: 0;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--body);
+      font-size: 16px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    /* One shared full-page WebGL canvas (multiple-elements pattern) */
+    #c {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .content {
+      overflow-x: clip;
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .content a, .content button, .content input, .content label,
+    .content .view, .content .chip, .content .ctrl {
+      pointer-events: auto;
+    }
+
+    /* —— Hero —— */
+    .hero {
+      min-height: 92vh;
+      padding: clamp(1.25rem, 4vw, 3rem);
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: clamp(1rem, 3vw, 2.5rem);
+      align-items: end;
+      position: relative;
+    }
+    .hero-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 1rem;
+    }
+    .hero h1 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(3.4rem, 11.5vw, 7.6rem);
+      line-height: 0.9;
+      letter-spacing: -0.045em;
+      margin: 0 0 1.25rem;
+      max-width: 11ch;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+    .hero-sub {
+      font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+      max-width: 34ch;
+      color: var(--mute);
+      margin: 0 0 1.75rem;
+      font-weight: 500;
+    }
+    .hero-sub:has(+ .in-short) { margin-bottom: 1rem; }
+    .in-short {
+      margin: 0 0 1.35rem;
+      max-width: 42ch;
+      padding: 0.05rem 0 0.1rem 0.85rem;
+      border-left: 2px solid var(--accent);
+    }
+    .in-short-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 0.5rem;
+      line-height: 1.3;
+    }
+    .in-short p {
+      margin: 0 0 0.45rem;
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--cream);
+    }
+    .in-short p:last-child { margin-bottom: 0; }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1.2rem;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+    .hero-meta span { color: var(--paper); }
+    .hero-aside {
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.5rem;
+      padding-top: 0.5rem;
+    }
+    .hero-diagram {
+      border: 1px solid var(--line);
+      background: linear-gradient(160deg, #1c1712 0%, #0e0c0a 100%);
+      padding: 1.1rem 1.2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-diagram::before {
+      content: "";
+      position: absolute;
+      top: -40%;
+      right: -20%;
+      width: 70%;
+      height: 90%;
+      background: radial-gradient(circle, rgba(255,90,31,0.22), transparent 65%);
+      pointer-events: none;
+    }
+    .hero-diagram h2 {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin: 0 0 0.85rem;
+      color: var(--accent);
+      position: relative;
+    }
+    .diagram-rows {
+      display: grid;
+      gap: 0.55rem;
+      position: relative;
+      font-size: 13px;
+      color: var(--cream);
+    }
+    .diagram-rows div {
+      display: grid;
+      grid-template-columns: 7.5rem 1fr;
+      gap: 0.6rem;
+      align-items: baseline;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 0.45rem;
+    }
+    .diagram-rows b {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--steel);
+      font-weight: 400;
+    }
+    .scroll-cue {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+    .scroll-cue a { color: var(--paper); text-decoration: none; border-bottom: 1px solid var(--accent); }
+
+    /* —— Specimens —— */
+    .specimen {
+      scroll-margin-top: 8px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.85fr);
+      gap: 0;
+      min-height: 78vh;
+      border-top: 1px solid var(--line);
+      position: relative;
+    }
+    .specimen.centerpiece {
+      grid-template-columns: 1fr;
+      min-height: 92vh;
+    }
+    .view-wrap {
+      position: relative;
+      min-height: 52vh;
+      background: transparent;
+    }
+    .view {
+      width: 100%;
+      height: 100%;
+      min-height: 52vh;
+      position: relative;
+      touch-action: none;
+    }
+    .centerpiece .views {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 58vh;
+      border-bottom: 1px solid var(--line);
+    }
+    .centerpiece .view-pane {
+      position: relative;
+      border-right: 1px solid var(--line);
+      min-height: 58vh;
+    }
+    .centerpiece .view-pane:last-child { border-right: none; }
+    .view-label {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 3;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      background: rgba(12,10,8,0.72);
+      border: 1px solid var(--line);
+      color: var(--accent2);
+      pointer-events: none;
+    }
+    .placard {
+      background: var(--placard);
+      border-left: 1px solid var(--line);
+      padding: clamp(1.25rem, 3vw, 2rem);
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      justify-content: center;
+    }
+    .centerpiece .placard {
+      border-left: none;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1.5rem 2rem;
+      align-items: start;
+    }
+    .specimen-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0;
+    }
+    .specimen-title {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(1.7rem, 3.6vw, 2.55rem);
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+      margin: 0;
+    }
+    .lesson {
+      font-size: 14.5px;
+      color: var(--cream);
+      margin: 0;
+    }
+    .lesson p {
+      margin: 0 0 0.55rem;
+    }
+    .lesson p:last-child { margin-bottom: 0; }
+    .try {
+      border: 1px dashed rgba(200, 245, 66, 0.45);
+      background: rgba(200, 245, 66, 0.06);
+      padding: 0.85rem 1rem;
+    }
+    .try strong {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 0.35rem;
+      font-weight: 700;
+    }
+    .try p { margin: 0; font-size: 14px; color: var(--paper); }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.45rem 0.7rem;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--paper);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .chip:hover, .chip[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0c0a08;
+    }
+    .ctrls {
+      display: grid;
+      gap: 0.65rem;
+    }
+    .ctrl {
+      display: grid;
+      grid-template-columns: 6.5rem 1fr 2.6rem;
+      gap: 0.55rem;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--mute);
+    }
+    .ctrl input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 1.4rem;
+    }
+    .ctrl output { text-align: right; color: var(--paper); }
+
+    /* —— Teachers —— */
+
+    /* —— Where you see this (real-world jobs) —— */
+    .real-world {
+      border-top: 1px solid var(--line);
+      padding: clamp(2.25rem, 5.5vw, 4.5rem) clamp(1.25rem, 4vw, 3rem);
+      background: #0c0b09;
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: clamp(1.75rem, 4vw, 3.5rem);
+      align-items: start;
+    }
+    .use-together {
+      border-top: 1px solid var(--line);
+      padding: clamp(2.25rem, 5.5vw, 4.5rem) clamp(1.25rem, 4vw, 3rem);
+      background: #100e0c;
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+      gap: clamp(1.25rem, 3vw, 2.5rem);
+      align-items: center;
+    }
+    .use-together h2 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(2rem, 4.6vw, 3.1rem);
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin: 0 0 0.75rem;
+    }
+    .apply-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      text-decoration: none;
+      color: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 1.25rem 1.35rem;
+      background: #141210;
+      pointer-events: auto;
+    }
+    .apply-card:hover { border-color: var(--accent); }
+    .apply-card strong {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(1.6rem, 3vw, 2.1rem);
+      letter-spacing: -0.03em;
+    }
+    .apply-card span { color: var(--mute); }
+    .apply-card .job { color: var(--accent2); }
+    .real-world h2 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(2.1rem, 5.2vw, 3.5rem);
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin: 0 0 0.85rem;
+      max-width: 12ch;
+    }
+    .real-world .lede {
+      color: var(--mute);
+      max-width: 34ch;
+      margin: 0;
+      font-size: 15.5px;
+    }
+    .real-world-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 0.75rem;
+    }
+    .real-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0;
+    }
+    .real-list > li {
+      display: grid;
+      grid-template-columns: 2.4rem minmax(0, 1fr);
+      gap: 0.85rem 1rem;
+      padding: 1.15rem 0 1.25rem;
+      border-top: 1px solid var(--line);
+    }
+    .real-list > li:last-child { border-bottom: 1px solid var(--line); }
+    .real-list .n {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      padding-top: 0.2rem;
+    }
+    .real-list h3 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(1.15rem, 2.4vw, 1.45rem);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin: 0 0 0.35rem;
+      color: var(--paper);
+    }
+    .real-list .job {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--steel);
+      margin: 0 0 0.55rem;
+    }
+    .real-list p {
+      margin: 0;
+      color: var(--cream);
+      font-size: 15px;
+      max-width: 58ch;
+    }
+
+    .faq {
+      border-top: 1px solid var(--line);
+      padding: clamp(2.25rem, 5.5vw, 4.5rem) clamp(1.25rem, 4vw, 3rem);
+      background: #0e0c0a;
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: clamp(1.75rem, 4vw, 3.5rem);
+      align-items: start;
+    }
+    .faq h2 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(2.1rem, 5.2vw, 3.5rem);
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin: 0 0 0.85rem;
+      max-width: 12ch;
+    }
+    .faq .lede {
+      color: var(--mute);
+      max-width: 34ch;
+      margin: 0;
+      font-size: 15.5px;
+    }
+    .faq-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 0.75rem;
+    }
+    .faq-list {
+      display: grid;
+      gap: 0.75rem;
+    }
+    .faq .teach-card h3 {
+      font-family: var(--display);
+      font-size: clamp(1.05rem, 2vw, 1.28rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      text-transform: none;
+      color: var(--paper);
+      line-height: 1.25;
+      margin: 0 0 0.45rem;
+    }
+    .faq .teach-card p {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--cream);
+      max-width: 62ch;
+    }
+
+    .teachers {
+      border-top: 1px solid var(--line);
+      padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 4vw, 3rem);
+      background: #100e0b;
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: clamp(1.5rem, 4vw, 3rem);
+    }
+    .teachers h2 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(2.1rem, 5.2vw, 3.5rem);
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin: 0 0 0.75rem;
+    }
+    .teachers .lede {
+      color: var(--mute);
+      max-width: 36ch;
+      margin: 0;
+    }
+    .teach-grid {
+      display: grid;
+      gap: 1rem;
+    }
+    .teach-card {
+      border: 1px solid var(--line);
+      padding: 1.1rem 1.2rem;
+      background: var(--card);
+    }
+    .teach-card h3 {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--steel);
+      margin: 0 0 0.6rem;
+      font-weight: 700;
+    }
+    .teach-card ul {
+      margin: 0;
+      padding-left: 1.1rem;
+      color: var(--cream);
+      font-size: 14.5px;
+    }
+    .teach-card li { margin-bottom: 0.35rem; }
+    .teach-card p { margin: 0; font-size: 14.5px; color: var(--cream); }
+    .map-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    .map-cols .teach-card { margin: 0; }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 1.25rem clamp(1.25rem, 4vw, 3rem) 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.5rem;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+    footer a { color: var(--paper); text-decoration: none; border-bottom: 1px solid var(--accent); }
+    .series-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      justify-content: flex-end;
+      max-width: min(92vw, 420px);
+      position: absolute;
+      top: clamp(1rem, 3vw, 1.75rem);
+      right: clamp(1rem, 3vw, 2rem);
+      z-index: 5;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .series-nav a {
+      color: var(--paper);
+      text-decoration: none;
+      border-bottom: 1px solid var(--accent);
+      pointer-events: auto;
+    }
+
+    .err {
+      position: fixed;
+      left: 12px; right: 12px; bottom: 12px;
+      z-index: 20;
+      background: #3a1212;
+      color: #ffd6d6;
+      padding: 12px 14px;
+      border-radius: 8px;
+      display: none;
+      white-space: pre-wrap;
+      font-family: var(--mono);
+      font-size: 12px;
+      pointer-events: none;
+    }
+
+    @media (max-width: 860px) {
+      .hero {
+        grid-template-columns: 1fr;
+        min-height: auto;
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+      }
+      .hero h1 { max-width: none; }
+      .specimen, .centerpiece .placard, .teachers, .map-cols, .real-world, .faq, .use-together {
+        grid-template-columns: 1fr;
+      }
+      .real-world, .faq { gap: 1.5rem; }
+      .real-list > li { grid-template-columns: 2rem minmax(0, 1fr); }
+
+      .placard { border-left: none; border-top: 1px solid var(--line); }
+      .centerpiece .views { grid-template-columns: 1fr; }
+      .centerpiece .view-pane { border-right: none; border-bottom: 1px solid var(--line); min-height: 42vh; }
+      .view, .view-wrap { min-height: 42vh; }
+      .specimen { min-height: auto; }
+    }
+
+    /* Series craft — Ruben-energy principles (not a copy) */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+    }
+    .hero-kicker::before {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 0.55rem;
+      border-radius: 50%;
+      background: var(--accent2);
+      box-shadow: 0 0 10px var(--accent2);
+      vertical-align: 1px;
+    }
+    .chip {
+      border-radius: 999px !important;
+      padding: 0.5rem 0.95rem !important;
+      letter-spacing: 0.08em !important;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+    .chip:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+    .chip:active { transform: translateY(0); }
+    .try {
+      border-radius: 14px;
+    }
+    .hero-diagram {
+      border-radius: 16px;
+    }
+    .teach-card {
+      border-radius: 14px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .teach-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .series-nav a {
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      border-bottom: 1px solid var(--accent);
+      padding: 0.45rem 0.85rem;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .series-nav a:hover,
+    .series-nav a[aria-current="page"] {
+      background: var(--accent);
+      color: #0a0a0a;
+      border-color: var(--accent);
+    }
+    .view-label {
+      border-radius: 999px;
+    }
+    .ctrl input[type="range"] {
+      height: 1.25rem;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .chip, .teach-card, .series-nav a { transition: none !important; }
+    }
+
+
+    .ticker {
+      position: relative;
+      z-index: 6;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+      background: #000;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      gap: 0;
+      animation: ticker-scroll 42s linear infinite;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      white-space: nowrap;
+    }
+    .ticker-track span { padding: 0 1.25rem; }
+    .ticker-track span::before {
+      content: "✦";
+      margin-right: 1.25rem;
+      color: var(--accent);
+      opacity: 0.7;
+    }
+    @keyframes ticker-scroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ticker-track { animation: none; }
+    }
+    .hero {
+      padding-top: clamp(1rem, 3vw, 2rem);
+      align-items: stretch !important;
+      grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.25fr) !important;
+      grid-template-rows: auto auto;
+      min-height: 0 !important;
+      overflow: visible;
+    }
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding-bottom: 1rem;
+    }
+    .hero-copy .scroll-cue { margin-top: 1.75rem; }
+    .hero-stage {
+      position: relative;
+      min-height: min(76vh, 780px);
+      margin-right: clamp(-5rem, -6vw, -1.25rem);
+    }
+    .hero-stage .view[data-scene="hero"] {
+      position: absolute;
+      inset: 0;
+      width: auto;
+      height: auto;
+      touch-action: pan-y;
+      cursor: crosshair;
+    }
+    /* Glossary: a normal block in the flow, never over the hero */
+    .hero-gloss {
+      grid-column: 1 / -1;
+      position: relative;
+    }
+    .hero-gloss .diagram-rows {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 1.5rem;
+    }
+    .series-nav {
+      position: relative !important;
+      top: auto !important;
+      right: auto !important;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      max-width: none;
+      padding: 0.9rem clamp(1.25rem, 4vw, 3rem) 0;
+    }
+    .series-nav a { flex: 0 0 auto; white-space: nowrap; }
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr !important; padding-top: 0.75rem; }
+      .hero-stage {
+        order: -1;
+        min-height: 46vh;
+        margin: 0 -1.25rem 0.5rem;
+      }
+      .hero-copy { padding-bottom: 0; }
+      .hero-gloss .diagram-rows { grid-template-columns: 1fr; }
+      .series-nav {
+        padding-top: 0.75rem;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        justify-content: flex-start;
+        overscroll-behavior-x: contain;
+        scrollbar-width: thin;
+        padding-bottom: 0.55rem;
+      }
+    }
+
+    .use-it { min-height: 0; }
+    .use-it .view, .use-it .view-wrap { min-height: 42vh; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0.7rem 0.8rem;
+      background: #141210;
+    }
+    .stat span {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--steel);
+      margin-bottom: 0.25rem;
+    }
+    .stat b {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: 1.2rem;
+      letter-spacing: -0.03em;
+      color: var(--paper);
+    }
+    .takeaway {
+      margin: 0;
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: 1.2rem;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+    }
+    .note { font-size: 13.5px; color: var(--mute); margin: 0; }
+    .use-it .specimen-num { color: var(--accent2); }
+    @media (max-width: 700px) {
+      .use-it.compact-phone .view,
+      .use-it.compact-phone .view-wrap { min-height: 30vh; }
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div class="err" id="err"></div>
+
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      
+      <span>DIFFUSE</span><span>SPECULAR</span><span>FRESNEL</span><span>ROUGHNESS</span>
+      <span>METALNESS</span><span>CLEARCOAT</span><span>ANISOTROPY</span><span>MATCAP</span>
+      <span>PBR</span><span>ALBEDO</span><span>NORMAL</span><span>IOR</span>
+
+      
+      <span>DIFFUSE</span><span>SPECULAR</span><span>FRESNEL</span><span>ROUGHNESS</span>
+      <span>METALNESS</span><span>CLEARCOAT</span><span>ANISOTROPY</span><span>MATCAP</span>
+      <span>PBR</span><span>ALBEDO</span><span>NORMAL</span><span>IOR</span>
+
+    </div>
+  </div>
+  <div class="content">
+        <nav class="series-nav" aria-label="Lessons">
+      <a href="01-materials.html" aria-current="page">Lesson 01 · Surfaces</a>
+      <a href="02-sheen.html">Lesson 02 · Soft</a>
+      <a href="03-index-mirror.html">Lesson 03 · Index</a>
+      <a href="04-wet.html">Lesson 04 · Wet</a>
+      <a href="05-sign.html">Lesson 05 · Signs</a>
+      <a href="06-spread.html">Lesson 06 · Spread</a>
+      <a href="07-matte.html">Lesson 07 · Matte</a>
+      <a href="08-budget.html">Lesson 08 · Budget</a>
+      <a href="09-gold.html">Lesson 09 · Gold</a>
+      <a href="10-glow.html">Lesson 10 · Glow</a>
+      <a href="11-thickness.html">Lesson 11 · Thickness</a>
+      <a href="12-gloss.html">Lesson 12 · Gloss</a>
+      <a href="13-trace.html">Lesson 13 · Trace</a>
+      <a href="14-albedo.html">Lesson 14 · Albedo</a>
+      <a href="https://how-textures-work-production.up.railway.app/">How Textures Work</a>
+    </nav>
+    <header class="hero" id="top">
+      <div class="hero-copy">
+        <p class="hero-kicker">Lesson 01 · Materials</p>
+        <h1>How <em>Surfaces</em> Work</h1>
+        <p class="hero-sub">A materials lab for art, design, and intro materials science. Same shape. Different light rules.</p>
+        <div class="in-short">
+          <h2 class="in-short-label">In short</h2>
+          <p>A surface finish is how a material returns light to your eye.</p>
+          <p>Low roughness looks like chrome, higher roughness looks like satin, metalness tints metal reflections, and clearcoat adds a glossy layer on paint.</p>
+          <p>A MatCap fakes the light with one stored image. PBR computes the light from the scene.</p>
+        </div>
+        <div class="hero-meta">
+          <div>Time <span>20 min</span></div>
+          <div>You will learn <span>why chrome and satin look different</span></div>
+          <div>Try first <span>drag across the big chrome knot to see the real material</span></div>
+          <div>Core lesson <span>MatCap fakes · PBR computes</span></div>
+        </div>
+        <p class="scroll-cue"><a href="#s01">Enter the lab ↓</a></p>
+      </div>
+      <div class="hero-stage">
+        <div class="view" data-scene="hero" tabindex="0" aria-label="Large chrome knot. Drag across it to see the real material under the dot pattern."></div>
+      </div>
+      <div class="hero-diagram hero-gloss" aria-label="Lesson map">
+          <h2>What you will see</h2>
+          <div class="diagram-rows">
+            <div><b>Diffuse</b><span>Light scatters. Soft. No sharp mirror.</span></div>
+            <div><b>Specular</b><span>Mirror lobe. Highlight shape = finish.</span></div>
+            <div><b>Roughness</b><span>Micro-facets spread the highlight.</span></div>
+            <div><b>Metalness</b><span>Metals tint reflections. Dielectrics keep white Fresnel.</span></div>
+            <div><b>Clearcoat</b><span>Extra glossy layer over paint or lacquer.</span></div>
+            <div><b>Anisotropy</b><span>Brushed grooves stretch the highlight.</span></div>
+          </div>
+        </div>
+    </header>
+
+    <!-- SPECIMEN 01 MatCap -->
+    <section class="specimen" id="s01">
+      <div class="view-wrap">
+        <div class="view" data-scene="matcap" tabindex="0" aria-label="MatCap specimen: 3D view. Drag to turn."></div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Specimen 01 — MatCap</p>
+        <h2 class="specimen-title">Baked lighting in one image</h2>
+        <div class="lesson">
+          <p>A MatCap stores lighting in a circle image.</p>
+          <p>The shader looks up color from the surface direction.</p>
+          <p>It is cheap. It does not use real lights.</p>
+          <p>Move the light and the look stays the same.</p>
+        </div>
+        <div class="try">
+          <strong>Try this</strong>
+          <p>Switch Chrome → Satin → Clay. Drag to orbit. Notice the “light” sticks to the view, not to the room.</p>
+        </div>
+        <div class="chips" role="group" aria-label="MatCap presets">
+          <button type="button" class="chip" data-matcap="chrome" aria-pressed="true">Chrome</button>
+          <button type="button" class="chip" data-matcap="satin" aria-pressed="false">Satin</button>
+          <button type="button" class="chip" data-matcap="clay" aria-pressed="false">Clay</button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- SPECIMEN 02 PBR -->
+    <section class="specimen" id="s02">
+      <div class="view-wrap">
+        <div class="view" data-scene="pbr" tabindex="0" aria-label="PBR specimen: 3D view. Drag to turn."></div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Specimen 02 — PBR Standard</p>
+        <h2 class="specimen-title">Computed light · room reflections</h2>
+        <div class="lesson">
+          <p>PBR estimates how micro-surfaces bounce light.</p>
+          <p>Roughness spreads the highlight.</p>
+          <p>Metalness switches metal vs dielectric rules.</p>
+          <p>The reflections come from a simple virtual room around the object.</p>
+        </div>
+        <div class="try">
+          <strong>Try this</strong>
+          <p>Drag roughness from 0 to 1. Watch the highlight spread. Then flip metalness and watch reflections tint.</p>
+        </div>
+        <div class="chips" role="group" aria-label="PBR presets">
+          <button type="button" class="chip" data-pbr="chrome" aria-pressed="true">Polished chrome</button>
+          <button type="button" class="chip" data-pbr="satin" aria-pressed="false">Satin metal</button>
+          <button type="button" class="chip" data-pbr="plastic" aria-pressed="false">Colored plastic</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl">Roughness
+            <input id="pbr-rough" type="range" min="0" max="1" step="0.01" value="0.05" />
+            <output id="pbr-rough-out" for="pbr-rough">0.05</output>
+          </label>
+          <label class="ctrl">Metalness
+            <input id="pbr-metal" type="range" min="0" max="1" step="0.01" value="1" />
+            <output id="pbr-metal-out" for="pbr-metal">1.00</output>
+          </label>
+        </div>
+      </aside>
+    </section>
+
+    <!-- SPECIMEN 03 Physical -->
+    <section class="specimen" id="s03">
+      <div class="view-wrap">
+        <div class="view" data-scene="physical" tabindex="0" aria-label="Physical material specimen: 3D view. Drag to turn."></div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Specimen 03 — Physical</p>
+        <h2 class="specimen-title">Clearcoat · brushed metal</h2>
+        <div class="lesson">
+          <p>Clearcoat adds a thin glossy layer over the base paint.</p>
+          <p>Car paint and lacquer use this idea.</p>
+          <p>Anisotropy stretches the specular along brush grooves.</p>
+          <p>Same knot. Two finishes side by side in one view.</p>
+        </div>
+        <div class="try">
+          <strong>Try this</strong>
+          <p>Orbit the car-paint knot. Then raise clearcoat. Watch a second, sharper gloss sit on top of the color.</p>
+        </div>
+        <div class="chips" role="group" aria-label="Physical focus">
+          <button type="button" class="chip" data-phys="paint" aria-pressed="true">Car paint</button>
+          <button type="button" class="chip" data-phys="brush" aria-pressed="false">Brushed metal</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl">Clearcoat
+            <input id="phys-coat" type="range" min="0" max="1" step="0.01" value="1" />
+            <output id="phys-coat-out" for="phys-coat">1.00</output>
+          </label>
+          <label class="ctrl">Anisotropy
+            <input id="phys-aniso" type="range" min="0" max="1" step="0.01" value="0.85" />
+            <output id="phys-aniso-out" for="phys-aniso">0.85</output>
+          </label>
+        </div>
+      </aside>
+    </section>
+
+    <!-- CENTERPIECE -->
+    <section class="specimen centerpiece" id="s04">
+      <div class="views">
+        <div class="view-pane">
+          <div class="view-label">MatCap · baked</div>
+          <div class="view" data-scene="compare-matcap" tabindex="0" aria-label="MatCap side of comparison"></div>
+        </div>
+        <div class="view-pane">
+          <div class="view-label">PBR · computed</div>
+          <div class="view" data-scene="compare-pbr" tabindex="0" aria-label="PBR side of comparison"></div>
+        </div>
+      </div>
+      <aside class="placard">
+        <div>
+          <p class="specimen-num">Specimen 04 — Centerpiece</p>
+          <h2 class="specimen-title">Same object. Two lighting contrasts.</h2>
+          <div class="lesson">
+            <p>Left: MatCap. Lighting is baked into the texture.</p>
+            <p>Right: PBR. Lighting is computed from the environment.</p>
+            <p>A key light orbits both scenes.</p>
+            <p>MatCap ignores the orbit. PBR tracks it.</p>
+          </div>
+        </div>
+        <div>
+          <div class="try">
+            <strong>Try this</strong>
+            <p>Watch for 10 seconds without touching. Then orbit one side. Ask: which finish would survive a real product shoot under moving lights?</p>
+          </div>
+          <div class="ctrls" style="margin-top:1rem">
+            <label class="ctrl">Orbit light
+              <input id="cmp-orbit" type="range" min="0" max="1" step="1" value="1" />
+              <output id="cmp-orbit-out" for="cmp-orbit">ON</output>
+            </label>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+
+    <section class="real-world" id="real-world" aria-labelledby="real-world-title">
+      <div>
+        <p class="real-world-kicker">After the lab</p>
+        <h2 id="real-world-title">Where you see this</h2>
+        <p class="lede">These finishes are not only for demos. People in named jobs use the same ideas when they light chrome, satin, paint, and plastic for screens and stores.</p>
+      </div>
+      <ol class="real-list">
+        <li>
+          <span class="n" aria-hidden="true">01</span>
+          <div>
+            <h3>Film and game characters</h3>
+            <p class="job">Look-development artist</p>
+            <p>Look-development artists set how cloth, metal, and paint respond to light before final frames are made. They judge roughness, metalness, and clearcoat so a chrome buckle and a satin jacket stay believable when the light moves.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n" aria-hidden="true">02</span>
+          <div>
+            <h3>Online stores and furniture catalogs</h3>
+            <p class="job">3D product visualization artist</p>
+            <p>Many product pages show digital models instead of studio photos, especially when one chair needs many fabric and finish variants. Visualization artists tune metalness and roughness so chrome legs look sharp and soft wood stays matte under store lighting.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n" aria-hidden="true">03</span>
+          <div>
+            <h3>Car paint and trim in online builders</h3>
+            <p class="job">Automotive CGI artist</p>
+            <p>Online car builders show paint and trim as interactive 3D. Automotive CGI artists use clearcoat for lacquered paint and anisotropy for brushed metal so highlights stretch the way they do on a real panel.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n" aria-hidden="true">04</span>
+          <div>
+            <h3>Product finishes before tooling</h3>
+            <p class="job">Colour and material (CMF) designer</p>
+            <p>CMF designers choose how a product will look and feel: gloss plastic, soft-touch paint, or metal. They review digital finish samples with the same ideas—roughness, metalness, and layered clear coats—before parts are made.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n" aria-hidden="true">05</span>
+          <div>
+            <h3>Rooms and interiors for clients</h3>
+            <p class="job">Archviz artist</p>
+            <p>Architectural visualization artists place materials on walls, floors, and fixtures in room images. Correct roughness and metalness keep brushed steel railings and matte plaster from looking like plastic under soft daylight.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="faq" id="common-mistakes" aria-labelledby="faq-title">
+      <div>
+        <p class="faq-kicker">Check the idea</p>
+        <h2 id="faq-title">Common mistakes</h2>
+        <p class="lede">These are common mix-ups. Each answer uses the same ideas as the lab.</p>
+      </div>
+      <div class="faq-list">
+        <article class="teach-card">
+          <h3>Is MatCap the same as PBR?</h3>
+          <p>No. A MatCap fakes light with one stored image. PBR computes light from the scene. Move the lamp, and only the PBR finish changes.</p>
+        </article>
+        <article class="teach-card">
+          <h3>Does high roughness mean the object is dirty?</h3>
+          <p>No. Roughness is how much the tiny surface bumps spread the highlight. A clean matte eraser is rough. A polished spoon is smooth.</p>
+        </article>
+        <article class="teach-card">
+          <h3>Why do metals tint reflections?</h3>
+          <p>A metal reflects some colors and absorbs others. The highlight takes the metal color. Paint and plastic keep a white highlight.</p>
+        </article>
+        <article class="teach-card">
+          <h3>Does clearcoat replace the base color?</h3>
+          <p>No. Clearcoat is a thin glossy layer on top of the color, like lacquer on a car. The paint color stays. The extra layer adds a sharper gloss.</p>
+        </article>
+        <article class="teach-card">
+          <h3>Why does a MatCap ignore a moving light?</h3>
+          <p>The light in a MatCap is already stored in the image. It does not read the lamp in the room. PBR reads that lamp each time.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="teachers" id="teachers">
+      <div>
+        <h2>For teachers</h2>
+        <p class="lede">Short objectives, one classroom loop, and how the lab maps to studio practice and materials science.</p>
+      </div>
+      <div class="teach-grid">
+        <div class="teach-card">
+          <h3>Learning objectives</h3>
+          <ul>
+            <li>Name diffuse vs specular reflection on a real object.</li>
+            <li>Predict how roughness changes highlight size.</li>
+            <li>Explain why metals tint reflections and plastics do not.</li>
+            <li>Contrast MatCap (baked lookup) with PBR (computed lighting).</li>
+          </ul>
+        </div>
+        <div class="teach-card">
+          <h3>10-minute classroom activity</h3>
+          <p>1) Hold a phone, a matte eraser, and a metal spoon under one desk lamp. 2) Students sketch highlight shape on each. 3) Open Specimen 02 and match roughness/metalness. 4) Finish on Specimen 04: write one sentence on why MatCap fails under a moving light.</p>
+        </div>
+        <div class="map-cols">
+          <div class="teach-card">
+            <h3>Art &amp; design map</h3>
+            <p>Rendering look-dev, product design finishes, sculpture patina vs polish, concept art material callouts.</p>
+          </div>
+          <div class="teach-card">
+            <h3>Materials science map</h3>
+            <p>Surface roughness (Ra intuition), metals vs dielectrics, multilayer coatings (clearcoat ≈ lacquer), anisotropic machining marks.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="use-together" id="use-together">
+      <div>
+        <p class="real-world-kicker">Use it together</p>
+        <h2>Applied</h2>
+        <p class="lede">One night road puts the index, the wet film, and the signs in the same place. It is not another numbered lesson.</p>
+      </div>
+      <a class="apply-card" href="../applied/night-road.html">
+        <span class="job">Applied</span>
+        <strong>Wet night road</strong>
+        <span>Headlights are points. Moonlight is a direction. Rain changes how much of that light the asphalt and the signs send back.</span>
+      </a>
+    </section>
+
+    <section class="specimen use-it compact-phone" id="use-it">
+      <div class="view-wrap">
+        <div class="view" data-scene="use" tabindex="0" aria-label="A kettle. Switch chrome, satin, clay, and car paint, and compare a stored highlight with one that follows the lamp."></div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Use it</p>
+        <h2 class="specimen-title">Can you trust a baked preview when the lamp moves?</h2>
+        <div class="stats">
+          <div class="stat"><span>Finish</span><b id="use-finish">Chrome</b></div>
+          <div class="stat"><span>Preview</span><b id="use-preview">Tracks the lamp</b></div>
+        </div>
+        <div class="lesson">
+          <p>Same kettle, one moving lamp. Choose the finish, then choose whether the preview is stored or follows the lamp.</p>
+        </div>
+        <div class="chips" role="group" aria-label="Finish">
+          <button type="button" class="chip" data-finish="chrome" aria-pressed="true">Chrome</button>
+          <button type="button" class="chip" data-finish="satin">Satin</button>
+          <button type="button" class="chip" data-finish="clay">Clay</button>
+          <button type="button" class="chip" data-finish="paint">Car paint</button>
+        </div>
+        <div class="chips" role="group" aria-label="Preview">
+          <button type="button" class="chip" data-preview="matcap">MatCap</button>
+          <button type="button" class="chip" data-preview="track" aria-pressed="true">Tracks the lamp</button>
+          <button type="button" class="chip" data-preview="coat">Add a coat</button>
+        </div>
+        <p class="takeaway">Roughness, metalness, and a coat survive a moving lamp. A MatCap ignores that lamp.</p>
+        <p class="note" id="use-source"></p>
+      </aside>
+    </section>
+
+        <footer>
+      <div>How Surfaces Work · Lesson 01 · Materials · <a href="02-sheen.html">Lesson 02</a> · <a href="03-index-mirror.html">Lesson 03</a> · <a href="04-wet.html">Lesson 04</a> · <a href="05-sign.html">Lesson 05</a> · <a href="06-spread.html">Lesson 06</a> · <a href="07-matte.html">Lesson 07</a> · <a href="08-budget.html">Lesson 08</a> · <a href="09-gold.html">Lesson 09</a> · <a href="10-glow.html">Lesson 10</a> · <a href="11-thickness.html">Lesson 11</a> · <a href="12-gloss.html">Lesson 12</a> · <a href="13-trace.html">Lesson 13</a> · <a href="14-albedo.html">Lesson 14</a> · <a href="https://how-textures-work-production.up.railway.app/">How Textures Work</a></div>
+      <div><a href="14-albedo.html">Lesson 14</a> <a href="02-sheen.html">Lesson 02</a> <a href="#top">Back to top</a></div>
+    </footer>
+  </div>
+
+  <script type="module" src="./01-materials.js"></script>
+</body>
+</html>

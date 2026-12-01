@@ -6,9 +6,9 @@ A materials lab for art, design, and intro materials science.
 
 GitHub Pages (same source): https://seethesystems.com/how-surfaces-work/
 
-Lessons 01–14, public paths unchanged: `/` materials, `/sheen/` soft, `/index-mirror/` index, `/wet/`, `/sign/`, `/spread/`, `/matte/`, `/budget/`, `/gold/`, `/glow/`, `/thickness/`, `/gloss/`, `/trace/`, `/albedo/`. The lesson folders, including the wet night road, live in `demos/`. Shared CSS and JS live in `assets/`. Caddy answers each old path, with or without a trailing slash or a file name, with a 301 to the `demos/` or `assets/` path. Single-page three.js exhibits. One shared WebGL context; specimens render via scissor/viewport into DOM regions (three.js multiple-elements pattern).
+The root page is the hub. Lessons 01–14 are flat files in `demos/` (`01-materials.html` through `14-albedo.html`). The wet night road is an applied page at `applied/night-road.html`. Shared CSS and the optics formulas (`assets/optics-core.mjs`) live in `assets/`. Old public paths such as `/wet/` and `/sheen/` are small HTML stubs with a canonical link, a meta refresh, and `location.replace()`, so they work on a plain static server. Caddy also 301s those paths. Single-page three.js exhibits. One shared WebGL context; specimens render via scissor/viewport into DOM regions (three.js multiple-elements pattern).
 
-Known-answer checks live in `tests/known-answers.mjs` and import `assets/optics.mjs`, the same functions the lesson pages use. `node tests/known-answers.mjs` exits non-zero when a check misses. A wrong F0 (half the Fresnel value) fails that script.
+Known-answer checks live in `tests/known-answers.mjs` and import `assets/optics-core.mjs`, the same functions the lesson pages use. `node tests/known-answers.mjs` exits non-zero when a check misses. A wrong F0 (half the Fresnel value) fails that script.
 
 ## Specimens
 

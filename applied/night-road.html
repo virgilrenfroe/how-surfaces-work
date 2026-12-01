@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="How Surfaces Work. A wet night road: headlights are points, moonlight is a direction, and the asphalt and the signs decide how much light comes back." />
+  <title>How Surfaces Work · Wet night road</title>
+  <meta property="og:title" content="How Surfaces Work · Wet night road" />
+  <meta property="og:description" content="Headlights move with the road. Moonlight keeps its direction. A water film and retroreflective signs decide how much light comes back." />
+  <meta property="og:type" content="website" />
+  <link rel="canonical" href="https://seethesystems.com/how-surfaces-work/applied/night-road.html" />
+  <meta property="og:url" content="https://seethesystems.com/how-surfaces-work/applied/night-road.html" />
+  <meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/night-road.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="How Surfaces Work. A wet night road: headlights are points and moonlight is a direction." />
+  <meta property="og:site_name" content="How Surfaces Work" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="How Surfaces Work · Wet night road" />
+  <meta name="twitter:description" content="Headlights move with the road. Moonlight keeps its direction. A water film and retroreflective signs decide how much light comes back." />
+  <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/night-road.png" />
+  <meta name="twitter:image:alt" content="How Surfaces Work. A wet night road: headlights are points and moonlight is a direction." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23050505'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%23ff5a1f'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./night-road.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="c" aria-label="A night road. Headlights are points that move with the car. Moonlight is a direction. The wet asphalt glares, and the signs brighten when a headlight is near your eye."></canvas>
+  <div class="err" id="err" hidden></div>
+  <header class="hud">
+    <p class="kicker">Use it together · Applied</p>
+    <h1>Wet <em>night</em> road</h1>
+    <p class="idea">Which way light goes is a point or a direction. How much comes back is the water film, the darkening, and the signs. <a href="https://seethesystems.com/seen-geometry/">Seen Geometry</a> holds the first half. This series holds the second.</p>
+  </header>
+  <aside class="card" id="card" aria-label="Readout">
+    <button class="sheet-toggle" id="sheet-toggle" type="button" aria-expanded="false" aria-controls="sheet-body">
+      <span id="sheet-summary">Headlights move. Moonlight holds.</span>
+      <span class="sheet-cue">Readout</span>
+    </button>
+    <div class="sheet-body" id="sheet-body">
+    <p class="takeaway" id="takeaway">Slide the road and the headlights move. The moonlight keeps its direction.</p>
+    <h2>Road matrix</h2>
+    <table class="matrix" id="matrix">
+      <caption>Coral is the translation. A point (w = 1) adds it. A direction (w = 0) does not.</caption>
+      <tbody>
+        <tr><td>—</td><td>—</td><td>—</td><td class="tcol">—</td></tr>
+        <tr><td>—</td><td>—</td><td>—</td><td class="tcol">—</td></tr>
+        <tr><td>—</td><td>—</td><td>—</td><td class="tcol">—</td></tr>
+        <tr><td>—</td><td>—</td><td>—</td><td class="tcol">—</td></tr>
+      </tbody>
+    </table>
+    <h2>After the matrix</h2>
+    <table class="vecs">
+      <thead><tr><th>Vector</th><th>w</th><th>After</th></tr></thead>
+      <tbody id="vec-rows"></tbody>
+    </table>
+    <h2>Fold matrix</h2>
+    <table class="matrix" id="house">
+      <caption id="house-cap">r = d − 2(d·n)n. d is the way the light travels. The matrix is I − 2nnᵀ.</caption>
+      <tbody>
+        <tr><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>—</td><td>—</td><td>—</td></tr>
+      </tbody>
+    </table>
+    <p class="row"><span>det</span><b id="det">−1</b></p>
+    <p class="row"><span>Film Fresnel</span><b id="film">—</b></p>
+    <p class="row"><span>Asphalt body</span><b id="albedo">—</b></p>
+    <p id="albedo-note"></p>
+    <h2>Signs</h2>
+    <p id="signs"></p>
+    <label class="ctrl">Slide X
+      <input id="tx" type="range" min="-2.4" max="2.4" step="0.01" value="0" />
+      <output id="tx-out" for="tx">0.00</output>
+    </label>
+    <label class="ctrl">Slide Z
+      <input id="tz" type="range" min="-1.6" max="1.6" step="0.01" value="0" />
+      <output id="tz-out" for="tz">0.00</output>
+    </label>
+    <label class="ctrl">Turn
+      <input id="deg" type="range" min="-35" max="35" step="1" value="12" />
+      <output id="deg-out" for="deg">12°</output>
+    </label>
+    <label class="ctrl">Wetness
+      <input id="wet" type="range" min="0" max="1" step="0.01" value="1" />
+      <output id="wet-out" for="wet">1.00</output>
+    </label>
+    <label class="toggle"><input id="live" type="checkbox" /> Live slide</label>
+    <details class="more">
+      <summary>Sources and lessons</summary>
+      <div class="links">
+        <a href="https://seethesystems.com/seen-geometry/">Seen Geometry</a>
+        <a href="https://seethesystems.com/seen-geometry/applied/04-point-vs-direction.html">Point and direction</a>
+        <a href="../demos/03-index-mirror.html">Lesson 03 · Index</a>
+        <a href="../demos/04-wet.html">Lesson 04 · Wet</a>
+        <a href="../demos/05-sign.html">Lesson 05 · Signs</a>
+        <a href="../index.html">All lessons</a>
+      </div>
+      <p id="sources"></p>
+    </details>
+    </div>
+  </aside>
+  <script type="module" src="./night-road.js"></script>
+</body>
+</html>

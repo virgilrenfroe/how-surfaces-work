@@ -1,7 +1,7 @@
 /**
  * “Use it” scenes for the lessons that did not have one yet.
  * Each scene is added to the page’s existing renderer. Numbers shown to
- * students come from assets/optics.mjs. Teaching sliders are labeled as such.
+ * students come from assets/optics-core.mjs. Teaching sliders are labeled as such.
  */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -37,7 +37,7 @@ import {
   rootMeanSquareDeviation,
   subtractMeanLine,
   bennettPorteusSmallTIS,
-} from './optics.mjs';
+} from './optics-core.mjs';
 
 function studio(scene, envMap, { floor = 0x1a1714, floorY = -0.78, key = 0xfff1e4, intensity = 3.4 } = {}) {
   if (envMap) {

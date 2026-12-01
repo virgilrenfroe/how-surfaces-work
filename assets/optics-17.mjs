@@ -1,12 +1,12 @@
 /**
  * Formulas for Lessons 06–14.
- * Re-exported from assets/optics.mjs. The lesson pages and tests/known-answers.mjs
+ * Re-exported from assets/optics-core.mjs. The lesson pages and tests/known-answers.mjs
  * import these functions from that module, so a wrong formula fails the same check.
  *
  * Measured rows are copied from the cited tables. EXAMPLE_TINTED_GLASS is not measured.
  */
 
-import { fresnelUnpolarized, f0FromIndex } from './optics.mjs';
+import { fresnelUnpolarized, f0FromIndex } from './optics-core.mjs';
 
 const DEG = Math.PI / 180;
 

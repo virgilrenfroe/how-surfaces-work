@@ -1,7 +1,8 @@
 /**
- * List every old lesson URL and its demos/ or assets/ replacement.
+ * List every old lesson URL and its flat replacement.
  * Each line is OK when the request ends at HTTP 200.
  * A redirect is OK when the last hop is 200.
+ * HTML stubs count: they are real files, not a missing-page fallback.
  *
  * node tests/link-check.mjs <base-url> [--strict]
  */
@@ -12,23 +13,41 @@ if (!base) {
   process.exit(2);
 }
 
-const slugs = [
-  'sheen', 'index-mirror', 'wet', 'sign', 'spread', 'matte', 'budget',
-  'gold', 'glow', 'thickness', 'gloss', 'trace', 'albedo', 'night-road',
+const lessons = [
+  ['01', 'materials', null],
+  ['02', 'sheen', 'sheen'],
+  ['03', 'index-mirror', 'index-mirror'],
+  ['04', 'wet', 'wet'],
+  ['05', 'sign', 'sign'],
+  ['06', 'spread', 'spread'],
+  ['07', 'matte', 'matte'],
+  ['08', 'budget', 'budget'],
+  ['09', 'gold', 'gold'],
+  ['10', 'glow', 'glow'],
+  ['11', 'thickness', 'thickness'],
+  ['12', 'gloss', 'gloss'],
+  ['13', 'trace', 'trace'],
+  ['14', 'albedo', 'albedo'],
 ];
 const libFiles = ['lesson.css', 'optics.mjs', 'optics-17.mjs', 'stage.mjs', 'lessons.mjs', 'use-it.mjs'];
 
-const urls = ['/', '/index.html'];
-for (const slug of slugs) {
-  urls.push(`/${slug}`, `/${slug}/`, `/${slug}/index.html`, `/${slug}/main.js`);
-  urls.push(`/demos/${slug}/`, `/demos/${slug}/index.html`, `/demos/${slug}/main.js`);
+const urls = ['/', '/index.html', '/sitemap.xml', '/og.png', '/main.js'];
+for (const [n, slug, old] of lessons) {
+  urls.push(`/demos/${n}-${slug}.html`, `/demos/${n}-${slug}.js`, `/og/lesson-${n}.png`);
+  if (old) urls.push(`/${old}`, `/${old}/`, `/${old}/index.html`, `/${old}/main.js`);
 }
+urls.push('/applied/night-road.html', '/applied/night-road.js', '/og/night-road.png');
+urls.push('/night-road', '/night-road/', '/night-road/index.html', '/night-road/main.js');
 for (const file of libFiles) {
   urls.push(`/lib/${file}`, `/assets/${file}`);
 }
+urls.push('/assets/optics-core.mjs');
 
-function looksLikeCode(path) {
-  return /\.(js|mjs|css)$/.test(path);
+function kind(path) {
+  if (/\.(png|webp|jpe?g|gif)$/.test(path)) return 'image';
+  if (/\.(js|mjs|css)$/.test(path)) return 'code';
+  if (path.endsWith('.xml')) return 'xml';
+  return 'html';
 }
 
 async function probe(path) {
@@ -47,15 +66,15 @@ async function probe(path) {
   }
   const type = response.headers.get('content-type') || '';
   const body = response.status === 200 ? await response.text() : '';
-  const code = looksLikeCode(path);
-  const title = (body.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
-  const askedHub = path === '/' || path === '/index.html';
-  const hubFallback = !code && /Lesson 01/.test(title) && !askedHub;
-  const typeOk = code
-    ? !/text\/html/i.test(type) && body.length > 20 && !body.includes('<html')
-    : /text\/html/i.test(type) && !hubFallback;
+  const sort = kind(path);
+  const html = /text\/html/i.test(type) || body.includes('<html');
+  let typeOk = false;
+  if (sort === 'code') typeOk = !html && body.length > 20;
+  else if (sort === 'image') typeOk = /image\//i.test(type) && body.length > 500;
+  else if (sort === 'xml') typeOk = body.includes('<urlset') && body.includes('<loc>');
+  else typeOk = html && body.length > 40;
   const ok = response.status === 200 && typeOk;
-  return { path, status: response.status, chain, final: current, ok, type };
+  return { path, status: response.status, chain, ok, type };
 }
 
 let bad = 0;
@@ -64,7 +83,7 @@ for (const path of urls) {
   try {
     row = await probe(path);
   } catch (error) {
-    row = { path, status: 0, chain: [String(error)], final: '', ok: false, type: '' };
+    row = { path, status: 0, chain: [String(error)], ok: false, type: '' };
   }
   if (!row.ok) bad += 1;
   console.log(`${row.ok ? 'OK ' : 'BAD'} ${row.path} -> ${row.status}${row.type ? ` ${row.type.split(';')[0]}` : ''}`);
