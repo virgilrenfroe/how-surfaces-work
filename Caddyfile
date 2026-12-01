@@ -59,10 +59,10 @@
 	redir @old14 /demos/14-albedo.html 301
 	@old14js path /albedo/main.js
 	redir @old14js /demos/14-albedo.js 301
-	@oldRoad path /night-road /night-road/ /night-road/index.html
-	redir @oldRoad /applied/night-road.html 301
-	@oldRoadJs path /night-road/main.js
-	redir @oldRoadJs /applied/night-road.js 301
+	@oldRoad path /night-road /night-road/ /night-road/index.html /applied/night-road.html
+	redir @oldRoad /applied/05-sign.html 301
+	@oldRoadJs path /night-road/main.js /applied/night-road.js
+	redir @oldRoadJs /applied/05-sign.js 301
 
 	@legacyLib path_regexp lib ^/lib/(.*)$
 	redir @legacyLib /assets/{re.lib.1} 301

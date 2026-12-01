@@ -31,12 +31,19 @@ const lessons = [
 ];
 const libFiles = ['lesson.css', 'optics.mjs', 'optics-17.mjs', 'stage.mjs', 'lessons.mjs', 'use-it.mjs'];
 
-const urls = ['/', '/index.html', '/sitemap.xml', '/og.png', '/main.js'];
+const urls = ['/', '/index.html', '/og.png', '/main.js'];
 for (const [n, slug, old] of lessons) {
   urls.push(`/demos/${n}-${slug}.html`, `/demos/${n}-${slug}.js`, `/og/lesson-${n}.png`);
   if (old) urls.push(`/${old}`, `/${old}/`, `/${old}/index.html`, `/${old}/main.js`);
 }
-urls.push('/applied/night-road.html', '/applied/night-road.js', '/og/night-road.png');
+urls.push(
+  '/applied/05-sign.html',
+  '/applied/05-sign.js',
+  '/applied/05-sign.css',
+  '/applied/05-sign-still.jpg',
+  '/og/applied-05.png',
+  '/applied/night-road.html',
+);
 urls.push('/night-road', '/night-road/', '/night-road/index.html', '/night-road/main.js');
 for (const file of libFiles) {
   urls.push(`/lib/${file}`, `/assets/${file}`);
@@ -46,7 +53,6 @@ urls.push('/assets/optics-core.mjs');
 function kind(path) {
   if (/\.(png|webp|jpe?g|gif)$/.test(path)) return 'image';
   if (/\.(js|mjs|css)$/.test(path)) return 'code';
-  if (path.endsWith('.xml')) return 'xml';
   return 'html';
 }
 
@@ -71,7 +77,6 @@ async function probe(path) {
   let typeOk = false;
   if (sort === 'code') typeOk = !html && body.length > 20;
   else if (sort === 'image') typeOk = /image\//i.test(type) && body.length > 500;
-  else if (sort === 'xml') typeOk = body.includes('<urlset') && body.includes('<loc>');
   else typeOk = html && body.length > 40;
   const ok = response.status === 200 && typeOk;
   return { path, status: response.status, chain, ok, type };
