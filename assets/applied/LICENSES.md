@@ -64,6 +64,21 @@ Processing: the 1k maps were resized (512 px for the velvet and plywood) and sto
 
 Drawn for these lessons: the slatwall, the sample boards, the hooks, and the labels (08); the ring tray, the three rings (a comfort-fit band turned on a lathe profile), the tag, and the thread (09); the aluminium part, the four-flute end mill, the collet, and the spindle (13).
 
+## Velvet cushion — CC0
+
+Checked live on 1 December 2026. https://polyhaven.com/license states that all Poly Haven HDRIs, textures, and models are licensed CC0. Each asset page below returned successfully that day.
+
+| Asset | Author | Page | Files | Used on |
+|---|---|---|---|---|
+| Throw Pillows 01 | Serhii Khromov | https://polyhaven.com/a/throw_pillows_01 | throw-pillows.glb | 02 |
+| Velour Velvet | colormass, Rico Cilliers | https://polyhaven.com/a/velour_velvet | velour_velvet_diff/nor.webp | 02, 09 |
+| Crepe Satin | colormass, Rico Cilliers | https://polyhaven.com/a/crepe_satin | crepe_satin_nor.webp | 02 |
+| White Studio 01 | Grzegorz Wronkowski | https://polyhaven.com/a/white_studio_01 | white_studio_01_1k.hdr | 01, 02 |
+
+Processing: the cushion is the 1k model with its printed cover textures removed, so only the geometry ships; one of the two cushions is shown. The satin normal map is the 1k map cropped square and stored as WebP. The velvet maps are the same charcoal recolor used on the ring tray.
+
+Drawn for this lesson: the turntable with its coral rim, its foot, and the booth sweep (02).
+
 ## Made for this lesson
 
 The drying line on the wet square, the racking, the snow mounds at the legs, and the coral edge are drawn for this lesson.

@@ -270,6 +270,12 @@ const PAGES = [
     lesson: '../demos/01-materials.html',
   },
   {
+    file: 'applied/02-sheen.html',
+    image: 'og/applied-02.png',
+    url: 'https://seethesystems.com/how-surfaces-work/applied/02-sheen.html',
+    lesson: '../demos/02-sheen.html',
+  },
+  {
     file: 'applied/03-index-mirror.html',
     image: 'og/applied-03.png',
     url: 'https://seethesystems.com/how-surfaces-work/applied/03-index-mirror.html',
@@ -358,6 +364,16 @@ check('budget live rows use budgetBar', /const liveBar = budgetBar\(state\.specu
   && budgetSrc.includes("$('spec-share').textContent = liveBar.mirror")
   && budgetSrc.includes("$('sum-out').textContent = liveBar.total"), 'liveBar');
 check('budget page keeps constants under the same rule', budgetSrc.includes('Same rule elsewhere') && budgetSrc.includes('id="glass-r"') && budgetSrc.includes('id="gold-f0"'), 'elsewhere');
+
+const sheenSrc = read('applied/02-sheen.js');
+check('cushion rows use sheenReading', /const r = sheenReading\(\{ turn: state\.turn, sheen: state\.sheen, roughness: state\.roughness \}\)/.test(sheenSrc)
+  && sheenSrc.includes("$('velvet-out').textContent = `${(liveReading.velvetShare * 100).toFixed(2)}%`")
+  && sheenSrc.includes("$('satin-out').textContent = `${(liveReading.satinShare * 100).toFixed(2)}%`"), 'sheenReading');
+check('cushion material uses the readout satin and sheen values', sheenSrc.includes('roughness: SATIN_ROUGHNESS') && sheenSrc.includes('ior: SATIN_N')
+  && sheenSrc.includes('velvetMat.sheenRoughness = state.roughness') && sheenSrc.includes('velvetMat.sheen = state.sheen'), 'material');
+check('cushion camera and lamp come from the readout directions', sheenSrc.includes('dirDeg(CUSHION_VIEW.az, CUSHION_VIEW.el)') && sheenSrc.includes('dirDeg(CUSHION_LAMP.az, CUSHION_LAMP.el)') && sheenSrc.includes('turntable.rotation.y = rad(state.turn)'), 'directions');
+const sheenLesson = read('demos/02-sheen.html');
+check('lesson 02 has the See it applied card', sheenLesson.includes('href="../applied/02-sheen.html"') && sheenLesson.includes('See it applied') && sheenLesson.includes('../applied/02-sheen-still.jpg'), 'callout');
 
 const albedoSources = read('applied/14-albedo.html') + read('applied/14-albedo.js') + read('assets/applied-readout.mjs');
 check('albedo page does not use wet asphalt 0.18', !/\b0\.18\b/.test(albedoSources) && !albedoSources.includes('wetAsphalt'), '0.18');

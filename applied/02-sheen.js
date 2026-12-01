@@ -19,7 +19,7 @@ const phone = isPhone();
 const params = new URLSearchParams(window.location.search);
 const state = {
   cover: params.get('cover') === 'satin' ? 'satin' : 'velvet',
-  turn: Number(params.get('turn') || (shot ? 80 : 75)),
+  turn: Number(params.get('turn') || (shot ? 55 : 45)),
   sheen: 1,
   roughness: 0.5,
 };
@@ -135,7 +135,7 @@ Promise.all([
   hdr.mapping = THREE.EquirectangularReflectionMapping;
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromEquirectangular(hdr).texture;
-  scene.environmentIntensity = 0.3;
+  scene.environmentIntensity = 0.7;
   pmrem.dispose();
   scene.background = new THREE.Color(BOOTH);
 
@@ -172,9 +172,9 @@ Promise.all([
 
   velvetMat = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
-    map: loadMap('velour_velvet_diff.webp', true, [3, 3]),
-    normalMap: loadMap('velour_velvet_nor.webp', false, [3, 3]),
-    normalScale: new THREE.Vector2(0.45, 0.45),
+    map: loadMap('velour_velvet_diff.webp', true, [5, 5]),
+    normalMap: loadMap('velour_velvet_nor.webp', false, [5, 5]),
+    normalScale: new THREE.Vector2(0.3, 0.3),
     roughness: 0.9,
     specularIntensity: 0,
     sheen: state.sheen,
@@ -183,7 +183,7 @@ Promise.all([
     envMapIntensity: 0.6,
   });
   satinMat = new THREE.MeshPhysicalMaterial({
-    color: 0x8e8b86,
+    color: 0x5b5955,
     roughness: SATIN_ROUGHNESS,
     ior: SATIN_N,
     normalMap: loadMap('crepe_satin_nor.webp', false, [4, 4]),
@@ -242,7 +242,7 @@ Promise.all([
   lamp.shadow.normalBias = 0.012;
   lamp.shadow.radius = 4;
   scene.add(lamp, lamp.target);
-  scene.add(new THREE.HemisphereLight(0xeef0f3, 0xa7aaae, 0.18));
+  scene.add(new THREE.HemisphereLight(0xeef0f3, 0xa7aaae, 0.25));
 
   if (params.has('debug')) window.__dbg = { THREE, scene, lamp, velvetMat, satinMat, mesh, renderer };
   frameCamera();
