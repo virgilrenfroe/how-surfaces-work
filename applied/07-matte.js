@@ -1,43 +1,39 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createStage, bindReadout, isPhone } from '../assets/applied-stage.mjs';
 import { matteReading } from '../assets/applied-readout.mjs';
 
 bindReadout();
 
 const stage = createStage(document.getElementById('scene'), {
-  clear: 0x8d9196,
-  exposure: 1.05,
-  shotExposure: 1.48,
+  clear: 0xc5c8cc,
+  exposure: 0.98,
+  shotExposure: 1.62,
 });
 const { renderer, scene, camera, shot } = stage;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const phone = isPhone();
-const cols = phone ? 4 : 5;
-const rows = 3;
-const pitchX = 0.78;
-const pitchY = 1.02;
-const tileW = 0.72;
-const tileH = 0.94;
-const wallW = (cols - 1) * pitchX + tileW;
-const wallH = (rows - 1) * pitchY + tileH;
+const wallW = phone ? 4.6 : 5.4;
+const wallH = phone ? 2.7 : 3.05;
 const floorY = 0;
+const span = phone ? 1.15 : 1.45;
+const stripX = wallW * 0.22;
 const state = { lamp: 60, walk: 0 };
 const rho = 0.6;
 const $ = (id) => document.getElementById(id);
+let parked = Boolean(shot);
 
 const lampNow = new THREE.Vector3();
 const lampGoal = new THREE.Vector3();
 let lightNow = 0.5;
 let lightGoal = 0.5;
 let walkApplied = 0;
-const stripX = pitchX * 0.62;
+const trackY = floorY + wallH + 0.08;
 
-function paint() {
+function showReading() {
   const reading = matteReading(state.lamp, rho);
   $('m-lamp').textContent = `${state.lamp}°`;
   $('m-factor').textContent = reading.factor.toFixed(2);
@@ -50,44 +46,69 @@ function paint() {
   else if (state.lamp === 90) $('matte-note').textContent = 'At 90° the beam skims the wall. Irradiance is 0.';
   else $('matte-note').textContent = `At ${state.lamp}° the irradiance factor is ${reading.factor.toFixed(3)}.`;
   document.querySelectorAll('[data-lamp]').forEach((button) => {
-    button.setAttribute('aria-pressed', String(Number(button.dataset.lamp) === state.lamp));
+    const on = parked && Number(button.dataset.lamp) === state.lamp;
+    button.setAttribute('aria-pressed', String(on));
   });
-  const travel = Math.sin(state.lamp * Math.PI / 180) * (phone ? 0.32 : 0.4);
-  const trackY = floorY + wallH + 0.16;
-  lampGoal.set(travel, trackY, phone ? 0.72 : 0.86);
   lightGoal = reading.factor;
+  const travel = Math.sin(state.lamp * Math.PI / 180) * span;
+  lampGoal.set(travel, trackY, 0.62);
+}
+
+function park(angle) {
+  parked = true;
+  state.lamp = angle;
+  showReading();
 }
 
 document.querySelectorAll('[data-lamp]').forEach((button) => {
-  button.addEventListener('click', () => { state.lamp = Number(button.dataset.lamp); paint(); });
+  button.addEventListener('click', () => park(Number(button.dataset.lamp)));
 });
-$('walk').addEventListener('input', () => { state.walk = Number($('walk').value); paint(); });
+$('walk').addEventListener('input', () => { state.walk = Number($('walk').value); showReading(); });
 
-function reliefTile() {
-  const field = new THREE.PlaneGeometry(0.6, 0.78, phone ? 10 : 16, phone ? 12 : 20);
-  field.translate(0, 0, 0.012);
-  const back = new THREE.BoxGeometry(tileW, tileH, 0.05);
-  back.translate(0, 0, -0.02);
-  const lipH = new THREE.BoxGeometry(0.64, 0.06, 0.1);
-  const lipV = new THREE.BoxGeometry(0.06, 0.82, 0.1);
-  const top = lipH.clone(); top.translate(0, 0.37, 0.05);
-  const bottom = lipH.clone(); bottom.translate(0, -0.37, 0.05);
-  const left = lipV.clone(); left.translate(-0.29, 0, 0.05);
-  const right = lipV.clone(); right.translate(0.29, 0, 0.05);
-  const boss = new THREE.SphereGeometry(0.12, phone ? 14 : 22, phone ? 10 : 14, 0, Math.PI * 2, 0, Math.PI * 0.5);
-  boss.rotateX(-Math.PI / 2);
-  boss.scale(1, 1.2, 0.85);
-  boss.translate(0, 0, 0.02);
-  const wreath = new THREE.TorusGeometry(0.19, 0.034, 8, phone ? 16 : 24);
-  wreath.translate(0, 0, 0.06);
-  const geo = mergeGeometries([back, field, top, bottom, left, right, boss, wreath]);
+function sculptRelief(geo) {
+  const pos = geo.attributes.position;
+  const halfH = wallH / 2;
+  for (let i = 0; i < pos.count; i += 1) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const nx = x / (wallW / 2);
+    const ny = (y + halfH) / wallH;
+    const cornice = Math.exp(-(((ny - 0.9) / 0.05) ** 2));
+    const skirting = Math.exp(-(((ny - 0.045) / 0.04) ** 2));
+    const flute = Math.sin(nx * Math.PI * 3) ** 2;
+    const field = Math.sin(ny * Math.PI);
+    pos.setZ(i, cornice * 0.12 + skirting * 0.07 + flute * field * 0.12);
+  }
+  geo.computeVertexNormals();
   geo.setAttribute('uv2', geo.getAttribute('uv'));
-  return geo;
+}
+
+function softenPlaster(tex) {
+  const image = tex.image;
+  const canvas = document.createElement('canvas');
+  canvas.width = image.width;
+  canvas.height = image.height;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(image, 0, 0);
+  const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const px = frame.data;
+  for (let i = 0; i < px.length; i += 4) {
+    px[i] = 196 + (px[i] - 196) * 0.42;
+    px[i + 1] = 192 + (px[i + 1] - 192) * 0.42;
+    px[i + 2] = 184 + (px[i + 2] - 184) * 0.42;
+  }
+  ctx.putImageData(frame, 0, 0);
+  const out = new THREE.CanvasTexture(canvas);
+  out.wrapS = out.wrapT = THREE.RepeatWrapping;
+  out.repeat.copy(tex.repeat);
+  out.colorSpace = THREE.SRGBColorSpace;
+  out.anisotropy = tex.anisotropy;
+  return out;
 }
 
 function loadMap(url, srgb) {
   return new THREE.TextureLoader().loadAsync(url).then((tex) => {
-    tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.anisotropy = phone ? 4 : 8;
     if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
@@ -95,20 +116,20 @@ function loadMap(url, srgb) {
 }
 
 function frameCamera() {
-  const aspect = Math.max(0.4, camera.aspect);
+  const aspect = Math.max(0.42, camera.aspect);
   const half = Math.tan((camera.fov * Math.PI / 180) / 2);
-  const lampY = floorY + wallH + 0.05;
   if (phone) {
-    const dist = (wallH * 1.85) / (2 * half);
-    camera.position.set(0.04, lampY - 0.2, dist);
-    controls.target.set(0.1, lampY - 0.15, 0);
+    const dist = (wallH * 1.65) / (2 * half);
+    const lookY = floorY + wallH * 0.78;
+    camera.position.set(stripX * 0.15, lookY - 0.05, dist);
+    controls.target.set(stripX * 0.35, lookY - 0.42, 0);
   } else {
-    const fitH = wallH * 1.85;
-    const fitW = wallW * 1.28;
+    const fitH = wallH * 1.55;
+    const fitW = wallW * 1.22;
     const dist = Math.max(fitH / (2 * half), fitW / (2 * half * aspect));
-    const lookY = floorY + wallH * 0.48;
-    camera.position.set(0, lookY, dist);
-    controls.target.set(0.04, lookY, 0);
+    const lookY = floorY + wallH * 0.46;
+    camera.position.set(-0.05, lookY + 0.02, dist);
+    controls.target.set(stripX * 0.28, lookY, 0);
   }
   controls.update();
 }
@@ -116,54 +137,55 @@ function frameCamera() {
 const root = '../assets/applied/';
 Promise.all([
   new RGBELoader().loadAsync(`${root}kloofendal_overcast_puresky_1k.hdr`),
+  loadMap(`${root}white_rough_plaster_diff.webp`, true),
   loadMap(`${root}white_rough_plaster_nor.webp`, false),
   loadMap(`${root}white_rough_plaster_arm.webp`, false),
-]).then(([hdr, nor, arm]) => {
+  loadMap(`${root}white_rough_plaster_disp.webp`, false),
+]).then(([hdr, diff, nor, arm, disp]) => {
+  const repeat = new THREE.Vector2(phone ? 2.2 : 2.6, 1.7);
+  [diff, nor, arm, disp].forEach((tex) => tex.repeat.copy(repeat));
+  const plasterMap = softenPlaster(diff);
   hdr.mapping = THREE.EquirectangularReflectionMapping;
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromEquirectangular(hdr).texture;
-  scene.environmentIntensity = 0;
+  scene.environmentIntensity = 0.22;
   pmrem.dispose();
-  scene.background = new THREE.Color(0xb7bcc2);
+  scene.background = new THREE.Color(0xc9ccd0);
 
+  const segsX = phone ? 70 : 150;
+  const segsY = phone ? 42 : 86;
+  const geo = new THREE.PlaneGeometry(wallW, wallH, segsX, segsY);
+  sculptRelief(geo);
   const plaster = new THREE.MeshStandardMaterial({
+    map: plasterMap,
     normalMap: nor,
     roughnessMap: arm,
-    roughness: 0.94,
+    aoMap: arm,
+    displacementMap: disp,
+    displacementScale: phone ? 0.04 : 0.06,
+    displacementBias: -0.01,
+    roughness: 1,
     metalness: 0,
-    color: 0xe6e0d6,
+    color: 0xf7f4ef,
   });
-  plaster.normalScale.set(0.45, 0.45);
-  const tiles = new THREE.InstancedMesh(reliefTile(), plaster, cols * rows);
-  tiles.name = 'relief';
-  tiles.castShadow = true;
-  tiles.receiveShadow = true;
-  const dummy = new THREE.Object3D();
-  const originY = floorY + tileH / 2;
-  for (let r = 0; r < rows; r += 1) {
-    for (let c = 0; c < cols; c += 1) {
-      dummy.position.set(
-        (c - (cols - 1) / 2) * pitchX,
-        originY + r * pitchY,
-        0,
-      );
-      dummy.updateMatrix();
-      tiles.setMatrixAt(r * cols + c, dummy.matrix);
-    }
-  }
-  tiles.instanceMatrix.needsUpdate = true;
-  scene.add(tiles);
+  plaster.normalScale.set(1.35, 1.35);
+  const wall = new THREE.Mesh(geo, plaster);
+  wall.position.set(0, floorY + wallH / 2, 0);
+  wall.castShadow = true;
+  wall.receiveShadow = true;
+  scene.add(wall);
 
   const metal = new THREE.MeshPhysicalMaterial({
-    color: 0xa8b0b8,
-    roughness: 0.28,
+    color: 0xd5dae0,
+    roughness: 0.045,
     metalness: 1,
-    anisotropy: 0.8,
+    anisotropy: 0.85,
     anisotropyRotation: Math.PI / 2,
-    envMapIntensity: 0.35,
+    envMapIntensity: 0.45,
   });
-  const strip = new THREE.Mesh(new THREE.BoxGeometry(0.09, wallH * 0.88, 0.045), metal);
-  strip.position.set(stripX, floorY + wallH * 0.5, 0.11);
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(0.055, wallH * 0.78, 0.018), metal);
+  strip.position.set(stripX, floorY + wallH * 0.48, 0.12);
+  strip.rotation.y = -0.12;
   strip.castShadow = true;
   strip.receiveShadow = true;
   scene.add(strip);
@@ -171,19 +193,18 @@ Promise.all([
   const coral = new THREE.MeshStandardMaterial({
     color: 0xff5a1f,
     emissive: 0xff5a1f,
-    emissiveIntensity: 0.55,
-    roughness: 0.4,
+    emissiveIntensity: 0.45,
+    roughness: 0.45,
   });
-  const edge = new THREE.Mesh(new THREE.BoxGeometry(wallW + 0.04, 0.012, 0.012), coral);
-  edge.position.set(0, floorY + wallH + 0.012, 0.06);
+  const edge = new THREE.Mesh(new THREE.BoxGeometry(wallW, 0.01, 0.01), coral);
+  edge.position.set(0, floorY + wallH - 0.02, 0.06);
   scene.add(edge);
 
   const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(16, 10),
-    new THREE.MeshStandardMaterial({ color: 0xa7acb1, roughness: 0.92 }),
+    new THREE.PlaneGeometry(18, 12),
+    new THREE.MeshStandardMaterial({ color: 0xd2d5d8, roughness: 0.9, metalness: 0 }),
   );
   floor.rotation.x = -Math.PI / 2;
-  floor.position.y = floorY;
   floor.receiveShadow = true;
   scene.add(floor);
   const shadowCanvas = document.createElement('canvas');
@@ -191,82 +212,85 @@ Promise.all([
   shadowCanvas.height = 64;
   const shadowCtx = shadowCanvas.getContext('2d');
   const shadowGrad = shadowCtx.createLinearGradient(0, 0, 0, 64);
-  shadowGrad.addColorStop(0, 'rgba(0,0,0,0.7)');
-  shadowGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  shadowGrad.addColorStop(0, 'rgba(30,32,34,0.35)');
+  shadowGrad.addColorStop(1, 'rgba(30,32,34,0)');
   shadowCtx.fillStyle = shadowGrad;
   shadowCtx.fillRect(0, 0, 8, 64);
-  const shadowTex = new THREE.CanvasTexture(shadowCanvas);
   const contact = new THREE.Mesh(
-    new THREE.PlaneGeometry(wallW * 0.98, 0.55),
-    new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }),
+    new THREE.PlaneGeometry(wallW * 1.02, 0.42),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadowCanvas), transparent: true, depthWrite: false }),
   );
   contact.rotation.x = -Math.PI / 2;
-  contact.position.set(0, 0.004, 0.22);
+  contact.position.set(0, 0.004, 0.2);
   scene.add(contact);
 
-  const steel = new THREE.MeshStandardMaterial({ color: 0x3c4044, roughness: 0.42, metalness: 0.72 });
-  const track = new THREE.Mesh(new THREE.BoxGeometry(wallW * 0.92, 0.04, 0.05), steel);
-  track.position.set(0, floorY + wallH + 0.16, 0.58);
-  track.castShadow = true;
+  const steel = new THREE.MeshStandardMaterial({ color: 0x3a3e42, roughness: 0.4, metalness: 0.75 });
+  const track = new THREE.Mesh(new THREE.BoxGeometry(wallW * 0.96, 0.028, 0.04), steel);
+  track.position.set(0, trackY, 0.34);
+  scene.add(track);
   const head = new THREE.Group();
   head.name = 'lamp-head';
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.22, 8), steel);
-  stem.position.y = -0.12;
-  const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.16, 20), steel);
-  housing.rotation.x = Math.PI / 2;
-  housing.position.set(0, -0.26, 0.04);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.16, 8), steel);
+  stem.position.y = 0.08;
+  const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.12, 20), steel);
+  housing.rotation.x = 1.05;
+  housing.position.set(0, -0.06, 0.04);
   const lampFace = new THREE.Mesh(
-    new THREE.CircleGeometry(0.085, 20),
+    new THREE.CircleGeometry(0.062, 20),
     new THREE.MeshStandardMaterial({
       color: 0xfff6ea,
       emissive: 0xfff1dc,
-      emissiveIntensity: shot ? 2.4 : 1.6,
-      roughness: 0.35,
+      emissiveIntensity: shot ? 2.2 : 1.5,
+      roughness: 0.4,
     }),
   );
-  lampFace.position.set(0, -0.26, 0.125);
+  lampFace.position.set(0, -0.1, 0.09);
+  lampFace.rotation.x = 0.4;
   head.add(stem, housing, lampFace);
-  scene.add(track, head);
+  scene.add(head);
 
-  const key = new THREE.SpotLight(0xfff3e4, 0, 18, 1.05, 0.65, 1.2);
-  const wash = new THREE.DirectionalLight(0xfff1e4, 0);
-  key.name = 'key';
+  const key = new THREE.SpotLight(0xfff4e6, 0, 16, 1.05, 0.75, 1.15);
   key.castShadow = true;
   key.shadow.mapSize.set(phone ? 512 : 1024, phone ? 512 : 1024);
-  key.shadow.bias = -0.0008;
-  key.shadow.normalBias = 0.035;
-  key.shadow.camera.near = 0.2;
-  key.shadow.camera.far = 16;
-  scene.add(key, key.target, wash, wash.target);
-  scene.add(new THREE.HemisphereLight(0xe4e6ea, 0x9a9690, 0.18));
+  key.shadow.bias = -0.001;
+  key.shadow.normalBias = 0.04;
+  key.shadow.camera.near = 0.15;
+  key.shadow.camera.far = 14;
+  scene.add(key, key.target);
+  scene.add(new THREE.HemisphereLight(0xe7e9ec, 0xb7bbb8, 0.16));
 
-  paint();
+  showReading();
   lampNow.copy(lampGoal);
   lightNow = lightGoal;
-  const baseIntensity = shot ? 16 : 12;
+  const baseIntensity = shot ? 48 : 36;
   stage.setLoop(() => {
     controls.update();
-    const want = state.walk * (phone ? 0.35 : 0.55);
+    const want = state.walk * (phone ? 0.28 : 0.45);
     const dx = want - walkApplied;
     camera.position.x += dx;
     controls.target.x += dx;
     walkApplied = want;
-    lampNow.lerp(lampGoal, 0.22);
-    lightNow += (lightGoal - lightNow) * 0.22;
-    head.position.set(lampNow.x, lampNow.y - 0.2, lampNow.z + 0.05);
-    head.rotation.set(0.9, 0, 0);
-    key.position.set(lampNow.x, lampNow.y - 0.26, lampNow.z + 0.12);
-    key.target.position.set(lampNow.x * 0.25, floorY + wallH * 0.42, 0);
-    key.target.updateMatrixWorld();
+    if (!parked) {
+      const travel = Math.sin(performance.now() * 0.00055) * span;
+      const incidence = Math.abs(Math.asin(Math.max(-1, Math.min(1, travel / span)))) * 180 / Math.PI;
+      state.lamp = Math.round(incidence);
+      showReading();
+      lampGoal.set(travel, trackY, 0.62);
+      lampNow.copy(lampGoal);
+      lightNow = lightGoal;
+    } else {
+      lampNow.lerp(lampGoal, 0.14);
+      lightNow += (lightGoal - lightNow) * 0.14;
+    }
+    head.position.set(lampNow.x, lampNow.y - 0.16, 0.42);
     const lit = Math.max(0, lightNow);
+    key.position.set(lampNow.x, floorY + wallH * 0.78, 0.72);
+    key.target.position.set(0, floorY + wallH * 0.42, 0);
+    key.target.updateMatrixWorld();
     key.intensity = baseIntensity * lit;
-    wash.position.set(0, floorY + wallH * 0.62, 3.4);
-    wash.target.position.set(0, floorY + wallH * 0.45, 0);
-    wash.target.updateMatrixWorld();
-    wash.intensity = (shot ? 1.85 : 1.45) * lit;
-    lampFace.material.emissiveIntensity = (shot ? 2.4 : 1.6) * (0.35 + Math.max(0, lightNow));
+    lampFace.material.emissiveIntensity = (shot ? 2.2 : 1.5) * (0.4 + lit);
   });
-  stage.markReady({ lesson: 7, tiles: cols * rows });
+  stage.markReady({ lesson: 7, surface: 1 });
 }).catch(() => {
   const status = $('status');
   if (status) {
@@ -275,15 +299,15 @@ Promise.all([
   }
 });
 
-camera.position.set(0.2, 1.4, 6);
+camera.position.set(0, 1.4, 6);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 1.1, 0);
+controls.target.set(0, 1.2, 0);
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI * 0.48;
-controls.minDistance = 1.6;
-controls.maxDistance = phone ? 14 : 9;
+controls.minDistance = 1.8;
+controls.maxDistance = phone ? 12 : 9;
 controls.update();
 frameCamera();
 window.addEventListener('resize', frameCamera);
 stage.setLoop(() => controls.update());
-paint();
+showReading();
