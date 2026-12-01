@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createStage, bindReadout, isPhone } from '../assets/applied-stage.mjs';
 import {
   GROUND_CHOICES,
@@ -24,69 +26,13 @@ const phone = isPhone();
 const layout = snowFieldCount(phone);
 const state = { id: 'freshSnow', slider: null };
 
-const cols = layout.cols;
-const rows = layout.rows;
-const pitchX = 2.05;
-const pitchZ = 5.6;
-const tilt = -Math.PI / 2 + 0.48;
+const fieldCols = phone ? 7 : 14;
+const fieldRows = phone ? 4 : 8;
+const moduleCount = fieldCols * fieldRows;
+const pitchX = 1.2;
+const pitchZ = 6.4;
+const tilt = -Math.PI / 2 + (30 * Math.PI / 180);
 const dummy = new THREE.Object3D();
-
-function backsheet() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 304;
-  const g = canvas.getContext('2d');
-  g.fillStyle = '#f4f1ea';
-  g.fillRect(0, 0, 512, 304);
-  g.strokeStyle = '#d9d3c8';
-  g.lineWidth = 2;
-  for (let y = 24; y < 290; y += 28) g.strokeRect(18, y, 476, 2);
-  g.fillStyle = '#c5bfb4';
-  g.fillRect(196, 118, 120, 78);
-  g.strokeStyle = '#8d877c';
-  g.strokeRect(196, 118, 120, 78);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
-
-function cells() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 304;
-  const g = canvas.getContext('2d');
-  g.fillStyle = '#05070a';
-  g.fillRect(0, 0, 512, 304);
-  const colsN = 6;
-  const rowsN = 10;
-  const gap = 5;
-  const margin = 10;
-  const cw = (512 - margin * 2 - gap * (colsN - 1)) / colsN;
-  const ch = (304 - margin * 2 - gap * (rowsN - 1)) / rowsN;
-  for (let y = 0; y < rowsN; y += 1) {
-    for (let x = 0; x < colsN; x += 1) {
-      const px = margin + x * (cw + gap);
-      const py = margin + y * (ch + gap);
-      const shade = 14 + ((x * 3 + y) % 5) * 3;
-      g.fillStyle = `rgb(${shade}, ${shade + 10}, ${shade + 28})`;
-      g.fillRect(px, py, cw, ch);
-      g.strokeStyle = '#c5ced6';
-      g.lineWidth = 1;
-      g.beginPath();
-      g.moveTo(px + 2, py + ch * 0.33);
-      g.lineTo(px + cw - 2, py + ch * 0.33);
-      g.moveTo(px + 2, py + ch * 0.66);
-      g.lineTo(px + cw - 2, py + ch * 0.66);
-      g.stroke();
-      g.fillStyle = '#d5dee6';
-      g.fillRect(px + cw * 0.5 - 0.8, py + 1, 1.6, ch - 2);
-    }
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
-  return texture;
-}
 
 function loadMap(url, srgb) {
   return new THREE.TextureLoader().loadAsync(url).then((tex) => {
@@ -112,7 +58,7 @@ Promise.all([
   maps(road, ['concrete_pavement_diff.webp', 'concrete_pavement_nor.webp', 'concrete_pavement_arm.webp']),
   maps(road, ['sparse_grass_diff.webp', 'sparse_grass_nor.webp', 'sparse_grass_arm.webp']),
   new RGBELoader().loadAsync(`${applied}horn_koppe_snow_1k.hdr`),
-]).then(([snow, asphalt, concrete, grass, hdr]) => {
+]).then(async ([snow, asphalt, concrete, grass, hdr]) => {
   hdr.mapping = THREE.EquirectangularReflectionMapping;
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromEquirectangular(hdr).texture;
@@ -171,126 +117,151 @@ Promise.all([
     groundMat.needsUpdate = true;
   }
 
-  const metal = new THREE.MeshStandardMaterial({
-    color: 0xb5bcc3,
-    roughness: 0.34,
-    metalness: 0.9,
-    envMapIntensity: 1,
+  const steel = new THREE.MeshStandardMaterial({
+    color: 0x8e969c,
+    roughness: 0.42,
+    metalness: 0.78,
+    envMapIntensity: 0.8,
   });
-  const backMat = new THREE.MeshStandardMaterial({
-    map: backsheet(),
-    color: 0xf3f0ea,
-    roughness: 0.78,
-    metalness: 0,
-    emissive: 0xfff4e8,
-    emissiveIntensity: 0.35,
-    side: THREE.DoubleSide,
+  const rearMats = [];
+  const gltfLoader = new GLTFLoader();
+  gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+  const moduleGltf = await gltfLoader.loadAsync(`${applied}bifacial-module.glb`);
+  const partMeshes = [];
+  let partOrder = 0;
+  moduleGltf.scene.traverse((obj) => {
+    if (!obj.isMesh) return;
+    const geo = obj.geometry.clone();
+    geo.translate(0, -1.139, 0);
+    const mat = obj.material;
+    mat.polygonOffset = true;
+    mat.polygonOffsetFactor = partOrder;
+    mat.polygonOffsetUnits = partOrder;
+    partOrder += 1;
+    mat.envMapIntensity = 1.15;
+    if (/glass/i.test(mat.name || '')) {
+      mat.roughness = 0.05;
+      mat.envMapIntensity = 1.45;
+    }
+    if (/rear/i.test(mat.name || '')) rearMats.push(mat);
+    partMeshes.push(new THREE.InstancedMesh(geo, mat, moduleCount));
   });
-  const frontMat = new THREE.MeshPhysicalMaterial({
-    map: cells(),
-    color: 0xffffff,
-    roughness: 0.08,
-    metalness: 0,
-    clearcoat: 1,
-    clearcoatRoughness: 0.04,
-    envMapIntensity: 1.35,
-  });
-
-  const backGeo = new THREE.PlaneGeometry(1.58, 0.92);
-  backGeo.translate(0, 0, -0.016);
-  const frontGeo = new THREE.PlaneGeometry(1.5, 0.86);
-  frontGeo.translate(0, 0, 0.012);
-  const railLong = new THREE.BoxGeometry(1.72, 0.04, 0.028);
-  const railShort = new THREE.BoxGeometry(0.04, 0.96, 0.028);
-  railLong.translate(0, 0.5, 0);
-  const railLongB = railLong.clone();
-  railLongB.translate(0, -1, 0);
-  railShort.translate(0.84, 0, 0);
-  const railShortB = railShort.clone();
-  railShortB.translate(-1.68, 0, 0);
-
-  const fronts = new THREE.InstancedMesh(frontGeo, frontMat, layout.panels);
-  const backs = new THREE.InstancedMesh(backGeo, backMat, layout.panels);
-  const frameA = new THREE.InstancedMesh(railLong, metal, layout.panels);
-  const frameB = new THREE.InstancedMesh(railLongB, metal, layout.panels);
-  const frameC = new THREE.InstancedMesh(railShort, metal, layout.panels);
-  const frameD = new THREE.InstancedMesh(railShortB, metal, layout.panels);
+  const snowDust = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(1.02, 0.045, 0.012),
+    new THREE.MeshStandardMaterial({ color: 0xf4f7f8, roughness: 0.92, metalness: 0 }),
+    moduleCount,
+  );
+  snowDust.geometry.translate(0, -1.08, 0.012);
 
   let watchX = 0;
   let watchZ = 0;
-  for (let r = 0; r < rows; r += 1) {
-    for (let c = 0; c < cols; c += 1) {
-      const i = r * cols + c;
-      const x = (c - (cols - 1) / 2) * pitchX;
-      const z = -r * pitchZ;
-      if (r === 1 && c === Math.floor(cols / 2)) {
+  const places = [];
+  for (let r = 0; r < fieldRows; r += 1) {
+    for (let c = 0; c < fieldCols; c += 1) {
+      const i = r * fieldCols + c;
+      const x = (c - (fieldCols - 1) / 2) * pitchX;
+      const z = 1.6 + r * pitchZ;
+      if (r === 0 && c === Math.floor(fieldCols / 2)) {
         watchX = x;
         watchZ = z;
       }
-      dummy.position.set(x, 1.22, z);
+      dummy.position.set(x, 1.35, z);
       dummy.rotation.set(tilt, 0, 0);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
-      backs.setMatrixAt(i, dummy.matrix);
-      fronts.setMatrixAt(i, dummy.matrix);
-      frameA.setMatrixAt(i, dummy.matrix);
-      frameB.setMatrixAt(i, dummy.matrix);
-      frameC.setMatrixAt(i, dummy.matrix);
-      frameD.setMatrixAt(i, dummy.matrix);
+      partMeshes.forEach((mesh) => mesh.setMatrixAt(i, dummy.matrix));
+      snowDust.setMatrixAt(i, dummy.matrix);
+      places.push({ x, z });
     }
   }
-  scene.add(backs, fronts, frameA, frameB, frameC, frameD);
+  partMeshes.forEach((mesh) => { mesh.instanceMatrix.needsUpdate = true; });
+  snowDust.instanceMatrix.needsUpdate = true;
+  scene.add(...partMeshes, snowDust);
 
-  const postGeo = new THREE.CylinderGeometry(0.045, 0.05, 1.05, 8);
-  const posts = new THREE.InstancedMesh(postGeo, metal, rows * 3);
-  const tubeGeo = new THREE.CylinderGeometry(0.04, 0.04, (cols - 1) * pitchX + 1.7, 8);
+  const rowSpan = (fieldCols - 1) * pitchX + 1.4;
+  const tubeGeo = new THREE.CylinderGeometry(0.055, 0.055, rowSpan, 10);
   tubeGeo.rotateZ(Math.PI / 2);
-  const tubes = new THREE.InstancedMesh(tubeGeo, metal, rows);
-  const purlinGeo = new THREE.BoxGeometry((cols - 1) * pitchX + 1.7, 0.04, 0.06);
-  const purlins = new THREE.InstancedMesh(purlinGeo, metal, rows * 2);
-  let postIndex = 0;
-  const half = ((cols - 1) * pitchX) / 2;
-  for (let r = 0; r < rows; r += 1) {
-    const z = -r * pitchZ;
+  const tubes = new THREE.InstancedMesh(tubeGeo, steel, fieldRows);
+  const purlinGeo = new THREE.BoxGeometry(rowSpan, 0.035, 0.05);
+  const purlins = new THREE.InstancedMesh(purlinGeo, steel, fieldRows * 2);
+  const bays = Math.ceil(fieldCols / 3);
+  const legGeo = new THREE.CylinderGeometry(0.035, 0.04, 1.55, 7);
+  const legs = new THREE.InstancedMesh(legGeo, steel, fieldRows * bays * 2);
+  const moundGeo = new THREE.SphereGeometry(0.42, 12, 8);
+  moundGeo.scale(1.35, 0.42, 1.15);
+  const mounds = new THREE.InstancedMesh(
+    moundGeo,
+    new THREE.MeshStandardMaterial({ color: 0xe7eef2, roughness: 0.95 }),
+    fieldRows * bays * 2,
+  );
+  const shadowCanvas = document.createElement('canvas');
+  shadowCanvas.width = 64;
+  shadowCanvas.height = 64;
+  const sg = shadowCanvas.getContext('2d');
+  const grad = sg.createRadialGradient(32, 32, 4, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(0,0,0,0.45)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  sg.fillStyle = grad;
+  sg.fillRect(0, 0, 64, 64);
+  const shadowTex = new THREE.CanvasTexture(shadowCanvas);
+  const shadows = new THREE.InstancedMesh(
+    new THREE.CircleGeometry(0.42, 12),
+    new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }),
+    fieldRows * bays * 2,
+  );
+  let legIndex = 0;
+  for (let r = 0; r < fieldRows; r += 1) {
+    const z = 1.6 + r * pitchZ;
     const tube = new THREE.Object3D();
-    tube.position.set(0, 0.95, z);
+    tube.position.set(0, 1.22, z);
     tube.updateMatrix();
     tubes.setMatrixAt(r, tube.matrix);
-    for (const [dz, y] of [[0.42, 0.86], [-0.28, 1.08]]) {
+    for (const dz of [-0.42, 0.38]) {
       const rail = new THREE.Object3D();
-      rail.position.set(0, y, z + dz);
+      rail.position.set(0, 1.28, z + dz);
       rail.updateMatrix();
-      purlins.setMatrixAt(r * 2 + (dz > 0 ? 0 : 1), rail.matrix);
+      purlins.setMatrixAt(r * 2 + (dz < 0 ? 0 : 1), rail.matrix);
     }
-    for (const x of [-half, 0, half]) {
-      dummy.position.set(x, 0.52, z);
-      dummy.rotation.set(0, 0, 0);
-      dummy.scale.set(1, 1, 1);
-      dummy.updateMatrix();
-      posts.setMatrixAt(postIndex, dummy.matrix);
-      postIndex += 1;
+    for (let b = 0; b < bays; b += 1) {
+      const x = -rowSpan / 2 + 0.4 + b * (rowSpan / bays);
+      for (const side of [-1, 1]) {
+        dummy.position.set(x + side * 0.22, 0.62, z + side * 0.12);
+        dummy.rotation.set(0, 0, side * 0.22);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        legs.setMatrixAt(legIndex, dummy.matrix);
+        dummy.position.set(x + side * 0.42, 0.06, z + side * 0.28);
+        dummy.rotation.set(0, 0, 0);
+        dummy.updateMatrix();
+        mounds.setMatrixAt(legIndex, dummy.matrix);
+        dummy.position.set(x + side * 0.42, 0.02, z + side * 0.28);
+        dummy.rotation.set(-Math.PI / 2, 0, 0);
+        dummy.updateMatrix();
+        shadows.setMatrixAt(legIndex, dummy.matrix);
+        legIndex += 1;
+      }
     }
   }
-  scene.add(posts, tubes, purlins);
+  scene.add(tubes, purlins, legs, mounds, shadows);
 
   const watch = new THREE.Group();
-  watch.position.set(watchX, 1.22, watchZ);
+  watch.position.set(watchX, 1.35, watchZ);
   watch.rotation.set(tilt, 0, 0);
   const coral = new THREE.MeshStandardMaterial({
     color: 0xff5a1f,
     emissive: 0xff5a1f,
-    emissiveIntensity: 0.85,
-    roughness: 0.45,
+    emissiveIntensity: 0.8,
+    roughness: 0.4,
   });
   function rim(w, h, x, y) {
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.02), coral);
-    bar.position.set(x, y, 0.03);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.012), coral);
+    bar.position.set(x, y, -0.02);
     watch.add(bar);
   }
-  rim(1.7, 0.025, 0, 0.5);
-  rim(1.7, 0.025, 0, -0.5);
-  rim(0.025, 1.02, 0.84, 0);
-  rim(0.025, 1.02, -0.84, 0);
+  rim(1.18, 0.018, 0, 1.15);
+  rim(1.18, 0.018, 0, -1.15);
+  rim(0.018, 2.32, 0.58, 0);
+  rim(0.018, 2.32, -0.58, 0);
   scene.add(watch);
 
   scene.add(new THREE.HemisphereLight(0xe7eef5, 0x9aa3ab, 0.35));
@@ -315,9 +286,10 @@ Promise.all([
     }
     const rho = pictureAlbedo(choice, state.slider);
     showGround(choice.id);
-    backMat.color.setScalar(0.16 + rho * 0.84);
-    backMat.emissive.setScalar(rho * 0.1);
-    backMat.emissiveIntensity = shot ? 0.22 : 0.1;
+    rearMats.forEach((mat) => {
+      mat.emissive.setRGB(0.35, 0.4, 0.46);
+      mat.emissiveIntensity = 0.02 + rho * (shot ? 0.28 : 0.16);
+    });
     bounce.intensity = rho * (shot ? 3.2 : 2.1);
     bounce.color.set(sets[choice.id].color);
     const slider = $('rho');
@@ -369,9 +341,9 @@ Promise.all([
   }
 });
 
-camera.position.set(shot ? 3.6 : 1.7, shot ? 3.1 : 2.35, shot ? 6.8 : 4.4);
+camera.position.set(shot ? 2.8 : 1.35, shot ? 1.7 : 0.95, shot ? -4.2 : -2.6);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(shot ? -0.3 : 0.05, shot ? 0.95 : 1.05, shot ? -7 : -2.2);
+controls.target.set(0.2, 1.25, shot ? 6 : 3.6);
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI * 0.48;
 controls.minDistance = 2;
