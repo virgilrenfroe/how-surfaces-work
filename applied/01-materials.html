@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kettle finishes, applied — How Surfaces Work</title>
+  <meta name="description" content="Lesson 01 applied: one kettle under a moving lamp. Chrome, satin, clay, and car paint. A stored highlight does not follow the lamp.">
+  <meta property="og:title" content="Kettle finishes, applied — How Surfaces Work">
+  <meta property="og:description" content="One kettle under a moving lamp. Chrome, satin, clay, and car paint. Lesson 01 of How Surfaces Work.">
+  <meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/applied-01.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A metal kettle in a gray light booth. A lamp moves around it.">
+  <meta property="og:url" content="https://seethesystems.com/how-surfaces-work/applied/01-materials.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="How Surfaces Work">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Kettle finishes, applied — How Surfaces Work">
+  <meta name="twitter:description" content="One kettle under a moving lamp. A stored highlight stays put.">
+  <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/applied-01.png">
+  <meta name="twitter:image:alt" content="A metal kettle in a gray light booth. A lamp moves around it.">
+  <meta name="theme-color" content="#1c1c1e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231c1c1e'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%23ff5a1f'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/applied-showcase.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  } }
+  </script>
+  <script src="../assets/webgl-restore.js"></script>
+</head>
+<body class="showcase">
+  <div class="stage" id="stage">
+    <canvas id="scene" aria-label="A kettle in a gray booth. A lamp moves around it. Switch chrome, satin, clay, and car paint."></canvas>
+  </div>
+  <header class="hud-top">
+    <nav class="crumbs" aria-label="Back to the lesson">
+      <a href="../demos/01-materials.html">← Lesson 01 · Materials</a>
+      <span>How Surfaces Work · Applied</span>
+    </nav>
+    <h1>The kettle has to survive a <em>moving lamp</em>.</h1>
+    <p class="idea"><b>This is lesson 01's idea</b>
+      Roughness, metalness, and a clear coat are the choices that still hold when the light moves.
+      A stored highlight does not follow the lamp. The <span class="watch">coral ring</span> marks the kettle.</p>
+  </header>
+  <aside class="card" id="card" aria-label="Readout">
+    <button class="card-toggle" id="card-toggle" type="button" aria-expanded="false">
+      <span class="watch" id="m-finish">Chrome</span>
+      <span id="m-mode">PBR</span>
+      <span aria-hidden="true">▴</span>
+    </button>
+    <div class="card-body">
+      <div class="card-head"><span>Light booth · lesson 01</span></div>
+      <div class="chips" role="group" aria-label="Finish">
+        <button type="button" class="chip" data-finish="chrome" aria-pressed="true">Chrome</button>
+        <button type="button" class="chip" data-finish="satin">Satin</button>
+        <button type="button" class="chip" data-finish="clay">Clay</button>
+        <button type="button" class="chip" data-finish="paint">Car paint</button>
+      </div>
+      <div class="chips" role="group" aria-label="Preview">
+        <button type="button" class="chip" data-mode="pbr" aria-pressed="true">Follows the lamp</button>
+        <button type="button" class="chip" data-mode="matcap">Stored highlight</button>
+      </div>
+      <label class="slider" id="coat-slider">
+        <span class="row"><span>Clear coat</span><output id="coat-out">0.00</output></span>
+        <input id="coat" type="range" min="0" max="1" step="0.01" value="0">
+      </label>
+      <p class="note" id="finish-note"></p>
+      <p class="note">These controls are for the picture. They are not a measured finish coupon.</p>
+      <p class="note">Kettle: Vintage Electric Kettle by SV Garip, Poly Haven, CC0. Sky: White Studio 01 by Grzegorz Wronkowski, Poly Haven, CC0.</p>
+      <a class="lesson-link" href="../demos/01-materials.html">Back to lesson 01 →</a>
+    </div>
+  </aside>
+  <p class="hint">Watch the highlight as the lamp travels. A stored highlight stays put.</p>
+  <footer class="foot"><a href="../">All lessons</a></footer>
+  <p class="status" id="status">Setting the kettle…</p>
+  <script type="module" src="./01-materials.js"></script>
+</body>
+</html>

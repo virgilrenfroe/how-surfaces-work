@@ -4,6 +4,9 @@
  */
 import {
   f0FromIndex,
+  schlick,
+  peterDiamondN,
+  NBK7,
   criticalAngleDeg,
   leknerTrappedFraction,
   leknerWetAlbedo,
@@ -34,6 +37,8 @@ import {
   metalAt,
   arithmeticalMeanDeviation,
   rootMeanSquareDeviation,
+  irradianceFactor,
+  lambertianRadiance,
 } from './optics-17.mjs';
 
 export { RETRO_VIEW_POWER };
@@ -229,6 +234,38 @@ export function snowFieldCount(phone) {
   return { cols: 36, rows: 28, panels: 36 * 28, clumps: 4200 };
 }
 
+/** Classroom diamond index. Labeled a teaching value, not the catalog formula. */
+export const TEACHING_DIAMOND_N = 2.42;
+
+export const INDEX_PRESETS = [
+  { id: 'water', label: 'Water', n: () => daimonWaterN() },
+  { id: 'glass', label: 'Glass', n: () => 1.5 },
+  { id: 'crown', label: 'Crown glass', n: () => NBK7.nExact },
+  { id: 'diamond', label: 'Diamond', n: () => peterDiamondN() },
+];
+
+export function indexPreset(id) {
+  const row = INDEX_PRESETS.find((item) => item.id === id) || INDEX_PRESETS[1];
+  const n = row.n();
+  return { id: row.id, label: row.label, n, f0: f0FromIndex(n) };
+}
+
+/** Exact unpolarized Fresnel and the fitted curve at one view cosine. */
+export function fresnelPair(n, cosTheta) {
+  const f0 = f0FromIndex(n);
+  return {
+    f0,
+    exact: fresnelUnpolarized(1, n, cosTheta),
+    fit: schlick(f0, cosTheta),
+  };
+}
+
+/** Lamp cosine and the matte radiance that does not use the view angle. */
+export function matteReading(thetaDeg, rho = 0.6) {
+  const factor = irradianceFactor(thetaDeg);
+  return { factor, radiance: lambertianRadiance(rho, factor), rho };
+}
+
 /** Head-on reflectance at the nearest tabulated row. Paint uses glass, not the metal formula. */
 export function goldBand(wavelengthUm) {
   return {
@@ -294,4 +331,3 @@ export function traceReading(id, amplitude) {
     rq: rootMeanSquareDeviation(heights),
   };
 }
-
