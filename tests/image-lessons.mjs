@@ -1,7 +1,7 @@
 /**
- * Every lesson directory linked from the home page must ship in the image.
+ * Every lesson and applied page linked from the home page must ship in the image.
  * The Dockerfile copies the whole build context to /srv. .dockerignore may
- * drop repo files (.github, test, docs) but must not drop a linked lesson.
+ * drop repo files (.github, tests, docs) but must not drop a linked page.
  */
 import fs from 'fs';
 import path from 'path';
@@ -14,19 +14,17 @@ function fail(message) {
   console.error(`FAIL  ${message}`);
 }
 
-function lessonDirs(html) {
-  const dirs = [];
+function linkedPages(html) {
+  const pages = [];
   const hrefs = html.matchAll(/href\s*=\s*["']([^"']+)["']/g);
   for (const match of hrefs) {
     const href = match[1];
     if (/^(https?:|mailto:|data:|#|\/\/)/.test(href)) continue;
-    const cleaned = href.replace(/^\.\//, '').replace(/^\.\.\//g, '');
-    if (!cleaned || cleaned === '.' || cleaned === '..') continue;
-    if (!cleaned.endsWith('/')) continue;
-    const dir = cleaned.split('/').filter(Boolean)[0];
-    if (dir) dirs.push(dir);
+    const cleaned = href.replace(/^\.\//, '');
+    if (!/^((demos|applied)\/[^"']+\.html)$/.test(cleaned)) continue;
+    pages.push(cleaned);
   }
-  return [...new Set(dirs)];
+  return [...new Set(pages)];
 }
 
 function ignoredNames(text) {
@@ -44,10 +42,10 @@ const dockerfile = fs.readFileSync(path.join(ROOT, 'Dockerfile'), 'utf8');
 const ignorePath = path.join(ROOT, '.dockerignore');
 const ignoreText = fs.existsSync(ignorePath) ? fs.readFileSync(ignorePath, 'utf8') : '';
 const ignored = ignoredNames(ignoreText);
-const lessons = lessonDirs(indexHtml);
+const lessons = linkedPages(indexHtml);
 
-if (lessons.length < 9) {
-  fail(`expected the home page to link the lesson directories, found ${lessons.join(', ') || 'none'}`);
+if (lessons.length < 14) {
+  fail(`expected the home page to link the lesson and applied pages, found ${lessons.join(', ') || 'none'}`);
 }
 
 const copiesSite = /^\s*COPY\s+\.\s+\/srv\/?\s*$/m.test(dockerfile);
@@ -55,25 +53,21 @@ if (!copiesSite) {
   fail('Dockerfile must copy the whole site with "COPY . /srv" so a new lesson cannot be left out');
 }
 
-for (const dir of lessons) {
-  const full = path.join(ROOT, dir);
-  if (!fs.existsSync(full) || !fs.statSync(full).isDirectory()) {
-    fail(`${dir} is linked from index.html but is not a directory`);
+for (const page of lessons) {
+  const full = path.join(ROOT, page);
+  if (!fs.existsSync(full) || !fs.statSync(full).isFile()) {
+    fail(`${page} is linked from index.html but is not a file`);
     continue;
   }
-  if (ignored.has(dir)) {
-    fail(`${dir} is linked from index.html but excluded by .dockerignore`);
+  const top = page.split('/')[0];
+  if (ignored.has(top) || ignored.has(page)) {
+    fail(`${page} is linked from index.html but excluded by .dockerignore`);
     continue;
   }
-  const index = path.join(full, 'index.html');
-  if (!fs.existsSync(index)) {
-    fail(`${dir}/index.html is missing, so the image cannot serve that lesson`);
-    continue;
-  }
-  console.log(`PASS  ${dir} ships with the site copy`);
+  console.log(`PASS  ${page} ships with the site copy`);
 }
 
-const requiredIgnores = ['.github', 'test', 'docs'];
+const requiredIgnores = ['.github', 'tests', 'docs'];
 for (const name of requiredIgnores) {
   if (!ignored.has(name)) fail(`.dockerignore should exclude ${name}`);
   else console.log(`PASS  .dockerignore excludes ${name}`);

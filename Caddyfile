@@ -2,10 +2,74 @@
 	auto_https off
 	admin off
 }
+
 :{$PORT:8080} {
 	root * /srv
 	encode gzip
-	@static path *.js *.css *.map *.woff2 *.json
+
+	@old02 path /sheen /sheen/ /sheen/index.html
+	redir @old02 /demos/02-sheen.html 301
+	@old02js path /sheen/main.js
+	redir @old02js /demos/02-sheen.js 301
+	@old03 path /index-mirror /index-mirror/ /index-mirror/index.html
+	redir @old03 /demos/03-index-mirror.html 301
+	@old03js path /index-mirror/main.js
+	redir @old03js /demos/03-index-mirror.js 301
+	@old04 path /wet /wet/ /wet/index.html
+	redir @old04 /demos/04-wet.html 301
+	@old04js path /wet/main.js
+	redir @old04js /demos/04-wet.js 301
+	@old05 path /sign /sign/ /sign/index.html
+	redir @old05 /demos/05-sign.html 301
+	@old05js path /sign/main.js
+	redir @old05js /demos/05-sign.js 301
+	@old06 path /spread /spread/ /spread/index.html
+	redir @old06 /demos/06-spread.html 301
+	@old06js path /spread/main.js
+	redir @old06js /demos/06-spread.js 301
+	@old07 path /matte /matte/ /matte/index.html
+	redir @old07 /demos/07-matte.html 301
+	@old07js path /matte/main.js
+	redir @old07js /demos/07-matte.js 301
+	@old08 path /budget /budget/ /budget/index.html
+	redir @old08 /demos/08-budget.html 301
+	@old08js path /budget/main.js
+	redir @old08js /demos/08-budget.js 301
+	@old09 path /gold /gold/ /gold/index.html
+	redir @old09 /demos/09-gold.html 301
+	@old09js path /gold/main.js
+	redir @old09js /demos/09-gold.js 301
+	@old10 path /glow /glow/ /glow/index.html
+	redir @old10 /demos/10-glow.html 301
+	@old10js path /glow/main.js
+	redir @old10js /demos/10-glow.js 301
+	@old11 path /thickness /thickness/ /thickness/index.html
+	redir @old11 /demos/11-thickness.html 301
+	@old11js path /thickness/main.js
+	redir @old11js /demos/11-thickness.js 301
+	@old12 path /gloss /gloss/ /gloss/index.html
+	redir @old12 /demos/12-gloss.html 301
+	@old12js path /gloss/main.js
+	redir @old12js /demos/12-gloss.js 301
+	@old13 path /trace /trace/ /trace/index.html
+	redir @old13 /demos/13-trace.html 301
+	@old13js path /trace/main.js
+	redir @old13js /demos/13-trace.js 301
+	@old14 path /albedo /albedo/ /albedo/index.html
+	redir @old14 /demos/14-albedo.html 301
+	@old14js path /albedo/main.js
+	redir @old14js /demos/14-albedo.js 301
+	@oldRoad path /night-road /night-road/ /night-road/index.html /applied/night-road.html
+	redir @oldRoad /applied/05-sign.html 301
+	@oldRoadJs path /night-road/main.js /applied/night-road.js
+	redir @oldRoadJs /applied/05-sign.js 301
+
+	@legacyLib path_regexp lib ^/lib/(.*)$
+	redir @legacyLib /assets/{re.lib.1} 301
+	redir /lib /assets/ 301
+	redir /lib/ /assets/ 301
+
+	@static path *.js *.css *.map *.woff2 *.json *.mjs
 	handle @static {
 		file_server
 	}

@@ -372,7 +372,7 @@ async function checkSeriesLinks() {
   await page.waitForFunction(() => window.__HSW && window.__HSW.scenes?.length >= 4, null, { timeout: 45000 }).catch(() => null);
   const hasL01 = await page.evaluate(() => !!window.__HSW);
   record('series:lesson01-hsw', hasL01);
-  const hasSheenLink = await page.locator('a[href="sheen/"]').count();
+  const hasSheenLink = await page.locator('a[href="demos/02-sheen.html"]').count();
   record('series:lesson01-has-sheen-nav', hasSheenLink > 0, `count=${hasSheenLink}`);
 
   const r2 = await page.goto(L02, { waitUntil: 'networkidle', timeout: 60000 });

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="How Surfaces Work — Lesson 06. A rough surface spreads a highlight because its tiny facets tilt over a wider range. The GGX distribution shows that spread." />
+  <title>How Surfaces Work · Lesson 06 · How a Rough Surface Spreads a Highlight</title>
+  <meta property="og:title" content="How Surfaces Work · Lesson 06 · How a Rough Surface Spreads a Highlight" />
+  <meta property="og:description" content="A small α keeps a tall, narrow highlight. A larger α spreads that highlight and makes it dimmer. Roughness and α are not the same number." />
+  <meta property="og:type" content="website" />
+  <link rel="canonical" href="https://seethesystems.com/how-surfaces-work/demos/06-spread.html" />
+  <meta property="og:url" content="https://seethesystems.com/how-surfaces-work/demos/06-spread.html" />
+  <meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-06.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="How Surfaces Work, lesson 06: Spread." />
+  <meta property="og:site_name" content="How Surfaces Work" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="How Surfaces Work · Lesson 06 · How a Rough Surface Spreads a Highlight" />
+  <meta name="twitter:description" content="A small α keeps a tall, narrow highlight. A larger α spreads that highlight and makes it dimmer. Roughness and α are not the same number." />
+  <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-06.png" />
+  <meta name="twitter:image:alt" content="How Surfaces Work, lesson 06: Spread." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23050505'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%23ff5a1f'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../assets/lesson.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div class="err" id="err" hidden></div>
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>Roughness</span><span>Alpha</span><span>Highlight</span><span>GGX</span><span>Microfacets</span><span>Spread</span><span>Polish</span><span>Dust</span>
+      <span>Roughness</span><span>Alpha</span><span>Highlight</span><span>GGX</span><span>Microfacets</span><span>Spread</span><span>Polish</span><span>Dust</span>
+    </div>
+  </div>
+  <div class="content">
+        <nav class="series-nav" aria-label="Lessons">
+      <a href="01-materials.html">Lesson 01 · Surfaces</a>
+      <a href="02-sheen.html">Lesson 02 · Soft</a>
+      <a href="03-index-mirror.html">Lesson 03 · Index</a>
+      <a href="04-wet.html">Lesson 04 · Wet</a>
+      <a href="05-sign.html">Lesson 05 · Signs</a>
+      <a href="06-spread.html" aria-current="page">Lesson 06 · Spread</a>
+      <a href="07-matte.html">Lesson 07 · Matte</a>
+      <a href="08-budget.html">Lesson 08 · Budget</a>
+      <a href="09-gold.html">Lesson 09 · Gold</a>
+      <a href="10-glow.html">Lesson 10 · Glow</a>
+      <a href="11-thickness.html">Lesson 11 · Thickness</a>
+      <a href="12-gloss.html">Lesson 12 · Gloss</a>
+      <a href="13-trace.html">Lesson 13 · Trace</a>
+      <a href="14-albedo.html">Lesson 14 · Albedo</a>
+      <a href="https://how-textures-work-production.up.railway.app/">How Textures Work</a>
+    </nav>
+    <header class="hero" id="top">
+      <div class="hero-copy">
+        <p class="hero-kicker">Lesson 06 · Light meets a surface</p>
+        <h1>How a rough surface <em>spreads</em> a highlight</h1>
+        <p class="hero-sub">A polished surface keeps a tight, bright highlight. A rougher surface tilts its tiny facets over a wider range, so the same highlight spreads and grows dimmer.</p>
+        <div class="in-short">
+          <h2 class="in-short-label">In short</h2>
+          <p>The usual classroom model for that spread is the GGX distribution. Its width is a number called α.</p>
+          <p>At the surface normal, the height of the distribution is D = 1 / (π α²).</p>
+          <p>A roughness slider is not α. The common remap is α = roughness², so the middle of the slider is not the middle of α.</p>
+        </div>
+        <div class="hero-meta">
+          <div>Time <span>15 min</span></div>
+          <div>You will learn <span>why a highlight spreads</span></div>
+          <div>Try first <span>drag roughness, then read α</span></div>
+        </div>
+        <p class="scroll-cue"><a href="#s01">Enter the lab ↓</a></p>
+      </div>
+      <div class="hero-stage">
+        <div class="view" data-scene="hero" tabindex="0" aria-label="Plastic sphere. Drag across it to see the real material under the dot pattern."></div>
+      </div>
+      <div class="hero-diagram" aria-label="Lesson map">
+        <h2>What you will see</h2>
+        <div class="diagram-rows">
+          <div><b>Highlight</b><span>One hard lamp. The bright spot stays on the lamp’s side of the surface.</span></div>
+          <div><b>Small α</b><span>A tall, narrow peak and a sharp highlight.</span></div>
+          <div><b>Large α</b><span>A short, wide peak and a dimmer, broader highlight.</span></div>
+          <div><b>Roughness</b><span>The slider students and artists usually touch.</span></div>
+          <div><b>Alpha</b><span>The width the distribution actually uses.</span></div>
+          <div><b>Remap</b><span>α = roughness². Turn it off to see the difference.</span></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="specimen" id="s01">
+      <div class="view-wrap">
+        <div class="view" data-scene="spread" tabindex="0" aria-label="Plastic sphere under one lamp. Drag to turn it."></div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Specimen 01 — The highlight</p>
+        <h2 class="specimen-title">The peak gets shorter as it gets wider</h2>
+        <div class="lesson">
+          <p>Move roughness. The sphere uses that finish under one hard lamp. The number D is the height of the distribution at the normal, from α, not from the slider position alone.</p>
+          <p>With the remap on, roughness 0.50 makes α = 0.25. The highlight follows α.</p>
+        </div>
+        <div class="try">
+          <strong>Try this</strong>
+          <p>Tap Polished, then Dusty. Watch the highlight widen and the peak height fall. Then turn the remap off and set the slider to 0.50 again. α jumps, because it is no longer the square.</p>
+        </div>
+        <div class="chips" role="group" aria-label="Roughness presets">
+          <button type="button" class="chip" data-rough="0.25">Polished</button>
+          <button type="button" class="chip" data-rough="0.50" aria-pressed="true">Middle</button>
+          <button type="button" class="chip" data-rough="0.80">Dusty</button>
+        </div>
+        <div class="chips" role="group" aria-label="Alpha remap">
+          <button type="button" class="chip" id="remap" aria-pressed="true">α = roughness²</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl">Roughness
+            <input id="rough" type="range" min="0.15" max="1" step="0.01" value="0.50" />
+            <output id="rough-out" for="rough">0.50</output>
+          </label>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>Alpha</span><b id="alpha-out">0.250</b></div>
+          <div class="stat"><span>D at normal</span><b id="d-out">5.09</b></div>
+        </div>
+        <p class="note" id="remap-note">The remap is on. Roughness 0.50 is α = 0.25.</p>
+      </aside>
+    </section>
+
+    <section class="specimen" id="s02">
+      <div class="figure-wrap">
+        <div>
+          <svg id="curve" viewBox="0 0 640 280" role="img" aria-label="GGX distribution against angle from the normal. The curve is scaled to its own peak.">
+            <rect width="640" height="280" fill="#100e0c" />
+            <g id="grid" stroke="rgba(244,239,230,0.14)" stroke-width="1"></g>
+            <polyline id="d-line" fill="none" stroke="#ff5a1f" stroke-width="2.5" />
+            <text x="40" y="24" fill="#e8dfd0" font-family="JetBrains Mono, monospace" font-size="11">DISTRIBUTION</text>
+            <text x="520" y="268" fill="#7ec8ff" font-family="JetBrains Mono, monospace" font-size="11">ANGLE FROM NORMAL</text>
+          </svg>
+          <p class="figure-caption">The curve is scaled to its own peak so the width is easy to see. The height is the number D.</p>
+        </div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Specimen 02 — The distribution</p>
+        <h2 class="specimen-title">Tall and narrow, or short and wide</h2>
+        <div class="lesson">
+          <p>Each point is the share of facets tilted by that angle from the surface normal. A small α piles the facets near zero. A large α spreads them out.</p>
+          <p>The highlight on the sphere does not jump to the other side of the lamp. The facets tilt the reflection. They do not move the lamp.</p>
+        </div>
+        <div class="try">
+          <strong>Try this</strong>
+          <p>Lower roughness until the curve is a thin spike, then raise it until the curve is almost flat. Match that change to the highlight on Specimen 01.</p>
+        </div>
+        <p class="note" id="width-note">At this α the peak is narrow.</p>
+      </aside>
+    </section>
+
+    <section class="specimen stack" id="s03">
+      <div class="views">
+        <div class="view-pane">
+          <div class="view-label">α = 0.05</div>
+          <div class="view" data-scene="tight" tabindex="0" aria-label="Tight highlight"></div>
+        </div>
+        <div class="view-pane">
+          <div class="view-label">α = 0.40</div>
+          <div class="view" data-scene="wide" tabindex="0" aria-label="Wide highlight"></div>
+        </div>
+      </div>
+      <aside class="placard">
+        <div>
+          <p class="specimen-num">Specimen 03 — Two widths</p>
+          <h2 class="specimen-title">Same lamp. Two values of α.</h2>
+          <div class="lesson">
+            <p>These two spheres share one kind of light. Only α changes. The left peak is tall. The right peak is short.</p>
+            <p id="pair-read">The two heights are printed here.</p>
+          </div>
+        </div>
+        <div class="try">
+          <strong>Try this</strong>
+          <p>Name which sphere a look-development artist would call too sharp, and which one they would call too dusty, before you read the numbers.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="real-world" id="real-world" aria-labelledby="real-world-title">
+      <div>
+        <p class="kicker">After the lab</p>
+        <h2 id="real-world-title">Where you see this</h2>
+        <p class="lede">The same spread shows up in a studio and on a machined part, even when nobody says GGX.</p>
+      </div>
+      <ol class="real-list">
+        <li>
+          <span class="n" aria-hidden="true">01</span>
+          <div>
+            <h3>A prop under a key light</h3>
+            <p class="job">Look-development artist</p>
+            <p>The artist moves a plastic prop or a metal fitting under one hard lamp and asks whether the highlight is too sharp or too dusty. They change roughness until the width matches a reference plate.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n" aria-hidden="true">02</span>
+          <div>
+            <h3>A machined face, judged by eye</h3>
+            <p class="job">Machinist</p>
+            <p>A machinist looking at a turned face is watching this same spread. A polished journal keeps a tight reflection. A rougher cut smears it. The shop measurement of that roughness is a length, taught in the trace lesson. This page is the spread of the light.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="faq" id="common-mistakes" aria-labelledby="faq-title">
+      <div>
+        <p class="kicker">Check the idea</p>
+        <h2 id="faq-title">Common mistakes</h2>
+        <p class="lede">The slider, the width α, and the height D are three different readings.</p>
+      </div>
+      <div class="faq-list">
+        <article class="teach-card">
+          <h3>Is the middle of the roughness slider a middle α?</h3>
+          <p>Not when the remap is on. Roughness 0.50 gives α = 0.25. The distribution uses 0.25.</p>
+        </article>
+        <article class="teach-card">
+          <h3>Does a wider highlight get brighter?</h3>
+          <p>No. The same facets are spread over a wider set of directions, so the peak gets shorter. That is why D falls as α rises.</p>
+        </article>
+        <article class="teach-card">
+          <h3>Can roughness send the highlight to the wrong side?</h3>
+          <p>No. Roughness changes the width. The lamp still sets which side of the sphere is bright.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="teachers" id="teachers">
+      <div>
+        <h2>For teachers</h2>
+        <p class="lede">One distribution, one remap, and a highlight students can see widen.</p>
+      </div>
+      <div class="teach-grid">
+        <div class="teach-card">
+          <h3>Learning objectives</h3>
+          <ul>
+            <li>Connect a wider highlight with a shorter peak in the distribution.</li>
+            <li>Compute D at the normal as 1 / (π α²).</li>
+            <li>Show that roughness 0.50 becomes α = 0.25 when α = roughness².</li>
+          </ul>
+        </div>
+        <div class="teach-card">
+          <h3>10-minute classroom activity</h3>
+          <p>Shine a flashlight on a polished spoon and on a matte eraser. Sketch the highlight. Then open Specimen 01, match each object with a roughness, and read α and D. Finish by turning the remap off at roughness 0.50 and saying what α becomes.</p>
+        </div>
+        <div class="map-cols">
+          <div class="teach-card">
+            <h3>Art and design map</h3>
+            <p>Look development under a moving key light. The artist is matching highlight width, not painting a brighter spot.</p>
+          </div>
+          <div class="teach-card">
+            <h3>Materials science map</h3>
+            <p>Microfacet slope spread. A later lesson separates this α from a profilometer’s Ra, which is a height in micrometers.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sources" id="sources">
+      <div>
+        <p class="kicker">Sources</p>
+        <h2>Where the numbers come from</h2>
+        <p class="lede">The readout uses the distribution below. It does not store a highlight width as a separate number.</p>
+      </div>
+      <ol>
+        <li>GGX distribution: D(m) = α² / [π ((n · m)² (α² − 1) + 1)²] when n · m &gt; 0, and 0 otherwise. At the normal, n · m = 1, this is D = 1 / (π α²). “Microfacet Models for Refraction through Rough Surfaces,” Eurographics Symposium on Rendering (2007). The same family appears in “Average irregularity representation of a rough surface for ray reflection,” Journal of the Optical Society of America 65, 531–536 (1975).</li>
+        <li>The remap α = roughness² is the convention in “Physically-Based Shading at Disney,” SIGGRAPH 2012 course notes. The page labels roughness and α separately.</li>
+        <li>For α = 0.2, D at the normal is 1 / (π · 0.04) = 7.9577. For α = 1, D = 1/π = 0.3183. For α = 0.1, D = 31.8310.</li>
+      </ol>
+    </section>
+
+    <section class="specimen use-it compact-phone" id="use-it">
+      <div class="view-wrap">
+        <div class="view" data-scene="use" tabindex="0" aria-label="Two metal faucets under one hard lamp. The left uses the roughness remap. The right uses the slider as alpha."></div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Use it</p>
+        <h2 class="specimen-title">Is the highlight too sharp, or too smeared and dim?</h2>
+        <div class="stats">
+          <div class="stat"><span>Remap on, α · D</span><b id="use-on">0.250 · D 5.0930</b></div>
+          <div class="stat"><span>Remap off, α · D</span><b id="use-off">0.500 · D 1.2732</b></div>
+        </div>
+        <div class="lesson">
+          <p>One hard lamp, two fittings. Drag roughness. The left peak uses α = roughness². The right peak uses the slider as α. A wider highlight is a shorter peak, not a brighter one.</p>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl">Roughness
+            <input id="use-rough" type="range" min="0.08" max="1" step="0.01" value="0.50" />
+            <output id="use-rough-out" for="use-rough">0.50</output>
+          </label>
+        </div>
+        <p class="takeaway">A rougher finish spreads the highlight and shortens the peak. With the common remap, roughness 0.50 is α = 0.25.</p>
+        <p class="note" id="use-source"></p>
+      </aside>
+    </section>
+
+        <footer>
+      <div>How Surfaces Work · Lesson 06 · How a Rough Surface Spreads a Highlight</div>
+      <div><a href="05-sign.html">Lesson 05</a> <a href="07-matte.html">Lesson 07</a> <a href="#top">Back to top</a></div>
+    </footer>
+  </div>
+  <script type="module" src="./06-spread.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 .git
 .github
-test
+tests
 docs
 Dockerfile
 .dockerignore

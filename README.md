@@ -6,9 +6,9 @@ A materials lab for art, design, and intro materials science.
 
 GitHub Pages (same source): https://seethesystems.com/how-surfaces-work/
 
-Lessons 01–14, slugs unchanged: `/` materials, `/sheen/` soft, `/index-mirror/` index, `/wet/`, `/sign/`, `/spread/`, `/matte/`, `/budget/`, `/gold/`, `/glow/`, `/thickness/`, `/gloss/`, `/trace/`, `/albedo/`. Single-page three.js exhibits. One shared WebGL context; specimens render via scissor/viewport into DOM regions (three.js multiple-elements pattern).
+The root page is the hub. Lessons 01–14 are flat files in `demos/` (`01-materials.html` through `14-albedo.html`). The wet night road is lesson 05’s applied page at `applied/05-sign.html`. `applied/night-road.html` is a stub that sends the old address there. Shared CSS and the optics formulas (`assets/optics-core.mjs`) live in `assets/`. Old public paths such as `/wet/` and `/sheen/` are small HTML stubs with a canonical link, a meta refresh, and `location.replace()`, so they work on a plain static server. Caddy also 301s those paths. Single-page three.js exhibits. One shared WebGL context; specimens render via scissor/viewport into DOM regions (three.js multiple-elements pattern).
 
-Known-answer checks live in `test/known-answers.mjs` and import `lib/optics.mjs`, the same functions the lesson pages use. `node test/known-answers.mjs` exits non-zero when a check misses. A wrong F0 (half the Fresnel value) fails that script.
+Known-answer checks live in `tests/known-answers.mjs` and import `assets/optics-core.mjs`, the same functions the lesson pages use. `node tests/known-answers.mjs` exits non-zero when a check misses. A wrong F0 (half the Fresnel value) fails that script.
 
 ## Specimens
 
@@ -21,10 +21,10 @@ Known-answer checks live in `test/known-answers.mjs` and import `lib/optics.mjs`
 
 ```bash
 python3 -m http.server 8877
-node test/known-answers.mjs
+node tests/known-answers.mjs
 ```
 
-The node scripts check Lessons 01–14, relative internal links, the shared lesson order, and that every lesson directory linked from the home page is shipped by the image. They do not start a browser. `node test/relative-paths.mjs` fails if any HTML, JS, or CSS uses an internal root-absolute `href` or `src` (a path starting with `/`, other than a protocol-relative `//` URL). Lesson links are relative so the same files work at the Railway site root and under `/how-surfaces-work/` on GitHub Pages. `node test/image-lessons.mjs` fails if a linked lesson directory is missing from the Docker build. GitHub Actions runs these scripts on every push and pull request. A wrong GGX height (using α in place of α²) fails the known-answer script.
+The node scripts check Lessons 01–14, relative internal links, the shared lesson order, and that every lesson directory linked from the home page is shipped by the image. They do not start a browser. `node tests/relative-paths.mjs` fails if any HTML, JS, or CSS uses an internal root-absolute `href` or `src` (a path starting with `/`, other than a protocol-relative `//` URL). Lesson links are relative so the same files work at the Railway site root and under `/how-surfaces-work/` on GitHub Pages. `node tests/image-lessons.mjs` fails if a linked lesson directory is missing from the Docker build. GitHub Actions runs these scripts on every push and pull request. A wrong GGX height (using α in place of α²) fails the known-answer script.
 
 ## Stack
 

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="How Surfaces Work — Lesson 07. A matte wall that follows Lambert’s law does not look darker as you walk past it. The cosine belongs to the arriving light." />
+  <title>How Surfaces Work · Lesson 07 · Why a Matte Wall Does Not Dim</title>
+  <meta property="og:title" content="How Surfaces Work · Lesson 07 · Why a Matte Wall Does Not Dim" />
+  <meta property="og:description" content="A matte wall receives less light when the lamp goes shallow, but once it is lit it looks about equally bright from a wide range of views." />
+  <meta property="og:type" content="website" />
+  <link rel="canonical" href="https://seethesystems.com/how-surfaces-work/demos/07-matte.html" />
+  <meta property="og:url" content="https://seethesystems.com/how-surfaces-work/demos/07-matte.html" />
+  <meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-07.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="How Surfaces Work, lesson 07: Matte." />
+  <meta property="og:site_name" content="How Surfaces Work" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="How Surfaces Work · Lesson 07 · Why a Matte Wall Does Not Dim" />
+  <meta name="twitter:description" content="A matte wall receives less light when the lamp goes shallow, but once it is lit it looks about equally bright from a wide range of views." />
+  <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-07.png" />
+  <meta name="twitter:image:alt" content="How Surfaces Work, lesson 07: Matte." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23050505'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%23ff5a1f'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../assets/lesson.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div class="err" id="err" hidden></div>
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>Lambert</span><span>Cosine</span><span>Irradiance</span><span>Radiance</span><span>Matte</span><span>Walk past</span><span>Albedo</span><span>Lamp</span>
+      <span>Lambert</span><span>Cosine</span><span>Irradiance</span><span>Radiance</span><span>Matte</span><span>Walk past</span><span>Albedo</span><span>Lamp</span>
+    </div>
+  </div>
+  <div class="content">
+        <nav class="series-nav" aria-label="Lessons">
+      <a href="01-materials.html">Lesson 01 · Surfaces</a>
+      <a href="02-sheen.html">Lesson 02 · Soft</a>
+      <a href="03-index-mirror.html">Lesson 03 · Index</a>
+      <a href="04-wet.html">Lesson 04 · Wet</a>
+      <a href="05-sign.html">Lesson 05 · Signs</a>
+      <a href="06-spread.html">Lesson 06 · Spread</a>
+      <a href="07-matte.html" aria-current="page">Lesson 07 · Matte</a>
+      <a href="08-budget.html">Lesson 08 · Budget</a>
+      <a href="09-gold.html">Lesson 09 · Gold</a>
+      <a href="10-glow.html">Lesson 10 · Glow</a>
+      <a href="11-thickness.html">Lesson 11 · Thickness</a>
+      <a href="12-gloss.html">Lesson 12 · Gloss</a>
+      <a href="13-trace.html">Lesson 13 · Trace</a>
+      <a href="14-albedo.html">Lesson 14 · Albedo</a>
+      <a href="https://how-textures-work-production.up.railway.app/">How Textures Work</a>
+    </nav>
+    <header class="hero" id="top">
+      <div class="hero-copy">
+        <p class="hero-kicker">Lesson 07 · Light meets a surface</p>
+        <h1>Why a matte wall <em>does not dim</em></h1>
+        <p class="hero-sub">A matte wall that follows Lambert’s law sends out the same radiance in every view direction. It does not look darker as you walk past it.</p>
+        <div class="in-short">
+          <h2 class="in-short-label">In short</h2>
+          <p>The cosine people remember belongs to the arriving light. A beam lights a patch less strongly when it comes in at a shallow angle, because the same flux is spread over a larger area.</p>
+          <p>Irradiance follows E = E₀ cos θᵢ from head-on to the horizon, and it is zero past the horizon.</p>
+          <p>Once the wall is lit, outgoing radiance is L = ρ E / π. That number does not depend on where you stand.</p>
+        </div>
+        <div class="hero-meta">
+          <div>Time <span>15 min</span></div>
+          <div>You will learn <span>cosine on the way in, not on the way out</span></div>
+          <div>Try first <span>tilt the lamp, then walk the view</span></div>
+        </div>
+        <p class="scroll-cue"><a href="#s01">Enter the lab ↓</a></p>
+      </div>
+      <div class="hero-stage">
+        <div class="view" data-scene="hero" tabindex="0" aria-label="Matte card and shiny card. Drag across them to see the real materials under the dot pattern."></div>
+      </div>
+      <div class="hero-diagram" aria-label="Lesson map">
+        <h2>What you will see</h2>
+        <div class="diagram-rows">
+          <div><b>Lamp angle</b><span>How far the beam is from straight-on. This changes irradiance.</span></div>
+          <div><b>View angle</b><span>Where you stand. A matte card does not use this in L.</span></div>
+          <div><b>Irradiance</b><span>Light arriving. It falls with cos θᵢ.</span></div>
+          <div><b>Radiance</b><span>Light leaving toward you. For a matte card it stays with the lamp, not the walk.</span></div>
+          <div><b>Albedo ρ</b><span>The fraction returned over the hemisphere. It cannot exceed 1.</span></div>
+          <div><b>Shiny card</b><span>The contrast. Its flash does move as you walk.</span></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="specimen" id="s01">
+      <div class="view-wrap">
+        <div class="view" data-scene="cards" tabindex="0" aria-label="A matte card beside a shiny card. Drag to turn."></div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Specimen 01 — Two cards</p>
+        <h2 class="specimen-title">The lamp changes both. The walk changes one.</h2>
+        <div class="lesson">
+          <p>The left card is matte. The right card is shiny. Tilt the lamp and both cards receive less light, following the cosine. Then walk the view. The matte radiance stays. The shiny flash slides off.</p>
+          <p>Albedo stays between 0 and 1. A value above 1 would be sending back more light than arrived, and this page will not offer it.</p>
+        </div>
+        <div class="try">
+          <strong>Try this</strong>
+          <p>Set the lamp to 60°. Irradiance should read 0.50. Then sweep the view from 0° to 70°. The matte radiance should sit still, and the shiny flash should fall.</p>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl">Lamp angle
+            <input id="lamp" type="range" min="0" max="90" step="1" value="0" />
+            <output id="lamp-out" for="lamp">0°</output>
+          </label>
+          <label class="ctrl">View angle
+            <input id="view" type="range" min="0" max="70" step="1" value="20" />
+            <output id="view-out" for="view">20°</output>
+          </label>
+          <label class="ctrl">Albedo ρ
+            <input id="rho" type="range" min="0" max="1" step="0.01" value="0.60" />
+            <output id="rho-out" for="rho">0.60</output>
+          </label>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>E / E₀</span><b id="irr-out">1.000</b></div>
+          <div class="stat"><span>Matte L</span><b id="rad-out">0.191</b></div>
+          <div class="stat"><span>Shiny flash</span><b id="flash-out">0.00</b></div>
+          <div class="stat"><span>Hemisphere</span><b id="hem-out">0.600</b></div>
+        </div>
+        <p class="note" id="walk-note">The matte radiance does not use the view angle.</p>
+      </aside>
+    </section>
+
+    <section class="specimen" id="s02">
+      <div class="figure-wrap">
+        <div>
+          <svg id="curve" viewBox="0 0 640 280" role="img" aria-label="Irradiance factor against lamp angle. The curve is a cosine.">
+            <rect width="640" height="280" fill="#100e0c" />
+            <g id="grid" stroke="rgba(244,239,230,0.14)" stroke-width="1"></g>
+            <polyline id="cos-line" fill="none" stroke="#ff5a1f" stroke-width="2.5" />
+            <circle id="cos-dot" r="5" fill="#c8f542" />
+            <text x="40" y="24" fill="#e8dfd0" font-family="JetBrains Mono, monospace" font-size="11">IRRADIANCE</text>
+            <text x="500" y="268" fill="#7ec8ff" font-family="JetBrains Mono, monospace" font-size="11">LAMP ANGLE</text>
+          </svg>
+          <p class="figure-caption">Arriving light falls with the cosine. At 60° it is half. At 90° it is zero.</p>
+        </div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Specimen 02 — The cosine</p>
+        <h2 class="specimen-title">The cosine is about the lamp</h2>
+        <div class="lesson">
+          <p>Head-on, E/E₀ = 1. At 60°, it is 0.500. At 90°, the beam skims the surface and the irradiance is 0. Past the horizon it stays 0.</p>
+          <p>The outgoing radiance of the matte card is that irradiance times ρ / π. Walking to the side is not on this curve.</p>
+        </div>
+        <div class="try">
+          <strong>Try this</strong>
+          <p>Park the lamp at 0°, 60°, and 90° and read E/E₀ before you look at the view slider.</p>
+        </div>
+        <p class="note" id="cos-note">At 0° the card faces the lamp.</p>
+      </aside>
+    </section>
+
+    <section class="real-world" id="real-world" aria-labelledby="real-world-title">
+      <div>
+        <p class="kicker">After the lab</p>
+        <h2 id="real-world-title">Where you see this</h2>
+        <p class="lede">One cosine for a wall that people walk past, and the same cosine for sunlight on a panel.</p>
+      </div>
+      <ol class="real-list">
+        <li>
+          <span class="n" aria-hidden="true">01</span>
+          <div>
+            <h3>A wall that visitors walk past</h3>
+            <p class="job">Lighting designer</p>
+            <p>A lighting designer places a matte wall or a bounce card knowing it will take illumination with the cosine of the lamp angle, and that it will not flash or go dull as a visitor walks by.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n" aria-hidden="true">02</span>
+          <div>
+            <h3>Sunlight on a roof or a panel</h3>
+            <p class="job">Solar site engineer</p>
+            <p>A solar site engineer uses the same cosine when they compute how much sunlight a panel or a roof receives at a given incidence angle. A beam at 60° from head-on delivers half the irradiance of a beam straight on.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="faq" id="common-mistakes" aria-labelledby="faq-title">
+      <div>
+        <p class="kicker">Check the idea</p>
+        <h2 id="faq-title">Common mistakes</h2>
+        <p class="lede">The cosine is real. It just does not sit on the viewing direction for a matte surface.</p>
+      </div>
+      <div class="faq-list">
+        <article class="teach-card">
+          <h3>Does a matte wall dim when you walk past it?</h3>
+          <p>Not from the walk. Lambert’s law sends the same radiance into every view. If the wall looks darker, the lamp angle changed, or something shadowed it.</p>
+        </article>
+        <article class="teach-card">
+          <h3>Is the cosine about the camera?</h3>
+          <p>For arriving light, the cosine is about the lamp. The camera shows up in the shiny card’s flash, not in the matte radiance.</p>
+        </article>
+        <article class="teach-card">
+          <h3>Can albedo be 1.2 if the paint is very white?</h3>
+          <p>No. ρ = 1 already returns all of the light over the hemisphere. Anything higher is not a physical surface. The slider stops at 1.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="teachers" id="teachers">
+      <div>
+        <h2>For teachers</h2>
+        <p class="lede">Separate irradiance from radiance before anyone memorizes a cosine in the wrong place.</p>
+      </div>
+      <div class="teach-grid">
+        <div class="teach-card">
+          <h3>Learning objectives</h3>
+          <ul>
+            <li>State E/E₀ at 0°, 60°, and 90°.</li>
+            <li>Compute matte radiance as ρ E / π and notice that the view angle is absent.</li>
+            <li>Reject an albedo above 1.</li>
+          </ul>
+        </div>
+        <div class="teach-card">
+          <h3>10-minute classroom activity</h3>
+          <p>Light a matte sheet of paper and a phone screen with one lamp. Students walk sideways and say which surface changes. Then set Specimen 01 to 60° and to a view of 60° and write which slider moved the matte number.</p>
+        </div>
+        <div class="map-cols">
+          <div class="teach-card">
+            <h3>Art and design map</h3>
+            <p>Bounce cards, matte walls, and why a product on a matte sweep does not flash as the camera dollies.</p>
+          </div>
+          <div class="teach-card">
+            <h3>Materials science map</h3>
+            <p>Lambert’s cosine law for irradiance, the Lambertian BRDF ρ/π, and the hemisphere integral that returns ρ.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sources" id="sources">
+      <div>
+        <p class="kicker">Sources</p>
+        <h2>Where the numbers come from</h2>
+        <p class="lede">The readouts are the radiometric statements below. The shiny flash is only a contrast in the picture.</p>
+      </div>
+      <ol>
+        <li>Incident irradiance: E = E₀ cos θᵢ for θᵢ between 0° and 90°, and 0 at the horizon and beyond. This is the modern radiometric statement of Lambert’s cosine law, from Photometria (1760), as used in standard radiometry.</li>
+        <li>A Lambertian BRDF is fᵣ = ρ / π, with 0 ≤ ρ ≤ 1. Exitant radiance is L = ρ E / π. It does not depend on view angle.</li>
+        <li>The hemisphere integral of (ρ/π) cos θ dω equals ρ. For ρ = 1 the integral is 1. A value ρ = 1.2 is rejected.</li>
+        <li>The shiny flash in Specimen 01 is a picture of a narrow mirror lobe so the walk is visible. It is not a second physical law.</li>
+      </ol>
+    </section>
+
+    <section class="specimen use-it compact-phone" id="use-it">
+      <div class="view-wrap">
+        <div class="view" data-scene="use" tabindex="0" aria-label="A matte card beside a shiny card. Park the lamp, then walk the view."></div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Use it</p>
+        <h2 class="specimen-title">Will the matte wall flash as people walk past?</h2>
+        <div class="stats">
+          <div class="stat"><span>Irradiance E/E₀</span><b id="use-irr">0.50</b></div>
+          <div class="stat"><span>Matte radiance ratio</span><b id="use-rad">0.50</b></div>
+        </div>
+        <div class="lesson">
+          <p>Park the lamp, then walk. The cosine belongs to the lamp. Once the matte card is lit, where you stand does not change its radiance.</p>
+        </div>
+        <div class="chips" role="group" aria-label="Lamp angle">
+          <button type="button" class="chip" data-lamp="0">0°</button>
+          <button type="button" class="chip" data-lamp="60" aria-pressed="true">60°</button>
+          <button type="button" class="chip" data-lamp="90">90°</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl">Where you stand
+            <input id="use-view" type="range" min="0" max="75" step="1" value="28" />
+            <output id="use-view-out" for="use-view">28°</output>
+          </label>
+        </div>
+        <p class="takeaway">At 60° the wall receives half the head-on irradiance, and a matte wall does not care where you stand.</p>
+        <p class="note" id="use-source"></p>
+      </aside>
+    </section>
+
+        <footer>
+      <div>How Surfaces Work · Lesson 07 · Why a Matte Wall Does Not Dim</div>
+      <div><a href="06-spread.html">Lesson 06</a> <a href="08-budget.html">Lesson 08</a> <a href="#top">Back to top</a></div>
+    </footer>
+  </div>
+  <script type="module" src="./07-matte.js"></script>
+</body>
+</html>
