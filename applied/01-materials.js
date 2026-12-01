@@ -3,22 +3,24 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { createStage, bindReadout } from '../assets/applied-stage.mjs';
 
 bindReadout();
+RectAreaLightUniformsLib.init();
 
 const stage = createStage(document.getElementById('scene'), {
-  clear: 0x8d9196,
-  exposure: 0.95,
-  shotExposure: 1.35,
+  clear: 0xd4d7db,
+  exposure: 1.05,
+  shotExposure: 1.4,
 });
 const { renderer, scene, camera, shot } = stage;
 const state = { finish: 'chrome', mode: 'pbr', coat: 0 };
 const FINISH = {
-  chrome: { metalness: 1, roughness: 0.05, color: 0xd5d5d5, coat: 0, note: 'Chrome keeps a tight highlight. The moving lamp drags it.' },
-  satin: { metalness: 1, roughness: 0.45, color: 0xc2c2c2, coat: 0, note: 'Satin spreads that highlight. It is still metal.' },
+  chrome: { metalness: 1, roughness: 0.045, color: 0xf2f2f2, coat: 0, note: 'Chrome keeps a tight highlight. The moving lamp drags it.' },
+  satin: { metalness: 1, roughness: 0.42, color: 0xc8c8c8, coat: 0, note: 'Satin spreads that highlight. It is still metal.' },
   clay: { metalness: 0, roughness: 0.92, color: 0xb5aea6, coat: 0, note: 'Clay has almost no mirror. The body stays even as the lamp moves.' },
-  paint: { metalness: 0.05, roughness: 0.4, color: 0x7a3428, coat: 0.7, note: 'Car paint keeps a colored body and a clear coat on top. Raise the coat and the lamp draws a sharper skin.' },
+  paint: { metalness: 0.04, roughness: 0.38, color: 0x7a3428, coat: 0.7, note: 'Car paint keeps a colored body and a clear coat on top. Raise the coat and the lamp draws a sharper skin.' },
 };
 
 const $ = (id) => document.getElementById(id);
@@ -31,12 +33,14 @@ function matcapTexture() {
   canvas.width = 256;
   canvas.height = 256;
   const g = canvas.getContext('2d');
-  const grad = g.createRadialGradient(92, 78, 8, 128, 140, 150);
-  grad.addColorStop(0, '#f7f7f7');
-  grad.addColorStop(0.35, '#b9b9b9');
-  grad.addColorStop(1, '#2c2c2c');
+  const grad = g.createRadialGradient(118, 108, 8, 128, 132, 140);
+  grad.addColorStop(0, '#8a8e92');
+  grad.addColorStop(0.45, '#3a3e42');
+  grad.addColorStop(1, '#1a1c1e');
   g.fillStyle = grad;
   g.fillRect(0, 0, 256, 256);
+  g.fillStyle = '#f4f1ea';
+  g.fillRect(36, 28, 78, 22);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
@@ -60,6 +64,9 @@ function paint() {
     kettleMat.metalness = spec.metalness;
     kettleMat.roughness = spec.roughness;
     kettleMat.clearcoat = state.finish === 'paint' ? Number($('coat').value) : 0;
+    kettleMat.envMapIntensity = state.finish === 'chrome' ? 0.55 : 0.85;
+    const dent = state.finish === 'chrome' ? 0.06 : 0.4;
+    kettleMat.normalScale.set(dent, dent);
   }
   kettleMeshes.forEach((mesh) => {
     mesh.material = state.mode === 'matcap' ? matcapMat : kettleMat;
@@ -85,98 +92,162 @@ document.querySelectorAll('[data-mode]').forEach((button) => {
 $('coat').addEventListener('input', paint);
 paint();
 
+function sweepGeometry() {
+  const geo = new THREE.PlaneGeometry(4.6, 1, 1, 48);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i += 1) {
+    const v = pos.getY(i) + 0.5;
+    let y;
+    let z;
+    if (v < 0.36) {
+      const u = v / 0.36;
+      y = 0;
+      z = 1.45 * (1 - u);
+    } else if (v < 0.54) {
+      const u = (v - 0.36) / 0.18;
+      const a = u * Math.PI * 0.5;
+      y = 0.58 * (1 - Math.cos(a));
+      z = -0.58 * Math.sin(a);
+    } else {
+      const u = (v - 0.54) / 0.46;
+      y = 0.58 + u * 1.9;
+      z = -0.58;
+    }
+    pos.setXYZ(i, pos.getX(i), y, z);
+  }
+  const shade = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i += 1) {
+    const y = pos.getY(i);
+    const tone = y < 0.02 ? 0.84 : (y < 0.7 ? 0.9 : 0.98);
+    shade[i * 3] = tone;
+    shade[i * 3 + 1] = tone;
+    shade[i * 3 + 2] = tone;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(shade, 3));
+  geo.computeVertexNormals();
+  return geo;
+}
+
 const root = '../assets/applied/';
 const gltfLoader = new GLTFLoader();
 gltfLoader.setMeshoptDecoder(MeshoptDecoder);
 Promise.all([
-  new RGBELoader().loadAsync(`${root}kloofendal_overcast_puresky_1k.hdr`),
+  new RGBELoader().loadAsync(`${root}white_studio_01_1k.hdr`),
   gltfLoader.loadAsync(`${root}vintage-electric-kettle.glb`),
 ]).then(([hdr, gltf]) => {
   hdr.mapping = THREE.EquirectangularReflectionMapping;
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromEquirectangular(hdr).texture;
   pmrem.dispose();
-  scene.background = new THREE.Color(0x8d9196);
+  scene.background = new THREE.Color(0xd4d7db);
 
-  const floor = new THREE.Mesh(
-    new THREE.CircleGeometry(2.4, 48),
-    new THREE.MeshStandardMaterial({ color: 0x9a9ea3, roughness: 0.86, metalness: 0 }),
-  );
-  floor.rotation.x = -Math.PI / 2;
-  scene.add(floor);
-  const shadow = new THREE.Mesh(
-    new THREE.CircleGeometry(0.28, 24),
-    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false }),
-  );
-  shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = 0.004;
-  scene.add(shadow);
+  const sweepMat = new THREE.MeshStandardMaterial({ color: 0xd4d7db, roughness: 0.96, metalness: 0, vertexColors: true });
+  const sweep = new THREE.Mesh(sweepGeometry(), sweepMat);
+  sweep.receiveShadow = true;
+  scene.add(sweep);
 
   let normal = null;
   gltf.scene.traverse((obj) => {
     if (obj.isMesh && obj.material && obj.material.normalMap) normal = obj.material.normalMap;
   });
   kettleMat = new THREE.MeshPhysicalMaterial({
-    color: 0xd5d5d5,
+    color: 0xf2f2f2,
     metalness: 1,
-    roughness: 0.05,
+    roughness: 0.045,
     clearcoat: 0,
-    clearcoatRoughness: 0.08,
+    clearcoatRoughness: 0.04,
     normalMap: normal,
-    envMapIntensity: 1.1,
+    normalScale: new THREE.Vector2(0.06, 0.06),
+    envMapIntensity: 0.55,
   });
-  matcapMat = new THREE.MeshMatcapMaterial({ matcap: matcapTexture(), normalMap: normal });
+  matcapMat = new THREE.MeshMatcapMaterial({ matcap: matcapTexture() });
   const kettle = gltf.scene;
   const box = new THREE.Box3().setFromObject(kettle);
   const size = box.getSize(new THREE.Vector3());
-  kettle.scale.setScalar(0.32 / Math.max(size.y, 0.001));
+  kettle.scale.setScalar(0.36 / Math.max(size.y, 0.001));
   const fitted = new THREE.Box3().setFromObject(kettle);
   kettle.position.y -= fitted.min.y;
   kettle.traverse((obj) => {
     if (!obj.isMesh) return;
     obj.material = kettleMat;
+    obj.castShadow = true;
     kettleMeshes.push(obj);
   });
   scene.add(kettle);
+  const foot = new THREE.Box3().setFromObject(kettle);
+  const footSize = foot.getSize(new THREE.Vector3());
+  const rimRadius = Math.max(footSize.x, footSize.z) * 0.56;
+
+  const deck = new THREE.Mesh(
+    new THREE.CylinderGeometry(rimRadius, rimRadius, 0.008, 48),
+    new THREE.MeshStandardMaterial({ color: 0xb7bbc0, roughness: 0.78, metalness: 0.05 }),
+  );
+  deck.position.y = 0.006;
+  deck.receiveShadow = true;
   const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(0.16, 0.006, 8, 32),
-    new THREE.MeshStandardMaterial({ color: 0xff5a1f, emissive: 0xff5a1f, emissiveIntensity: 0.6, roughness: 0.4 }),
+    new THREE.TorusGeometry(rimRadius, 0.0032, 8, 64),
+    new THREE.MeshStandardMaterial({ color: 0xff5a1f, emissive: 0xff5a1f, emissiveIntensity: 0.5, roughness: 0.4 }),
   );
   ring.rotation.x = Math.PI / 2;
-  ring.position.y = 0.01;
-  scene.add(ring);
+  ring.position.y = 0.014;
+  scene.add(deck, ring);
 
-  const stand = new THREE.Group();
-  const base = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.08, 0.1, 0.04, 16),
-    new THREE.MeshStandardMaterial({ color: 0x6e7276, roughness: 0.5, metalness: 0.4 }),
+  const shadow = new THREE.Mesh(
+    new THREE.CircleGeometry(rimRadius * 0.72, 32),
+    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.48, depthWrite: false }),
   );
-  base.position.set(0.85, 0.02, 0.15);
-  const pole = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.015, 0.018, 0.7, 10),
-    base.material,
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = 0.008;
+  shadow.scale.set(1, 0.72, 1);
+  scene.add(shadow);
+
+  const standMat = new THREE.MeshStandardMaterial({ color: 0x2c2e30, roughness: 0.45, metalness: 0.55 });
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.014, 16), standMat);
+  base.position.set(0.32, 0.007, 0.18);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.011, 0.26, 10), standMat);
+  pole.position.set(0.32, 0.14, 0.18);
+  const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1, 8), standMat);
+  const head = new THREE.Group();
+  const face = new THREE.Mesh(
+    new THREE.BoxGeometry(0.08, 0.18, 0.016),
+    new THREE.MeshStandardMaterial({
+      color: 0xfffaf4,
+      emissive: 0xfff6ee,
+      emissiveIntensity: shot ? 3.2 : 2.2,
+      roughness: 0.4,
+    }),
   );
-  pole.position.set(0.85, 0.37, 0.15);
-  const head = new THREE.Mesh(
-    new THREE.BoxGeometry(0.16, 0.1, 0.1),
-    new THREE.MeshStandardMaterial({ color: 0xf4f1ea, emissive: 0xfff6e8, emissiveIntensity: 0.4, roughness: 0.4 }),
+  const barn = new THREE.Mesh(
+    new THREE.BoxGeometry(0.1, 0.21, 0.012),
+    standMat,
   );
-  stand.add(base, pole, head);
-  scene.add(stand);
-  const key = new THREE.DirectionalLight(0xf7f7f5, shot ? 2.4 : 1.7);
-  scene.add(key, key.target);
-  scene.add(new THREE.HemisphereLight(0xd5d8dc, 0x7a756e, 0.35));
+  barn.position.z = 0.012;
+  head.add(barn, face);
+  scene.add(base, pole, boom, head);
+
+  const rect = new THREE.RectAreaLight(0xfff6ee, shot ? 30 : 20, 0.09, 0.24);
+  scene.add(rect);
+  const spot = new THREE.SpotLight(0xfff4e8, shot ? 8 : 5.5, 3.2, 0.55, 0.7, 1.2);
+  scene.add(spot, spot.target);
+  scene.add(new THREE.HemisphereLight(0xe4e6e8, 0x9a9690, 0.22));
 
   paint();
-  let tick = 0;
-  stage.setLoop(() => {
-    controls.update();
-    tick += 1;
-    const ang = tick * 0.012 + 1.15;
-    head.position.set(Math.cos(ang) * 0.7, 0.72, Math.sin(ang) * 0.7);
-    key.position.copy(head.position);
-    key.target.position.set(0, 0.16, 0);
-    key.target.updateMatrixWorld();
+  const up = new THREE.Vector3(0, 1, 0);
+    const pivot = new THREE.Vector3(0.32, 0.28, 0.18);
+    stage.setLoop(() => {
+      controls.update();
+      const ang = Math.sin(performance.now() * 0.0011) * 0.5;
+      head.position.set(0.22 + Math.sin(ang) * 0.04, 0.2, 0.1);
+    head.lookAt(0, 0.16, 0);
+    const mid = pivot.clone().lerp(head.position, 0.5);
+    boom.position.copy(mid);
+    boom.scale.y = pivot.distanceTo(head.position);
+    boom.quaternion.setFromUnitVectors(up, head.position.clone().sub(pivot).normalize());
+    rect.position.copy(head.position);
+    rect.lookAt(0, 0.16, 0);
+    spot.position.copy(head.position);
+    spot.target.position.set(0, 0.16, 0);
+    spot.target.updateMatrixWorld();
   });
   stage.markReady({ lesson: 1 });
 }).catch(() => {
@@ -187,12 +258,12 @@ Promise.all([
   }
 });
 
-camera.position.set(shot ? 0.85 : 0.55, shot ? 0.72 : 0.42, shot ? 1.15 : 0.85);
+camera.position.set(shot ? 0.78 : 0.62, shot ? 0.4 : 0.32, shot ? 1.32 : 1.18);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 0.16, 0);
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI * 0.48;
-controls.minDistance = 0.45;
-controls.maxDistance = 3;
+controls.minDistance = 0.55;
+controls.maxDistance = 3.2;
 controls.update();
 stage.setLoop(() => controls.update());
