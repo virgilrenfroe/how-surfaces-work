@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matte wall, applied — How Surfaces Work</title>
+  <meta name="description" content="Lesson 07 applied: a relief wall. At 60 degrees the wall receives half the light. Walking past it does not dim a matte face.">
+  <meta property="og:title" content="Matte wall, applied — How Surfaces Work">
+  <meta property="og:description" content="A relief wall under a sweeping lamp. Walking past does not dim the matte face. Lesson 07 of How Surfaces Work.">
+  <meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/applied-07.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A plaster relief wall. A lamp sweeps across it. A coral edge marks the matte face.">
+  <meta property="og:url" content="https://seethesystems.com/how-surfaces-work/applied/07-matte.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="How Surfaces Work">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Matte wall, applied — How Surfaces Work">
+  <meta name="twitter:description" content="At 60 degrees a matte wall receives half the light. Walking past does not dim it.">
+  <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/applied-07.png">
+  <meta name="twitter:image:alt" content="A plaster relief wall. A lamp sweeps across it. A coral edge marks the matte face.">
+  <meta name="theme-color" content="#1c1c1e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231c1c1e'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%23ff5a1f'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/applied-showcase.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  } }
+  </script>
+  <script src="../assets/webgl-restore.js"></script>
+</head>
+<body class="showcase">
+  <div class="stage" id="stage">
+    <canvas id="scene" aria-label="A plaster relief wall. The lamp sweeps. A coral edge marks the matte face. A metal strip flashes when you walk."></canvas>
+  </div>
+  <header class="hud-top">
+    <nav class="crumbs" aria-label="Back to the lesson">
+      <a href="../demos/07-matte.html">← Lesson 07 · Matte</a>
+      <span>How Surfaces Work · Applied</span>
+    </nav>
+    <h1>The cosine belongs to the <em>lamp</em>.</h1>
+    <p class="idea"><b>This is lesson 07's idea</b>
+      At 60° the wall receives half the light of a head-on beam. Once it is lit, a matte face does not dim as you walk.
+      The <span class="watch">coral edge</span> marks that matte face. The metal strip is the one that flashes.</p>
+  </header>
+  <aside class="card" id="card" aria-label="Readout">
+    <button class="card-toggle" id="card-toggle" type="button" aria-expanded="false">
+      <span>Lamp <span class="watch" id="m-lamp">60°</span></span>
+      <span id="m-factor">0.50</span>
+      <span aria-hidden="true">▴</span>
+    </button>
+    <div class="card-body">
+      <div class="card-head"><span>Gallery · lesson 07</span></div>
+      <div class="chips" role="group" aria-label="Lamp angle">
+        <button type="button" class="chip" data-lamp="0">0°</button>
+        <button type="button" class="chip" data-lamp="60" aria-pressed="true">60°</button>
+        <button type="button" class="chip" data-lamp="90">90°</button>
+      </div>
+      <label class="slider">
+        <span class="row"><span>Walk past</span><output id="walk-out">center</output></span>
+        <input id="walk" type="range" min="-1" max="1" step="0.01" value="0">
+      </label>
+      <table class="nums" aria-label="Irradiance">
+        <tbody>
+          <tr><td>E / E₀</td><td id="factor-out">0.50</td></tr>
+          <tr><td>Matte radiance</td><td id="rad-out">0.095</td></tr>
+          <tr><td>Body reflectance</td><td id="rho-out">0.60</td></tr>
+        </tbody>
+      </table>
+      <p class="note" id="matte-note"></p>
+      <p class="note">Wall: White Rough Plaster by Rob Tuytel, Poly Haven, CC0. Sky: Kloofendal Overcast (Pure Sky) by Greg Zaal, Poly Haven, CC0.</p>
+      <a class="lesson-link" href="../demos/07-matte.html">Back to lesson 07 →</a>
+    </div>
+  </aside>
+  <p class="hint">Park the lamp, then walk. The matte face stays. The metal strip does not.</p>
+  <footer class="foot"><a href="../">All lessons</a></footer>
+  <p class="status" id="status">Raising the wall…</p>
+  <script type="module" src="./07-matte.js"></script>
+</body>
+</html>

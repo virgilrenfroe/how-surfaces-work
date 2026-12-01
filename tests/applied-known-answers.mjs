@@ -21,6 +21,10 @@ import {
 } from '../lib/optics.mjs';
 import {
   WATER_N,
+  TEACHING_DIAMOND_N,
+  indexPreset,
+  fresnelPair,
+  matteReading,
   formatFilm,
   wetPicture,
   newWhiteMinimum,
@@ -173,6 +177,23 @@ const field = snowFieldCount(false);
 const fieldPhone = snowFieldCount(true);
 check('applied panels and clumps', field.panels >= 1000 && field.clumps >= 4000 && fieldPhone.panels < field.panels && fieldPhone.clumps < field.clumps, JSON.stringify(field));
 
+const glass = indexPreset('glass');
+const water = indexPreset('water');
+const crown = indexPreset('crown');
+const diamond = indexPreset('diamond');
+check('applied glass F0 is exactly 0.04', glass.n === 1.5 && near(glass.f0, 0.04, 1e-15), `${glass.f0}`);
+check('applied water F0 text', water.f0.toFixed(5) === '0.02041' && f0FromIndex(daimonWaterN()).toFixed(5) === '0.02041', water.f0.toFixed(5));
+check('applied crown F0', near(crown.f0, f0FromIndex(1.51680), 1e-12) && crown.n === 1.51680, `${crown.f0}`);
+check('applied teaching diamond F0', near(f0FromIndex(TEACHING_DIAMOND_N), 0.1724, 5e-5) && TEACHING_DIAMOND_N === 2.42, `${f0FromIndex(TEACHING_DIAMOND_N)}`);
+const face = fresnelPair(1.5, 1);
+const edge = fresnelPair(1.5, 0);
+check('applied fitted curve matches the ends', near(face.exact, 0.04, 1e-12) && near(face.fit, 0.04, 1e-12) && near(edge.exact, 1, 1e-12) && near(edge.fit, 1, 1e-12), `${edge.fit}`);
+const headOn = matteReading(0, 0.6);
+const sixty = matteReading(60, 0.6);
+const horizon = matteReading(90, 0.6);
+check('applied matte cosine', headOn.factor === 1 && near(sixty.factor, 0.5, 1e-12) && horizon.factor === 0, `${sixty.factor}`);
+check('applied matte radiance halves at 60', near(sixty.radiance, headOn.radiance * 0.5, 1e-12), `${sixty.radiance}`);
+
 const budget = budgetReading({ rho: 1, specular: 0.04, conserve: true });
 check('applied glass R+T is 1', near(budget.glassR, 0.04, 1e-12) && near(budget.glassR + budget.glassT, 1, 1e-12), `${budget.glassR}`);
 check('applied gold absorbed is 0.213', budget.goldA.toFixed(3) === '0.213' && budget.goldT === 0 && near(budget.goldF0, 0.7869, 0.001), `${budget.goldA}`);
@@ -205,13 +226,30 @@ check(
   !/alphaFromRa|roughnessFromRa|raTo/.test(fs.readFileSync(new URL('../assets/applied-readout.mjs', import.meta.url), 'utf8')),
   'conversion',
 );
-
 const PAGES = [
+  {
+    file: 'applied/01-materials.html',
+    image: 'og/applied-01.png',
+    url: 'https://seethesystems.com/how-surfaces-work/applied/01-materials.html',
+    lesson: '../demos/01-materials.html',
+  },
+  {
+    file: 'applied/03-index-mirror.html',
+    image: 'og/applied-03.png',
+    url: 'https://seethesystems.com/how-surfaces-work/applied/03-index-mirror.html',
+    lesson: '../demos/03-index-mirror.html',
+  },
   {
     file: 'applied/04-wet.html',
     image: 'og/applied-04.png',
     url: 'https://seethesystems.com/how-surfaces-work/applied/04-wet.html',
     lesson: '../demos/04-wet.html',
+  },
+  {
+    file: 'applied/07-matte.html',
+    image: 'og/applied-07.png',
+    url: 'https://seethesystems.com/how-surfaces-work/applied/07-matte.html',
+    lesson: '../demos/07-matte.html',
   },
   {
     file: 'applied/08-budget.html',
