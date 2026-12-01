@@ -90,6 +90,9 @@ function paintPlan() {
   set('plan-arc', { d: `M ${sx.toFixed(1)} ${sy.toFixed(1)} A 26 26 0 0 0 ${ex.toFixed(1)} ${ey.toFixed(1)}` });
   const [lx, ly] = at(state.turn / 2, 38);
   set('plan-label', { x: lx.toFixed(1), y: (ly + 3).toFixed(1) });
+  const [lampx, lampy] = at(CUSHION_LAMP.az, 50);
+  set('plan-lamp', { x2: lampx.toFixed(1), y2: lampy.toFixed(1) });
+  set('plan-lamp-dot', { cx: lampx.toFixed(1), cy: lampy.toFixed(1) });
   const label = $('plan-label');
   if (label) label.textContent = `${Math.round(state.turn)}°`;
 }
@@ -217,7 +220,7 @@ Promise.all([
   hdr.mapping = THREE.EquirectangularReflectionMapping;
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromEquirectangular(hdr).texture;
-  scene.environmentIntensity = 1.05;
+  scene.environmentIntensity = 0.4;
   pmrem.dispose();
   scene.background = new THREE.Color(BOOTH);
 
@@ -227,9 +230,9 @@ Promise.all([
 
   // A near-black card stands behind the cushion so the glow along its edge reads against dark.
   const cardShape = new THREE.Shape();
-  const CW = 0.5;
-  const CH = 0.9;
-  const CR = 0.2;
+  const CW = 0.62;
+  const CH = 0.84;
+  const CR = 0.08;
   cardShape.moveTo(-CW, 0);
   cardShape.lineTo(CW, 0);
   cardShape.lineTo(CW, CH - CR);
@@ -239,7 +242,7 @@ Promise.all([
   cardShape.lineTo(-CW, 0);
   const card = new THREE.Mesh(
     new THREE.ExtrudeGeometry(cardShape, { depth: 0.02, bevelEnabled: false, curveSegments: 24 }),
-    new THREE.MeshStandardMaterial({ color: 0x08090a, roughness: 1, metalness: 0, envMapIntensity: 0.2 }),
+    new THREE.MeshStandardMaterial({ color: 0x08090a, roughness: 1, metalness: 0, envMapIntensity: 0 }),
   );
   card.position.set(0, 0, -0.46);
   scene.add(card);
@@ -255,7 +258,7 @@ Promise.all([
   turntable.add(deck);
   const rim = new THREE.Mesh(
     new THREE.TorusGeometry(DECK_R + 0.003, 0.0045, 10, 128),
-    new THREE.MeshStandardMaterial({ color: 0xff5a1f, emissive: 0xff5a1f, emissiveIntensity: 0.35, roughness: 0.45 }),
+    new THREE.MeshStandardMaterial({ color: 0x5b7088, metalness: 0.85, roughness: 0.28, envMapIntensity: 1 }),
   );
   rim.rotation.x = Math.PI / 2;
   rim.position.y = DECK_H - 0.002;
