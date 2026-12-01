@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="How Surfaces Work — Lesson 10. A shiny plate returns light from a lamp. A glowing panel sends out light of its own. Turn the lamps down and only the panel remains." />
+  <title>How Surfaces Work · Lesson 10 · Glow versus Shine</title>
+  <meta property="og:title" content="How Surfaces Work · Lesson 10 · Glow versus Shine" />
+  <meta property="og:description" content="Turn the room lights down. The shiny plate goes dark and its highlight moves with the lamp. The glowing panel keeps its own brightness." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23050505'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%23ff5a1f'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../../assets/lesson.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div class="err" id="err" hidden></div>
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>Shine</span><span>Glow</span><span>Emitted</span><span>Reflected</span><span>Lamp</span><span>Exit sign</span><span>Screen</span><span>Lights down</span>
+      <span>Shine</span><span>Glow</span><span>Emitted</span><span>Reflected</span><span>Lamp</span><span>Exit sign</span><span>Screen</span><span>Lights down</span>
+    </div>
+  </div>
+  <div class="content">
+        <nav class="series-nav" aria-label="Lessons">
+      <a href="../../">Lesson 01 · Surfaces</a>
+      <a href="../sheen/">Lesson 02 · Soft</a>
+      <a href="../index-mirror/">Lesson 03 · Index</a>
+      <a href="../wet/">Lesson 04 · Wet</a>
+      <a href="../sign/">Lesson 05 · Signs</a>
+      <a href="../spread/">Lesson 06 · Spread</a>
+      <a href="../matte/">Lesson 07 · Matte</a>
+      <a href="../budget/">Lesson 08 · Budget</a>
+      <a href="../gold/">Lesson 09 · Gold</a>
+      <a href="../glow/" aria-current="page">Lesson 10 · Glow</a>
+      <a href="../thickness/">Lesson 11 · Thickness</a>
+      <a href="../gloss/">Lesson 12 · Gloss</a>
+      <a href="../trace/">Lesson 13 · Trace</a>
+      <a href="../albedo/">Lesson 14 · Albedo</a>
+      <a href="https://how-textures-work-production.up.railway.app/">How Textures Work</a>
+    </nav>
+    <header class="hero" id="top">
+      <div class="hero-copy">
+        <p class="hero-kicker">Lesson 10 · What sits on or under the surface</p>
+        <h1>Glow versus <em>shine</em></h1>
+        <p class="hero-sub">A shiny object is returning light that already came from a lamp. A glowing object is sending out light of its own.</p>
+        <div class="in-short">
+          <h2 class="in-short-label">In short</h2>
+          <p>Outgoing radiance is emitted light plus reflected light. The two terms stay separate.</p>
+          <p>Take the lamps away and a shiny plate goes dark. A glowing panel does not.</p>
+          <p>Move the lamp and the plate’s highlight moves. The panel’s own brightness does not depend on that angle.</p>
+        </div>
+        <div class="hero-meta">
+          <div>Time <span>12 min</span></div>
+          <div>You will learn <span>which brightness needs a lamp</span></div>
+          <div>Try first <span>turn the room lights down</span></div>
+        </div>
+        <p class="scroll-cue"><a href="#s01">Enter the lab ↓</a></p>
+      </div>
+      <div class="hero-stage">
+        <div class="view" data-scene="hero" tabindex="0" aria-label="A shiny plate beside a glowing panel. Drag to see the real materials under the dot pattern."></div>
+      </div>
+      <div class="hero-diagram" aria-label="Lesson map">
+        <h2>What you will see</h2>
+        <div class="diagram-rows">
+          <div><b>Shine</b><span>Reflected light. It falls when the lamps fall.</span></div>
+          <div><b>Glow</b><span>Emitted light. It stays when the lamps go out.</span></div>
+          <div><b>Highlight</b><span>On the plate only. It moves with the lamp.</span></div>
+          <div><b>Sum</b><span>What leaves the surface is the two terms added.</span></div>
+          <div><b>Cheat</b><span>A plate labeled “only shine” that still emits. The lights-off check fails.</span></div>
+          <div><b>Out of scope</b><span>Fluorescence and thermal glow are real, and they are not this control.</span></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="specimen stack" id="s01">
+      <div class="views">
+        <div class="view-pane">
+          <div class="view-label">Shiny plate</div>
+          <div class="view" data-scene="plate" tabindex="0" aria-label="Shiny plate"></div>
+        </div>
+        <div class="view-pane">
+          <div class="view-label">Glowing panel</div>
+          <div class="view" data-scene="panel" tabindex="0" aria-label="Glowing panel"></div>
+        </div>
+      </div>
+      <aside class="placard">
+        <div>
+          <p class="specimen-num">Specimen 01 — Lights down</p>
+          <h2 class="specimen-title">One of them is the lamp</h2>
+          <div class="lesson">
+            <p>Under room light the two panels can look similarly bright. Turn the room lights down. The plate’s brightness falls. The panel keeps the emitted value set on this page, 0.80.</p>
+            <p>Move the key light. The plate’s highlight travels. The panel’s emitted term does not.</p>
+          </div>
+        </div>
+        <div class="try">
+          <strong>Try this</strong>
+          <p>Drag room lights to zero. The plate should go dark and the panel should not. Bring the lights back, then sweep the lamp angle and watch only the plate’s highlight move. Then turn on the cheat and repeat the lights-off test.</p>
+        </div>
+        <div class="chips" role="group" aria-label="Cheat">
+          <button type="button" class="chip" id="cheat" aria-pressed="false">Label it “only shine,” but add glow</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl">Room lights
+            <input id="lights" type="range" min="0" max="1" step="0.01" value="1" />
+            <output id="lights-out" for="lights">1.00</output>
+          </label>
+          <label class="ctrl">Lamp angle
+            <input id="angle" type="range" min="-70" max="70" step="1" value="25" />
+            <output id="angle-out" for="angle">25°</output>
+          </label>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>Reflected</span><b id="ref-out">0.80</b></div>
+          <div class="stat"><span>Emitted</span><b id="em-out">0.80</b></div>
+          <div class="stat"><span>Plate out</span><b id="plate-out">0.80</b></div>
+          <div class="stat"><span>Panel out</span><b id="panel-out">1.60</b></div>
+        </div>
+        <p class="flag" id="flag">The plate is only shine</p>
+        <p class="note" id="glow-note">The panel’s emitted term stays 0.80 when the key light moves.</p>
+      </aside>
+    </section>
+
+    <section class="real-world" id="real-world" aria-labelledby="real-world-title">
+      <div>
+        <p class="kicker">After the lab</p>
+        <h2 id="real-world-title">Where you see this</h2>
+        <p class="lede">Some surfaces need a lamp. Some surfaces are the lamp.</p>
+      </div>
+      <ol class="real-list">
+        <li>
+          <span class="n" aria-hidden="true">01</span>
+          <div>
+            <h3>An exit sign or a phone screen</h3>
+            <p class="job">Display engineer</p>
+            <p>A display engineer specifying an exit sign, an instrument cluster, or a phone screen has to know whether the surface is only reflective, so it needs a lamp, or also emissive, so it is the lamp.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n" aria-hidden="true">02</span>
+          <div>
+            <h3>A lit window on a set</h3>
+            <p class="job">Theatrical lighting technician</p>
+            <p>A theatrical lighting technician making a “lit window” prop chooses between a lit practical and a bounce card for the same reason. One is a source. The other only returns the stage lights.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="faq" id="common-mistakes" aria-labelledby="faq-title">
+      <div>
+        <p class="kicker">Check the idea</p>
+        <h2 id="faq-title">Common mistakes</h2>
+        <p class="lede">Bright under the room lights is not enough to decide which term is which.</p>
+      </div>
+      <div class="faq-list">
+        <article class="teach-card">
+          <h3>If two panels match under the lights, are they the same?</h3>
+          <p>Not yet. Turn the lights off. The shiny plate goes dark. The glowing panel keeps its emitted radiance.</p>
+        </article>
+        <article class="teach-card">
+          <h3>Does moving the lamp change the panel’s glow?</h3>
+          <p>It can add a little reflected light, which is why the panel total may rise when the key light returns. The emitted term itself stays put.</p>
+        </article>
+        <article class="teach-card">
+          <h3>Is a cheat still “only shine”?</h3>
+          <p>No. If a surface is labeled only shine and it still emits, it fails the lights-off check. The flag on this page says so.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="teachers" id="teachers">
+      <div>
+        <h2>For teachers</h2>
+        <p class="lede">The lights-off test is the whole lesson. Fluorescence and heat are named, then left out.</p>
+      </div>
+      <div class="teach-grid">
+        <div class="teach-card">
+          <h3>Learning objectives</h3>
+          <ul>
+            <li>Separate emitted radiance from reflected radiance.</li>
+            <li>Predict that a non-emissive plate is dark with the lamps off.</li>
+            <li>Reject a “only shine” label that still emits.</li>
+          </ul>
+        </div>
+        <div class="teach-card">
+          <h3>10-minute classroom activity</h3>
+          <p>Turn the classroom lights off and compare a glossy book and a phone screen. Then use the slider the same way. Students write the plate’s lights-off number and the panel’s emitted number.</p>
+        </div>
+        <div class="map-cols">
+          <div class="teach-card">
+            <h3>Art and design map</h3>
+            <p>Practicals versus bounce. A lit window prop and a white card are not interchangeable once the stage lights change.</p>
+          </div>
+          <div class="teach-card">
+            <h3>Materials science map</h3>
+            <p>The outgoing-radiance split. Kirchhoff’s law, equating emissivity and absorptivity, is a later note, not this control.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sources" id="sources">
+      <div>
+        <p class="kicker">Sources</p>
+        <h2>Where the numbers come from</h2>
+        <p class="lede">The readouts add the two terms. The picture uses an emitted value of 0.80 so the lights-off test has a stated target.</p>
+      </div>
+      <ol>
+        <li>Outgoing radiance is emitted radiance plus the reflected integral of incoming radiance. With the lamps off, the reflected term is 0, so a plate with no emission reads 0.</li>
+        <li>With emission set to L and the lamps off, outgoing radiance is L. On this page L = 0.80. Turning the key light back on does not change that emitted term. The total may rise only by the reflected part.</li>
+        <li>A surface labeled only shine, with emission added anyway, fails the lights-off check. Fluorescence and thermal emission are real exceptions and are out of scope for this first version.</li>
+      </ol>
+    </section>
+
+    <section class="specimen use-it compact-phone" id="use-it">
+      <div class="view-wrap">
+        <div class="view" data-scene="use" tabindex="0" aria-label="A shiny plate beside a glowing exit panel. Turn the room lights down. The lamp keeps moving."></div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Use it</p>
+        <h2 class="specimen-title">Will it still be visible if the lamps fail?</h2>
+        <div class="stats">
+          <div class="stat"><span>Plate, lamps off</span><b id="use-plate">0.00</b></div>
+          <div class="stat"><span>Panel emitted</span><b id="use-panel">0.80</b></div>
+        </div>
+        <div class="lesson">
+          <p>Match them under the room lights, then turn the lights off. The plate’s highlight follows the moving lamp. The panel’s emitted term does not.</p>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl">Room lights
+            <input id="use-lights" type="range" min="0" max="1" step="0.01" value="0.70" />
+            <output id="use-lights-out" for="use-lights">0.70</output>
+          </label>
+        </div>
+        <div class="chips" role="group" aria-label="Only-shine cheat">
+          <button type="button" class="chip" id="use-cheat" aria-pressed="false">Only-shine cheat</button>
+        </div>
+        <p class="flag" id="use-flag">The plate is only shine</p>
+        <p class="takeaway">Turn the lamps off: shine goes dark, and the glow stays.</p>
+        <p class="note" id="use-source"></p>
+      </aside>
+    </section>
+
+        <footer>
+      <div>How Surfaces Work · Lesson 10 · Glow versus Shine</div>
+      <div><a href="../gold/">Lesson 09</a> <a href="../thickness/">Lesson 11</a> <a href="#top">Back to top</a></div>
+    </footer>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

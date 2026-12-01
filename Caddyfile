@@ -2,10 +2,20 @@
 	auto_https off
 	admin off
 }
+
 :{$PORT:8080} {
 	root * /srv
 	encode gzip
-	@static path *.js *.css *.map *.woff2 *.json
+
+	@legacy path_regexp legacy ^/(sheen|index-mirror|wet|sign|spread|matte|budget|gold|glow|thickness|gloss|trace|albedo|night-road)(?:/(.*))?$
+	redir @legacy /demos/{re.legacy.1}/{re.legacy.2} 301
+
+	@legacyLib path_regexp lib ^/lib/(.*)$
+	redir @legacyLib /assets/{re.lib.1} 301
+	redir /lib /assets/ 301
+	redir /lib/ /assets/ 301
+
+	@static path *.js *.css *.map *.woff2 *.json *.mjs
 	handle @static {
 		file_server
 	}

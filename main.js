@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { mountMaterialsUse } from './lib/use-it.mjs';
+import { mountMaterialsUse } from './assets/use-it.mjs';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 

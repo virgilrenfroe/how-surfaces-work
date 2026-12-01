@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: node test/known-answers.mjs
-      - run: node test/relative-paths.mjs
-      - run: node test/image-lessons.mjs
-      - run: node test/lesson-numbers.mjs
+      - run: node tests/known-answers.mjs
+      - run: node tests/relative-paths.mjs
+      - run: node tests/image-lessons.mjs
+      - run: node tests/lesson-numbers.mjs

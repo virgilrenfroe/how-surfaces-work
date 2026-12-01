@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="How Surfaces Work — Lesson 11. In a clear colored glass, color gets deeper as the piece gets thicker. Transmission follows the Beer–Lambert law, an exponential, not a milky scatter." />
+  <title>How Surfaces Work · Lesson 11 · Color That Builds with Thickness</title>
+  <meta property="og:title" content="How Surfaces Work · Lesson 11 · Color That Builds with Thickness" />
+  <meta property="og:description" content="Doubling the thickness does not double the darkness in a straight line. Transmission falls as an exponential. A thin chip looks paler than a thick block." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23050505'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%23ff5a1f'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../../assets/lesson.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div class="err" id="err" hidden></div>
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>Thickness</span><span>Transmittance</span><span>Exponential</span><span>Clear glass</span><span>Path length</span><span>Chip</span><span>Block</span><span>Not wax</span>
+      <span>Thickness</span><span>Transmittance</span><span>Exponential</span><span>Clear glass</span><span>Path length</span><span>Chip</span><span>Block</span><span>Not wax</span>
+    </div>
+  </div>
+  <div class="content">
+        <nav class="series-nav" aria-label="Lessons">
+      <a href="../../">Lesson 01 · Surfaces</a>
+      <a href="../sheen/">Lesson 02 · Soft</a>
+      <a href="../index-mirror/">Lesson 03 · Index</a>
+      <a href="../wet/">Lesson 04 · Wet</a>
+      <a href="../sign/">Lesson 05 · Signs</a>
+      <a href="../spread/">Lesson 06 · Spread</a>
+      <a href="../matte/">Lesson 07 · Matte</a>
+      <a href="../budget/">Lesson 08 · Budget</a>
+      <a href="../gold/">Lesson 09 · Gold</a>
+      <a href="../glow/">Lesson 10 · Glow</a>
+      <a href="../thickness/" aria-current="page">Lesson 11 · Thickness</a>
+      <a href="../gloss/">Lesson 12 · Gloss</a>
+      <a href="../trace/">Lesson 13 · Trace</a>
+      <a href="../albedo/">Lesson 14 · Albedo</a>
+      <a href="https://how-textures-work-production.up.railway.app/">How Textures Work</a>
+    </nav>
+    <header class="hero" id="top">
+      <div class="hero-copy">
+        <p class="hero-kicker">Lesson 11 · What sits on or under the surface</p>
+        <h1>Color that builds with <em>thickness</em></h1>
+        <p class="hero-sub">In a clear colored glass, the color gets deeper as the piece gets thicker, because the material absorbs a fraction of the light for every unit of path.</p>
+        <div class="in-short">
+          <h2 class="in-short-label">In short</h2>
+          <p>Internal transmittance along a path d is T = exp(−α d). In terms of the extinction index, α = 4π k / λ.</p>
+          <p>Doubling the thickness does not double the darkness in a straight line. T at twice the thickness equals the square of T at the first thickness.</p>
+          <p>The green tint on this page is a worked numeric example, not a catalog glass. A published clear optical glass is shown beside it and barely tints at all.</p>
+        </div>
+        <div class="hero-meta">
+          <div>Time <span>15 min</span></div>
+          <div>You will learn <span>why a thick tile is deeper than a chip</span></div>
+          <div>Try first <span>double the thickness and read T</span></div>
+        </div>
+        <p class="scroll-cue"><a href="#s01">Enter the lab ↓</a></p>
+      </div>
+      <div class="hero-stage">
+        <div class="view" data-scene="hero" tabindex="0" aria-label="A clear tinted slab in front of a card. Drag to see the real material under the dot pattern."></div>
+      </div>
+      <div class="hero-diagram" aria-label="Lesson map">
+        <h2>What you will see</h2>
+        <div class="diagram-rows">
+          <div><b>Path</b><span>How far the light travels inside the glass.</span></div>
+          <div><b>T</b><span>The fraction that gets through. It starts at 1 when the path is zero.</span></div>
+          <div><b>Green band</b><span>The worked example absorbs red and blue more than green.</span></div>
+          <div><b>Doubling</b><span>T(2d) / T(d)² stays 1. That is the exponential.</span></div>
+          <div><b>Clear glass</b><span>A published extinction for a clear optical glass. Almost no tint.</span></div>
+          <div><b>Milky</b><span>Wax scatters. It is here as a contrast, not as this law.</span></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="specimen" id="s01">
+      <div class="view-wrap">
+        <div class="view" data-scene="slab" tabindex="0" aria-label="Tinted clear slab in front of a card. Drag to turn."></div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Specimen 01 — The slab</p>
+        <h2 class="specimen-title">Deeper is not twice as dark</h2>
+        <div class="lesson">
+          <p>Change the thickness. The card behind the glass is the same white field. The tint follows the exponential for the worked example: green is transmitted more than red or blue.</p>
+          <p>The numbers are the law. The picture uses them. This k is labeled as an example because a public colored-glass extinction was not pinned for this page.</p>
+        </div>
+        <div class="try">
+          <strong>Try this</strong>
+          <p>Set the thickness, read T, then double it. The new green transmittance should be the square of the old one, not half the light in a straight line.</p>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl">Thickness
+            <input id="thick" type="range" min="1" max="40" step="1" value="10" />
+            <output id="thick-out" for="thick">10 mm</output>
+          </label>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>T blue</span><b id="tb">0.50</b></div>
+          <div class="stat"><span>T green</span><b id="tg">0.76</b></div>
+          <div class="stat"><span>T red</span><b id="tr">0.45</b></div>
+          <div class="stat"><span>T(2d) / T²</span><b id="double">1.000</b></div>
+        </div>
+        <p class="note" id="example-note">Worked numeric example. Not a measured glass.</p>
+      </aside>
+    </section>
+
+    <section class="specimen stack" id="s02">
+      <div class="views trio">
+        <div class="view-pane">
+          <div class="view-label">Thin chip</div>
+          <div class="view" data-scene="chip" tabindex="0" aria-label="Thin chip of the example glass"></div>
+        </div>
+        <div class="view-pane">
+          <div class="view-label">Thick block</div>
+          <div class="view" data-scene="block" tabindex="0" aria-label="Thick block of the example glass"></div>
+        </div>
+        <div class="view-pane">
+          <div class="view-label">Milky, not this law</div>
+          <div class="view" data-scene="wax" tabindex="0" aria-label="Milky wax, which is scatter rather than this exponential"></div>
+        </div>
+      </div>
+      <aside class="placard">
+        <div>
+          <p class="specimen-num">Specimen 02 — Chip, block, and a contrast</p>
+          <h2 class="specimen-title">Same glass, two paths. Then something else.</h2>
+          <div class="lesson">
+            <p>The chip uses the slider thickness. The block uses twice that path. Both are the clear example, so you can still see the card through them.</p>
+            <p id="clear-note">The clear optical glass comparison is in the note below.</p>
+          </div>
+        </div>
+        <div class="try">
+          <strong>Try this</strong>
+          <p>Look through the chip, then the block. The block is deeper, and the card is still readable. The milky sphere is not claiming this exponential. Light is scattering, not just being absorbed along a straight path.</p>
+        </div>
+        <p class="note" id="nbk7-note">Clear optical glass stays nearly clear at this thickness.</p>
+      </aside>
+    </section>
+
+    <section class="real-world" id="real-world" aria-labelledby="real-world-title">
+      <div>
+        <p class="kicker">After the lab</p>
+        <h2 id="real-world-title">Where you see this</h2>
+        <p class="lede">A chip in a sample book is not the pane, and the middle of a bottle is not the edge.</p>
+      </div>
+      <ol class="real-list">
+        <li>
+          <span class="n" aria-hidden="true">01</span>
+          <div>
+            <h3>A pane and a cathedral tile</h3>
+            <p class="job">Stained-glass artist</p>
+            <p>A stained-glass artist picks a glass by how deep the color goes at the actual thickness of the pane or the tile, not by a thin chip in a sample book alone.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n" aria-hidden="true">02</span>
+          <div>
+            <h3>The thick middle of a bottle</h3>
+            <p class="job">Packaging photographer</p>
+            <p>A packaging photographer lighting a bottle of oil, wine, or dyed liquid has to watch the same deepening through the thick middle of the bottle. The shoulder, where the path is shorter, stays paler.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="faq" id="common-mistakes" aria-labelledby="faq-title">
+      <div>
+        <p class="kicker">Check the idea</p>
+        <h2 id="faq-title">Common mistakes</h2>
+        <p class="lede">An exponential is not a straight darkening, and milky wax is not this glass.</p>
+      </div>
+      <div class="faq-list">
+        <article class="teach-card">
+          <h3>If I double the thickness, do I get half the light?</h3>
+          <p>Not as a rule. You get the square of the transmittance. If 10 mm passes 0.70, 20 mm passes about 0.49, which is 0.70 squared, not 0.35.</p>
+        </article>
+        <article class="teach-card">
+          <h3>Is the green tint a real catalog glass?</h3>
+          <p>No. It is a worked numeric example so the exponential is visible. The page says so. The clear comparison uses a published extinction, and that glass barely tints.</p>
+        </article>
+        <article class="teach-card">
+          <h3>Does wax follow the same single exponential?</h3>
+          <p>This page does not claim that. The milky sample scatters. The exponential identities belong to the clear glass path.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="teachers" id="teachers">
+      <div>
+        <h2>For teachers</h2>
+        <p class="lede">Keep the example labeled, and keep the clear-glass extinction as the measured comparison.</p>
+      </div>
+      <div class="teach-grid">
+        <div class="teach-card">
+          <h3>Learning objectives</h3>
+          <ul>
+            <li>Compute T = exp(−4π k d / λ) for a stated k, λ, and d.</li>
+            <li>Check T(0) = 1 and T(2d) = T(d)².</li>
+            <li>Refuse to treat the milky contrast as the same law.</li>
+          </ul>
+        </div>
+        <div class="teach-card">
+          <h3>10-minute classroom activity</h3>
+          <p>Stack two sheets of colored acetate, or look through the edge of a tinted bottle. Then set 10 mm and 20 mm on the slab and write both transmittances. Ask whether the second is the square of the first.</p>
+        </div>
+        <div class="map-cols">
+          <div class="teach-card">
+            <h3>Art and design map</h3>
+            <p>Stained glass and bottle photography. Sample-book chips lie when the path in the finished piece is different.</p>
+          </div>
+          <div class="teach-card">
+            <h3>Materials science map</h3>
+            <p>Beer–Lambert absorption in a clear medium, distinct from scattering in wax or milk glass.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sources" id="sources">
+      <div>
+        <p class="kicker">Sources</p>
+        <h2>Where the numbers come from</h2>
+        <p class="lede">The exponential is the standard relation. The colored k is an example. The clear k is published.</p>
+      </div>
+      <ol>
+        <li>Internal transmittance T = exp(−α d), with α = 4π k / λ. This is the standard relation between the extinction index and absorption along a path. Wavelength and thickness are used in the same unit inside the formula. The page states thickness in millimeters and converts before the call.</li>
+        <li>The green, red, and blue k values are a worked numeric example: at 550 nm, k = 1.2×10⁻⁶; at 650 nm, k = 7.0×10⁻⁶; at 450 nm, k = 6.0×10⁻⁶. They are not a measured product. A public colored-glass extinction was not pinned for this lesson.</li>
+        <li>The clear comparison uses a published extinction for SCHOTT N-BK7 tabulated on refractiveindex.info: k = 6.9658×10⁻⁹ at 0.546 µm. At 10 mm that glass is still nearly clear. The exponential checks apply only to the clear example path, not to the milky contrast.</li>
+      </ol>
+    </section>
+
+    <section class="specimen use-it compact-phone" id="use-it">
+      <div class="view-wrap">
+        <div class="view" data-scene="use" tabindex="0" aria-label="A white card behind a thin glass chip and a doubled pane. Compare the worked example, clear optical glass, and a milky finish."></div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Use it</p>
+        <h2 class="specimen-title">Will the thick pane be much deeper than the chip?</h2>
+        <div class="stats">
+          <div class="stat"><span>Transmittance T</span><b id="use-t">—</b></div>
+          <div class="stat"><span>Doubled path</span><b id="use-t2">—</b></div>
+        </div>
+        <div class="lesson">
+          <p>The chip is the sample book. The other pane is twice as thick. In clear colored glass the doubled path should be the square of the chip, not half the light.</p>
+        </div>
+        <div class="chips" role="group" aria-label="Glass">
+          <button type="button" class="chip" data-glass="example" aria-pressed="true">Example tint</button>
+          <button type="button" class="chip" data-glass="clear">Clear optical</button>
+          <button type="button" class="chip" data-glass="milky">Milky</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl">Chip thickness
+            <input id="use-thick" type="range" min="1" max="20" step="1" value="10" />
+            <output id="use-thick-out" for="use-thick">10 mm</output>
+          </label>
+        </div>
+        <p class="takeaway">Doubling the thickness squares the transmittance. A thin chip lies about a longer path.</p>
+        <p class="note" id="use-source"></p>
+      </aside>
+    </section>
+
+        <footer>
+      <div>How Surfaces Work · Lesson 11 · Color That Builds with Thickness</div>
+      <div><a href="../glow/">Lesson 10</a> <a href="../gloss/">Lesson 12</a> <a href="#top">Back to top</a></div>
+    </footer>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

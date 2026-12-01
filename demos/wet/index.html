@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="How Surfaces Work — Lesson 04. A rough surface looks darker when a thin film of water covers it, because some light is trapped and absorbed." />
+  <title>How Surfaces Work · Lesson 04 · Why a Surface Looks Darker When It Is Wet</title>
+  <meta property="og:title" content="How Surfaces Work · Lesson 04 · Why a Surface Looks Darker When It Is Wet" />
+  <meta property="og:description" content="A water film traps light that would have escaped, so a rough surface looks darker and glossier. A polished plate changes much less." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23050505'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%23ff5a1f'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../../assets/lesson.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div class="err" id="err" hidden></div>
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>Wet</span><span>Dry</span><span>Water film</span><span>Trapped light</span><span>Critical angle</span><span>Albedo</span><span>Sand</span><span>Stone</span>
+      <span>Wet</span><span>Dry</span><span>Water film</span><span>Trapped light</span><span>Critical angle</span><span>Albedo</span><span>Sand</span><span>Stone</span>
+    </div>
+  </div>
+  <div class="content">
+        <nav class="series-nav" aria-label="Lessons">
+      <a href="../../">Lesson 01 · Surfaces</a>
+      <a href="../sheen/">Lesson 02 · Soft</a>
+      <a href="../index-mirror/">Lesson 03 · Index</a>
+      <a href="../wet/" aria-current="page">Lesson 04 · Wet</a>
+      <a href="../sign/">Lesson 05 · Signs</a>
+      <a href="../spread/">Lesson 06 · Spread</a>
+      <a href="../matte/">Lesson 07 · Matte</a>
+      <a href="../budget/">Lesson 08 · Budget</a>
+      <a href="../gold/">Lesson 09 · Gold</a>
+      <a href="../glow/">Lesson 10 · Glow</a>
+      <a href="../thickness/">Lesson 11 · Thickness</a>
+      <a href="../gloss/">Lesson 12 · Gloss</a>
+      <a href="../trace/">Lesson 13 · Trace</a>
+      <a href="../albedo/">Lesson 14 · Albedo</a>
+      <a href="https://how-textures-work-production.up.railway.app/">How Textures Work</a>
+    </nav>
+    <header class="hero" id="top">
+      <div class="hero-copy">
+        <p class="hero-kicker">Lesson 04 · A film on the surface</p>
+        <h1>Why wet looks <em>darker</em></h1>
+        <p class="hero-sub">Many rough, light-absorbing surfaces look darker when a thin film of water covers them. The wet side is often glossier at the same time.</p>
+        <div class="in-short">
+          <h2 class="in-short-label">In short</h2>
+          <p>A rough surface scatters light into many directions. Under a water film, some of those directions cannot escape into the air.</p>
+          <p>That light turns back down, gets another chance to be absorbed, and the body of the surface looks darker.</p>
+          <p>A surface that was already smooth does not feed that trap, so its body color changes much less.</p>
+        </div>
+        <div class="hero-meta">
+          <div>Time <span>15 min</span></div>
+          <div>You will learn <span>why water darkens a rough surface</span></div>
+          <div>Try first <span>compare the two halves of the slab</span></div>
+        </div>
+        <p class="scroll-cue"><a href="#s01">Enter the lab ↓</a></p>
+      </div>
+      <div class="hero-stage">
+        <div class="view" data-scene="hero" tabindex="0" aria-label="A slab, dry on the left and wet on the right. Drag across it to see the real surfaces under the dot pattern."></div>
+      </div>
+      <div class="hero-diagram" aria-label="Lesson map">
+        <h2>What you will see</h2>
+        <div class="diagram-rows">
+          <div><b>Dry side</b><span>Rough, lighter in the body, almost no shine.</span></div>
+          <div><b>Wet side</b><span>Darker body, and a water-film gloss on top.</span></div>
+          <div><b>Trap</b><span>Light past the critical angle reflects back down inside the film.</span></div>
+          <div><b>Critical angle</b><span>For this water, about 48.6° from the normal.</span></div>
+          <div><b>Measured pairs</b><span>Sand and black mold, quoted from a 1925 field table.</span></div>
+          <div><b>Polished</b><span>The same water, without the same darkening.</span></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="specimen" id="s01">
+      <div class="view-wrap">
+        <div class="view" data-scene="split" tabindex="0" aria-label="Split slab. Drag to turn it. Dry on the left, wet on the right."></div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Specimen 01 — Dry beside wet</p>
+        <h2 class="specimen-title">A little water is enough</h2>
+        <div class="lesson">
+          <p>The left half stays dry. The right half takes the wetness slider. Both sit under the same lamp.</p>
+          <p>The worked example uses a dry albedo you choose. The wet number is the Lekner and Dorf model, not a measured coupon. The sand and black-mold chips are real measured pairs, quoted separately from the model.</p>
+        </div>
+        <div class="try">
+          <strong>Try this</strong>
+          <p>Drag wetness from dry to soaked. The wet half should go darker in the body and pick up a gloss. Then tap Sand and read the measured pair beside the model.</p>
+        </div>
+        <div class="chips" role="group" aria-label="Surface choice">
+          <button type="button" class="chip" data-surface="example" aria-pressed="true">Worked example</button>
+          <button type="button" class="chip" data-surface="sand">Ångström sand</button>
+          <button type="button" class="chip" data-surface="mold">Black mold</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl">Wetness
+            <input id="wetness" type="range" min="0" max="1" step="0.01" value="1" />
+            <output id="wetness-out" for="wetness">1.00</output>
+          </label>
+          <label class="ctrl">Example dry albedo
+            <input id="dry-albedo" type="range" min="0.08" max="0.7" step="0.01" value="0.45" />
+            <output id="dry-albedo-out" for="dry-albedo">0.45</output>
+          </label>
+          <label class="ctrl">Solid index
+            <input id="n-solid" type="range" min="1.5" max="2.5" step="0.1" value="1.5" />
+            <output id="n-solid-out" for="n-solid">1.5</output>
+          </label>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>Dry albedo</span><b id="dry-out">0.450</b></div>
+          <div class="stat"><span>Picture, wet body</span><b id="wet-out">0.000</b></div>
+        </div>
+        <p class="note" id="model-note"></p>
+        <p class="note" id="measured-note"></p>
+      </aside>
+    </section>
+
+    <section class="specimen" id="s02">
+      <div class="figure-wrap">
+        <div>
+          <svg id="rays" viewBox="0 0 640 300" role="img" aria-label="Light leaving a rough surface into a water film. Past the critical angle it reflects back down.">
+            <rect width="640" height="300" fill="#100e0c" />
+            <rect x="0" y="168" width="640" height="70" fill="#1a3a44" />
+            <rect x="0" y="238" width="640" height="62" fill="#3a3228" />
+            <text x="24" y="36" fill="#e8dfd0" font-family="JetBrains Mono, monospace" font-size="12">AIR</text>
+            <text x="24" y="156" fill="#7ec8ff" font-family="JetBrains Mono, monospace" font-size="12">WATER FILM</text>
+            <text x="24" y="276" fill="#e8dfd0" font-family="JetBrains Mono, monospace" font-size="12">ROUGH SOLID</text>
+            <line x1="210" y1="238" x2="250" y2="168" stroke="#c8f542" stroke-width="2" />
+            <line x1="250" y1="168" x2="290" y2="40" stroke="#c8f542" stroke-width="2" />
+            <line x1="360" y1="238" x2="430" y2="168" stroke="#ff5a1f" stroke-width="2" />
+            <line x1="430" y1="168" x2="500" y2="238" stroke="#ff5a1f" stroke-width="2" />
+            <line x1="500" y1="238" x2="560" y2="200" stroke="#ff5a1f" stroke-width="2" stroke-dasharray="5 4" />
+            <text x="250" y="64" fill="#c8f542" font-family="JetBrains Mono, monospace" font-size="11">escapes</text>
+            <text x="444" y="150" fill="#ff5a1f" font-family="JetBrains Mono, monospace" font-size="11">trapped</text>
+          </svg>
+          <p class="figure-caption">Green leaves the film. Coral is past the critical angle and turns back down.</p>
+        </div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Specimen 02 — The trap</p>
+        <h2 class="specimen-title">Light that cannot get out</h2>
+        <div class="lesson">
+          <p>Inside the water, a ray that hits the water–air surface past the critical angle reflects completely. It goes back down into the rough solid and can be absorbed on a later pass.</p>
+          <p>This is total internal reflection in a thin film on the surface. It is not the same situation as a ray trapped inside a cut gem.</p>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>Water n</span><b id="water-n">1.33335</b></div>
+          <div class="stat"><span>Air–water F0</span><b id="water-f0">0.02041</b></div>
+          <div class="stat"><span>Critical angle</span><b id="theta-c">48.61°</b></div>
+          <div class="stat"><span>Trapped fraction</span><b id="trap-p">0.475</b></div>
+        </div>
+        <p class="note" id="trap-note"></p>
+      </aside>
+    </section>
+
+    <section class="specimen stack" id="s03">
+      <div class="views">
+        <div class="view-pane">
+          <div class="view-label">Rough, wet</div>
+          <div class="view" data-scene="rough" tabindex="0" aria-label="Rough wet slab"></div>
+        </div>
+        <div class="view-pane">
+          <div class="view-label">Already polished</div>
+          <div class="view" data-scene="polish" tabindex="0" aria-label="Polished slab with the same water"></div>
+        </div>
+      </div>
+      <aside class="placard">
+        <div>
+          <p class="specimen-num">Specimen 03 — The control</p>
+          <h2 class="specimen-title">Smooth does not darken the same way</h2>
+          <div class="lesson">
+            <p>Both slabs wear the same water. The rough one uses the trapped-light albedo. The polished one keeps its dry body color and only gains the film’s gloss.</p>
+            <p id="control-read">A smooth reflection does not send light into the trapped cone, so the body is not required to darken.</p>
+          </div>
+        </div>
+        <div class="try">
+          <strong>Try this</strong>
+          <p>Look at the color of the material, not the bright streak. The rough wet slab is the darker body. The polished slab mostly changes in the shine.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="real-world" id="real-world" aria-labelledby="real-world-title">
+      <div>
+        <p class="kicker">After the lab</p>
+        <h2 id="real-world-title">Where you see this</h2>
+        <p class="lede">The darkening is an everyday trick, and it is also a change a road engineer has to expect.</p>
+      </div>
+      <ol class="real-list">
+        <li>
+          <span class="n" aria-hidden="true">01</span>
+          <div>
+            <h3>Stone, produce, and tires</h3>
+            <p class="job">Product photographer</p>
+            <p>Wetting a stone, a vegetable, or a tire makes the color deeper on purpose. The same water adds gloss, so the photographer has to watch both changes, not only the darker body.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n" aria-hidden="true">02</span>
+          <div>
+            <h3>Wet pavement</h3>
+            <p class="job">Highway-safety engineer</p>
+            <p>Wet asphalt and wet concrete look different in daylight, and they throw headlight differently at night. The darker body and the extra shine are the same water film students see on the slab.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n" aria-hidden="true">03</span>
+          <div>
+            <h3>A painted wall in the rain</h3>
+            <p class="job">Architectural color designer</p>
+            <p>A matte, slightly rough paint often goes darker and shinier when rain wets it. A paint that was already glossy changes less in body color, which is the polished control in this lab.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="faq" id="common-mistakes" aria-labelledby="faq-title">
+      <div>
+        <p class="kicker">Check the idea</p>
+        <h2 id="faq-title">Common mistakes</h2>
+        <p class="lede">The darkening is not one universal percent, and it is not just “water is darker than stone.”</p>
+      </div>
+      <div class="faq-list">
+        <article class="teach-card">
+          <h3>Are wet surfaces always 30 percent darker?</h3>
+          <p>No. There is no single factor. Lekner and Dorf compare a model with measured dry and wet albedos for particular surfaces. Sand is one pair. Black mold is another. A different surface gets a different drop.</p>
+        </article>
+        <article class="teach-card">
+          <h3>Is the measured wet number the same as the model?</h3>
+          <p>Not exactly. The page prints Ångström’s measured pairs as measurements. The model line is computed. For sand, the model is darker than dry and is not forced to equal the measured 0.091.</p>
+        </article>
+        <article class="teach-card">
+          <h3>Why does a polished plate stay lighter?</h3>
+          <p>A smooth face reflects in one direction. That direction is not, in general, past the critical angle, so the film does not trap the light for another pass of absorption. You mostly see the added gloss.</p>
+        </article>
+        <article class="teach-card">
+          <h3>Is this the same as a gem trapping light?</h3>
+          <p>The reflection law is the same idea, but the place is different. Here the trap is a thin water film on a rough solid. It is not a ray bouncing inside a cut diamond.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="teachers" id="teachers">
+      <div>
+        <h2>For teachers</h2>
+        <p class="lede">Rough absorbing surfaces, a water film, and a polished control that should not darken by the same amount.</p>
+      </div>
+      <div class="teach-grid">
+        <div class="teach-card">
+          <h3>Learning objectives</h3>
+          <ul>
+            <li>Explain darkening as trapped light plus a change of index at the solid, not as a new paint.</li>
+            <li>Compute the air–water F0 and the critical angle for the pinned water index.</li>
+            <li>Quote a measured dry/wet pair without replacing it by the model.</li>
+            <li>Predict that an already polished surface changes less in body color.</li>
+          </ul>
+        </div>
+        <div class="teach-card">
+          <h3>10-minute classroom activity</h3>
+          <p>Wet one half of a dry brick, a paper towel, or a piece of sandpaper. Students write which half is darker in the body, and whether the wet half is also shinier. Then open the lab and match that observation. Finish by reading the sand pair out loud: 0.182 dry, 0.091 wet.</p>
+        </div>
+        <div class="map-cols">
+          <div class="teach-card">
+            <h3>Art and design map</h3>
+            <p>Styling a wet prop, a rainy street, or a fresh vegetable. Depth of color and extra gloss arrive together.</p>
+          </div>
+          <div class="teach-card">
+            <h3>Materials science map</h3>
+            <p>Total internal reflection at a liquid–air boundary, diffuse reflection from a rough solid, and albedo as a fraction of incoming light.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sources" id="sources">
+      <div>
+        <p class="kicker">Sources</p>
+        <h2>Where the numbers come from</h2>
+        <p class="lede">Measured pairs stay measured. The model is labeled as a model. Example albedos are worked inputs.</p>
+      </div>
+      <ol>
+        <li>J. Lekner and M. C. Dorf, “Why some things are darker when wet,” Applied Optics 27, 1278–1280 (1988). The paper extends Ångström’s account: rough diffuse reflection lets light meet the liquid–air surface past the critical angle, so it can be absorbed on a later pass. A second, smaller effect is the drop in reflection when liquid replaces air at the solid. The page uses their equations for the trapped fraction, the wet absorption, and the wet albedo.</li>
+        <li>Measured pairs quoted by that paper from A. Ångström, “The Albedo of Various Surfaces of Ground,” Geografiska Annaler 7, 323 (1925), Table III: dry and wet sand 0.182 and 0.091; dry and wet black mold 0.141 and 0.084. The wet mold value is the average of 0.091, 0.081, and 0.081. These are the measurements. The model is printed beside them and is not substituted for them.</li>
+        <li>Water index: M. Daimon and A. Masumura, Applied Optics 46, 3811–3820 (2007), HPLC distilled water at 20.0 °C, evaluated at 589.3 nm. Air–water F0 uses ((n − 1) / (n + 1))². The critical angle is arcsin(1 / n).</li>
+        <li>For water near n = 4/3, Lekner and Dorf report a trapped fraction of about 0.475, against Ångström’s cone estimate of about 0.437. In the weak-absorption limit they report absorption ratios of about 1.07, 1.08, and 1.10 for solid indexes 1.5, 2, and 2.5. The solid index on the slider is that model assumption, not a measured index of one rock.</li>
+        <li>The worked-example dry albedo is an input for the formula. It is not a measured albedo of a product.</li>
+      </ol>
+    </section>
+
+    <section class="specimen use-it compact-phone" id="use-it">
+      <div class="view-wrap">
+        <div class="view" data-scene="use" tabindex="0" aria-label="A rough patch. Switch it from dry to wet and lower your eye until the water film glares."></div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Use it</p>
+        <h2 class="specimen-title">Why does the road go dark and glary in the rain?</h2>
+        <div class="stats">
+          <div class="stat"><span>Measured body</span><b id="use-body">0.182</b></div>
+          <div class="stat"><span>Film Fresnel</span><b id="use-fresnel">0.020</b></div>
+        </div>
+        <div class="lesson">
+          <p>The patch stands in for a rough road. The body numbers are the measured sand pair on this page. The model line sits beside them and is not a substitute.</p>
+        </div>
+        <div class="chips" role="group" aria-label="Dry or wet">
+          <button type="button" class="chip" id="use-dry" aria-pressed="true">Dry</button>
+          <button type="button" class="chip" id="use-wet" aria-pressed="false">Wet</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl">View angle
+            <input id="use-angle" type="range" min="8" max="86" step="1" value="28" />
+            <output id="use-angle-out" for="use-angle">28°</output>
+          </label>
+        </div>
+        <p class="note" id="use-model"></p>
+        <p class="takeaway">The rough patch goes dark because the film traps light, and that same film glares when you look along it.</p>
+        <p class="note" id="use-source"></p>
+        <p class="note"><a href="../night-road/">See the same water on a wet night road</a></p>
+      </aside>
+    </section>
+
+        <footer>
+      <div>How Surfaces Work · Lesson 04 · Why a Surface Looks Darker When It Is Wet</div>
+      <div><a href="../index-mirror/">Lesson 03</a> <a href="../sign/">Lesson 05</a> <a href="#top">Back to top</a></div>
+    </footer>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
