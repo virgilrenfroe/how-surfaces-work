@@ -137,6 +137,7 @@ const retro = makeRetro();
 retro.uEye.value = new THREE.Vector3();
 retro.uLampA.value = new THREE.Vector3();
 retro.uLampB.value = new THREE.Vector3();
+retro.uAim.value = new THREE.Vector3(0, 0, 1);
 retro.uWet.value = state.wet;
 
 const manager = new THREE.LoadingManager();
@@ -165,7 +166,7 @@ moon.shadow.normalBias = 0.02;
 scene.add(moon, moon.target);
 
 const lamps = [0, 1].map(() => {
-  const spot = new THREE.SpotLight(0xfff1dc, 220, 42, 0.38, 0.55, 2);
+  const spot = new THREE.SpotLight(0xfff1dc, 520, 36, 0.46, 0.42, 1.4);
   spot.castShadow = false;
   scene.add(spot, spot.target);
   return spot;
@@ -212,13 +213,53 @@ const beamMat = new THREE.ShaderMaterial({
   vertexShader: `varying float vT; varying vec3 vN; varying vec3 vV;
     void main(){ vT = 1.0 - (position.y/12.0 + 0.5); vec4 mv = modelViewMatrix*vec4(position,1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,
   fragmentShader: `uniform vec3 uCol; varying float vT; varying vec3 vN; varying vec3 vV;
-    void main(){ float rim = pow(abs(dot(vN,vV)),1.4); float a = 0.055*rim*(1.0-vT)*(1.0-vT); gl_FragColor = vec4(uCol*a, 1.0); }`,
+    void main(){ float rim = pow(abs(dot(normalize(vN),normalize(vV))),1.2); float a = 0.22*rim*(1.0-vT); gl_FragColor = vec4(uCol*a, 1.0); }`,
 });
-const beamGeo = new THREE.ConeGeometry(2.2, 12, 16, 1, true);
-beamGeo.translate(0, -6, 0);
+const beamGeo = new THREE.ConeGeometry(1.15, 16, 18, 1, true);
+beamGeo.rotateX(-Math.PI / 2);
+beamGeo.translate(0, 0, 8);
 const beams = [0, 1].map(() => {
   const mesh = new THREE.Mesh(beamGeo, beamMat);
   mesh.renderOrder = 3;
+  scene.add(mesh);
+  return mesh;
+});
+function poolTexture() {
+  const canvasEl = document.createElement('canvas');
+  canvasEl.width = 128;
+  canvasEl.height = 512;
+  const g = canvasEl.getContext('2d');
+  const img = g.createImageData(128, 512);
+  for (let y = 0; y < 512; y += 1) {
+    for (let x = 0; x < 128; x += 1) {
+      const u = (x - 64) / 46;
+      const v = y / 512;
+      const fall = Math.exp(-u * u) * Math.exp(-v * 1.6) * (1 - v);
+      const i = (y * 128 + x) * 4;
+      img.data[i] = 255;
+      img.data[i + 1] = 236;
+      img.data[i + 2] = 196;
+      img.data[i + 3] = Math.max(0, Math.min(255, fall * 230));
+    }
+  }
+  g.putImageData(img, 0, 0);
+  const texture = new THREE.CanvasTexture(canvasEl);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+const poolMat = new THREE.MeshBasicMaterial({
+  map: poolTexture(),
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  opacity: 0.9,
+});
+const poolGeo = new THREE.PlaneGeometry(1.35, 9);
+poolGeo.translate(0, 4.5, 0);
+const pools = [0, 1].map(() => {
+  const mesh = new THREE.Mesh(poolGeo, poolMat);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.renderOrder = 2;
   scene.add(mesh);
   return mesh;
 });
@@ -265,9 +306,9 @@ function frameCamera(width, height) {
     camera.position.set(focus[0] - 3.1, 1.7, focus[2] + 7.8);
     camera.lookAt(focus[0] - 0.15, 0.5, focus[2] - 0.8);
   } else {
-    camera.fov = 34;
-    camera.position.set(focus[0] - 4.8, 1.25, focus[2] + 6.6);
-    camera.lookAt(focus[0] + 0.35, 0.55, focus[2] - 1.4);
+    camera.fov = 33;
+    camera.position.set(focus[0] - 7.8, 2.15, focus[2] + 9.8);
+    camera.lookAt(focus[0] + 4.6, 0.28, focus[2] + 0.5);
   }
   camera.aspect = aspect;
   camera.updateProjectionMatrix();
@@ -355,14 +396,19 @@ function apply() {
   moon.target.updateMatrixWorld();
 
   const lampWorld = LAMPS_LOCAL.map((local) => apply4(matrix, asPoint(local)));
-  const aim = apply4(matrix, asDirection([0, -0.06, 1]));
+  const aim = apply4(matrix, asDirection([0, -0.08, 1]));
+  const aimLen = Math.hypot(aim[0], aim[1], aim[2]) || 1;
+  retro.uAim.value.set(aim[0] / aimLen, aim[1] / aimLen, aim[2] / aimLen);
   lampWorld.forEach((world, index) => {
     lamps[index].position.set(world[0], world[1], world[2]);
     lamps[index].target.position.set(world[0] + aim[0] * 18, world[1] + aim[1] * 18, world[2] + aim[2] * 18);
     lamps[index].target.updateMatrixWorld();
     headGlows[index].position.set(world[0], world[1], world[2]);
-    beams[index].position.copy(lamps[index].position);
+    beams[index].position.set(world[0], world[1], world[2]);
     beams[index].lookAt(lamps[index].target.position);
+    const flat = Math.hypot(aim[0], aim[2]) || 1;
+    pools[index].position.set(world[0], origin[1] + 0.03, world[2]);
+    pools[index].rotation.y = Math.atan2(aim[0] / flat, aim[2] / flat);
   });
   street.lampLights.forEach((spot, index) => {
     spot.getWorldPosition(lampGlows[index].position);

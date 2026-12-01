@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
-const PAINT = new THREE.Color('#d7e2ee');
+const PAINT = new THREE.Color('#e8eef6');
 
 function flakeNormal() {
   const n = 128;
@@ -46,10 +46,10 @@ function bodyMaterial(flake) {
     metalness: 1,
     roughness: 1,
     clearcoat: 1,
-    clearcoatRoughness: 0.02,
+    clearcoatRoughness: 0.012,
     normalMap: flake,
-    normalScale: new THREE.Vector2(0.12, 0.12),
-    envMapIntensity: 1.8,
+    normalScale: new THREE.Vector2(0.1, 0.1),
+    envMapIntensity: 2.2,
   });
   paint.onBeforeCompile = (shader) => {
     shader.uniforms.uPaint = { value: PAINT };
@@ -60,14 +60,54 @@ function bodyMaterial(flake) {
           float l = dot(c, vec3(0.2126,0.7152,0.0722));
           float sat = mx - mn;
           isPaint = max(smoothstep(0.08, 0.18, sat), smoothstep(0.045, 0.12, l) * (1.0 - smoothstep(0.62, 0.9, l)));
-          vec3 lifted = uPaint * clamp(0.9 + l * 0.8, 0.9, 1.75);
+          vec3 lifted = uPaint * clamp(1.2 + l * 0.35, 1.2, 1.65);
           diffuseColor.rgb = mix(c, lifted, isPaint); }`)
-      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(min(metalnessFactor,0.15), 0.48, isPaint);')
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(max(roughnessFactor,0.45), 0.26, isPaint);')
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(min(metalnessFactor,0.15), 0.16, isPaint);')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(max(roughnessFactor,0.4), 0.2, isPaint);')
       .replace('material.clearcoat = clearcoat;', 'material.clearcoat = clearcoat * isPaint;');
   };
   paint.userData.kind = 'paint';
   return paint;
+}
+
+function contactShadow(width, length) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 256;
+  const g = canvas.getContext('2d');
+  const grd = g.createRadialGradient(64, 128, 10, 64, 128, 118);
+  grd.addColorStop(0, 'rgba(0,0,0,0.95)');
+  grd.addColorStop(0.35, 'rgba(0,0,0,0.72)');
+  grd.addColorStop(0.7, 'rgba(0,0,0,0.28)');
+  grd.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 128, 256);
+  const texture = new THREE.CanvasTexture(canvas);
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(width, length),
+    new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false }),
+  );
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = 0.015;
+  mesh.renderOrder = 1;
+  return mesh;
+}
+
+function localBounds(root, carGroup) {
+  carGroup.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(carGroup.matrixWorld).invert();
+  const box = new THREE.Box3();
+  const v = new THREE.Vector3();
+  root.traverse((obj) => {
+    if (!obj.isMesh || !obj.geometry?.attributes?.position) return;
+    const pos = obj.geometry.attributes.position;
+    const matrix = new THREE.Matrix4().multiplyMatrices(inv, obj.matrixWorld);
+    const step = /wheel/i.test(obj.name || '') ? 1 : 4;
+    for (let i = 0; i < pos.count; i += step) {
+      box.expandByPoint(v.fromBufferAttribute(pos, i).applyMatrix4(matrix));
+    }
+  });
+  return box;
 }
 
 /**
@@ -131,6 +171,14 @@ export function loadSedan({ manager, carGroup, block, url }) {
         obj.material = paintFor.get(source.uuid);
       });
       carGroup.add(root);
+      const bounds = localBounds(root, carGroup);
+      carGroup.position.y -= bounds.min.y + 0.04;
+      const shadow = contactShadow(
+        Math.max(1.6, bounds.max.x - bounds.min.x) * 1.45,
+        Math.max(3.2, bounds.max.z - bounds.min.z) * 1.2,
+      );
+      shadow.position.z = (bounds.min.z + bounds.max.z) * 0.5;
+      carGroup.add(shadow);
       block.updateMatrixWorld(true);
       resolve({ root, lamps: measureLenses(root, block) });
     }, undefined, reject);

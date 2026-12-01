@@ -29,7 +29,7 @@ export function createRoad({ block, loader, retro, phone, renderer }) {
       .replace('#include <common>', '#include <common>\nvarying vec3 vW;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix*vec4(transformed,1.0)).xyz;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vW; uniform vec3 uEye,uLampA,uLampB; uniform float uWet;\n${NOISE}
+      .replace('#include <common>', `#include <common>\nvarying vec3 vW; uniform vec3 uEye,uLampA,uLampB,uAim; uniform float uWet;\n${NOISE}
   float paintMask(vec2 xz, out vec3 col){
     float ax=abs(xz.x); col=vec3(0.0);
     float yellow = step(0.06,ax)*step(ax,0.16);
@@ -56,8 +56,17 @@ export function createRoad({ block, loader, retro, phone, renderer }) {
     vec3 toE = normalize(uEye - vW);
     float al = max(dot(toE, normalize(uLampA - vW)), dot(toE, normalize(uLampB - vW)));
     float dl = min(distance(uLampA, vW), distance(uLampB, vW));
-    float beam = smoothstep(-1.0, 2.0, vW.z - uLampA.z);
-    totalEmissiveRadiance += pcol * pm * pow(max(al,0.0), 400.0) * 3.0 * beam / (1.0 + 0.02*dl*dl);`);
+    float beam = smoothstep(-1.0, 2.0, dot(vW - uLampA, uAim));
+    totalEmissiveRadiance += pcol * pm * pow(max(al,0.0), 400.0) * 3.0 * beam / (1.0 + 0.02*dl*dl);
+    vec3 relA = vW - uLampA;
+    vec3 relB = vW - uLampB;
+    float alongA = dot(relA, uAim);
+    float alongB = dot(relB, uAim);
+    float sideA = length(relA - uAim * alongA);
+    float sideB = length(relB - uAim * alongB);
+    float poolA = exp(-sideA * sideA * 0.55) * smoothstep(0.15, 0.8, alongA) * exp(-alongA * 0.085);
+    float poolB = exp(-sideB * sideB * 0.55) * smoothstep(0.15, 0.8, alongB) * exp(-alongB * 0.085);
+    totalEmissiveRadiance += vec3(1.0, 0.82, 0.48) * (poolA + poolB) * wetAmt * 3.4;`);
   };
 
   const road = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_W, ROAD_L), roadMat);

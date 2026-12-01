@@ -177,7 +177,7 @@ th { text-align: left; color: var(--dim); font-weight: 500; }
     right: 12px;
     max-width: none;
     padding: 0.15rem 0.35rem 0.85rem;
-    background: linear-gradient(180deg, rgba(7, 11, 20, 0.94) 0%, rgba(7, 11, 20, 0.82) 62%, rgba(7, 11, 20, 0) 100%);
+    background: linear-gradient(180deg, rgba(7, 11, 20, 0.96) 0%, rgba(7, 11, 20, 0.88) 48%, rgba(7, 11, 20, 0.35) 78%, rgba(7, 11, 20, 0) 100%);
     border-radius: 12px;
   }
   .idea { font-size: 14px; }

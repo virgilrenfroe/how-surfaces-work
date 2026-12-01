@@ -33,6 +33,7 @@ export function makeRetro() {
     uEye: { value: null },
     uLampA: { value: null },
     uLampB: { value: null },
+    uAim: { value: null },
     uWet: { value: 1 },
   };
 }

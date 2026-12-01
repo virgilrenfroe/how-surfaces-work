@@ -4,7 +4,6 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import {
   LAMP_X,
   LAMP_Z,
-  NOISE,
   ROAD_L,
   ROAD_W,
   ROAD_Z0,
@@ -12,6 +11,7 @@ import {
   assetUrl,
   mulberry32,
 } from './shared.mjs';
+import { addFacadeWindows } from './windows.mjs';
 
 function tiled(loader, name, srgb, phone) {
   const texture = loader.load(assetUrl(`${name}.webp`));
@@ -110,17 +110,9 @@ export function dressStreet({ block, loader, retro, phone, manager }) {
     retro,
     color: 0xffffff,
     scale: 0.42,
-    wetDark: 0.8,
-    wetness: 0.6,
-    normalScale: 0.35,
-    extraDecl: `${NOISE}float isWin = 0.0;
-float winMask(vec3 p, vec3 n, out float lit){ vec2 q = (abs(n.x)>0.5? p.zy : p.xy); vec2 cell = floor(vec2(q.x/1.6, (q.y-1.1)/2.6)); vec2 f = fract(vec2(q.x/1.6,(q.y-1.1)/2.6));
-    float m = step(0.32,f.x)*step(f.x,0.68)*step(0.34,f.y)*step(f.y,0.72)*step(1.2,q.y)*step(abs(n.y),0.5);
-    lit = step(0.62, h21(cell+vec2(floor(p.z/9.0),0.0)*7.0)); return m; }`,
-    extraRough: 'roughnessFactor = mix(roughnessFactor, 0.04, isWin);',
-    extraMap: 'float lit; float wm = winMask(vW, vNw, lit); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.02,0.025,0.035), wm); isWin = wm;',
-    extraEmissive: `float lit2; float wm2 = winMask(vW, vNw, lit2); { vec2 q2=(abs(vNw.x)>0.5? vW.zy : vW.xy); vec2 f2=fract(vec2(q2.x/2.2,(q2.y-0.9)/3.0)); float grad = mix(0.55,1.0,smoothstep(0.25,0.78,f2.y)); float curtain = step(0.5,h21(floor(vec2(q2.x/2.2,(q2.y-0.9)/3.0))+1.7)) * smoothstep(0.5,0.47,abs(f2.x-0.5)-0.12);
- totalEmissiveRadiance += wm2*lit2*vec3(1.0,0.55,0.22)*0.42*grad*(1.0-0.45*curtain); }`,
+    wetDark: 0.85,
+    wetness: 0.35,
+    normalScale: 0.28,
   });
   const row = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), brick, buildings.length);
   const dummy = new THREE.Object3D();
@@ -136,6 +128,7 @@ float winMask(vec3 p, vec3 n, out float lit){ vec2 q = (abs(n.x)>0.5? p.zy : p.x
   row.receiveShadow = true;
   row.computeBoundingSphere();
   block.add(row);
+  addFacadeWindows(block, buildings);
 
   const fenceTex = chainTexture();
   const fence = new THREE.Mesh(
