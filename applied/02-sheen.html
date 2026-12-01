@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Velvet cushion, applied — How Surfaces Work</title>
+  <meta name="description" content="Lesson 02 applied: a velvet cushion on a turntable with one lamp behind and beside it. The camera stays put. Turn the cushion until you look along its face and the velvet edge glows. A satin cover keeps one tight streak instead.">
+  <meta property="og:title" content="Velvet cushion, applied — How Surfaces Work">
+  <meta property="og:description" content="A velvet cushion turns on a ringed turntable while the camera stays put. The edge glows. Lesson 02 of How Surfaces Work.">
+  <meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/applied-02.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A dark velvet cushion on a ringed turntable, seen almost edge-on against a black card. Its edge and folds glow soft silver from a lamp behind it.">
+  <meta property="og:url" content="https://seethesystems.com/how-surfaces-work/applied/02-sheen.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="How Surfaces Work">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Velvet cushion, applied — How Surfaces Work">
+  <meta name="twitter:description" content="The camera stays put. Turn the cushion and the velvet edge glows. Satin keeps one tight streak.">
+  <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/applied-02.png">
+  <meta name="twitter:image:alt" content="A dark velvet cushion on a ringed turntable, seen almost edge-on against a black card. Its edge and folds glow soft silver from a lamp behind it.">
+  <meta name="theme-color" content="#1c1c1e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231c1c1e'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%235b7088'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/applied-showcase.css">
+  <style>
+    body.showcase { --coral: #5b7088; }
+    .plan { margin: 6px 0 4px; }
+    .plan svg { display: block; width: 100%; max-height: 104px; }
+    .plan figcaption { font: 11px/1.4 var(--mono); color: var(--mute); margin-top: 2px; }
+    .plan-deck { fill: none; stroke: var(--rule); stroke-width: 1.2; }
+    .plan-view, .plan-lamp { stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 3 3; opacity: 0.8; }
+    .plan-lamp-dot { fill: var(--ink); }
+    .plan-turn { stroke: var(--coral); stroke-width: 2.6; stroke-linecap: round; }
+    .plan-arc { fill: none; stroke: var(--coral); stroke-width: 1.4; }
+    .plan-t { fill: var(--mute); font: 9px var(--mono); }
+    .plan-n { fill: var(--coral); font-weight: 700; }
+    @media (min-width: 761px) and (min-height: 601px) { .foot { left: 22px; right: auto; } }
+  </style>
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  } }
+  </script>
+  <script src="../assets/webgl-restore.js"></script>
+</head>
+<body class="showcase">
+  <div class="stage" id="stage">
+    <canvas id="scene" aria-label="A dark velvet cushion stands on a ringed turntable in front of a black card. One lamp behind and beside it lights its edges. Drag to turn the turntable."></canvas>
+  </div>
+  <header class="hud-top">
+    <nav class="crumbs" aria-label="Back to the lesson">
+      <a href="../demos/02-sheen.html">← Lesson 02 · Soft</a>
+      <span>How Surfaces Work · Applied</span>
+    </nav>
+    <h1>The velvet edge <em>glows</em>.</h1>
+    <p class="idea"><b>This is lesson 02's idea</b>
+      Sheen is a soft glow from cloth fibers when you look almost along the surface. It is not a hard mirror.
+      The camera stays put. Only the <span class="watch">ringed turntable</span> turns.</p>
+  </header>
+  <aside class="card" id="card" aria-label="Readout">
+    <button class="card-toggle" id="card-toggle" type="button" aria-expanded="false">
+      <span>Turn <span id="m-turn">79°</span></span>
+      <span>Velvet <span id="m-velvet">0.0</span>%</span>
+      <span>Satin <span id="m-satin">0.0</span>%</span>
+      <span aria-hidden="true">▴</span>
+    </button>
+    <div class="card-body">
+      <div class="card-head"><span>Cushion turntable · lesson 02</span></div>
+      <div class="chips" role="group" aria-label="Cover">
+        <button type="button" class="chip" data-cover="velvet" aria-pressed="true">Velvet cover</button>
+        <button type="button" class="chip" data-cover="satin" aria-pressed="false">Satin cover</button>
+      </div>
+      <figure class="plan" aria-label="Seen from above: the camera ray, the lamp ray, and the face normal with the turn angle between the camera ray and the normal">
+        <svg viewBox="0 0 200 118" role="img" aria-hidden="true">
+          <circle class="plan-deck" cx="100" cy="66" r="50"/>
+          <line class="plan-view" x1="100" y1="66" x2="100" y2="112"/>
+          <text class="plan-t" x="100" y="115" text-anchor="middle">camera</text>
+          <line class="plan-lamp" x1="100" y1="66" x2="144" y2="44"/>
+          <circle class="plan-lamp-dot" cx="147" cy="42.5" r="4"/>
+          <text class="plan-t" x="154" y="36" text-anchor="start">lamp</text>
+          <line class="plan-turn" id="plan-card" x1="124" y1="66" x2="76" y2="66"/>
+          <line class="plan-turn" id="plan-normal" x1="100" y1="66" x2="144" y2="66"/>
+          <path class="plan-arc" id="plan-arc" d="M 100 92 A 26 26 0 0 0 126 66"/>
+          <text class="plan-t plan-n" id="plan-label" x="118" y="92" text-anchor="middle">79°</text>
+        </svg>
+        <figcaption>From above. The face normal turns with the turntable. The camera and the lamp stay where they are.</figcaption>
+      </figure>
+      <label class="slider">
+        <span class="row"><span>Turntable</span><output id="turn-out">79°</output></span>
+        <input id="turn" type="range" min="0" max="85" step="1" value="79">
+      </label>
+      <label class="slider">
+        <span class="row"><span>Sheen</span><output id="sheen-out">1.00</output></span>
+        <input id="sheen" type="range" min="0" max="1" step="0.01" value="1">
+      </label>
+      <label class="slider">
+        <span class="row"><span>Sheen roughness</span><output id="rough-out">0.85</output></span>
+        <input id="rough" type="range" min="0.07" max="1" step="0.01" value="0.85">
+      </label>
+      <table class="nums" aria-label="Light to the camera from the middle of the cushion face">
+        <tbody>
+          <tr><td>View to the face</td><td id="view-out">77.0°</td></tr>
+          <tr><td>Lamp to the face</td><td id="lamp-out">40.5°</td></tr>
+          <tr><td>Velvet sheen</td><td id="velvet-out">8.10%</td></tr>
+          <tr><td>Satin highlight</td><td id="satin-out">1.53%</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Both rows are the light the middle of the face sends to the camera, as a share of a white matte card facing the camera and the lamp. Sheen and sheen roughness are teaching sliders, not measured cloth.</p>
+      <p class="note" id="sheen-note"></p>
+      <p class="note">Model: Throw Pillows 01 by Serhii Khromov, Poly Haven, CC0, with its printed cover swapped for plain cloth. Velvet: Velour Velvet by colormass and Rico Cilliers, Poly Haven, CC0, recolored. Satin weave: Crepe Satin by colormass and Rico Cilliers, Poly Haven, CC0. Light: White Studio 01 by Grzegorz Wronkowski, Poly Haven, CC0. The turntable and the booth are drawn for this lesson.</p>
+      <a class="lesson-link" href="../demos/02-sheen.html">Back to lesson 02 →</a>
+    </div>
+  </aside>
+  <footer class="foot"><a href="../">All lessons</a></footer>
+  <p class="status" id="status">Setting the cushion…</p>
+  <script type="module" src="./02-sheen.js"></script>
+</body>
+</html>

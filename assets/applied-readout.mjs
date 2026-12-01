@@ -39,6 +39,8 @@ import {
   rootMeanSquareDeviation,
   irradianceFactor,
   lambertianRadiance,
+  sheenLobe,
+  ggxD,
 } from './optics-17.mjs';
 
 export { RETRO_VIEW_POWER };
@@ -329,5 +331,78 @@ export function traceReading(id, amplitude) {
     heights,
     ra: arithmeticalMeanDeviation(heights),
     rq: rootMeanSquareDeviation(heights),
+  };
+}
+
+/**
+ * Cushion turntable, lesson 02. The camera and the lamp stay put; only the cushions turn.
+ * Directions are in degrees: azimuth about the vertical, elevation above the floor.
+ * The camera looks from azimuth 0, 12° up. The lamp sits behind and beside the cushion at azimuth 118°, level with its middle.
+ * The cushion leans back 12°, so its face normal is at the turntable azimuth, 12° up;
+ * at a turn of 60° that normal lines up with the mirror line between camera and lamp.
+ */
+export const CUSHION_VIEW = { az: 0, el: 12 };
+export const CUSHION_LAMP = { az: 118, el: 0 };
+export const CUSHION_LEAN = 12;
+export const SATIN_ROUGHNESS = 0.22;
+export const SATIN_N = 1.5;
+/** The page opens nearly edge-on, where the velvet glow is the idea. */
+export const CUSHION_DEFAULT = { turn: 79, roughness: 0.85 };
+
+function dirDeg(az, el) {
+  const a = (az * Math.PI) / 180;
+  const e = (el * Math.PI) / 180;
+  return [Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)];
+}
+function dot3(a, b) {
+  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+function unit3(a) {
+  const l = Math.hypot(a[0], a[1], a[2]);
+  return [a[0] / l, a[1] / l, a[2] / l];
+}
+
+/** Smith-correlated GGX visibility, as in the renderer: 0.5 / (n·l √(α² + (1 − α²)(n·v)²) + n·v √(α² + (1 − α²)(n·l)²)). */
+export function smithCorrelatedV(alpha, cosV, cosL) {
+  const a2 = alpha * alpha;
+  const gv = cosL * Math.sqrt(a2 + (1 - a2) * cosV * cosV);
+  const gl = cosV * Math.sqrt(a2 + (1 - a2) * cosL * cosL);
+  return 0.5 / Math.max(gv + gl, 1e-6);
+}
+
+/** Satin highlight per unit lamp: F · D · V · n·l with a glass-like F0 of 0.04. */
+export function satinLobe(cosH, cosV, cosL, cosVH, roughness = SATIN_ROUGHNESS) {
+  if (!(cosL > 0) || !(cosV > 0)) return 0;
+  const alpha = roughness * roughness;
+  return schlick(f0FromIndex(SATIN_N), cosVH) * ggxD(cosH, alpha) * smithCorrelatedV(alpha, cosV, cosL) * cosL;
+}
+
+/** A white matte card facing the camera and the lamp head-on sends 1/π per unit lamp. Rows are shown as a share of that. */
+export const WHITE_CARD = 1 / Math.PI;
+
+/** What the middle of each cushion face sends to the fixed camera at one turntable angle. */
+export function sheenReading({ turn = 40, sheen = 1, roughness = 0.5 } = {}) {
+  const v = dirDeg(CUSHION_VIEW.az, CUSHION_VIEW.el);
+  const l = dirDeg(CUSHION_LAMP.az, CUSHION_LAMP.el);
+  const n = dirDeg(turn, CUSHION_LEAN);
+  const h = unit3([v[0] + l[0], v[1] + l[1], v[2] + l[2]]);
+  const cosV = dot3(n, v);
+  const cosL = dot3(n, l);
+  const cosH = dot3(n, h);
+  const cosVH = dot3(v, h);
+  const velvet = sheenLobe(sheen, roughness, cosH, cosV, cosL);
+  const satin = satinLobe(cosH, cosV, cosL, cosVH);
+  const deg = (c) => (Math.acos(Math.max(-1, Math.min(1, c))) * 180) / Math.PI;
+  return {
+    turn,
+    sheen,
+    roughness,
+    viewDeg: deg(cosV),
+    lampDeg: deg(cosL),
+    halfDeg: deg(cosH),
+    velvet,
+    satin,
+    velvetShare: velvet / WHITE_CARD,
+    satinShare: satin / WHITE_CARD,
   };
 }

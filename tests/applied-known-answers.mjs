@@ -49,7 +49,14 @@ import {
   metalF0Rgb,
   budgetReading,
   budgetBar,
+  sheenReading,
+  satinLobe,
+  WHITE_CARD,
+  CUSHION_DEFAULT,
+  CUSHION_LEAN,
+  CUSHION_LAMP,
 } from '../assets/applied-readout.mjs';
+import { charlieD, neubeltV, sheenLobe, sheenRoughnessClamp, SHEEN_SIN2_FLOOR } from '../assets/optics-17.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const failures = [];
@@ -226,12 +233,61 @@ check(
   !/alphaFromRa|roughnessFromRa|raTo/.test(fs.readFileSync(new URL('../assets/applied-readout.mjs', import.meta.url), 'utf8')),
   'conversion',
 );
+// —— Lesson 02: the cushion turntable ——
+check('sheen D head-on is zero without the floor', charlieD(0.5, 1, { floor: false }) === 0, `${charlieD(0.5, 1, { floor: false })}`);
+check('sheen D at a grazing half vector, roughness 1', near(charlieD(1, 0), 3 / (2 * Math.PI), 1e-12), `${charlieD(1, 0)}`);
+check('sheen D at roughness 0.5, cos 0.6', near(charlieD(0.5, 0.6), 6 * 0.64 * 0.64 / (2 * Math.PI), 1e-12), `${charlieD(0.5, 0.6)}`);
+check('sheen roughness is clamped like the renderer', sheenRoughnessClamp(0) === 0.07 && sheenRoughnessClamp(2) === 1 && SHEEN_SIN2_FLOOR === 2 ** -7, `${sheenRoughnessClamp(0)}`);
+for (const r of [0.3, 0.5, 0.8, 1]) {
+  let sum = 0;
+  const steps = 4000;
+  for (let i = 0; i < steps; i += 1) {
+    const th = ((i + 0.5) / steps) * (Math.PI / 2);
+    sum += charlieD(r, Math.cos(th), { floor: false }) * Math.cos(th) * Math.sin(th) * 2 * Math.PI * (Math.PI / 2 / steps);
+  }
+  check(`sheen D is normalized at roughness ${r}`, near(sum, 1, 1e-4), `${sum}`);
+}
+check('Neubelt V head-on is 1/4', near(neubeltV(1, 1), 0.25, 1e-12), `${neubeltV(1, 1)}`);
+check('Neubelt V at 0.5, 0.5 is 1/3', near(neubeltV(0.5, 0.5), 1 / 3, 1e-12), `${neubeltV(0.5, 0.5)}`);
+check('Neubelt V is clamped to 1 edge-on', neubeltV(0, 0) === 1 && neubeltV(0.05, 0.05) === 1, `${neubeltV(0.05, 0.05)}`);
+check('no sheen from an unlit side', sheenLobe(1, 0.5, 0.2, 0.5, -0.1) === 0, 'unlit');
+const faceOn = sheenReading({ turn: 30 });
+const edgeOn = sheenReading({ turn: 85 });
+const mirrorLine = sheenReading({ turn: 60 });
+const unlit = sheenReading({ turn: 15 });
+const hero = sheenReading(CUSHION_DEFAULT);
+check('cushion view angle follows the turn', near(faceOn.viewDeg, 29.33, 0.05) && near(edgeOn.viewDeg, 82.73, 0.05), `${faceOn.viewDeg} ${edgeOn.viewDeg}`);
+check('page opens near edge-on, between 78 and 80 degrees', CUSHION_DEFAULT.turn >= 78 && CUSHION_DEFAULT.turn <= 80 && hero.viewDeg > 75, `${CUSHION_DEFAULT.turn} ${hero.viewDeg}`);
+check('at the opening view velvet is well above satin', hero.velvet > 4 * hero.satin, `${hero.velvetShare} ${hero.satinShare}`);
+check('opening velvet share is 0.0809 of a white card', near(hero.velvetShare, 0.0809, 0.0005) && near(hero.satinShare, 0.0155, 0.0005), `${hero.velvetShare} ${hero.satinShare}`);
+check('velvet glow climbs toward edge-on', edgeOn.velvet > 5 * faceOn.velvet && edgeOn.velvet > mirrorLine.velvet * 8, `${faceOn.velvet} ${edgeOn.velvet}`);
+check('velvet edge-on share is 0.0213 of a white card', near(edgeOn.velvetShare, 0.0213, 0.0005), `${edgeOn.velvetShare}`);
+let peakTurn = 0;
+let peakSatin = 0;
+for (let t = 0; t <= 85; t += 0.5) {
+  const v = sheenReading({ turn: t }).satin;
+  if (v > peakSatin) { peakSatin = v; peakTurn = t; }
+}
+check('satin has one tight streak that peaks at a turn of 60', peakTurn === 60 && mirrorLine.satin > 50 * sheenReading({ turn: 50 }).satin && mirrorLine.satin > 50 * sheenReading({ turn: 70 }).satin && mirrorLine.satin > 500 * hero.satin, `${peakTurn} ${mirrorLine.satin}`);
+check('satin streak is gone 10 degrees away', sheenReading({ turn: 70 }).satinShare < 0.2 && sheenReading({ turn: 50 }).satinShare < 0.2, `${sheenReading({ turn: 70 }).satinShare}`);
+check('satin peak share is 12.42 white cards', near(mirrorLine.satinShare, 12.42, 0.05), `${mirrorLine.satinShare}`);
+check('sheen slider scales only the velvet row', near(sheenReading({ turn: 85, sheen: 0.5 }).velvet, edgeOn.velvet / 2, 1e-12) && sheenReading({ turn: 85, sheen: 0.5 }).satin === edgeOn.satin, 'scale');
+check('face is dark while the lamp is behind it', unlit.velvet === 0 && unlit.satin === 0 && unlit.lampDeg > 90, `${unlit.lampDeg}`);
+check('white card is 1/π', near(WHITE_CARD, 1 / Math.PI, 1e-15), `${WHITE_CARD}`);
+check('satin is dark from behind', satinLobe(0.9, 0.5, -0.2, 0.9) === 0, 'behind');
+
 const PAGES = [
   {
     file: 'applied/01-materials.html',
     image: 'og/applied-01.png',
     url: 'https://seethesystems.com/how-surfaces-work/applied/01-materials.html',
     lesson: '../demos/01-materials.html',
+  },
+  {
+    file: 'applied/02-sheen.html',
+    image: 'og/applied-02.png',
+    url: 'https://seethesystems.com/how-surfaces-work/applied/02-sheen.html',
+    lesson: '../demos/02-sheen.html',
   },
   {
     file: 'applied/03-index-mirror.html',
@@ -322,6 +378,25 @@ check('budget live rows use budgetBar', /const liveBar = budgetBar\(state\.specu
   && budgetSrc.includes("$('spec-share').textContent = liveBar.mirror")
   && budgetSrc.includes("$('sum-out').textContent = liveBar.total"), 'liveBar');
 check('budget page keeps constants under the same rule', budgetSrc.includes('Same rule elsewhere') && budgetSrc.includes('id="glass-r"') && budgetSrc.includes('id="gold-f0"'), 'elsewhere');
+
+const sheenSrc = read('applied/02-sheen.js');
+check('cushion rows use sheenReading', /const r = sheenReading\(\{ turn: state\.turn, sheen: state\.sheen, roughness: state\.roughness \}\)/.test(sheenSrc)
+  && sheenSrc.includes("$('velvet-out').textContent = `${(liveReading.velvetShare * 100).toFixed(2)}%`")
+  && sheenSrc.includes("$('satin-out').textContent = `${(liveReading.satinShare * 100).toFixed(2)}%`"), 'sheenReading');
+check('cushion material uses the readout satin and sheen values', sheenSrc.includes('roughness: SATIN_ROUGHNESS') && sheenSrc.includes('ior: SATIN_N')
+  && sheenSrc.includes('velvetMat.sheenRoughness = state.roughness') && sheenSrc.includes('velvetMat.sheen = state.sheen'), 'material');
+check('cushion camera and lamp come from the readout directions', sheenSrc.includes('dirDeg(CUSHION_VIEW.az, CUSHION_VIEW.el)') && sheenSrc.includes('dirDeg(CUSHION_LAMP.az, CUSHION_LAMP.el)') && sheenSrc.includes('turntable.rotation.y = rad(state.turn)'), 'directions');
+check('cushion leans back by the readout lean and opens at the readout default', sheenSrc.includes('lean.rotation.x = -rad(CUSHION_LEAN)') && sheenSrc.includes('CUSHION_DEFAULT.turn') && sheenSrc.includes('CUSHION_DEFAULT.roughness') && CUSHION_LEAN === 12, 'lean');
+check('lamp stays behind and level with the cushion', CUSHION_LAMP.az > 90 && CUSHION_LAMP.az < 150 && CUSHION_LAMP.el === 0, `${CUSHION_LAMP.az} ${CUSHION_LAMP.el}`);
+const sheenHtml = read('applied/02-sheen.html');
+check('page sliders open at the readout default', sheenHtml.includes(`id="turn" type="range" min="0" max="85" step="1" value="${CUSHION_DEFAULT.turn}"`) && sheenHtml.includes(`id="rough" type="range" min="0.07" max="1" step="0.01" value="${CUSHION_DEFAULT.roughness}"`), 'defaults');
+check('page has a top-down inset with the camera, lamp and face normal', ['plan-normal', 'plan-arc', 'plan-view', 'plan-lamp'].every((id) => sheenHtml.includes(id)) && sheenSrc.includes('function paintPlan') && /const \[nx, ny\] = at\(state\.turn/.test(sheenSrc), 'plan');
+const sheenCopy = (sheenHtml + sheenSrc).replace(/<style[\s\S]*?<\/style>/g, '').replace(/\/\/[^\n]*/g, '');
+check('page copy does not name the accent colour', !/coral|orange|chrome|steel/i.test(sheenCopy), 'color name');
+check('turntable rim uses the site accent', /color: 0x5b7088/.test(sheenSrc) && !sheenSrc.includes('0xff5a1f'), 'rim');
+check('page puts a near-black card behind the cushion', /color: 0x08090a/.test(sheenSrc) && sheenSrc.includes('card.position.set(0,'), 'card');
+const sheenLesson = read('demos/02-sheen.html');
+check('lesson 02 has the See it applied card', sheenLesson.includes('href="../applied/02-sheen.html"') && sheenLesson.includes('See it applied') && sheenLesson.includes('../applied/02-sheen-still.jpg'), 'callout');
 
 const albedoSources = read('applied/14-albedo.html') + read('applied/14-albedo.js') + read('assets/applied-readout.mjs');
 check('albedo page does not use wet asphalt 0.18', !/\b0\.18\b/.test(albedoSources) && !albedoSources.includes('wetAsphalt'), '0.18');
