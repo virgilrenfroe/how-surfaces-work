@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snow field, applied — How Surfaces Work</title>
-  <meta name="description" content="Lesson 14 applied: a solar field in snow. The ground sends light onto the backs of the panels. Fresh snow is 0.82. Dry asphalt stays the range 0.09 to 0.15. Ice has no number.">
+  <meta name="description" content="Lesson 14 applied: a solar field in snow. The ground sends light onto the backs of the panels. Fresh snow is 0.82. Dry asphalt stays the range 0.09 to 0.15.">
   <meta property="og:title" content="Snow field, applied — How Surfaces Work">
   <meta property="og:description" content="Fresh snow feeds the backs of a solar field. Dry asphalt does not. Ranges stay ranges. Lesson 14 of How Surfaces Work.">
   <meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/applied-14.png">
@@ -36,7 +36,7 @@
 </head>
 <body class="showcase">
   <div class="stage" id="stage">
-    <canvas id="scene" aria-label="A solar field. The coral edge marks a panel back. That back brightens when the ground sends more daylight back, and it dims when the ground is dark. An ice block on the stand has no albedo number."></canvas>
+    <canvas id="scene" aria-label="A solar field in snow. The coral edge marks a panel back. That back brightens when the ground sends more daylight back, and it dims when the ground is dark."></canvas>
   </div>
 
   <header class="hud-top">
@@ -48,7 +48,7 @@
     <p class="idea"><b>This is lesson 14's idea</b>
       Albedo is the fraction of daylight the ground sends back, not a paint chip.
       The <span class="watch">coral edge</span> marks a panel back. Tap the ground and watch that back.
-      A range stays a range. The ice on the stand is given no number.</p>
+      A range stays a range.</p>
   </header>
 
   <aside class="card" id="card" aria-label="Readout">
@@ -72,7 +72,6 @@
       </label>
       <div class="swatches" aria-hidden="true">
         <div class="swatch watch" id="swatch"><b>Back face</b><span id="swatch-n">0.82</span></div>
-        <div class="swatch" id="swatch-ice"><b>Ice</b><span>No number</span></div>
       </div>
       <table class="nums" aria-label="Guidance">
         <thead><tr><th>Guidance</th><th>Value</th></tr></thead>
@@ -80,6 +79,7 @@
       </table>
       <p class="note" id="ground-note"></p>
       <p class="note" id="envelope-note"></p>
+      <p class="note">Snow: Snow 01 by Rob Tuytel, Poly Haven, CC0. Sky: Horn-koppe Snow by Grzegorz Wronkowski, Poly Haven, CC0. Asphalt, concrete, and grass are the same CC0 surfaces as the night road.</p>
       <a class="lesson-link" href="../demos/14-albedo.html">Back to lesson 14 →</a>
     </div>
   </aside>
