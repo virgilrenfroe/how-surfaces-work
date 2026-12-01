@@ -160,6 +160,7 @@ function shade(tintHex, rho) {
   return new THREE.Color().setRGB((tint.r / peak) * rho, (tint.g / peak) * rho, (tint.b / peak) * rho, THREE.LinearSRGBColorSpace);
 }
 
+if (document.querySelector('[data-scene="use"]')) {
 const site = makeScene('[data-scene="use"]', { bg: 0x14110e, room: false, camZ: 3.4, camY: 1.2, fov: 36 });
 const groundMat = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0 });
 const ground = new THREE.Mesh(new THREE.CircleGeometry(3.4, 48), groundMat);
@@ -252,6 +253,7 @@ document.querySelectorAll('[data-ground]').forEach((chip) => {
   });
 });
 paintGround();
+}
 
 window.__HSW = {
   renderer: stage.renderer,

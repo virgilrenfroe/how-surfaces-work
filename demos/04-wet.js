@@ -262,6 +262,7 @@ function asphaltMaps() {
   return { normalMap, roughnessMap };
 }
 
+if (document.querySelector('[data-scene="use"]')) {
 const useScene = makeScene('[data-scene="use"]', { room: false, bg: 0x100e0c, camZ: 2.6, camY: 1.5, fov: 38 });
 const aggregate = asphaltMaps();
 const useMat = new THREE.MeshStandardMaterial({
@@ -346,6 +347,7 @@ document.getElementById('use-wet').addEventListener('click', () => { useState.we
 useAngleEl.addEventListener('input', paintUse);
 useAngleEl.addEventListener('change', paintUse);
 paintUse();
+}
 
 const waterNEl = document.getElementById('water-n');
 const waterF0El = document.getElementById('water-f0');
@@ -372,8 +374,6 @@ window.__HSW = {
   webglContexts: () => document.querySelectorAll('canvas').length,
   readings,
   bodyAlbedo,
-  useState,
-  paintUse,
 };
 
 start();

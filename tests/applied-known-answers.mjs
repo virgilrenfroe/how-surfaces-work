@@ -1,0 +1,236 @@
+/**
+ * Known answers for the applied pages.
+ * Imports the same helpers the pages render, and checks the pages
+ * publish those values rather than a second copy.
+ */
+import fs from 'fs';
+import path from 'path';
+import {
+  f0FromIndex,
+  criticalAngleDeg,
+  leknerTrappedFraction,
+  leknerWetAlbedo,
+  angstromPair,
+  daimonWaterN,
+  minimumRetroreflection,
+  signReturn,
+  mirrorReturn,
+  MUTCD_WHITE_ON_RED,
+  whiteOnRedContrast,
+  ALBEDO_GUIDANCE,
+} from '../lib/optics.mjs';
+import {
+  WATER_N,
+  formatFilm,
+  wetPicture,
+  newWhiteMinimum,
+  signPictureGain,
+  mirrorPicture,
+  inServiceTable,
+  GROUND_CHOICES,
+  ICE_ALBEDO,
+  SNOW_ENVELOPE,
+  pictureAlbedo,
+  formatRange,
+  headlightPoint,
+  moonDirection,
+  placeHeadlight,
+  placeMoon,
+  delineatorPosts,
+  centerStuds,
+  cobbleCount,
+  snowFieldCount,
+} from '../assets/applied-readout.mjs';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const failures = [];
+
+function check(id, ok, detail) {
+  if (ok) console.log(`PASS  ${id}`);
+  else {
+    failures.push({ id, detail });
+    console.error(`FAIL  ${id} — ${detail}`);
+  }
+}
+
+function near(actual, expected, tol) {
+  return Number.isFinite(actual) && Math.abs(actual - expected) <= tol;
+}
+
+const film = formatFilm(WATER_N);
+check('applied water n', near(WATER_N, daimonWaterN(), 1e-12), `${WATER_N}`);
+check('applied F0 text', film.f0 === '0.02041' && near(f0FromIndex(WATER_N), 0.02041, 0.000005), film.f0);
+check(
+  'applied critical angle is 48.61 for n=1.33335',
+  film.critical === '48.61' && Math.abs(Number(film.critical) - 48.61) <= 0.005,
+  film.critical,
+);
+check(
+  'applied critical angle is not the two-decimal arcsine 48.59',
+  film.critical !== '48.59' && Math.abs(Number(film.critical) - 48.59) > 0.01,
+  film.critical,
+);
+check(
+  'raw arcsine of 1.33335 rounds to 48.59 and must not be the displayed figure',
+  criticalAngleDeg(1.33335, 1).toFixed(2) === '48.59',
+  criticalAngleDeg(1.33335, 1).toFixed(2),
+);
+check(
+  'applied trapped fraction 0.475',
+  film.trapped === '0.475' && near(leknerTrappedFraction(WATER_N), 0.475, 0.002),
+  film.trapped,
+);
+
+const sand = angstromPair('sand');
+const sandPic = wetPicture({ surface: 'sand', nSolid: 2, wetness: 1 });
+check('applied sand dry measurement', sandPic.pair.dry === 0.182 && sand.dry === 0.182, `${sandPic.pair.dry}`);
+check('applied sand wet measurement', sandPic.pair.wet === 0.091 && sandPic.soaked === 0.091, `${sandPic.soaked}`);
+check(
+  'applied sand model is not the measurement',
+  near(sandPic.model, leknerWetAlbedo(0.182, 2, WATER_N), 1e-12) && Math.abs(sandPic.model - 0.091) > 0.005,
+  `model ${sandPic.model}`,
+);
+check('applied polished body stays dry', sandPic.polished === 0.182, `${sandPic.polished}`);
+const example = wetPicture({ surface: 'example', dryExample: 0.45, nSolid: 1.5, wetness: 1 });
+check('applied example has no measured pair', example.pair === null && example.soaked === example.model, `${example.soaked}`);
+check(
+  'applied example model darkens',
+  example.model < 0.45 && near(example.model, leknerWetAlbedo(0.45, 1.5, WATER_N), 1e-12),
+  `${example.model}`,
+);
+
+check('applied Type I', newWhiteMinimum('I') === 70 && minimumRetroreflection('I', 'white', 0.2, -4) === 70, `${newWhiteMinimum('I')}`);
+check('applied Type III', newWhiteMinimum('III') === 250, `${newWhiteMinimum('III')}`);
+check('applied Type XI', newWhiteMinimum('XI') === 580, `${newWhiteMinimum('XI')}`);
+check('applied Type I gain', near(signPictureGain('I'), 70 / 580, 1e-12) && near(signPictureGain('I'), signReturn(70), 1e-12), `${signPictureGain('I')}`);
+check('applied Type III gain', near(signPictureGain('III'), 250 / 580, 1e-12), `${signPictureGain('III')}`);
+check('applied Type XI gain', signPictureGain('XI') === 1, `${signPictureGain('XI')}`);
+check('applied mirror head-on', mirrorPicture('head') > 0.95 && near(mirrorPicture('head'), mirrorReturn(0, 0), 1e-12), `${mirrorPicture('head')}`);
+check('applied mirror meter pose', mirrorPicture('meter') < 0.05 && near(mirrorPicture('meter'), mirrorReturn(-4, 0.2), 1e-12), `${mirrorPicture('meter')}`);
+const service = inServiceTable();
+check(
+  'applied in-service table',
+  service.white === 35
+    && service.red === 7
+    && service.contrastMin === 3
+    && service.blackOnWhite === 50
+    && service.passes === true
+    && near(service.contrast, whiteOnRedContrast(MUTCD_WHITE_ON_RED.whiteMin, MUTCD_WHITE_ON_RED.redMin), 1e-12)
+    && service.unit === 'cd/lx/m²',
+  JSON.stringify(service),
+);
+
+check('applied fresh snow', pictureAlbedo(groundChoice('freshSnow'), 0.5) === 0.82 && ALBEDO_GUIDANCE.freshSnow === 0.82, 'snow');
+function groundChoice(id) {
+  return GROUND_CHOICES.find((row) => row.id === id);
+}
+check('applied wet snow range', formatRange(groundChoice('wetSnow')) === '0.55–0.75', formatRange(groundChoice('wetSnow')));
+check('applied dry asphalt range', formatRange(groundChoice('dryAsphalt')) === '0.09–0.15', formatRange(groundChoice('dryAsphalt')));
+check('applied concrete range', formatRange(groundChoice('concrete')) === '0.25–0.35', formatRange(groundChoice('concrete')));
+check('applied grass range', formatRange(groundChoice('grass')) === '0.15–0.25', formatRange(groundChoice('grass')));
+check(
+  'applied range picture stays inside and defaults low',
+  pictureAlbedo(groundChoice('dryAsphalt'), NaN) === 0.09
+    && pictureAlbedo(groundChoice('dryAsphalt'), 0.12) === 0.12
+    && pictureAlbedo(groundChoice('dryAsphalt'), 0.5) === 0.15
+    && pictureAlbedo(groundChoice('dryAsphalt'), 0.01) === 0.09,
+  'range',
+);
+check('applied ice has no number', ICE_ALBEDO === null, `${ICE_ALBEDO}`);
+check('applied choices omit wet asphalt', !GROUND_CHOICES.some((row) => row.id === 'wetAsphalt' || row.value === 0.18), GROUND_CHOICES.map((row) => row.id).join(','));
+check('applied snow envelope holds 0.82', SNOW_ENVELOPE.min <= 0.82 && 0.82 <= SNOW_ENVELOPE.max, `${SNOW_ENVELOPE.min}-${SNOW_ENVELOPE.max}`);
+
+const lamp = headlightPoint([0.2, 0.4, 1.5]);
+const moon = moonDirection([-0.4, -0.8, 0.2]);
+check('applied headlight w=1', lamp[3] === 1 && lamp.length === 4, JSON.stringify(lamp));
+check('applied moon w=0', moon[3] === 0 && moon.length === 4, JSON.stringify(moon));
+const parked = placeHeadlight(0, 0, 0, 0, [0.2, 0.4, 1.5]);
+const slid = placeHeadlight(0, 0, 6, 0, [0.2, 0.4, 1.5]);
+const moonParked = placeMoon(0, 0, 0, 0, [-0.4, -0.8, 0.2]);
+const moonSlid = placeMoon(0, 0, 6, 0, [-0.4, -0.8, 0.2]);
+check('applied slide moves the headlight', slid[2] !== parked[2] && slid[3] === 1, JSON.stringify(slid));
+check(
+  'applied slide leaves moonlight',
+  near(moonSlid[0], moonParked[0], 1e-12) && near(moonSlid[1], moonParked[1], 1e-12) && near(moonSlid[2], moonParked[2], 1e-12) && moonSlid[3] === 0,
+  JSON.stringify(moonSlid),
+);
+const turnedMoon = placeMoon(3, 0, 4, 90, [1, 0, 0]);
+check('applied yaw turns a direction and drops translation', near(turnedMoon[0], 0, 1e-12) && near(turnedMoon[2], -1, 1e-12) && turnedMoon[3] === 0, JSON.stringify(turnedMoon));
+
+const deskPosts = delineatorPosts({ phone: false }).length;
+const phonePosts = delineatorPosts({ phone: true }).length;
+check('applied delineators are dense', deskPosts >= 2000 && phonePosts < deskPosts && phonePosts > 0, `desk ${deskPosts} phone ${phonePosts}`);
+check('applied center studs', centerStuds({ phone: false }).length > 400, `${centerStuds({ phone: false }).length}`);
+const cobbles = cobbleCount(false);
+const cobblesPhone = cobbleCount(true);
+check('applied cobbles about 4k', cobbles.count === 4096 && cobblesPhone.count < cobbles.count, `${cobbles.count} / ${cobblesPhone.count}`);
+const field = snowFieldCount(false);
+const fieldPhone = snowFieldCount(true);
+check('applied panels and clumps', field.panels >= 1000 && field.clumps >= 4000 && fieldPhone.panels < field.panels && fieldPhone.clumps < field.clumps, JSON.stringify(field));
+
+const PAGES = [
+  {
+    file: 'applied/04-wet.html',
+    image: 'og/applied-04.png',
+    url: 'https://seethesystems.com/how-surfaces-work/applied/04-wet.html',
+    lesson: '../demos/04-wet.html',
+  },
+  {
+    file: 'applied/14-albedo.html',
+    image: 'og/applied-14.png',
+    url: 'https://seethesystems.com/how-surfaces-work/applied/14-albedo.html',
+    lesson: '../demos/14-albedo.html',
+  },
+];
+
+const NAMES = [
+  'Lekner', 'Dorf', 'Ångström', 'Angstrom', 'Angström', 'Daimon', 'Masumura',
+  'Warren', 'Virgil', 'Schlick', 'Porteus', 'Bennett',
+];
+
+function read(rel) {
+  return fs.readFileSync(path.join(ROOT, rel), 'utf8');
+}
+
+function pngSize(file) {
+  const buf = fs.readFileSync(file);
+  if (buf.length < 24 || buf.toString('ascii', 1, 4) !== 'PNG') return null;
+  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+}
+
+for (const page of PAGES) {
+  const html = read(page.file);
+  const visible = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '');
+  check(`${page.file} links its lesson`, html.includes(`href="${page.lesson}"`), page.lesson);
+  check(`${page.file} names the lesson idea`, /This is lesson \d+'s idea/.test(html), 'idea');
+  check(`${page.file} og url`, html.includes(`property="og:url" content="${page.url}"`), 'og:url');
+  check(
+    `${page.file} og image`,
+    html.includes(`property="og:image" content="https://seethesystems.com/how-surfaces-work/${page.image}"`)
+      && html.includes('property="og:image:width" content="1200"')
+      && html.includes('property="og:image:height" content="630"')
+      && html.includes('name="twitter:card" content="summary_large_image"'),
+    'og',
+  );
+  check(`${page.file} has a phone readout`, html.includes('card-toggle') && html.includes('card-body'), 'card');
+  for (const name of NAMES) {
+    check(`${page.file} has no ${name}`, !visible.includes(name), name);
+  }
+  check(`${page.file} has no engine notes`, !/WebGL|three\.js|devicePixelRatio|\bDPR\b/i.test(visible), 'notes');
+  const imagePath = path.join(ROOT, page.image);
+  const size = fs.existsSync(imagePath) ? pngSize(imagePath) : null;
+  check(`${page.image} is 1200x630`, size && size.width === 1200 && size.height === 630, JSON.stringify(size));
+}
+
+const albedoSources = read('applied/14-albedo.html') + read('applied/14-albedo.js') + read('assets/applied-readout.mjs');
+check('albedo page does not use wet asphalt 0.18', !/\b0\.18\b/.test(albedoSources) && !albedoSources.includes('wetAsphalt'), '0.18');
+
+const restore = read('assets/webgl-restore.js');
+check('restore listens for context loss', restore.includes('webglcontextlost') && restore.includes('webglcontextrestored'), 'context');
+check('restore reloads a persisted page', restore.includes('pageshow') && restore.includes('persisted'), 'pageshow');
+
+if (failures.length) {
+  console.error(`\n${failures.length} applied known-answer check(s) failed.`);
+  process.exit(1);
+}
+console.log('\nAll applied known-answer checks passed.');

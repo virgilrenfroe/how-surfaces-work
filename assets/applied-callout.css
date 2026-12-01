@@ -1,0 +1,182 @@
+/* Applied callout. A framed card on the lesson, just after the title and lede.
+   The whole card is the hit target. Coral is the accent, so the card stands
+   out on the dark lesson page. */
+
+.applied-callout {
+  --ink: #1a1c1a;
+  --vellum: #f4f1e6;
+  --signal: #ff5a1f;
+  --ground: #2a2a2c;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  margin: 0.85rem 0 0.95rem;
+  width: 100%;
+  color: var(--ink);
+  pointer-events: auto;
+}
+
+.applied-callout-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.65rem 0.65rem 0.75rem;
+  background:
+    linear-gradient(rgba(26, 28, 26, 0.07) 1px, transparent 1px) 0 0 / 100% 20px,
+    linear-gradient(90deg, rgba(26, 28, 26, 0.07) 1px, transparent 1px) 0 0 / 20px 100%,
+    var(--vellum);
+  border: 1.5px solid var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 3px 3px 0 rgba(26, 28, 26, 0.18);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.applied-callout-card::before,
+.applied-callout-card::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--signal);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.applied-callout-card::before {
+  left: 4px;
+  top: 4px;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.applied-callout-card::after {
+  right: 4px;
+  bottom: 4px;
+  border-left: 0;
+  border-top: 0;
+}
+
+.applied-callout-still {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: 50% 55%;
+  border: 1px solid var(--ink);
+  background: var(--ground);
+}
+
+.applied-callout-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 0 0.15rem 0.1rem;
+}
+
+.applied-callout-label {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--signal);
+  line-height: 1.2;
+}
+
+.applied-callout-desc {
+  margin: 0.35rem 0 0;
+  max-width: 42rem;
+  font-size: 1.02rem;
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.applied-callout-btn {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.7rem;
+  min-height: 44px;
+  padding: 0.45rem 0.85rem;
+  background: var(--signal);
+  color: #fff;
+  border: 1.5px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.applied-callout-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.applied-callout-card:hover,
+.applied-callout-card:focus-within {
+  transform: translateY(-4px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.applied-callout-card:hover .applied-callout-btn,
+.applied-callout-card:focus-within .applied-callout-btn {
+  background: #d44312;
+}
+
+.applied-callout-card:focus-within {
+  outline: 2px solid var(--signal);
+  outline-offset: 5px;
+}
+
+.applied-callout-btn:focus-visible {
+  outline: none;
+}
+
+.applied-callout-btn span {
+  margin-left: 0.35em;
+}
+
+@media (min-width: 420px) {
+  .applied-callout-card {
+    grid-template-columns: 8.4rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem 0.85rem;
+    padding: 0.55rem 0.7rem 0.55rem 0.55rem;
+  }
+
+  .applied-callout-still {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 5 / 4;
+    align-self: center;
+  }
+
+  .applied-callout-body {
+    padding: 0.15rem 0.1rem 0.15rem 0;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .applied-callout-card {
+    transition: none;
+  }
+
+  .applied-callout-card:hover,
+  .applied-callout-card:focus-within {
+    transform: none;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+}
