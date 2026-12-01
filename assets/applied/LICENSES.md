@@ -7,9 +7,9 @@ Checked live on 1 December 2026. https://polyhaven.com/license states that every
 | Asset | Author | Page | Files |
 |---|---|---|---|
 | Cobblestone Pavement | Charlotte Baglioni | https://polyhaven.com/a/cobblestone_pavement | cobblestone_pavement_diff/nor/arm/disp.webp |
-| Kiara 1 Dawn | Greg Zaal | https://polyhaven.com/a/kiara_1_dawn | kiara_1_dawn_1k.hdr |
+| Kloofendal Overcast (Pure Sky) | Greg Zaal | https://polyhaven.com/a/kloofendal_overcast_puresky | kloofendal_overcast_puresky_1k.hdr |
 
-The texture is a 2.5 m scan of square setts with mortar joints. The files here are the 1k maps, stored as WebP. The sky is the 1k HDRI.
+The texture is a 2.5 m scan of square setts with mortar joints. The files here are the 1k maps, stored as WebP. The sky is the 1k overcast HDRI, chosen because it is a neutral gray sky.
 
 ## Snow field — CC0
 

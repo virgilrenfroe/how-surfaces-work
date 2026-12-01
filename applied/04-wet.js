@@ -40,29 +40,31 @@ function tile(url, srgb) {
   return new THREE.TextureLoader().loadAsync(url).then((tex) => {
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.repeat.set(repeat, repeat);
-    tex.anisotropy = phone ? 4 : 8;
+    tex.anisotropy = phone ? 8 : 16;
+    tex.generateMipmaps = true;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
     if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
   });
 }
 
 const root = '../assets/applied/';
-let plateMat;
 
 Promise.all([
   tile(`${root}cobblestone_pavement_diff.webp`, true),
   tile(`${root}cobblestone_pavement_nor.webp`, false),
   tile(`${root}cobblestone_pavement_arm.webp`, false),
   tile(`${root}cobblestone_pavement_disp.webp`, false),
-  new RGBELoader().loadAsync(`${root}kiara_1_dawn_1k.hdr`),
+  new RGBELoader().loadAsync(`${root}kloofendal_overcast_puresky_1k.hdr`),
 ]).then(([diff, nor, arm, disp, hdr]) => {
   hdr.mapping = THREE.EquirectangularReflectionMapping;
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromEquirectangular(hdr).texture;
   pmrem.dispose();
   scene.background = hdr;
-  scene.environmentRotation.y = 2.4;
-  scene.backgroundRotation.y = 2.4;
+  scene.environmentRotation.y = 0.4;
+  scene.backgroundRotation.y = 0.4;
 
   const geo = new THREE.PlaneGeometry(span, span, phone ? 48 : 140, phone ? 48 : 140);
   geo.setAttribute('uv2', geo.getAttribute('uv'));
@@ -73,12 +75,12 @@ Promise.all([
     aoMap: arm,
     aoMapIntensity: 0.85,
     displacementMap: disp,
-    displacementScale: phone ? 0.012 : 0.03,
+    displacementScale: phone ? 0.008 : 0.016,
     roughness: 1,
     metalness: 0,
     envMapIntensity: 1.15,
   });
-  mat.normalScale.set(1.2, 1.2);
+  mat.normalScale.set(0.85, 0.85);
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
@@ -93,11 +95,24 @@ float frontAt(float z) {
 }
 float wetSide(vec3 w) {
   return 1.0 - smoothstep(-0.025, 0.045, w.x - frontAt(w.z));
-}`)
+}
+float groutOf(vec3 rgb) {
+  float luma = dot(rgb, vec3(0.3, 0.59, 0.11));
+  float hi = max(rgb.r, max(rgb.g, rgb.b));
+  float lo = min(rgb.r, min(rgb.g, rgb.b));
+  return smoothstep(0.28, 0.48, luma) * smoothstep(0.14, 0.04, hi - lo);
+}
+float gGrout;`)
       .replace('#include <map_fragment>', `#include <map_fragment>
+gGrout = groutOf(diffuseColor.rgb);
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.20, 0.18, 0.16), gGrout * 0.78);
 diffuseColor.rgb *= mix(1.0, uDark, wetSide(vW));`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-roughnessFactor = mix(roughnessFactor, 0.035, wetSide(vW));`)
+roughnessFactor = mix(roughnessFactor, 0.18, wetSide(vW));
+roughnessFactor = mix(roughnessFactor, max(roughnessFactor, 0.86), gGrout);
+vec3 nDx = dFdx(vNormal);
+vec3 nDy = dFdy(vNormal);
+roughnessFactor = clamp(roughnessFactor + sqrt(max(dot(nDx, nDx), dot(nDy, nDy))) * 1.6, 0.0, 1.0);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 float d = abs(vW.x - frontAt(vW.z));
 totalEmissiveRadiance += vec3(1.0, 0.27, 0.05) * exp(-d * d * 22000.0) * 0.45;`);
@@ -106,28 +121,10 @@ totalEmissiveRadiance += vec3(1.0, 0.27, 0.05) * exp(-d * d * 22000.0) * 0.45;`)
   square.rotation.x = -Math.PI / 2;
   scene.add(square);
 
-  const sun = new THREE.DirectionalLight(0xfff0dc, shot ? 2.4 : 1.65);
-  sun.position.set(-2.5, 1.6, -7);
+  const sun = new THREE.DirectionalLight(0xf4f6f8, shot ? 1.7 : 1.15);
+  sun.position.set(-2.2, 4.5, -6);
   scene.add(sun);
-  scene.add(new THREE.HemisphereLight(0xd5e2ee, 0x6e675e, 0.28));
-
-  plateMat = new THREE.MeshPhysicalMaterial({
-    color: 0xd4cbc0,
-    roughness: 0.045,
-    metalness: 0,
-    clearcoat: 1,
-    clearcoatRoughness: 0.03,
-    envMapIntensity: 1.45,
-  });
-  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.02), plateMat);
-  plate.position.set(-0.62, 0.16, 1.05);
-  plate.rotation.set(-0.45, 0.55, 0);
-  const plinth = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.06, 0.07, 0.05, 12),
-    new THREE.MeshStandardMaterial({ color: 0x8d8680, roughness: 0.72, metalness: 0.04 }),
-  );
-  plinth.position.set(-0.62, 0.04, 1.05);
-  scene.add(plate, plinth);
+  scene.add(new THREE.HemisphereLight(0xd8dce2, 0x8a8680, 0.45));
   paint();
   stage.markReady({ lesson: 4, cobbles: count });
 }).catch(() => {
@@ -142,7 +139,6 @@ function paint() {
   const reading = wetPicture(state);
   uniforms.uWet.value = state.wetness;
   uniforms.uDark.value = reading.dry > 0 ? reading.soaked / reading.dry : 1;
-  if (plateMat) plateMat.roughness = 0.11 - state.wetness * 0.08;
   $('wet-out').textContent = state.wetness.toFixed(2);
   $('dry-out').textContent = state.dryExample.toFixed(2);
   $('n-out').textContent = state.nSolid.toFixed(1);

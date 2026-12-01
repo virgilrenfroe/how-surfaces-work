@@ -28,7 +28,7 @@ const cols = layout.cols;
 const rows = layout.rows;
 const pitchX = 2.05;
 const pitchZ = 5.6;
-const tilt = -Math.PI / 2 - 0.42;
+const tilt = -Math.PI / 2 + 0.48;
 const dummy = new THREE.Object3D();
 
 function backsheet() {
@@ -55,28 +55,36 @@ function cells() {
   canvas.width = 512;
   canvas.height = 304;
   const g = canvas.getContext('2d');
-  g.fillStyle = '#101820';
+  g.fillStyle = '#05070a';
   g.fillRect(0, 0, 512, 304);
   const colsN = 6;
   const rowsN = 10;
-  const gap = 4;
-  const cw = (512 - 16 - gap * (colsN - 1)) / colsN;
-  const ch = (304 - 16 - gap * (rowsN - 1)) / rowsN;
+  const gap = 5;
+  const margin = 10;
+  const cw = (512 - margin * 2 - gap * (colsN - 1)) / colsN;
+  const ch = (304 - margin * 2 - gap * (rowsN - 1)) / rowsN;
   for (let y = 0; y < rowsN; y += 1) {
     for (let x = 0; x < colsN; x += 1) {
-      const px = 8 + x * (cw + gap);
-      const py = 8 + y * (ch + gap);
-      g.fillStyle = '#1a3d5c';
+      const px = margin + x * (cw + gap);
+      const py = margin + y * (ch + gap);
+      const shade = 14 + ((x * 3 + y) % 5) * 3;
+      g.fillStyle = `rgb(${shade}, ${shade + 10}, ${shade + 28})`;
       g.fillRect(px, py, cw, ch);
-      g.strokeStyle = '#d5dee6';
-      g.lineWidth = 1.5;
-      g.strokeRect(px + 1, py + 1, cw - 2, ch - 2);
-      g.fillStyle = '#e7eef3';
-      g.fillRect(px + cw * 0.46, py + 2, 2.2, ch - 4);
+      g.strokeStyle = '#c5ced6';
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(px + 2, py + ch * 0.33);
+      g.lineTo(px + cw - 2, py + ch * 0.33);
+      g.moveTo(px + 2, py + ch * 0.66);
+      g.lineTo(px + cw - 2, py + ch * 0.66);
+      g.stroke();
+      g.fillStyle = '#d5dee6';
+      g.fillRect(px + cw * 0.5 - 0.8, py + 1, 1.6, ch - 2);
     }
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
   return texture;
 }
 
@@ -180,12 +188,12 @@ Promise.all([
   });
   const frontMat = new THREE.MeshPhysicalMaterial({
     map: cells(),
-    roughness: 0.42,
-    metalness: 0.04,
+    color: 0xffffff,
+    roughness: 0.08,
+    metalness: 0,
     clearcoat: 1,
-    clearcoatRoughness: 0.1,
-    envMapIntensity: 1.1,
-    side: THREE.DoubleSide,
+    clearcoatRoughness: 0.04,
+    envMapIntensity: 1.35,
   });
 
   const backGeo = new THREE.PlaneGeometry(1.58, 0.92);
@@ -276,7 +284,7 @@ Promise.all([
   });
   function rim(w, h, x, y) {
     const bar = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.02), coral);
-    bar.position.set(x, y, -0.03);
+    bar.position.set(x, y, 0.03);
     watch.add(bar);
   }
   rim(1.7, 0.025, 0, 0.5);
@@ -361,9 +369,9 @@ Promise.all([
   }
 });
 
-camera.position.set(shot ? 3.4 : 1.35, shot ? 1.7 : 0.72, shot ? 5.2 : 2.85);
+camera.position.set(shot ? 3.6 : 1.7, shot ? 3.1 : 2.35, shot ? 6.8 : 4.4);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(shot ? -0.2 : 0.1, shot ? 1.15 : 1.35, shot ? -6 : -1.2);
+controls.target.set(shot ? -0.3 : 0.05, shot ? 0.95 : 1.05, shot ? -7 : -2.2);
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI * 0.48;
 controls.minDistance = 2;
