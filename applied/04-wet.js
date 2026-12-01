@@ -136,12 +136,12 @@ const stoneMat = new THREE.ShaderMaterial({
       float wet = wetness(vW);
       float grit = fract(sin(vSeed * 47.1 + vW.x * 0.2) * 137.0);
       vec3 granite = mix(vec3(0.62, 0.58, 0.52), vec3(0.78, 0.74, 0.66), grit);
-      vec3 body = mix(granite, granite * uDark * 0.42, wet);
+      vec3 body = mix(granite * 1.15, vec3(0.07, 0.065, 0.06) + granite * uDark * 0.12, wet);
       body *= 0.35 + 0.9 * max(dot(N, uSun), 0.0);
       vec3 R = reflect(-V, N);
       float lamp = pow(max(dot(R, normalize(uLamp - vW)), 0.0), 12.0);
       float fres = pow(1.0 - max(dot(N, V), 0.0), 2.0);
-      body += (skyOf(R) * fres + vec3(1.0, 0.95, 0.85) * lamp) * wet;
+      body += (skyOf(R) * fres * 0.85 + vec3(1.0, 0.96, 0.86) * lamp * 1.6) * wet;
       float d = abs(vW.x - frontAt(vW.z));
       body += vec3(1.0, 0.32, 0.08) * exp(-d * d * 180.0);
       gl_FragColor = vec4(pow(max(body, 0.0), vec3(0.4545)), 1.0);
@@ -159,7 +159,7 @@ for (let i = 0; i < count; i += 1) {
   const seed = seeds[i];
   const bond = (r % 2) * pitchX * 0.5;
   const len = 0.92 + seed * 0.16;
-  dummy.position.set(-halfX + c * pitchX + bond, -0.012, -halfZ + r * pitchZ);
+  dummy.position.set(-halfX + c * pitchX + bond, -0.028, -halfZ + r * pitchZ);
   dummy.rotation.set(0, (seed - 0.5) * 0.22, 0);
   dummy.scale.set(len, 0.72 + ((i * 13) % 10) * 0.045, 0.86 + ((i * 7) % 10) * 0.03);
   dummy.updateMatrix();

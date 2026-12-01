@@ -1,5 +1,5 @@
 /**
- * Numbers the applied pages show. Every value comes from lib/optics.mjs.
+ * Numbers the applied pages show. Every value comes from assets/optics.mjs.
  * tests/applied-known-answers.mjs imports this module, so a wrong formula fails CI.
  */
 import {
@@ -25,7 +25,7 @@ import {
   apply4,
   yawMatrix,
   RETRO_VIEW_POWER,
-} from '../lib/optics.mjs';
+} from './optics.mjs';
 
 export { RETRO_VIEW_POWER };
 

@@ -176,12 +176,6 @@ const PAGES = [
     lesson: '../demos/04-wet.html',
   },
   {
-    file: 'applied/05-sign.html',
-    image: 'og/applied-05.png',
-    url: 'https://seethesystems.com/how-surfaces-work/applied/05-sign.html',
-    lesson: '../demos/05-sign.html',
-  },
-  {
     file: 'applied/14-albedo.html',
     image: 'og/applied-14.png',
     url: 'https://seethesystems.com/how-surfaces-work/applied/14-albedo.html',
@@ -230,16 +224,7 @@ for (const page of PAGES) {
 
 const albedoSources = read('applied/14-albedo.html') + read('applied/14-albedo.js') + read('assets/applied-readout.mjs');
 check('albedo page does not use wet asphalt 0.18', !/\b0\.18\b/.test(albedoSources) && !albedoSources.includes('wetAsphalt'), '0.18');
-const signJs = read('applied/05-sign.js');
-check('sign picture uses the new-sheeting gain', signJs.includes('signPictureGain') && !signJs.includes('inServiceTable().white') && !/gain\.value\s*=\s*35/.test(signJs), 'gain');
-check(
-  'sign brightness uses new sheeting, not the in-service floors',
-  /gain\.value = signPictureGain\(state\.type\)/.test(signJs)
-    && signJs.includes('inServiceTable')
-    && !/uGain:\s*service/.test(signJs)
-    && !/emissiveIntensity:\s*35/.test(signJs),
-  'service',
-);
+check('no separate signs applied page', !fs.existsSync(path.join(ROOT, 'applied/05-sign.html')), '05-sign.html should stay with the night road');
 
 const restore = read('assets/webgl-restore.js');
 check('restore listens for context loss', restore.includes('webglcontextlost') && restore.includes('webglcontextrestored'), 'context');

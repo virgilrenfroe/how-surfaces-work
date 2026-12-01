@@ -232,7 +232,7 @@ function paint() {
   slabs.visible = choice.id === 'concrete';
   backMat.color.setScalar(0.12 + rho * 0.88);
   backMat.emissive.setScalar(0.2 + rho * 0.8);
-  backMat.emissiveIntensity = (shot ? 1.7 : 0.85) + rho * (shot ? 1.8 : 1.35);
+  backMat.emissiveIntensity = 0.15 + rho * (shot ? 2.8 : 2.1);
   bounce.intensity = rho * (shot ? 4.2 : 2.6);
   bounce.color.set(look.color);
   const slider = $('rho');
