@@ -60,7 +60,7 @@ function bodyMaterial(flake) {
           float l = dot(c, vec3(0.2126,0.7152,0.0722));
           float sat = mx - mn;
           isPaint = max(smoothstep(0.08, 0.18, sat), smoothstep(0.045, 0.12, l) * (1.0 - smoothstep(0.62, 0.9, l)));
-          vec3 lifted = uPaint * clamp(1.2 + l * 0.35, 1.2, 1.65);
+          vec3 lifted = uPaint * clamp(1.35 + l * 0.4, 1.35, 1.8);
           diffuseColor.rgb = mix(c, lifted, isPaint); }`)
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(min(metalnessFactor,0.15), 0.16, isPaint);')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(max(roughnessFactor,0.4), 0.2, isPaint);')
@@ -171,8 +171,12 @@ export function loadSedan({ manager, carGroup, block, url }) {
         obj.material = paintFor.get(source.uuid);
       });
       carGroup.add(root);
+      carGroup.updateMatrixWorld(true);
+      const worldBox = new THREE.Box3().setFromObject(root);
+      // Sit the tyres on the road plane (y = 0 in the block). The sparse
+      // vertex walk can pick a low outlier and leave the wheels hovering.
+      carGroup.position.y += -0.02 - worldBox.min.y;
       const bounds = localBounds(root, carGroup);
-      carGroup.position.y -= bounds.min.y + 0.04;
       const shadow = contactShadow(
         Math.max(1.6, bounds.max.x - bounds.min.x) * 1.45,
         Math.max(3.2, bounds.max.z - bounds.min.z) * 1.2,
