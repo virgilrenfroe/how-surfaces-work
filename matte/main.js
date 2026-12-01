@@ -1,4 +1,5 @@
 import { mountLesson } from '../lib/stage.mjs';
+import { mountMatteUse } from '../lib/use-it.mjs';
 import {
   irradianceFactor,
   lambertianRadiance,
@@ -166,5 +167,9 @@ window.__HSW = {
     };
   },
 };
+
+mountMatteUse(makeScene('[data-scene="use"]', { bg: 0x14110e, camZ: 2.8, fov: 36 }), {
+  envMap: stage.envMap,
+});
 
 start();

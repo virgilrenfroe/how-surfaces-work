@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mountMaterialsUse } from './lib/use-it.mjs';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -717,6 +718,12 @@ function animate(now) {
     }
   }
 }
+
+mountMaterialsUse(makeScene(document.querySelector('[data-scene="use"]'), { bg: 0x14110e, camZ: 3.2 }), {
+  envMap,
+  matcaps,
+  getReduced: () => reducedMotion,
+});
 
 // Expose for verification scripts
 window.__HSW = {

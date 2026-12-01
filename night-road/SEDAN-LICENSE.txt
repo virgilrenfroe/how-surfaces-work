@@ -1,0 +1,5 @@
+"Generic passenger car pack" (https://skfb.ly/6sUFy) by Comrade1280, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Sedan extracted, re-textured and recoloured for this lesson.
+
+Source page: https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5
+License: https://creativecommons.org/licenses/by/4.0/
+File in this lesson: sedan.glb

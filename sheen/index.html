@@ -811,6 +811,45 @@
       .series-nav a { flex: 0 0 auto; white-space: nowrap; }
     }
 
+    .use-it { min-height: 0; }
+    .use-it .view, .use-it .view-wrap { min-height: 42vh; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0.7rem 0.8rem;
+      background: #141210;
+    }
+    .stat span {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--steel);
+      margin-bottom: 0.25rem;
+    }
+    .stat b {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: 1.2rem;
+      letter-spacing: -0.03em;
+      color: var(--paper);
+    }
+    .takeaway {
+      margin: 0;
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: 1.2rem;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+    }
+    .note { font-size: 13.5px; color: var(--mute); margin: 0; }
+    .use-it .specimen-num { color: var(--accent2); }
+    @media (max-width: 700px) {
+      .use-it.compact-phone .view,
+      .use-it.compact-phone .view-wrap { min-height: 30vh; }
+    }
   </style>
   <script type="importmap">
   {
@@ -1171,6 +1210,36 @@
         <div class="glossary-item"><dt>Attenuation</dt><dd>How fast light loses energy and picks up tint as it travels inside.</dd></div>
         <div class="glossary-item"><dt>Grazing angle</dt><dd>A view almost along the surface. Edges and films show most here.</dd></div>
       </dl>
+    </section>
+
+    <section class="specimen use-it compact-phone" id="use-it">
+      <div class="view-wrap">
+        <div class="view" data-scene="use" tabindex="0" aria-label="A velvet cushion, a satin cloth, and a thin film. The camera stays still while the surface turns."></div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Use it</p>
+        <h2 class="specimen-title">Will the velvet still shimmer if only the cloth turns?</h2>
+        <div class="stats">
+          <div class="stat"><span>Surface</span><b id="use-cloth">Velvet</b></div>
+          <div class="stat"><span>What you see</span><b id="use-read">Soft rim</b></div>
+        </div>
+        <div class="lesson">
+          <p>The camera stays put. Tilt the cloth. Velvet is a soft rim. Satin is a hard highlight. The film changes color only when it turns.</p>
+        </div>
+        <div class="chips" role="group" aria-label="Surface">
+          <button type="button" class="chip" data-cloth="velvet" aria-pressed="true">Velvet</button>
+          <button type="button" class="chip" data-cloth="satin">Satin</button>
+          <button type="button" class="chip" data-cloth="film">Thin film</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl">Tilt
+            <input id="use-tilt" type="range" min="0" max="72" step="1" value="52" />
+            <output id="use-tilt-out" for="use-tilt">52°</output>
+          </label>
+        </div>
+        <p class="takeaway">Sheen is a soft fiber glow at a grazing angle, not a hard mirror. If you never move, only the turning surface shows it.</p>
+        <p class="note" id="use-source"></p>
+      </aside>
     </section>
 
         <footer>

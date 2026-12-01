@@ -1,4 +1,5 @@
 import { mountLesson } from '../lib/stage.mjs';
+import { mountSpreadUse } from '../lib/use-it.mjs';
 import { ggxD, ggxDNormal, alphaFromRoughness } from '../lib/optics.mjs';
 
 const stage = mountLesson({ accent: '#ff5a1f', clear: 0x050505 });
@@ -170,5 +171,9 @@ window.__HSW = {
     return { roughness: currentRough(), alpha: currentAlpha(), d: ggxDNormal(currentAlpha()), remap };
   },
 };
+
+mountSpreadUse(makeScene('[data-scene="use"]', { bg: 0x14110e, camZ: 2.6, fov: 36 }), {
+  envMap: stage.envMap,
+});
 
 start();

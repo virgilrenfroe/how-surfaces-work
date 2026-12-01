@@ -369,6 +369,44 @@
       gap: clamp(1.75rem, 4vw, 3.5rem);
       align-items: start;
     }
+    .use-together {
+      border-top: 1px solid var(--line);
+      padding: clamp(2.25rem, 5.5vw, 4.5rem) clamp(1.25rem, 4vw, 3rem);
+      background: #100e0c;
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+      gap: clamp(1.25rem, 3vw, 2.5rem);
+      align-items: center;
+    }
+    .use-together h2 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(2rem, 4.6vw, 3.1rem);
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin: 0 0 0.75rem;
+    }
+    .apply-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      text-decoration: none;
+      color: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 1.25rem 1.35rem;
+      background: #141210;
+      pointer-events: auto;
+    }
+    .apply-card:hover { border-color: var(--accent); }
+    .apply-card strong {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(1.6rem, 3vw, 2.1rem);
+      letter-spacing: -0.03em;
+    }
+    .apply-card span { color: var(--mute); }
+    .apply-card .job { color: var(--accent2); }
     .real-world h2 {
       font-family: var(--display);
       font-weight: 500;
@@ -604,7 +642,7 @@
         padding-bottom: 2rem;
       }
       .hero h1 { max-width: none; }
-      .specimen, .centerpiece .placard, .teachers, .map-cols, .real-world, .faq {
+      .specimen, .centerpiece .placard, .teachers, .map-cols, .real-world, .faq, .use-together {
         grid-template-columns: 1fr;
       }
       .real-world, .faq { gap: 1.5rem; }
@@ -793,6 +831,45 @@
       }
     }
 
+    .use-it { min-height: 0; }
+    .use-it .view, .use-it .view-wrap { min-height: 42vh; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0.7rem 0.8rem;
+      background: #141210;
+    }
+    .stat span {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--steel);
+      margin-bottom: 0.25rem;
+    }
+    .stat b {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: 1.2rem;
+      letter-spacing: -0.03em;
+      color: var(--paper);
+    }
+    .takeaway {
+      margin: 0;
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: 1.2rem;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+    }
+    .note { font-size: 13.5px; color: var(--mute); margin: 0; }
+    .use-it .specimen-num { color: var(--accent2); }
+    @media (max-width: 700px) {
+      .use-it.compact-phone .view,
+      .use-it.compact-phone .view-wrap { min-height: 30vh; }
+    }
   </style>
   <script type="importmap">
   {
@@ -1121,6 +1198,49 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <section class="use-together" id="use-together">
+      <div>
+        <p class="real-world-kicker">Use it together</p>
+        <h2>Applied</h2>
+        <p class="lede">One night road puts the index, the wet film, and the signs in the same place. It is not another numbered lesson.</p>
+      </div>
+      <a class="apply-card" href="night-road/">
+        <span class="job">Applied</span>
+        <strong>Wet night road</strong>
+        <span>Headlights are points. Moonlight is a direction. Rain changes how much of that light the asphalt and the signs send back.</span>
+      </a>
+    </section>
+
+    <section class="specimen use-it compact-phone" id="use-it">
+      <div class="view-wrap">
+        <div class="view" data-scene="use" tabindex="0" aria-label="A kettle. Switch chrome, satin, clay, and car paint, and compare a stored highlight with one that follows the lamp."></div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Use it</p>
+        <h2 class="specimen-title">Can you trust a baked preview when the lamp moves?</h2>
+        <div class="stats">
+          <div class="stat"><span>Finish</span><b id="use-finish">Chrome</b></div>
+          <div class="stat"><span>Preview</span><b id="use-preview">Tracks the lamp</b></div>
+        </div>
+        <div class="lesson">
+          <p>Same kettle, one moving lamp. Choose the finish, then choose whether the preview is stored or follows the lamp.</p>
+        </div>
+        <div class="chips" role="group" aria-label="Finish">
+          <button type="button" class="chip" data-finish="chrome" aria-pressed="true">Chrome</button>
+          <button type="button" class="chip" data-finish="satin">Satin</button>
+          <button type="button" class="chip" data-finish="clay">Clay</button>
+          <button type="button" class="chip" data-finish="paint">Car paint</button>
+        </div>
+        <div class="chips" role="group" aria-label="Preview">
+          <button type="button" class="chip" data-preview="matcap">MatCap</button>
+          <button type="button" class="chip" data-preview="track" aria-pressed="true">Tracks the lamp</button>
+          <button type="button" class="chip" data-preview="coat">Add a coat</button>
+        </div>
+        <p class="takeaway">Roughness, metalness, and a coat survive a moving lamp. A MatCap ignores that lamp.</p>
+        <p class="note" id="use-source"></p>
+      </aside>
     </section>
 
         <footer>

@@ -1,4 +1,5 @@
 import { mountLesson } from '../lib/stage.mjs';
+import { mountGlowUse } from '../lib/use-it.mjs';
 import { outgoingRadiance, lightsOffRadiance, shineOnlyCheat } from '../lib/optics.mjs';
 
 const stage = mountLesson({ accent: '#ff5a1f', clear: 0x050505 });
@@ -169,5 +170,10 @@ window.__HSW = {
     };
   },
 };
+
+mountGlowUse(makeScene('[data-scene="use"]', { bg: 0x100e0c, camZ: 2.8, fov: 36 }), {
+  envMap: stage.envMap,
+  getReduced: () => stage.reducedMotion,
+});
 
 start();

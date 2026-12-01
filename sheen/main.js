@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mountSheenUse } from '../lib/use-it.mjs';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -1003,6 +1004,11 @@ function animate(now) {
     }
   }
 }
+
+mountSheenUse(makeScene(document.querySelector('[data-scene="use"]'), { bg: 0x141018, camZ: 2.8 }), {
+  envMap,
+  getReduced: () => reducedMotion,
+});
 
 window.__HSW = {
   renderer, canvas, scenes, shared,

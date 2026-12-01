@@ -267,6 +267,31 @@
       </ol>
     </section>
 
+    <section class="specimen use-it compact-phone" id="use-it">
+      <div class="view-wrap">
+        <div class="view" data-scene="use" tabindex="0" aria-label="Two metal faucets under one hard lamp. The left uses the roughness remap. The right uses the slider as alpha."></div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Use it</p>
+        <h2 class="specimen-title">Is the highlight too sharp, or too smeared and dim?</h2>
+        <div class="stats">
+          <div class="stat"><span>Remap on, α · D</span><b id="use-on">0.250 · D 5.0930</b></div>
+          <div class="stat"><span>Remap off, α · D</span><b id="use-off">0.500 · D 1.2732</b></div>
+        </div>
+        <div class="lesson">
+          <p>One hard lamp, two fittings. Drag roughness. The left peak uses α = roughness². The right peak uses the slider as α. A wider highlight is a shorter peak, not a brighter one.</p>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl">Roughness
+            <input id="use-rough" type="range" min="0.08" max="1" step="0.01" value="0.50" />
+            <output id="use-rough-out" for="use-rough">0.50</output>
+          </label>
+        </div>
+        <p class="takeaway">A rougher finish spreads the highlight and shortens the peak. With the common remap, roughness 0.50 is α = 0.25.</p>
+        <p class="note" id="use-source"></p>
+      </aside>
+    </section>
+
         <footer>
       <div>How Surfaces Work · Lesson 06 · How a Rough Surface Spreads a Highlight</div>
       <div><a href="../sign/">Lesson 05</a> <a href="../matte/">Lesson 07</a> <a href="#top">Back to top</a></div>

@@ -1,4 +1,5 @@
 import { mountLesson } from '../lib/stage.mjs';
+import { mountBudgetUse } from '../lib/use-it.mjs';
 import {
   whiteFurnaceOutgoing,
   whiteFurnaceIllegal,
@@ -170,5 +171,9 @@ window.__HSW = {
     };
   },
 };
+
+mountBudgetUse(makeScene('[data-scene="use"]', { bg: 0xf4f1ea, camZ: 2.6, fov: 36 }), {
+  envMap: stage.envMap,
+});
 
 start();

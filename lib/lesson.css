@@ -627,6 +627,27 @@ body::before {
   .ticker-track { animation: none; }
   .chip, .teach-card, .series-nav a { transition: none !important; }
 }
+.takeaway {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 1.2rem;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  color: var(--paper);
+}
+.use-it .specimen-num { color: var(--accent2); }
+@media (max-width: 700px) {
+  .use-it.compact-phone .view,
+  .use-it.compact-phone .view-wrap { min-height: 30vh; }
+}
+@media (max-width: 520px) {
+  .use-it .ctrl {
+    grid-template-columns: 1fr;
+    gap: 0.15rem 0.55rem;
+  }
+  .use-it .ctrl output { text-align: left; }
+}
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; padding-top: 0.75rem; }
   .hero-stage {

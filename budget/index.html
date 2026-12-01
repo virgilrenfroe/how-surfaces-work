@@ -248,6 +248,36 @@
       </ol>
     </section>
 
+    <section class="specimen use-it compact-phone" id="use-it">
+      <div class="view-wrap">
+        <div class="view" data-scene="use" tabindex="0" aria-label="A white sphere in a white room. Raise the mirror share with the budget rule on, then broken."></div>
+      </div>
+      <aside class="placard">
+        <p class="specimen-num">Use it</p>
+        <h2 class="specimen-title">Can one surface be a perfect white and a perfect mirror?</h2>
+        <div class="stats">
+          <div class="stat"><span>Furnace out</span><b id="use-furnace">1.00</b></div>
+          <div class="stat"><span>Clear glass R + T</span><b id="use-glass">0.04 + 0.96</b></div>
+        </div>
+        <div class="lesson">
+          <p>The body is a perfect white. Raise the mirror share. With the rule on, the body goes dark and the room still wins. With the rule broken, the sphere tries to outshine the room.</p>
+        </div>
+        <div class="chips" role="group" aria-label="Budget rule">
+          <button type="button" class="chip" data-rule="on" aria-pressed="true">Rule on</button>
+          <button type="button" class="chip" data-rule="off">Rule broken</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl">Mirror share
+            <input id="use-share" type="range" min="0" max="1" step="0.01" value="0.70" />
+            <output id="use-share-out" for="use-share">0.70</output>
+          </label>
+        </div>
+        <p class="flag" id="use-flag">Legal path stays within the room</p>
+        <p class="takeaway">Shine and body color share one budget. A legal white in a white room cannot outshine the room.</p>
+        <p class="note" id="use-source"></p>
+      </aside>
+    </section>
+
         <footer>
       <div>How Surfaces Work · Lesson 08 · Mirror and Paint Share One Budget</div>
       <div><a href="../matte/">Lesson 07</a> <a href="../gold/">Lesson 09</a> <a href="#top">Back to top</a></div>
