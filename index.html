@@ -33,12 +33,15 @@
       --dim: rgba(244, 239, 230, 0.38);
       --accent: #ff5a1f;
       --line: rgba(244, 239, 230, 0.14);
+      --pad: max(1.1rem, env(safe-area-inset-left, 0px));
+      --padr: max(1.1rem, env(safe-area-inset-right, 0px));
+      --padb: max(2.4rem, env(safe-area-inset-bottom, 0px));
       --mono: "JetBrains Mono", ui-monospace, monospace;
       --display: "Space Grotesk", sans-serif;
       --body: "Gabarito", sans-serif;
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; max-width: 100%; overflow-x: clip; }
     body {
       margin: 0;
       background: var(--ink);
@@ -46,11 +49,13 @@
       font-family: var(--body);
       font-size: 1.05rem;
       line-height: 1.45;
+      max-width: 100%;
+      overflow-x: clip;
     }
     a { color: inherit; }
     .skip {
       position: absolute;
-      left: 1rem;
+      left: var(--pad);
       top: -4rem;
       background: var(--accent);
       color: var(--ink);
@@ -58,24 +63,19 @@
       z-index: 5;
     }
     .skip:focus { top: 0.6rem; }
-    .nav, .hero, .lessons, .applied, .foot {
-      width: min(920px, calc(100% - 2rem));
-      margin-left: auto;
-      margin-right: auto;
-    }
     .nav {
       display: flex;
       justify-content: space-between;
       gap: 1rem;
       align-items: baseline;
-      padding: 1.1rem 0 0.2rem;
+      padding: 1.1rem var(--padr) 0.2rem var(--pad);
       font-family: var(--mono);
       font-size: 0.72rem;
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
     .nav a { color: var(--accent); text-decoration: none; }
-    .hero { padding: 2.2rem 0 1.2rem; }
+    .hero { padding: 2.2rem var(--padr) 1.2rem var(--pad); }
     .kicker {
       margin: 0 0 0.8rem;
       color: var(--accent);
@@ -94,34 +94,50 @@
     }
     h1 em { font-style: normal; color: var(--accent); }
     .lead { max-width: 36rem; color: var(--mute); font-size: 1.15rem; }
-    .lessons, .applied-list { list-style: none; margin: 0; padding: 0; }
+    .lessons, .applied-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: clip;
+    }
     .lessons { padding-bottom: 1rem; }
+    .lessons > li, .applied-list > li { min-width: 0; }
     .lessons a, .applied-list a {
       display: grid;
-      grid-template-columns: 3.2rem 1fr;
-      grid-template-areas: "num name" "num desc";
-      gap: 0.15rem 0.9rem;
-      padding: 0.95rem 0;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      column-gap: 0.85rem;
+      row-gap: 0.15rem;
+      align-items: start;
+      min-width: 0;
+      padding: 0.95rem var(--padr) 0.95rem var(--pad);
       border-top: 1px solid var(--line);
       text-decoration: none;
     }
     .lessons li:last-child a, .applied-list li:last-child a { border-bottom: 1px solid var(--line); }
     .num {
-      grid-area: num;
+      grid-row: 1 / span 2;
       font-family: var(--mono);
       color: var(--accent);
       font-size: 0.85rem;
       padding-top: 0.25rem;
     }
     .name {
-      grid-area: name;
+      grid-column: 2;
+      grid-row: 1;
+      min-width: 0;
       font-family: var(--display);
       font-size: 1.45rem;
       letter-spacing: -0.03em;
     }
-    .desc { grid-area: desc; color: var(--mute); }
+    .desc { grid-column: 2; grid-row: 2; min-width: 0; color: var(--mute); }
     .lessons a:hover .name, .applied-list a:hover .name { color: var(--accent); }
     .applied { padding: 1.4rem 0 2rem; }
+    .applied h2, .applied .lead {
+      padding-left: var(--pad);
+      padding-right: var(--padr);
+    }
     .applied h2 {
       margin: 0 0 0.4rem;
       font-family: var(--display);
@@ -130,15 +146,19 @@
       letter-spacing: -0.04em;
     }
     .foot {
-      padding: 0.4rem 0 2.4rem;
+      padding: 0.4rem var(--padr) var(--padb) var(--pad);
       color: var(--dim);
       font-family: var(--mono);
       font-size: 0.75rem;
     }
     .foot a { color: var(--paper); }
     @media (max-width: 640px) {
-      .lessons a, .applied-list a { grid-template-columns: 2.6rem 1fr; }
       .name { font-size: 1.25rem; }
+    }
+    @media (min-width: 900px) {
+      .nav, .hero, .foot { padding-left: 3vw; padding-right: 3vw; }
+      .applied h2, .applied .lead { padding-left: 3vw; padding-right: 3vw; }
+      .lessons a, .applied-list a { padding-left: 3vw; padding-right: 3vw; }
     }
   </style>
 </head>
