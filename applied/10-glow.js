@@ -10,6 +10,9 @@ import {
   glowIntroLights,
   glowLampSwing,
   GLOW_REST_LIGHTS,
+  GLOW_GLOBE_COLOR,
+  GLOW_FILAMENT_CORE,
+  GLOW_FILAMENT_EDGE,
 } from '../assets/applied-glow.mjs';
 
 bindReadout();
@@ -41,7 +44,8 @@ const PEND_TOP = 1.173; // model units: where the model's cord ends
 const PEND_GLOBE_Y = 0.437; // model units: centre of the frosted globe
 const PEND_PIVOT = phone ? new THREE.Vector3(0.3, 4.45, 0) : new THREE.Vector3(0.7, 4.05, 0);
 const PEND_DROP = (PEND_TOP - PEND_GLOBE_Y) * PEND_SCALE;
-const LIT_COLOR = 0xffecc4;
+const DIM_COLOR = 0xcfd4da;
+const FILAMENT_SPLIT = 0.0155; // model metres: above the screw base, the wires and filament
 
 // What the picture does follows the numbers in glowReading, glowLook and glowFloor.
 const mats = { chromeGlobe: null, chromeBase: null, pendantGlobe: null, pendantBulb: null };
@@ -55,8 +59,8 @@ let wallMat = null;
 // Candela of the lamp that reads as full room light on the mirrored bulb, and the share of the
 // room reflection that stays at full lights. Both scale with the room lights, so the mirrored
 // bulb has no highlight left at 0.
-const LAMP_FULL = 0.06;
-const ROOM_FULL = 0.25;
+const LAMP_FULL = 0.4;
+const ROOM_FULL = 1.6;
 const ROOM_CAP = 4;
 
 function applyLook() {
@@ -75,6 +79,7 @@ function applyLook() {
   }
   if (mats.pendantGlobe) {
     mats.pendantGlobe.uniforms.uStrength.value = look.pendant;
+    mats.pendantGlobe.uniforms.uCool.value = look.shadeCool;
     mats.pendantBulb.emissiveIntensity = 3 * look.pendant;
   }
   return reading;
@@ -209,7 +214,7 @@ const root = '../assets/applied/';
 // a little softer toward the rim so it reads round. The strength is the share that is on.
 function glowGlobeMaterial(strength) {
   return new THREE.ShaderMaterial({
-    uniforms: { uColor: { value: new THREE.Color(LIT_COLOR) }, uStrength: { value: strength } },
+    uniforms: { uColor: { value: new THREE.Color(GLOW_GLOBE_COLOR) }, uDim: { value: new THREE.Color(DIM_COLOR) }, uCool: { value: 0 }, uStrength: { value: strength } },
     vertexShader: `
       varying vec3 vN; varying vec3 vV;
       void main() {
@@ -219,16 +224,37 @@ function glowGlobeMaterial(strength) {
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: `
-      uniform vec3 uColor; uniform float uStrength;
+      uniform vec3 uColor; uniform vec3 uDim; uniform float uCool; uniform float uStrength;
       varying vec3 vN; varying vec3 vV;
       void main() {
         float facing = abs(dot(normalize(vN), normalize(vV)));
-        gl_FragColor = vec4(uColor * uStrength * mix(0.8, 1.0, pow(facing, 0.7)), 1.0);
+        gl_FragColor = vec4(mix(uColor, uDim, uCool) * uStrength * mix(0.8, 1.0, pow(facing, 0.7)), 1.0);
         #include <colorspace_fragment>
       }`,
     toneMapped: false,
     depthWrite: false,
   });
+}
+
+// The wires and filament inside the lit globe are the hottest thing in the picture: a near-white
+// warm core with a warmer edge, drawn at a fixed colour that does not read the room.
+function hotFilament(mat) {
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uCore = { value: new THREE.Color(GLOW_FILAMENT_CORE) };
+    shader.uniforms.uEdge = { value: new THREE.Color(GLOW_FILAMENT_EDGE) };
+    shader.uniforms.uSplit = { value: FILAMENT_SPLIT };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vHotY;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHotY = position.y;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vHotY; uniform vec3 uCore; uniform vec3 uEdge; uniform float uSplit;')
+      .replace('#include <dithering_fragment>', `#include <dithering_fragment>
+      if (vHotY > uSplit) {
+        float f = abs(dot(normalize(vNormal), normalize(vViewPosition)));
+        gl_FragColor = vec4(mix(uEdge, uCore, pow(f, 0.5)), 1.0);
+        #include <colorspace_fragment>
+      }`);
+  };
 }
 
 function chromeMaterial(map) {
@@ -241,14 +267,29 @@ function chromeMaterial(map) {
   });
 }
 
-function cordCurve(x, dir) {
-  return new THREE.CatmullRomCurve3([
+// A cord that leaves the holder, lies on the floor a little past the base and thins out to nothing.
+function cordGeometry(x, dir) {
+  const curve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(x, 0.24, -0.2),
     new THREE.Vector3(x + 0.1 * dir, 0.05, -0.34),
-    new THREE.Vector3(x + 0.6 * dir, 0.024, -0.26),
-    new THREE.Vector3(x + 1.6 * dir, 0.024, -0.42),
-    new THREE.Vector3(x + 5 * dir, 0.024, -0.5),
+    new THREE.Vector3(x + 0.55 * dir, 0.024, -0.28),
+    new THREE.Vector3(x + 1.05 * dir, 0.02, -0.4),
   ]);
+  const N = 48;
+  const SIDES = 8;
+  const geo = new THREE.TubeGeometry(curve, N, 0.022, SIDES);
+  const pos = geo.attributes.position;
+  for (let i = 0; i <= N; i += 1) {
+    const u = i / N;
+    const k = u < 0.55 ? 1 : Math.max(0.04, 1 - ((u - 0.55) / 0.45) ** 1.5);
+    const c = curve.getPointAt(u);
+    for (let j = 0; j <= SIDES; j += 1) {
+      const idx = i * (SIDES + 1) + j;
+      pos.setXYZ(idx, c.x + (pos.getX(idx) - c.x) * k, c.y + (pos.getY(idx) - c.y) * k, c.z + (pos.getZ(idx) - c.z) * k);
+    }
+  }
+  geo.computeVertexNormals();
+  return geo;
 }
 
 Promise.all([
@@ -292,10 +333,8 @@ Promise.all([
       // The lit bulb: a globe that makes its own light, drawn first, with the filament on top of it.
       globeMat = glowGlobeMaterial(1);
       baseMat = baseSrc.clone();
-      baseMat.emissive = new THREE.Color(1, 0.86, 0.6);
-      baseMat.emissiveMap = baseSrc.emissiveMap;
-      baseMat.emissiveIntensity = 16;
       baseMat.envMapIntensity = 1;
+      hotFilament(baseMat);
     } else {
       globeMat = chromeMaterial(glass.material.normalMap);
       globeMat.side = THREE.FrontSide;
@@ -320,7 +359,7 @@ Promise.all([
     collar.position.set(x, SOCKET_TOP - 0.09, 0);
     scene.add(collar);
     const dir = lit ? 1 : -1;
-    scene.add(new THREE.Mesh(new THREE.TubeGeometry(cordCurve(x, dir), 48, 0.022, 8), cordMat));
+    scene.add(new THREE.Mesh(cordGeometry(x, dir), cordMat));
 
     const contact = new THREE.Mesh(
       new THREE.CircleGeometry(0.42, 40),
