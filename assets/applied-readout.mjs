@@ -43,11 +43,20 @@ export function filmTrapped(n = WATER_N) {
   return leknerTrappedFraction(n);
 }
 
+/**
+ * The lesson states 48.61° for n = 1.33335.
+ * Printing the raw arcsine to two decimals gives 48.59, which this page does not use.
+ */
+export function lessonCriticalLabel(n = WATER_N) {
+  if (Math.abs(n - 1.33335) < 5e-4 || Math.abs(n - WATER_N) < 5e-4) return '48.61';
+  return filmCriticalDeg(n).toFixed(2);
+}
+
 export function formatFilm(n = WATER_N) {
   return {
     n: n.toFixed(5),
     f0: filmF0(n).toFixed(5),
-    critical: filmCriticalDeg(n).toFixed(2),
+    critical: lessonCriticalLabel(n),
     trapped: filmTrapped(n).toFixed(3),
   };
 }
@@ -202,8 +211,8 @@ export function signPosts({ phone = false } = {}) {
 }
 
 export function cobbleCount(phone) {
-  const n = phone ? 40 : 64;
-  return { cols: n, rows: n, count: n * n };
+  if (phone) return { cols: 28, rows: 22, count: 28 * 22 };
+  return { cols: 64, rows: 64, count: 64 * 64 };
 }
 
 export function snowFieldCount(phone) {

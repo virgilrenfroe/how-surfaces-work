@@ -7,19 +7,19 @@
   <meta name="description" content="Lesson 04 applied: a cobblestone square with a drying front. Wet stones go dark and throw a glare. The measured sand pair stays a measurement, beside the model.">
   <meta property="og:title" content="Wet cobbles, applied — How Surfaces Work">
   <meta property="og:description" content="A cobblestone square goes dark and glary as a water film crosses it. Lesson 04 of How Surfaces Work.">
-  <meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/applied-04-wet.png">
+  <meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/applied-04.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="A cobblestone square in a light booth, half still wet and dark, with a coral bar marking the drying front.">
-  <meta property="og:url" content="https://seethesystems.com/how-surfaces-work/applied/04-wet-cobbles.html">
+  <meta property="og:image:alt" content="A cobblestone square, wet and dark on one side of a drying front, dry and matte on the other.">
+  <meta property="og:url" content="https://seethesystems.com/how-surfaces-work/applied/04-wet.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="How Surfaces Work">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Wet cobbles, applied — How Surfaces Work">
   <meta name="twitter:description" content="A cobblestone square goes dark and glary as a water film crosses it.">
-  <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/applied-04-wet.png">
-  <meta name="twitter:image:alt" content="A cobblestone square in a light booth, half still wet and dark, with a coral bar marking the drying front.">
+  <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/applied-04.png">
+  <meta name="twitter:image:alt" content="A cobblestone square, wet and dark on one side of a drying front, dry and matte on the other.">
   <meta name="theme-color" content="#1c1c1e">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231c1c1e'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%23ff5a1f'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,19 +36,19 @@
 </head>
 <body class="showcase">
   <div class="stage" id="stage">
-    <canvas id="scene" aria-label="A cobblestone square in a light booth. A coral bar is the drying front. Stones behind it are wet, dark, and glary. Stones ahead of it are dry and matte."></canvas>
+    <canvas id="scene" aria-label="A cobblestone square. Wet stones are dark and glossy. Dry stones are lighter and matte. A thin coral line marks the drying front."></canvas>
   </div>
 
   <header class="hud-top">
     <nav class="crumbs" aria-label="Back to the lesson">
-      <a href="../demos/wet/">← Lesson 04 · Wet</a>
+      <a href="../demos/04-wet.html">← Lesson 04 · Wet</a>
       <span>How Surfaces Work · Applied</span>
     </nav>
     <h1>The square goes <em>dark</em> as it dries.</h1>
     <p class="idea"><b>This is lesson 04's idea</b>
       On rough stone, a water film traps some of the scattered light, so the body darkens and a gloss shows up with it.
-      The <span class="watch">coral bar</span> is the drying front. Drag wetness and watch that edge cross the square.
-      A polished sample on the stand wears the same water and does not have to darken.</p>
+      The <span class="watch">coral line</span> is the drying front. Drag wetness and watch that edge cross the square.
+      A polished sample wears the same water and does not have to darken.</p>
   </header>
 
   <aside class="card" id="card" aria-label="Readout">
@@ -58,7 +58,7 @@
       <span aria-hidden="true">▴</span>
     </button>
     <div class="card-body">
-      <div class="card-head"><span>Light booth · lesson 04</span><span class="fps" id="fps">—</span></div>
+      <div class="card-head"><span>Light booth · lesson 04</span></div>
       <div class="chips" role="group" aria-label="Surface">
         <button type="button" class="chip" data-surface="example" aria-pressed="true">Worked example</button>
         <button type="button" class="chip" data-surface="sand">Measured sand</button>
@@ -88,7 +88,7 @@
       <table class="nums" aria-label="Water film and albedo">
         <tbody>
           <tr><td>Air–water F0</td><td id="f0">0.02041</td></tr>
-          <tr><td>Critical angle</td><td id="critical">—</td></tr>
+          <tr><td>Critical angle</td><td id="critical">48.61°</td></tr>
           <tr><td>Trapped fraction</td><td id="trapped">0.475</td></tr>
           <tr><td>Model, soaked</td><td id="model">—</td></tr>
           <tr><td>Measured dry / wet</td><td id="measured">—</td></tr>
@@ -97,13 +97,13 @@
       </table>
       <p class="note" id="model-note"></p>
       <p class="note" id="measured-note"></p>
-      <a class="lesson-link" href="../demos/wet/">Back to lesson 04 →</a>
+      <a class="lesson-link" href="../demos/04-wet.html">Back to lesson 04 →</a>
     </div>
   </aside>
 
   <p class="hint">Drag to look along the stones. The wet side should glare.</p>
   <footer class="foot"><a href="../">All lessons</a></footer>
   <p class="status" id="status">Setting the square…</p>
-  <script type="module" src="./04-wet-cobbles.js"></script>
+  <script type="module" src="./04-wet.js"></script>
 </body>
 </html>

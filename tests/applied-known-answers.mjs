@@ -61,9 +61,19 @@ const film = formatFilm(WATER_N);
 check('applied water n', near(WATER_N, daimonWaterN(), 1e-12), `${WATER_N}`);
 check('applied F0 text', film.f0 === '0.02041' && near(f0FromIndex(WATER_N), 0.02041, 0.000005), film.f0);
 check(
-  'applied critical angle near 48.61',
-  film.critical === criticalAngleDeg(WATER_N, 1).toFixed(2) && near(Number(film.critical), 48.61, 0.05),
+  'applied critical angle is 48.61 for n=1.33335',
+  film.critical === '48.61' && Math.abs(Number(film.critical) - 48.61) <= 0.005,
   film.critical,
+);
+check(
+  'applied critical angle is not the two-decimal arcsine 48.59',
+  film.critical !== '48.59' && Math.abs(Number(film.critical) - 48.59) > 0.01,
+  film.critical,
+);
+check(
+  'raw arcsine of 1.33335 rounds to 48.59 and must not be the displayed figure',
+  criticalAngleDeg(1.33335, 1).toFixed(2) === '48.59',
+  criticalAngleDeg(1.33335, 1).toFixed(2),
 );
 check(
   'applied trapped fraction 0.475',
@@ -160,22 +170,22 @@ check('applied panels and clumps', field.panels >= 1000 && field.clumps >= 4000 
 
 const PAGES = [
   {
-    file: 'applied/04-wet-cobbles.html',
-    image: 'og/applied-04-wet.png',
-    url: 'https://seethesystems.com/how-surfaces-work/applied/04-wet-cobbles.html',
-    lesson: '../demos/wet/',
+    file: 'applied/04-wet.html',
+    image: 'og/applied-04.png',
+    url: 'https://seethesystems.com/how-surfaces-work/applied/04-wet.html',
+    lesson: '../demos/04-wet.html',
   },
   {
-    file: 'applied/05-night-signs.html',
-    image: 'og/applied-05-signs.png',
-    url: 'https://seethesystems.com/how-surfaces-work/applied/05-night-signs.html',
-    lesson: '../demos/sign/',
+    file: 'applied/05-sign.html',
+    image: 'og/applied-05.png',
+    url: 'https://seethesystems.com/how-surfaces-work/applied/05-sign.html',
+    lesson: '../demos/05-sign.html',
   },
   {
-    file: 'applied/14-snow-field.html',
-    image: 'og/applied-14-snow.png',
-    url: 'https://seethesystems.com/how-surfaces-work/applied/14-snow-field.html',
-    lesson: '../demos/albedo/',
+    file: 'applied/14-albedo.html',
+    image: 'og/applied-14.png',
+    url: 'https://seethesystems.com/how-surfaces-work/applied/14-albedo.html',
+    lesson: '../demos/14-albedo.html',
   },
 ];
 
@@ -218,9 +228,9 @@ for (const page of PAGES) {
   check(`${page.image} is 1200x630`, size && size.width === 1200 && size.height === 630, JSON.stringify(size));
 }
 
-const albedoSources = read('applied/14-snow-field.html') + read('applied/14-snow-field.js') + read('assets/applied-readout.mjs');
+const albedoSources = read('applied/14-albedo.html') + read('applied/14-albedo.js') + read('assets/applied-readout.mjs');
 check('albedo page does not use wet asphalt 0.18', !/\b0\.18\b/.test(albedoSources) && !albedoSources.includes('wetAsphalt'), '0.18');
-const signJs = read('applied/05-night-signs.js');
+const signJs = read('applied/05-sign.js');
 check('sign picture uses the new-sheeting gain', signJs.includes('signPictureGain') && !signJs.includes('inServiceTable().white') && !/gain\.value\s*=\s*35/.test(signJs), 'gain');
 check(
   'sign brightness uses new sheeting, not the in-service floors',

@@ -34,7 +34,7 @@ const bounce = new THREE.DirectionalLight(0xfff8f2, 1.4);
 bounce.position.set(0, -8, 6);
 scene.add(bounce);
 
-const groundMat = new THREE.MeshStandardMaterial({ color: 0xf4f7f8, roughness: 0.92, metalness: 0 });
+const groundMat = new THREE.MeshLambertMaterial({ color: 0xf4f7f8 });
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), groundMat);
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = -0.02;
@@ -48,16 +48,14 @@ const dummy = new THREE.Object3D();
 const frontGeo = new THREE.PlaneGeometry(1.7, 1.02);
 const backGeo = new THREE.PlaneGeometry(1.62, 0.94);
 const postGeo = new THREE.CylinderGeometry(0.05, 0.06, 1.3, 6);
-const frontMat = new THREE.MeshStandardMaterial({ color: 0x16324c, roughness: 0.42, metalness: 0.08 });
-const backMat = new THREE.MeshStandardMaterial({
+const frontMat = new THREE.MeshLambertMaterial({ color: 0x10283a });
+const backMat = new THREE.MeshLambertMaterial({
   color: 0xf7f4ef,
-  roughness: 0.7,
-  metalness: 0,
-  emissive: 0xfff6ee,
-  emissiveIntensity: 1.2,
+  emissive: 0xfff8f2,
+  emissiveIntensity: 1.15,
   side: THREE.DoubleSide,
 });
-const postMat = new THREE.MeshStandardMaterial({ color: 0x8d9298, roughness: 0.45, metalness: 0.4 });
+const postMat = new THREE.MeshLambertMaterial({ color: 0x6e7378 });
 const fronts = new THREE.InstancedMesh(frontGeo, frontMat, layout.panels);
 const backs = new THREE.InstancedMesh(backGeo, backMat, layout.panels);
 const posts = new THREE.InstancedMesh(postGeo, postMat, layout.panels);
@@ -99,11 +97,10 @@ scene.add(fronts, backs, posts);
 const watch = new THREE.Group();
 watch.position.set(watchX, 1.28, watchZ);
 watch.rotation.set(-0.7, 0.2, 0);
-const coral = new THREE.MeshStandardMaterial({
+const coral = new THREE.MeshLambertMaterial({
   color: 0xff5a1f,
   emissive: 0xff5a1f,
-  emissiveIntensity: 0.85,
-  roughness: 0.4,
+  emissiveIntensity: 0.7,
 });
 function rim(w, h, d, x, y, z) {
   const bar = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), coral);
@@ -128,7 +125,7 @@ function scatter(count, geo, mat, place) {
 }
 
 const field = Math.max(cols * pitchX, rows * pitchZ);
-const snowMat = new THREE.MeshStandardMaterial({ color: 0xf7f8f6, roughness: 0.9, metalness: 0 });
+const snowMat = new THREE.MeshLambertMaterial({ color: 0xf7f8f6 });
 const snow = scatter(layout.clumps, new THREE.SphereGeometry(0.28, 6, 5), snowMat, (obj, i) => {
   const j = (i * 97) % 1000 / 1000;
   const k = (i * 57) % 1000 / 1000;
@@ -136,7 +133,7 @@ const snow = scatter(layout.clumps, new THREE.SphereGeometry(0.28, 6, 5), snowMa
   obj.rotation.set(0, j * 6, 0);
   obj.scale.setScalar(0.45 + ((i * 19) % 10) * 0.12);
 });
-const grassMat = new THREE.MeshStandardMaterial({ color: 0x3f6b32, roughness: 0.9, metalness: 0 });
+const grassMat = new THREE.MeshLambertMaterial({ color: 0x3f6b32 });
 const grass = scatter(layout.clumps, new THREE.ConeGeometry(0.05, 0.42, 4), grassMat, (obj, i) => {
   const j = (i * 53) % 1000 / 1000;
   const k = (i * 29) % 1000 / 1000;
@@ -144,7 +141,7 @@ const grass = scatter(layout.clumps, new THREE.ConeGeometry(0.05, 0.42, 4), gras
   obj.rotation.set(0, j * 4, ((i % 7) - 3) * 0.08);
   obj.scale.set(1, 0.7 + (i % 5) * 0.12, 1);
 });
-const chipMat = new THREE.MeshStandardMaterial({ color: 0x2a2a2c, roughness: 0.84, metalness: 0.04 });
+const chipMat = new THREE.MeshLambertMaterial({ color: 0x2a2a2c });
 const chips = scatter(Math.max(400, Math.floor(layout.clumps * 0.45)), new THREE.DodecahedronGeometry(0.12, 0), chipMat, (obj, i) => {
   const j = (i * 41) % 1000 / 1000;
   const k = (i * 17) % 1000 / 1000;
@@ -152,7 +149,7 @@ const chips = scatter(Math.max(400, Math.floor(layout.clumps * 0.45)), new THREE
   obj.rotation.set(j, k, 0);
   obj.scale.setScalar(0.4 + (i % 6) * 0.1);
 });
-const slabMat = new THREE.MeshStandardMaterial({ color: 0xc8c6c2, roughness: 0.78, metalness: 0.02 });
+const slabMat = new THREE.MeshLambertMaterial({ color: 0xc8c6c2 });
 const slabCount = phone ? 180 : 520;
 const slabs = scatter(slabCount, new THREE.BoxGeometry(1.4, 0.08, 1.4), slabMat, (obj, i, n) => {
   const side = Math.ceil(Math.sqrt(n));
@@ -168,20 +165,35 @@ slabs.visible = false;
 
 const plinth = new THREE.Mesh(
   new THREE.CylinderGeometry(0.55, 0.62, 0.2, 20),
-  new THREE.MeshStandardMaterial({ color: 0x3a3a3c, roughness: 0.6, metalness: 0.25 }),
+  new THREE.MeshLambertMaterial({ color: 0x2a2a2c }),
 );
 plinth.position.set(watchX + 1.55, 0.1, watchZ - 0.15);
 scene.add(plinth);
 const ice = new THREE.Mesh(
-  new THREE.BoxGeometry(0.7, 0.48, 0.46),
-  new THREE.MeshPhysicalMaterial({
-    color: 0xd5e4ee,
-    roughness: 0.08,
-    metalness: 0,
-    transmission: 1,
-    thickness: 0.5,
-    ior: 1.31,
+  new THREE.BoxGeometry(0.72, 0.5, 0.48),
+  new THREE.ShaderMaterial({
     transparent: true,
+    depthWrite: false,
+    vertexShader: `
+      varying vec3 vN;
+      varying vec3 vW;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vW = wp.xyz;
+        vN = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vN;
+      varying vec3 vW;
+      void main() {
+        vec3 V = normalize(cameraPosition - vW);
+        float fres = pow(1.0 - max(dot(normalize(vN), V), 0.0), 2.0);
+        vec3 col = mix(vec3(0.72, 0.84, 0.92), vec3(0.96, 0.98, 1.0), fres);
+        gl_FragColor = vec4(col, 0.28 + fres * 0.55);
+      }
+    `,
   }),
 );
 ice.position.set(watchX + 1.55, 0.55, watchZ - 0.15);
@@ -213,9 +225,7 @@ function paint() {
   const rho = pictureAlbedo(choice, state.slider);
   const look = LOOK[choice.id];
   groundMat.color.set(look.color);
-  groundMat.roughness = look.rough;
   snowMat.color.set(look.color);
-  snowMat.roughness = look.rough;
   snow.visible = choice.id === 'freshSnow' || choice.id === 'wetSnow';
   grass.visible = choice.id === 'grass';
   chips.visible = choice.id === 'dryAsphalt';
@@ -278,18 +288,9 @@ controls.minDistance = 2;
 controls.maxDistance = 80;
 controls.update();
 
-let frames = 0;
-let stamp = performance.now();
 let ready = false;
 stage.setLoop(() => {
   controls.update();
-  frames += 1;
-  const now = performance.now();
-  if (now - stamp > 500) {
-    $('fps').textContent = `${Math.round((frames * 1000) / (now - stamp))} fps`;
-    frames = 0;
-    stamp = now;
-  }
   if (!ready) {
     ready = true;
     stage.markReady({ lesson: 14, panels: layout.panels, clumps: layout.clumps, ice: ICE_ALBEDO });

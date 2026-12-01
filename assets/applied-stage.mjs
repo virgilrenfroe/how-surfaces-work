@@ -8,7 +8,7 @@ export function isPhone() {
 
 export function pixelRatio() {
   const dpr = window.devicePixelRatio || 1;
-  return isPhone() ? Math.min(dpr, 1.5) : Math.min(dpr, 2);
+  return Math.min(dpr, 1.5);
 }
 
 export function shotMode() {
@@ -39,7 +39,7 @@ export function createStage(canvas, {
   try {
     renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: true,
+      antialias: false,
       powerPreference: 'high-performance',
       alpha: false,
     });
@@ -84,6 +84,7 @@ export function createStage(canvas, {
     const gl = renderer.getContext();
     if (gl && gl.isContextLost()) return;
     frame += 1;
+    window.__frames = frame;
     loop(frame);
     renderer.render(scene, camera);
   }

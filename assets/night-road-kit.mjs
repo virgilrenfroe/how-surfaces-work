@@ -50,7 +50,16 @@ export function splitBody(geo) {
   return out;
 }
 
-export function sedanMaterials() {
+export function sedanMaterials({ simple = false } = {}) {
+  if (simple) {
+    return {
+      paint: new THREE.MeshLambertMaterial({ color: 0x1a2744 }),
+      glass: new THREE.MeshLambertMaterial({ color: 0x243040 }),
+      head: new THREE.MeshLambertMaterial({ color: 0xfff4cc, emissive: 0xfff1c2, emissiveIntensity: 0.8 }),
+      tail: new THREE.MeshLambertMaterial({ color: 0xc41818, emissive: 0xff2222, emissiveIntensity: 0.6 }),
+      tire: new THREE.MeshLambertMaterial({ color: 0x161616 }),
+    };
+  }
   return {
     paint: new THREE.MeshPhysicalMaterial({
       color: 0x1a2744,
