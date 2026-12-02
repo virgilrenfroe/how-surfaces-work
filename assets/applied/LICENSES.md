@@ -81,3 +81,14 @@ Checked live on 1 December 2026. https://polyhaven.com/license states that all P
 Processing: the 1k glTF maps were resized to 512 px and stored as WebP in one glb. The mesh is unchanged: nothing is smoothed or deformed. The page replaces the glass and base materials so one bulb is mirror-plated and the other glows; the original emissive map marks the filament on the lit bulb. The printed lettering on the glass texture is not used. The bulb holders, their collars and cords, the lamp's upper cord and the backdrop are drawn for this lesson.
 
 Modern Ceiling Lamp 01: the 1k glTF maps were resized to 512 px and stored as WebP in one glb. The mesh is unchanged. The page draws the frosted globe as light that follows the room lights; the fittings and the small bulb inside keep the model's own materials. The studio light's brightest spots are capped before it is used, so no reflection reads as a white window.
+
+## Ducks — CC0
+
+Checked live on 2 December 2026. https://polyhaven.com/license states that all Poly Haven HDRIs, textures, and models are licensed CC0. Each asset page below returned successfully that day.
+
+| Asset | Author | Page | Files | Used on |
+|---|---|---|---|---|
+| Rubber Duck Toy | Plat251 | https://polyhaven.com/a/rubber_duck_toy | duck-toy.glb | 11 |
+| Studio Small 09 | Sergej Majboroda | https://polyhaven.com/a/studio_small_09 | studio_small_09_1k.hdr | 11 |
+
+Processing: the 1k glTF maps were resized to 512 px and stored as WebP in one glb. The mesh is unchanged: nothing is smoothed, scaled or deformed, and the same mesh is shown three times. The model's own material is kept; only its sheen is toned down so no highlight clips. The studio light's brightest spots are capped before it is used, so no reflection reads as a white window. The two glass tiles and their stands are drawn for this lesson, so the glass is not a downloaded model. The light's path through each tile is the real thickness set from the slider; the tile's drawn depth is larger than that so its side edge shows (about four times at 5 mm, tapering to about one and a half times at 40 mm so the deepest tile is no deeper than a third of its face), and the 2d tile is always exactly twice the d tile. The shine on the tile faces and the darker edge are stylised.
