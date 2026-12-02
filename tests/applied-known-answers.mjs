@@ -50,6 +50,24 @@ import {
   budgetReading,
   budgetBar,
 } from '../assets/applied-readout.mjs';
+import {
+  glowReading,
+  glowLook,
+  glowFloor,
+  glowShadeCool,
+  GLOW_GLOBE_COLOR,
+  GLOW_FILAMENT_CORE,
+  GLOW_FILAMENT_EDGE,
+  glowIntroLights,
+  glowLampSwing,
+  GLOW_SWING_PER_DEGREE,
+  GLOW_EMITTED,
+  SHINE_GAIN,
+  GLOW_SURFACE_GAIN,
+  GLOW_REST_LIGHTS,
+  GLOW_INTRO_HOLD,
+  GLOW_INTRO_FADE,
+} from '../assets/applied-glow.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const failures = [];
@@ -264,6 +282,12 @@ const PAGES = [
     lesson: '../demos/09-gold.html',
   },
   {
+    file: 'applied/10-glow.html',
+    image: 'og/applied-10.png',
+    url: 'https://seethesystems.com/how-surfaces-work/applied/10-glow.html',
+    lesson: '../demos/10-glow.html',
+  },
+  {
     file: 'applied/13-trace.html',
     image: 'og/applied-13.png',
     url: 'https://seethesystems.com/how-surfaces-work/applied/13-trace.html',
@@ -325,6 +349,137 @@ check('budget page keeps constants under the same rule', budgetSrc.includes('Sam
 
 const albedoSources = read('applied/14-albedo.html') + read('applied/14-albedo.js') + read('assets/applied-readout.mjs');
 check('albedo page does not use wet asphalt 0.18', !/\b0\.18\b/.test(albedoSources) && !albedoSources.includes('wetAsphalt'), '0.18');
+
+// —— Page 10: glow and shine. Out = emitted + reflected. ——
+const glowOff = glowReading(0);
+const glowFull = glowReading(1);
+check('applied glow lights off: mirrored bulb reads 0, lit bulb keeps 0.80',
+  glowOff.chromeOut === 0 && near(glowOff.litOut, 0.8, 1e-12) && glowOff.chromeDark === 0 && near(glowOff.litDark, 0.8, 1e-12),
+  `${glowOff.chromeOut} ${glowOff.litOut}`);
+check('applied glow full lights: mirrored 0.80, lit 0.85 (0.80 + 0.05)',
+  near(glowFull.chromeOut, 0.8, 1e-12) && near(glowFull.litOut, 0.85, 1e-12),
+  `${glowFull.chromeOut} ${glowFull.litOut}`);
+check('applied glow the emitted term never moves with the room lights',
+  Array.from({ length: 21 }, (_, i) => i / 20).every((l) => glowReading(l).litEmitted === GLOW_EMITTED && glowReading(l).chromeEmitted === 0),
+  'emitted');
+check('applied glow out is emitted plus reflected at every setting',
+  Array.from({ length: 21 }, (_, i) => i / 20).every((l) => {
+    const r = glowReading(l, { cheat: l > 0.5 });
+    return near(r.chromeOut, r.chromeEmitted + r.chromeReflected, 1e-12) && near(r.litOut, r.litEmitted + r.litReflected, 1e-12);
+  }),
+  'sum');
+check('applied glow reflected part follows the lamps, linearly',
+  near(glowReading(0.25).chromeReflected, 0.25 * SHINE_GAIN, 1e-12) && near(glowReading(0.5).litReflected, 0.5 * GLOW_SURFACE_GAIN, 1e-12) && glowReading(0.5).chromeReflected > glowReading(0.25).chromeReflected,
+  'reflected');
+const glowCheat = glowReading(0, { cheat: true });
+check('applied glow cheat: labeled only shine but emitting fails the lights-off check',
+  glowCheat.fails === true && near(glowCheat.chromeOut, 0.8, 1e-12) && glowReading(0).fails === false && glowReading(0.9).fails === false,
+  `${glowCheat.fails} ${glowCheat.chromeOut}`);
+const lookOff = glowLook(glowOff);
+const lookFull = glowLook(glowFull);
+const lookRest = glowLook(glowReading(GLOW_REST_LIGHTS));
+check('applied glow picture: the lamp, the room and every reflection in the mirrored bulb scale with the room lights',
+  lookOff.lamp === 0 && lookOff.room === 0 && lookOff.contact === 0 && lookOff.wall === 0
+  && lookOff.mirrorLamp === 0 && lookOff.mirrorRoom === 0 && lookOff.pendant === 0
+  && lookFull.lamp === 1 && lookFull.room === 1 && lookFull.mirrorLamp === 1 && lookFull.mirrorRoom === 1 && lookFull.pendant === 1
+  && near(lookRest.mirrorLamp, GLOW_REST_LIGHTS, 1e-12) && near(lookRest.mirrorRoom, GLOW_REST_LIGHTS, 1e-12) && near(lookRest.pendant, GLOW_REST_LIGHTS, 1e-12)
+  && Array.from({ length: 21 }, (_, i) => i / 20).every((l, i, all) => i === 0 || glowLook(glowReading(l)).mirrorLamp > glowLook(glowReading(all[i - 1])).mirrorLamp),
+  JSON.stringify(lookOff));
+const mirrorAt = (l) => ({ lamp: glowLook(glowReading(l)).mirrorLamp, room: glowLook(glowReading(l)).mirrorRoom, table: glowReading(l).chromeReflected });
+check('applied glow mirror: reflected light and env track the table linearly, half the room lights is half the light',
+  near(mirrorAt(0.5).lamp / mirrorAt(1).lamp, 0.5, 1e-9) && near(mirrorAt(0.5).room / mirrorAt(1).room, 0.5, 1e-9)
+  && near(mirrorAt(0.5).table / mirrorAt(1).table, 0.5, 1e-9)
+  && near(mirrorAt(0.25).lamp / mirrorAt(1).lamp, 0.25, 1e-9) && near(mirrorAt(0.25).room / mirrorAt(1).room, 0.25, 1e-9)
+  && mirrorAt(0).lamp === 0 && mirrorAt(0).room === 0,
+  `${mirrorAt(0.5).lamp / mirrorAt(1).lamp} ${mirrorAt(0.5).room / mirrorAt(1).room}`);
+check('applied glow lamp shade goes greyer and cooler as it dims, and is untouched at full lights',
+  glowShadeCool(1) === 0 && glowShadeCool(0) > glowShadeCool(GLOW_REST_LIGHTS) && glowShadeCool(GLOW_REST_LIGHTS) > glowShadeCool(0.5) && glowShadeCool(0) <= 0.7 + 1e-12
+  && glowLook(glowReading(GLOW_REST_LIGHTS)).shadeCool === glowShadeCool(GLOW_REST_LIGHTS),
+  `${glowShadeCool(GLOW_REST_LIGHTS)}`);
+const chan = (hex) => [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255];
+const lum = (hex) => { const [r, g, b] = chan(hex); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+check('applied glow filament is the hottest thing: near-white warm core, brighter than its edge, brighter than the globe in every channel',
+  lum(GLOW_FILAMENT_CORE) > lum(GLOW_FILAMENT_EDGE) && lum(GLOW_FILAMENT_EDGE) > lum(GLOW_GLOBE_COLOR)
+  && chan(GLOW_FILAMENT_CORE).every((c, i) => c >= chan(GLOW_GLOBE_COLOR)[i]) && Math.min(...chan(GLOW_FILAMENT_CORE)) >= 235
+  && chan(GLOW_FILAMENT_CORE)[0] >= chan(GLOW_FILAMENT_CORE)[2],
+  `${lum(GLOW_FILAMENT_CORE).toFixed(0)} ${lum(GLOW_GLOBE_COLOR).toFixed(0)}`);
+check('applied glow picture: the lit globe and filament look the same at every room level',
+  Array.from({ length: 21 }, (_, i) => i / 20).every((l) => glowLook(glowReading(l)).litGlobe === 1 && glowLook(glowReading(l)).litFilament === 1),
+  'lit look');
+check('applied glow floor: the lit bulb adds nothing to the floor, so it is as dark as under the mirrored bulb',
+  glowFloor(glowOff).underLit === 0 && glowFloor(glowOff).underMirrored === 0
+  && Array.from({ length: 21 }, (_, i) => i / 20).every((l) => glowFloor(glowReading(l)).underLit === glowFloor(glowReading(l)).underMirrored && glowFloor(glowReading(l)).underLit === l),
+  'floor');
+const introSamples = Array.from({ length: 80 }, (_, i) => glowIntroLights(i * 0.1));
+check('applied glow intro holds full lights about half a second, reaches rest by 2 s and stays there',
+  GLOW_INTRO_HOLD <= 0.5 && GLOW_INTRO_HOLD + GLOW_INTRO_FADE <= 2 && glowIntroLights(0.4) === 1 && near(glowIntroLights(2), GLOW_REST_LIGHTS, 1e-12) &&
+  glowIntroLights(0) === 1 && glowIntroLights(GLOW_INTRO_HOLD) === 1
+  && near(glowIntroLights(GLOW_INTRO_HOLD + GLOW_INTRO_FADE), GLOW_REST_LIGHTS, 1e-12)
+  && near(glowIntroLights(60), GLOW_REST_LIGHTS, 1e-12)
+  && introSamples.every((v, i) => i === 0 || v <= introSamples[i - 1] + 1e-12),
+  introSamples.slice(0, 5).map((v) => v.toFixed(2)).join(' '));
+check('applied glow lamp swing follows the slider, 70 degrees of slider swing the lamp 20, and is clamped',
+  near(glowLampSwing(70), 20 * Math.PI / 180, 1e-12) && near(glowLampSwing(-200), -20 * Math.PI / 180, 1e-12) && glowLampSwing(0) === 0 && near(glowLampSwing(35), glowLampSwing(70) / 2, 1e-12) && GLOW_SWING_PER_DEGREE > 0,
+  'swing');
+const glowLesson = read('demos/10-glow.js');
+check('applied glow uses the same numbers as the lesson page',
+  new RegExp(`const EMITTED = ${GLOW_EMITTED}\\b`).test(glowLesson)
+  && new RegExp(`lights \\* ${SHINE_GAIN}\\b`).test(glowLesson)
+  && new RegExp(`lights \\* ${GLOW_SURFACE_GAIN}\\b`).test(glowLesson),
+  'lesson constants');
+
+const glowSrc = read('applied/10-glow.js');
+const glowHtml = read('applied/10-glow.html');
+check('glow page rows come from glowReading and the picture from glowLook',
+  glowSrc.includes('glowReading(state.lights)')
+  && glowSrc.includes('glowLook(reading)')
+  && glowSrc.includes("$('o-1').textContent = r.litOut.toFixed(2)")
+  && glowSrc.includes("$('o-0').textContent = r.chromeOut.toFixed(2)")
+  && glowSrc.includes("$('dark-1').textContent = r.litDark.toFixed(2)")
+  && glowSrc.includes('glowIntroLights(')
+  && glowSrc.includes('glowLampSwing(state.angle)')
+  && glowSrc.includes('glowFloor(r)'),
+  'wiring');
+check('glow page has no second copy of the sum or the emitted number',
+  !/emitted\s*\+\s*reflected/i.test(glowSrc) && !/Emitted\s*=\s*0\.8/.test(glowSrc) && !/const\s+EMITTED/.test(glowSrc) && !/(?:litEmitted|chromeEmitted|litReflected|chromeReflected)\s*[-+*]/.test(glowSrc),
+  'formula');
+check('glow page drives the lamp, its globe, the room and every reflection only from the room lights',
+  glowSrc.includes('lamp.intensity = LAMP_FULL * look.mirrorLamp')
+  && glowSrc.includes('scene.environmentIntensity = ROOM_FULL * look.mirrorRoom')
+  && glowSrc.includes('uStrength.value = look.pendant')
+  && glowSrc.includes('look.contact') && glowSrc.includes('look.wall'),
+  'lamp wiring');
+check('glow page: the lit globe is drawn at a fixed strength, never from the room, and not tone mapped',
+  glowSrc.includes('globeMat = glowGlobeMaterial(1)') && /toneMapped: false/.test(glowSrc)
+  && !/glowGlobeMaterial\([^)]*(look|state|lights)/.test(glowSrc),
+  'lit globe');
+const roomFull = Number(glowSrc.match(/const ROOM_FULL = ([0-9.]+);/)?.[1]);
+const roomCap = Number(glowSrc.match(/const ROOM_CAP = ([0-9.]+);/)?.[1]);
+const lampFull = Number(glowSrc.match(/const LAMP_FULL = ([0-9.]+);/)?.[1]);
+check('glow page paints the filament from the fixed hot colours, never from the room, and the cord ends past the base',
+  glowSrc.includes('hotFilament(baseMat)') && glowSrc.includes('GLOW_FILAMENT_CORE') && glowSrc.includes('GLOW_FILAMENT_EDGE')
+  && !/hotFilament\([^)]*(look|state|lights)/.test(glowSrc) && !/emissiveIntensity = 16/.test(glowSrc)
+  && /x \+ 0\.8 \* dir/.test(glowSrc) && !/x \+ 5 \* dir/.test(glowSrc) && glowSrc.includes('new THREE.SphereGeometry(CORD_R')
+  && glowSrc.includes('uCool.value = look.shadeCool')
+  && glowSrc.includes('gl_FragColor = vec4(mix(uEdge, uCore, pow(f, 0.5)), 1.0)') && /const FILAMENT_SPLIT = 0\.0[0-9]+;/.test(glowSrc),
+  'filament and cord');
+check('glow page: the studio light is capped before use, and the mirror is fed straight from the look with no extra curve',
+  roomFull > 0 && roomCap > 0 && lampFull > 0 && roomFull * roomCap >= 4
+  && /if \(px\[k\] > ROOM_CAP\) px\[k\] = ROOM_CAP/.test(glowSrc)
+  && /lamp\.intensity = LAMP_FULL \* look\.mirrorLamp;/.test(glowSrc) && /environmentIntensity = ROOM_FULL \* look\.mirrorRoom;/.test(glowSrc) && !/(?:Math\.pow|\*\*)/.test(glowSrc.slice(glowSrc.indexOf('function applyLook'), glowSrc.indexOf('function barWidth'))),
+  `${roomFull} ${roomCap} ${lampFull}`);
+const glowVisible = glowHtml.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]*>/g, ' ');
+check('glow page does not name an accent colour', !/coral|orange|steel|chrome/i.test(glowVisible) && !/coral|orange|steel|chrome/i.test(read('demos/10-glow.html').match(/applied-callout-desc">[^<]*/)?.[0] || ''), 'colour');
+check('glow page names the bulbs and the sum', /Mirrored bulb/.test(glowHtml) && /Lit bulb/.test(glowHtml) && glowHtml.includes('Out = emitted + reflected') && glowHtml.includes('id="dark-0"') && glowHtml.includes('Lights off'), 'names');
+check('glow page credits the bulb, the room lamp and the room light', glowHtml.includes('Lightbulb 01 by Josh Dean') && glowHtml.includes('Modern Ceiling Lamp 01 by James Ray Cock') && fs.existsSync(path.join(ROOT, 'assets/applied/ceiling-lamp-01.glb')) && glowHtml.includes('Studio Small 09 by Sergej Majboroda') && glowHtml.includes('CC0') && fs.existsSync(path.join(ROOT, 'assets/applied/bulb-01.glb')), 'credit');
+check('glow page says the glow lights nothing else here', /does not light the floor or the wall/.test(glowHtml), 'baked');
+check('glow licenses are listed', /Lightbulb 01/.test(read('assets/applied/LICENSES.md')) && /josh dean/i.test(read('assets/applied/LICENSES.md')) && /Modern Ceiling Lamp 01/.test(read('assets/applied/LICENSES.md')) && /james ray cock/i.test(read('assets/applied/LICENSES.md')), 'licenses');
+check('glow page hangs the room tag on the lamp and gives a learner try-this, no chip',
+  /class="tag mine under" data-tag="1"/.test(glowHtml) && glowSrc.includes('globePos).add(new THREE.Vector3(0, -0.4, 0))')
+  && /Try this/.test(glowHtml) && /Drop the room lights to 0\. Which bulb can you still see\?/.test(glowHtml)
+  && !/id="cheat"|only shine,/.test(glowHtml),
+  'tag and try');
+check('glow page shows the floor under each bulb', (glowHtml.match(/class="tag floor"/g) || []).length === 2, 'floor tags');
 
 const restore = read('assets/webgl-restore.js');
 check('restore listens for context loss', restore.includes('webglcontextlost') && restore.includes('webglcontextrestored'), 'context');
