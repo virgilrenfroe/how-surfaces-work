@@ -68,6 +68,20 @@ import {
   GLOW_INTRO_HOLD,
   GLOW_INTRO_FADE,
 } from '../assets/applied-glow.mjs';
+import {
+  thicknessReading,
+  thicknessLook,
+  thicknessIntro,
+  thicknessCurve,
+  transmittanceMm,
+  THICK_BANDS,
+  THICK_MIN_MM,
+  THICK_MAX_MM,
+  THICK_DEFAULT_MM,
+  THICK_PLOT_MM,
+  THICK_INTRO_HOLD,
+  THICK_INTRO_GROW,
+} from '../assets/applied-thickness.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const failures = [];
@@ -288,6 +302,12 @@ const PAGES = [
     lesson: '../demos/10-glow.html',
   },
   {
+    file: 'applied/11-thickness.html',
+    image: 'og/applied-11.png',
+    url: 'https://seethesystems.com/how-surfaces-work/applied/11-thickness.html',
+    lesson: '../demos/11-thickness.html',
+  },
+  {
     file: 'applied/13-trace.html',
     image: 'og/applied-13.png',
     url: 'https://seethesystems.com/how-surfaces-work/applied/13-trace.html',
@@ -480,6 +500,125 @@ check('glow page hangs the room tag on the lamp and gives a learner try-this, no
   && !/id="cheat"|only shine,/.test(glowHtml),
   'tag and try');
 check('glow page shows the floor under each bulb', (glowHtml.match(/class="tag floor"/g) || []).length === 2, 'floor tags');
+
+// —— Page 11: thickness. T = exp(-alpha d), so twice the glass lets through the square. ——
+const thick5 = thicknessReading(5);
+const byNm = (r, nm) => r.rows.find((row) => row.nm === nm);
+check('applied thickness known answers at 5 mm: 450 nm 0.4327, 550 nm 0.8719, 650 nm 0.5083',
+  near(byNm(thick5, 450).t1, 0.4327, 5e-4) && near(byNm(thick5, 550).t1, 0.8719, 5e-4) && near(byNm(thick5, 650).t1, 0.5083, 5e-4),
+  thick5.rows.map((r) => r.t1.toFixed(4)).join(' '));
+check('applied thickness known answers at 10 mm (twice 5): 450 nm 0.1872, 550 nm 0.7602, 650 nm 0.2584',
+  near(byNm(thick5, 450).t2, 0.1872, 5e-4) && near(byNm(thick5, 550).t2, 0.7602, 5e-4) && near(byNm(thick5, 650).t2, 0.2584, 5e-4),
+  thick5.rows.map((r) => r.t2.toFixed(4)).join(' '));
+check('applied thickness 550 nm at 20 mm is 0.5779 and at 40 mm is 0.3340 (not half of the 10 mm and 20 mm values)',
+  near(transmittanceMm(THICK_BANDS.find((b) => b.wavelengthNm === 550), 20), 0.5779, 5e-4)
+  && near(transmittanceMm(THICK_BANDS.find((b) => b.wavelengthNm === 550), 40), 0.3340, 5e-4)
+  && !near(transmittanceMm(THICK_BANDS.find((b) => b.wavelengthNm === 550), 20), byNm(thicknessReading(10), 550).t1 / 2, 0.05),
+  'doubling');
+const everyMm = Array.from({ length: THICK_MAX_MM - THICK_MIN_MM + 1 }, (_, i) => THICK_MIN_MM + i);
+check('applied thickness: T(2d) equals T(d) squared for every band at every whole millimetre on the slider',
+  everyMm.every((mm) => thicknessReading(mm).rows.every((r) => near(r.t2, r.squared, 1e-12))),
+  'squared');
+check('applied thickness: the log of T is linear in d, so ln T(2d) = 2 ln T(d)',
+  everyMm.every((mm) => thicknessReading(mm).rows.every((r) => near(Math.log(r.t2), 2 * Math.log(r.t1), 1e-9))),
+  'log');
+// What three.js does with attenuationColor, attenuationDistance and thickness: T_picture = c^(thickness / distance).
+const pictureShare = (c, thickness, distance) => Math.exp((Math.log(c) / distance) * thickness);
+const lookAt = (mm) => thicknessLook(mm);
+const rgbRows = (r) => [byNm(r, 650), byNm(r, 550), byNm(r, 450)];
+check('applied thickness picture: each glass piece passes exactly the readout share per band, linearly in the readout',
+  everyMm.every((mm) => {
+    const look = lookAt(mm);
+    const r = thicknessReading(mm);
+    return rgbRows(r).every((row, i) =>
+      near(pictureShare(look.thinTint[i], look.thinMetres, look.thinMetres), row.t1, 1e-9)
+      && near(pictureShare(look.thickTint[i], look.thickMetres, look.thickMetres), row.t2, 1e-9));
+  }),
+  'picture = readout');
+check('applied thickness picture: the second piece is twice the first, and its picture share is the first piece squared',
+  everyMm.every((mm) => {
+    const look = lookAt(mm);
+    return near(look.thickMetres, 2 * look.thinMetres, 1e-12)
+      && look.thickTint.every((t, i) => near(t, look.thinTint[i] * look.thinTint[i], 1e-12))
+      && near(look.thickGreen, look.thinGreen * look.thinGreen, 1e-12);
+  }),
+  'picture squared');
+check('applied thickness picture ratio: the glass in the picture follows the readout 1 : 1 (the ratio of picture to readout is 1 at every thickness and band)',
+  everyMm.every((mm) => rgbRows(thicknessReading(mm)).every((row, i) => near(lookAt(mm).thinTint[i] / row.t1, 1, 1e-12) && near(lookAt(mm).thickTint[i] / row.t2, 1, 1e-12))),
+  'ratio');
+check('applied thickness picture: the open duck gets no glass, the pieces dim every band as the slider rises',
+  lookAt(5).openTint.every((v) => v === 1)
+  && everyMm.every((mm, i, all) => i === 0 || lookAt(mm).thinTint.every((t, k) => t < lookAt(all[i - 1]).thinTint[k])),
+  'monotone');
+const thickIntro = Array.from({ length: 40 }, (_, i) => thicknessIntro(i * 0.1));
+check('applied thickness intro: starts near nothing, holds under half a second, reaches the resting thickness by 2 s and stays',
+  THICK_INTRO_HOLD <= 0.5 && THICK_INTRO_HOLD + THICK_INTRO_GROW <= 2 && thicknessIntro(0) < 1
+  && near(thicknessIntro(THICK_INTRO_HOLD + THICK_INTRO_GROW), THICK_DEFAULT_MM, 1e-12) && near(thicknessIntro(60), THICK_DEFAULT_MM, 1e-12)
+  && thickIntro.every((v, i) => i === 0 || v >= thickIntro[i - 1] - 1e-12),
+  thickIntro.slice(0, 5).map((v) => v.toFixed(2)).join(' '));
+const curve550 = thicknessCurve(550, 80);
+check('applied thickness plot: the curve runs to twice the slider top and passes through the table values for d and 2d',
+  THICK_PLOT_MM === 2 * THICK_MAX_MM && curve550[0][0] === 0 && near(curve550[80][0], THICK_PLOT_MM, 1e-9)
+  && near(curve550[10][1], byNm(thicknessReading(10), 550).t1, 1e-12) && near(curve550[20][1], byNm(thicknessReading(10), 550).t2, 1e-12)
+  && near(curve550[40][1], byNm(thicknessReading(20), 550).t2, 1e-12),
+  `${curve550[10][1]} ${curve550[20][1]}`);
+const thickLesson = read('demos/11-thickness.js');
+check('applied thickness uses the same glass numbers as the lesson page',
+  thickLesson.includes('EXAMPLE_TINTED_GLASS') && THICK_BANDS.length === 3
+  && THICK_BANDS.map((b) => `${b.wavelengthNm}:${b.k}`).join(' ') === '450:0.000006 550:0.0000012 650:0.000007',
+  THICK_BANDS.map((b) => `${b.wavelengthNm}:${b.k}`).join(' '));
+
+const thickSrc = read('applied/11-thickness.js');
+const thickHtml = read('applied/11-thickness.html');
+check('thickness page rows and plot come from thicknessReading and the picture from thicknessLook',
+  thickSrc.includes('thicknessReading(state.mm)') && thickSrc.includes('thicknessLook(state.mm)')
+  && thickSrc.includes('setTile(tiles[0], look.thinTint, look.thinMetres)') && thickSrc.includes('setTile(tiles[1], look.thickTint, look.thickMetres)')
+  && thickSrc.includes('$(`t1-${i}`).textContent = row.t1.toFixed(2)') && thickSrc.includes('$(`t2-${i}`).textContent = row.t2.toFixed(2)')
+  && thickSrc.includes('$(`sq-${i}`).textContent = row.squared.toFixed(2)')
+  && thickSrc.includes('thicknessIntro(') && thickSrc.includes('thicknessCurve(nm, 80)'),
+  'wiring');
+check('thickness page hands the glass the readout path and share with no extra curve',
+  thickSrc.includes('tile.mat.thickness = metres;') && thickSrc.includes('tile.mat.attenuationDistance = metres;')
+  && thickSrc.includes('tile.mat.attenuationColor.setRGB(tint[0], tint[1], tint[2], THREE.LinearSRGBColorSpace)')
+  && !/(?:Math\.pow|\*\*)/.test(thickSrc.slice(thickSrc.indexOf('function setTile'), thickSrc.indexOf('const fmtMm')))
+  && !/scale\.set|scale\.setScalar|\.scale\s*=/.test(thickSrc.replace(/tile\.stand\.scale\.z[^\n]*\n/, '')),
+  'glass wiring');
+check('thickness page has no second copy of the exponential or the squaring',
+  !/Math\.exp|Math\.log/.test(thickSrc) && !/t1\s*\*\s*t1|d\s*\*\s*d/.test(thickSrc), 'formula');
+check('thickness page: the duck mesh is shown unchanged three times, and the studio light is capped before use',
+  /new THREE\.Mesh\(duckMesh\.geometry, duckMat\)/.test(thickSrc) && (thickSrc.match(/SPOTS\.forEach\(\(x\) => \{\n    const holder/g) || []).length === 1
+  && !/duckMesh\.geometry\.(?:scale|translate|rotate|applyMatrix4)|computeVertexNormals/.test(thickSrc)
+  && /if \(px\[k\] > ROOM_CAP\) px\[k\] = ROOM_CAP/.test(thickSrc) && Number(thickSrc.match(/const ROOM_CAP = ([0-9.]+);/)?.[1]) > 0,
+  'duck');
+check('thickness page glass is real-size, never scaled, so its path is the readout path',
+  /new RoundedBoxGeometry\(TILE_W, TILE_H, metres,/.test(thickSrc) && !/mesh\.scale/.test(thickSrc) && !/duck.*\.scale/.test(thickSrc),
+  'size');
+const thickVisible = thickHtml.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]*>/g, ' ');
+const thickCallout = read('demos/11-thickness.html').match(/applied-callout-desc">[^<]*/)?.[0] || '';
+check('thickness page names no colour in its copy', !/\b(?:coral|orange|steel|chrome|green|red|blue|yellow|amber|gold|tint(?:ed)? (?:green|red|blue))\b/i.test(thickVisible) && !/\b(?:coral|orange|steel|chrome|green|red|blue|yellow|amber|gold)\b/i.test(thickCallout) && thickCallout.length > 20, 'colour');
+check('thickness page gives a learner try-this and no developer wording',
+  /Try this/.test(thickHtml) && /Set d to 10 mm and read T at 550 nm\. Now set 20 mm\. Is the new T half the old one, or something else\?/.test(thickHtml)
+  && !/probe|debug|console|TODO|test|mutation|CI\b/i.test(thickVisible),
+  'try');
+check('thickness page puts the one accent on the glass whose thickness you set',
+  /class="tag mine" data-tag="1"/.test(thickHtml) && (thickHtml.match(/class="tag mine"/g) || []).length === 1
+  && /<b>Glass · d <i data-mm>/.test(thickHtml) && thickSrc.includes('tagPoint.set(SPOTS[i], TAG_Y, i === 0 ? 0 : TILE_Z)')
+  && /body\.thick\.card-open \.idea/.test(read('applied/11-thickness.css')) && /--steel: #5b7088/.test(read('applied/11-thickness.css')),
+  'accent');
+check('thickness page names the ducks, the two pieces and the squaring',
+  /No glass/.test(thickHtml) && /Glass · d /.test(thickHtml) && /Glass · 2d /.test(thickHtml) && thickHtml.includes('T(2d) = T(d)²') && thickHtml.includes('id="sq-0"') && thickHtml.includes('T(d)²'),
+  'names');
+check('thickness page credits the duck and the room light, and says the tint and glass are drawn',
+  thickHtml.includes('Rubber Duck Toy by Plat251') && thickHtml.includes('Studio Small 09 by Sergej Majboroda') && thickHtml.includes('CC0')
+  && /not a catalogue glass/.test(thickHtml) && /glass tiles and their stands are drawn for this lesson/.test(thickHtml)
+  && fs.existsSync(path.join(ROOT, 'assets/applied/duck-toy.glb')) && fs.existsSync(path.join(ROOT, 'assets/applied/studio_small_09_1k.hdr')),
+  'credit');
+check('thickness licenses are listed', /Rubber Duck Toy/.test(read('assets/applied/LICENSES.md')) && /plat251/i.test(read('assets/applied/LICENSES.md')) && /\| 11 \|/.test(read('assets/applied/LICENSES.md')), 'licenses');
+check('thickness lesson page shows the applied callout with its still',
+  /applied-callout-thickness/.test(read('demos/11-thickness.html')) && read('demos/11-thickness.html').includes('href="../applied/11-thickness.html"')
+  && fs.existsSync(path.join(ROOT, 'applied/11-thickness-still.jpg')),
+  'callout');
+check('thickness page restores the view and loads webgl-restore.js', thickHtml.includes('src="../assets/webgl-restore.js"') && thickSrc.includes('createStage('), 'restore');
 
 const restore = read('assets/webgl-restore.js');
 check('restore listens for context loss', restore.includes('webglcontextlost') && restore.includes('webglcontextrestored'), 'context');
