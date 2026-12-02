@@ -99,10 +99,16 @@ body.capture .tags { display: block; }
 body.thick .tag.mine .mini s { background: #eef2f6; }
 
 .dims { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: visible; }
-.dims .dim path { fill: none; stroke: rgba(242,241,238,.85); stroke-width: 1; }
-.dims .dim text { fill: #e6e4df; font: 600 10.5px/1 var(--mono, ui-monospace, monospace); text-anchor: middle; letter-spacing: .02em; paint-order: stroke; stroke: rgba(20,20,22,.7); stroke-width: 3px; }
-.dims .dim.mine path { stroke: #a9bdd3; }
-.dims .dim.mine text { fill: #c5d4e3; }
+.dims .dim path { fill: none; stroke: #1b1c1f; stroke-width: 1; stroke-opacity: .8; }
+.dims .dim.mine path { stroke: #5b7088; stroke-opacity: 1; stroke-width: 1.4; }
+/* The size on an edge is plain text in the tags' face, above its bracket line. */
+.dimtag {
+  position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; white-space: nowrap;
+  font: 700 11px/1 var(--mono); letter-spacing: .02em; color: #1b1c1f;
+}
+.dimtag.mine { color: #3f5368; }
 
-/* On a phone the tags sit to the left of each duck. */
-body.thick.stack .tag::after { left: 100%; top: 50%; width: 12px; height: 1px; }
+/* On a phone the open-air duck's tag sits to its right and the other two sit under their pieces. */
+body.thick.twoup .tag::after { left: 14px; top: auto; bottom: 100%; width: 1px; height: 10px; }
+body.thick.twoup .tag.mine::after { left: 14px; margin-left: 0; width: 2px; }
+body.thick.twoup .tag[data-tag="0"]::after { left: auto; right: 100%; bottom: auto; top: 50%; width: 12px; height: 1px; }

@@ -10,7 +10,10 @@ import {
   thicknessCurve,
   THICK_DEFAULT_MM,
   THICK_PLOT_MM,
-  DEPTH_DRAWN,
+  SLAB,
+  PHONE_LAYOUT,
+  PHONE_FRAME,
+  frameWorldH,
 } from '../assets/applied-thickness.mjs';
 
 bindReadout();
@@ -24,40 +27,48 @@ const stage = createStage(document.getElementById('scene'), {
 const { renderer, scene, shot } = stage;
 
 const phone = isPhone();
-if (phone) document.body.classList.add('stack');
+if (phone) document.body.classList.add('twoup');
 const $ = (id) => document.getElementById(id);
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const state = { mm: shot || reduced ? THICK_DEFAULT_MM : thicknessIntro(0), touched: Boolean(shot) || reduced };
 const tagEls = [...document.querySelectorAll('[data-tag]')];
 
 const SVGNS = 'http://www.w3.org/2000/svg';
-// One small dimension mark on the right-hand edge of each tile, along the depth you set.
+// One small dimension mark on the right-hand edge of each piece, along the depth you set: a bracket
+// line with the size above it as plain text.
 const dims = [0, 1].map((k) => {
   const g = document.createElementNS(SVGNS, 'g');
   g.setAttribute('class', k === 0 ? 'dim mine' : 'dim');
   const path = document.createElementNS(SVGNS, 'path');
-  const text = document.createElementNS(SVGNS, 'text');
-  g.append(path, text);
+  g.append(path);
   $('dims').append(g);
+  const text = document.createElement('span');
+  text.className = k === 0 ? 'dimtag mine' : 'dimtag';
+  $('tags').append(text);
   return { g, path, text };
 });
 
-// On a phone the three ducks stand one behind another and the camera looks down on them, so each can be
-// big. On a desk they stand in a row. Either way the camera is orthographic: no duck is nearer than
-// another, so the three are the same size and, turned the same way, the same picture.
-const STACK = phone;
+// On a phone the open-air duck stands behind and the two glass pieces stand side by side in front, the
+// camera looking down a little, so each is big. On a desk the three stand in a row. Either way the camera is
+// orthographic: no duck is nearer than another, so the three are the same size and, turned the same way, the
+// same picture.
+const TWO_UP = phone;
+const LAY = PHONE_LAYOUT;
 const SPACING = 0.46;
-const STACK_GAP = 0.75;
-const PLACES = STACK
-  ? [{ x: 0, z: -STACK_GAP }, { x: 0, z: 0 }, { x: 0, z: STACK_GAP }]
+const PLACES = TWO_UP
+  ? [{ x: -LAY.slabX, z: -LAY.refZ }, { x: -LAY.slabX, z: 0 }, { x: LAY.slabX, z: 0 }]
   : [{ x: -SPACING, z: 0 }, { x: 0, z: 0 }, { x: SPACING, z: 0 }];
-const TILE_W = phone ? 0.36 : 0.38;
-const TILE_H = 0.34;
-const TILE_Z = 0.19; // the back face of each tile, just in front of its duck. The tile grows toward the camera.
-const FOOT = 0.012; // how far the tile sits down into its stand
+const SIZE = phone ? SLAB.phone : SLAB.desk;
+const TILE_W = SIZE.w;
+const TILE_H = SIZE.h;
+const TILE_Z = SLAB.z; // the back face of each piece, just in front of its duck. The piece grows toward the camera.
+const FOOT = SLAB.foot;
 const STAND_H = 0.02;
-// Each tile is turned on its stand, 23 degrees on a phone and 32 on a desk, so it shows its right-hand edge.
-const YAW = phone ? 0.4 : 0.56;
+// Each piece is turned on its stand so it shows its right-hand edge.
+const YAW = phone ? LAY.yaw : 0.56;
+// The floor and the shadows reach back far enough for the open-air duck on a phone.
+const ZMIN = phone ? -(LAY.refZ + 0.6) : -0.6;
+const SHIFT = -ZMIN - 0.6;
 const DUCK_TURN = -0.5; // every duck gets exactly this turn
 const BACKDROP = [0.5, 0.51, 0.525];
 const EDGE_LIGHT = 0.8;
@@ -80,6 +91,11 @@ function setTile(tile, tint, metres, depth, edge) {
   tile.lines.geometry = new THREE.EdgesGeometry(tile.mesh.geometry);
   tile.mesh.position.z = depth / 2;
   tile.sheen.position.z = depth / 2 + 0.001;
+  // A thin catch-light on the side edge, right where it turns away from the viewer at the front corner.
+  const rimW = Math.min(0.02, depth * 0.6);
+  tile.rim.geometry.dispose();
+  tile.rim.geometry = new THREE.PlaneGeometry(rimW, TILE_H);
+  tile.rim.position.set(TILE_W / 2 + 0.0008, 0, depth / 2 - rimW / 2);
   tile.stand.scale.z = (depth + 0.04) / 0.07;
   tile.stand.position.z = depth / 2;
   tile.mat.thickness = metres;
@@ -216,9 +232,9 @@ function sweepGeometry(shadowSize) {
     const up = y > 1.2 ? Math.max(0.55, 1 - (y - 1.2) / 9) : 1;
     const floor = y < 0.01 ? Math.max(0.5, 1 - Math.max(0, z - 1) / 9) : 1;
     const t = side * up * floor;
-    pos.setXYZ(i, x, y, z);
+    pos.setXYZ(i, x, y, z - SHIFT);
     // The floor map holds the contact shadows: x from -2 to 2, z from -0.6 to 2.4.
-    uv.setXY(i, x / shadowSize.w + 0.5, (z + 0.6) / shadowSize.d);
+    uv.setXY(i, x / shadowSize.w + 0.5, (z - SHIFT - ZMIN) / shadowSize.d);
     shade[i * 3] = shade[i * 3 + 1] = shade[i * 3 + 2] = t;
   }
   geo.setAttribute('color', new THREE.BufferAttribute(shade, 3));
@@ -235,7 +251,7 @@ function shadowTexture(size) {
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, W, H);
-  const toPx = (x, z) => [((x / size.w) + 0.5) * W, (1 - (z + 0.6) / size.d) * H];
+  const toPx = (x, z) => [((x / size.w) + 0.5) * W, (1 - (z - ZMIN) / size.d) * H];
   const blob = (x, z, rx, rz, alpha) => {
     const [cx, cy] = toPx(x, z);
     const sx = (rx / size.w) * W;
@@ -287,8 +303,26 @@ const sheenMaterial = () => new THREE.ShaderMaterial({
     }`,
 });
 
+// The catch-light on the side edge: brightest at the front corner, gone toward the back.
+const rimMaterial = () => new THREE.ShaderMaterial({
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  toneMapped: false,
+  vertexShader: `varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }`,
+  fragmentShader: `varying vec2 vUv;
+    void main() {
+      float k = pow(1.0 - vUv.x, 1.8);
+      gl_FragColor = vec4(vec3(0.7, 0.85, 0.74) * k, 1.0);
+    }`,
+});
+
 const root = '../assets/applied/';
-const SHADOW = { w: 4, d: 3 };
+const SHADOW = { w: 4, d: 2.4 - ZMIN };
 
 Promise.all([
   new RGBELoader().setDataType(THREE.FloatType).loadAsync(`${root}studio_small_09_1k.hdr`),
@@ -357,6 +391,9 @@ Promise.all([
     mesh.position.set(0, TILE_H / 2 + FOOT, 0);
     const lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xe6f0e8 }));
     mesh.add(lines);
+    const rim = new THREE.Mesh(new THREE.BufferGeometry(), rimMaterial());
+    rim.rotation.y = Math.PI / 2;
+    mesh.add(rim);
     const sheen = new THREE.Mesh(new THREE.PlaneGeometry(TILE_W, TILE_H), sheenMaterial());
     mesh.add(sheen);
     const stand = new THREE.Mesh(new THREE.BoxGeometry(TILE_W, STAND_H, 0.07), standMat);
@@ -367,7 +404,7 @@ Promise.all([
     group.rotation.y = -YAW;
     group.add(mesh, stand);
     scene.add(group);
-    tiles.push({ group, mesh, mat, edgeMat, edgeTopMat, lines, sheen, stand, depth: 0 });
+    tiles.push({ group, mesh, mat, edgeMat, edgeTopMat, lines, sheen, rim, stand, depth: 0 });
   });
   lastShown = '';
   showReading();
@@ -405,21 +442,42 @@ function placeTags() {
   const h = shot === 'og' ? 630 : window.innerHeight;
   const sx = (v) => (v.x * 0.5 + 0.5) * w;
   const sy = (v) => (-v.y * 0.5 + 0.5) * h;
+  // On a phone the tags under the two pieces line up, just below the lower of the two stands.
+  let lowY = 0;
+  if (TWO_UP && tiles.length === 2) {
+    tiles.forEach((t) => {
+      t.group.localToWorld(tagPoint.set(TILE_W / 2, 0, t.depth + 0.03)).project(view);
+      lowY = Math.max(lowY, sy(tagPoint));
+    });
+  }
   tagEls.forEach((el, i) => {
     const pl = PLACES[i];
     const tile = i > 0 && tiles.length === 2 ? tiles[i - 1] : null;
-    if (STACK) {
-      // Stacked on a phone: each tag sits to the left of its duck, with a short line in.
-      if (tile) tile.group.localToWorld(tagPoint.set(-TILE_W / 2, TILE_H * 0.62, tile.depth / 2));
-      else tagPoint.set(pl.x - 0.19, 0.2, pl.z);
-    } else if (tile) {
-      tile.group.localToWorld(tagPoint.set(0, TAG_Y, tile.depth / 2));
+    let x;
+    let y;
+    let anchor = 'translate(-50%, -100%)';
+    if (TWO_UP) {
+      if (tile) {
+        // Under its piece, level with the other tag, with its left edge at the piece's left edge.
+        tile.group.localToWorld(tagPoint.set(-TILE_W / 2, 0, 0)).project(view);
+        x = sx(tagPoint);
+        y = lowY + 12;
+        anchor = 'translate(0, 0)';
+      } else {
+        // The open-air duck's tag sits to its right at about chest height, with a short line in.
+        tagPoint.set(pl.x + 0.17, 0.17, pl.z).project(view);
+        x = sx(tagPoint) + 12;
+        y = sy(tagPoint);
+        anchor = 'translate(0, -50%)';
+      }
     } else {
-      tagPoint.set(pl.x, TAG_Y, pl.z);
+      if (tile) tile.group.localToWorld(tagPoint.set(0, TAG_Y, tile.depth / 2));
+      else tagPoint.set(pl.x, TAG_Y, pl.z);
+      tagPoint.project(view);
+      x = sx(tagPoint);
+      y = sy(tagPoint);
     }
-    tagPoint.project(view);
-    const anchor = STACK ? 'translate(calc(-100% - 12px), -50%)' : 'translate(-50%, -100%)';
-    el.style.transform = `translate(${sx(tagPoint)}px, ${sy(tagPoint)}px) ${anchor}`;
+    el.style.transform = `translate(${x}px, ${y}px) ${anchor}`;
     el.classList.add('on');
   });
   if (tiles.length !== 2) return;
@@ -431,14 +489,14 @@ function placeTags() {
     at(dimB, top, tile.depth);
     at(dimC, top + DIM_UP, 0);
     at(dimD, top + DIM_UP, tile.depth);
-    d.path.setAttribute('d', `M${sx(dimA)} ${sy(dimA)}L${sx(dimC)} ${sy(dimC) - 2}M${sx(dimB)} ${sy(dimB)}L${sx(dimD)} ${sy(dimD) - 2}M${sx(dimC)} ${sy(dimC)}L${sx(dimD)} ${sy(dimD)}`);
-    d.text.setAttribute('x', String((sx(dimC) + sx(dimD)) / 2));
-    d.text.setAttribute('y', String(Math.min(sy(dimC), sy(dimD)) - 6));
+    d.path.setAttribute('d', `M${sx(dimA)} ${sy(dimA)}L${sx(dimC)} ${sy(dimC)}M${sx(dimB)} ${sy(dimB)}L${sx(dimD)} ${sy(dimD)}M${sx(dimC)} ${sy(dimC)}L${sx(dimD)} ${sy(dimD)}`);
+    // The size is plain text above the bracket line, never inside it.
+    d.text.style.transform = `translate(${(sx(dimC) + sx(dimD)) / 2}px, ${Math.min(sy(dimC), sy(dimD)) - 4}px) translate(-50%, -100%)`;
   });
 }
 
 // An orthographic camera: parallel sight lines, so a duck does not get bigger for being nearer.
-const ELEV = (STACK ? 25 : 5) * Math.PI / 180;
+const ELEV = (TWO_UP ? LAY.elevDeg : 5) * Math.PI / 180;
 const view = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 80);
 const controls = new OrbitControls(view, renderer.domElement);
 controls.enableDamping = true;
@@ -464,23 +522,23 @@ function frameCamera() {
   let heightShare;
   let widthShare;
   let spot;
-  if (STACK) {
-    subjectH = 1.02;
-    rowW = 0.5;
+  if (TWO_UP) {
+    subjectH = PHONE_FRAME.subjectH;
+    rowW = PHONE_FRAME.rowW;
   }
   if (shot === 'still') { heightShare = 0.8; widthShare = 0.8; spot = [0.5, 0.5]; }
   else if (shot) { heightShare = 0.84; widthShare = 0.86; spot = [0.5, 0.48]; }
-  else if (cardOpen) { heightShare = 0.3; widthShare = 0.9; spot = [0.62, 0.31]; }
-  else if (phone) { heightShare = 0.66; widthShare = 0.9; spot = [0.62, 0.575]; }
+  else if (cardOpen) { heightShare = 0.28; widthShare = 0.9; spot = [0.5, 0.285]; }
+  else if (phone) { heightShare = PHONE_FRAME.heightShare; widthShare = PHONE_FRAME.widthShare; spot = [0.5, 0.612]; }
   else { heightShare = 0.53; widthShare = 0.66; spot = [0.385, 0.655]; }
   // Visible height in metres. Everything on screen is the same scale, so the ducks match.
-  const worldH = Math.max(subjectH / heightShare, rowW / (widthShare * aspect));
+  const worldH = frameWorldH(aspect, subjectH, rowW, heightShare, widthShare);
   view.left = (-worldH * aspect) / 2;
   view.right = (worldH * aspect) / 2;
   view.top = worldH / 2;
   view.bottom = -worldH / 2;
-  const cx = STACK ? 0 : centreX;
-  const cy = STACK ? 0.12 : TARGET_Y;
+  const cx = TWO_UP ? 0 : centreX;
+  const cy = TWO_UP ? 0.32 : TARGET_Y;
   view.position.set(cx, cy + 20 * Math.sin(ELEV), 20 * Math.cos(ELEV));
   const fullW = 1000 * aspect;
   view.setViewOffset(fullW, 1000, (0.5 - spot[0]) * fullW, (0.5 - spot[1]) * 1000, fullW, 1000);

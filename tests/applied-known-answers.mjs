@@ -81,7 +81,11 @@ import {
   THICK_PLOT_MM,
   THICK_INTRO_HOLD,
   THICK_INTRO_GROW,
-  DEPTH_DRAWN,
+  DEPTH_MAX,
+  drawnDepth,
+  SLAB,
+  PHONE_LAYOUT,
+  phoneFit,
   EDGE_PATHS,
   edgeTint,
 } from '../assets/applied-thickness.mjs';
@@ -595,16 +599,22 @@ check('thickness page: the duck mesh is shown unchanged three times, and the stu
   && /if \(px\[k\] > ROOM_CAP\) px\[k\] = ROOM_CAP/.test(thickSrc) && Number(thickSrc.match(/const ROOM_CAP = ([0-9.]+);/)?.[1]) > 0,
   'duck');
 // Depth: the 2d piece is drawn exactly twice as deep as the d piece, whatever the slider says.
-check('applied thickness depth: the 2d piece is exactly twice as deep as the d piece at every millimetre, and each is the real path times one fixed drawing factor',
-  DEPTH_DRAWN >= 1
-  && everyMm.every((mm) => {
+check('applied thickness depth: the 2d piece is exactly twice as deep as the d piece at every millimetre',
+  everyMm.every((mm) => {
     const look = lookAt(mm);
-    return look.thickDepth === 2 * look.thinDepth && near(look.thinDepth, DEPTH_DRAWN * (mm / 1000), 1e-12) && near(look.thickDepth, DEPTH_DRAWN * (2 * mm / 1000), 1e-12);
+    return look.thickDepth === 2 * look.thinDepth && look.thinDepth === drawnDepth(mm) && look.thinDepth > 0;
   }),
   'depth x2');
 check('applied thickness depth: a thicker slider draws a deeper piece, so the edge grows with the slider',
   everyMm.slice(1).every((mm, i) => lookAt(mm).thinDepth > lookAt(everyMm[i]).thinDepth),
   'depth grows');
+check('applied thickness depth: the deepest piece (2d at the top of the slider) is no deeper than a third of its face, on a desk and on a phone',
+  Math.max(...everyMm.map((mm) => lookAt(mm).thickDepth)) <= Math.min(SLAB.desk.w, SLAB.phone.w) / 3 + 1e-12
+  && Math.max(...everyMm.map((mm) => lookAt(mm).thickDepth)) >= 0.28 * SLAB.desk.w && DEPTH_MAX > 0,
+  'depth cap');
+check('applied thickness depth: the thin piece is still drawn deep enough to show an edge at 5 mm (at least 3x the real glass) and never less than the real glass',
+  drawnDepth(5) >= 3 * 0.005 && everyMm.every((mm) => drawnDepth(mm) >= mm / 1000),
+  'depth shows');
 // Edges: the light takes a long path along the edge, so it is darker and greener than the face.
 const edgeLum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 const greenShare = (c) => c[1] / (c[0] + c[1] + c[2]);
@@ -641,10 +651,73 @@ check('thickness page glass reads as glass: a faint Fresnel room reflection of 4
   && thickSrc.includes("'float lod = 0.0;'") && thickSrc.includes('textureLod( transmissionSamplerMap, fragCoord.xy, lod )')
   && /roughness: 0,/.test(thickSrc),
   'glass look');
-check('thickness page on a phone stacks the three ducks one behind another so each is large',
-  /const STACK = phone;/.test(thickSrc) && /\{ x: 0, z: -STACK_GAP \}, \{ x: 0, z: 0 \}, \{ x: 0, z: STACK_GAP \}/.test(thickSrc)
-  && thickSrc.includes('isPhone()') && /body\.thick\.stack/.test(read('applied/11-thickness.css')),
-  'phone stack');
+// The duck model, read from the file: its height and where its vertices land once turned.
+const glb = fs.readFileSync(path.join(ROOT, 'assets/applied/duck-toy.glb'));
+const glbJsonLen = glb.readUInt32LE(12);
+const glbJson = JSON.parse(glb.subarray(20, 20 + glbJsonLen).toString('utf8'));
+const glbBin = glb.subarray(20 + glbJsonLen + 8);
+const posAcc = glbJson.accessors[glbJson.meshes[0].primitives[0].attributes.POSITION];
+const posView = glbJson.bufferViews[posAcc.bufferView];
+const duckVerts = [];
+for (let i = 0; i < posAcc.count; i += 1) {
+  const o = (posView.byteOffset || 0) + (posAcc.byteOffset || 0) + i * (posView.byteStride || 12);
+  duckVerts.push([glbBin.readFloatLE(o), glbBin.readFloatLE(o + 4), glbBin.readFloatLE(o + 8)]);
+}
+const vmin = [0, 1, 2].map((k) => Math.min(...duckVerts.map((v) => v[k])));
+const vmax = [0, 1, 2].map((k) => Math.max(...duckVerts.map((v) => v[k])));
+const duckHeight = vmax[1] - vmin[1];
+const turn = Number(thickSrc.match(/const DUCK_TURN = (-?[0-9.]+);/)?.[1]);
+const turned = duckVerts.map((v) => {
+  const x = v[0] - (vmin[0] + vmax[0]) / 2;
+  const z = v[2] - (vmin[2] + vmax[2]) / 2;
+  return [x * Math.cos(turn) + z * Math.sin(turn), -x * Math.sin(turn) + z * Math.cos(turn)];
+});
+const duckFront = Math.max(...turned.map((t) => t[1]));
+const duckHalfW = Math.max(...turned.map((t) => Math.abs(t[0])));
+const deskYaw = Number(thickSrc.match(/const YAW = phone \? LAY\.yaw : ([0-9.]+);/)?.[1]);
+check('thickness page: the duck stands wholly behind the glass and inside the width of its piece, on a desk and on a phone',
+  Number.isFinite(turn) && duckVerts.length > 1000
+  && [[SLAB.desk.w, deskYaw], [SLAB.phone.w, PHONE_LAYOUT.yaw]].every(([w, yaw]) =>
+    duckHalfW <= (w / 2) * Math.cos(yaw)
+    && turned.every(([x, z]) => z < SLAB.z + x * Math.tan(yaw) - 0.002)),
+  `duck ${duckHalfW.toFixed(3)} ${duckFront.toFixed(3)}`);
+check('thickness page on a phone: every duck has at least 8 px clear above it inside its piece and at least 16 px between the open-air duck and the pieces, at every millimetre',
+  everyMm.every((mm) => {
+    const f = phoneFit(mm, duckHeight, duckFront);
+    return f.headThin >= PHONE_LAYOUT.headPx && f.headThick >= PHONE_LAYOUT.headPx && f.gap >= PHONE_LAYOUT.gapPx;
+  }) && PHONE_LAYOUT.headPx >= 8 && PHONE_LAYOUT.gapPx >= 16,
+  `fit ${JSON.stringify(phoneFit(40, duckHeight, duckFront))}`);
+check('thickness page on a phone: the two pieces stand side by side, each about 160 px wide at 390, and never touch each other',
+  everyMm.every((mm) => {
+    const px = phoneFit(mm, duckHeight, duckFront).pxPerM;
+    const yaw = PHONE_LAYOUT.yaw;
+    const faceW = SLAB.phone.w * Math.cos(yaw) * px;
+    const deep = 2 * drawnDepth(mm) * Math.sin(yaw);
+    const dRight = -PHONE_LAYOUT.slabX + (SLAB.phone.w / 2) * Math.cos(yaw) + drawnDepth(mm) * Math.sin(yaw);
+    const tLeft = PHONE_LAYOUT.slabX - (SLAB.phone.w / 2) * Math.cos(yaw) - deep;
+    return faceW >= 145 && (tLeft - dRight) * px >= 8 && PHONE_LAYOUT.slabX * px + faceW / 2 + deep * px <= 390 / 2 - 2;
+  }),
+  'two up');
+check('thickness page on a phone is two pieces side by side with the open-air duck behind, from the shared layout numbers',
+  /const TWO_UP = phone;/.test(thickSrc) && thickSrc.includes('{ x: -LAY.slabX, z: -LAY.refZ }, { x: -LAY.slabX, z: 0 }, { x: LAY.slabX, z: 0 }')
+  && thickSrc.includes('const SIZE = phone ? SLAB.phone : SLAB.desk;') && thickSrc.includes('const YAW = phone ? LAY.yaw : ')
+  && thickSrc.includes('const ELEV = (TWO_UP ? LAY.elevDeg : 5)') && thickSrc.includes('frameWorldH(aspect, subjectH, rowW, heightShare, widthShare)')
+  && thickSrc.includes('heightShare = PHONE_FRAME.heightShare') && thickSrc.includes('isPhone()')
+  && /body\.thick\.twoup/.test(read('applied/11-thickness.css')) && !/STACK/.test(thickSrc),
+  'phone two-up');
+const thickCss = read('applied/11-thickness.css');
+const dimRule = (thickCss.match(/\.dimtag[^{]*\{[^}]*\}/g) || []).join('\n');
+check('thickness page edge marks are plain mono text in one span, with the bracket line beside it and never around it',
+  thickSrc.includes("const text = document.createElement('span');") && thickSrc.includes("'dimtag mine' : 'dimtag'")
+  && !/createElementNS\(SVGNS, 'text'\)/.test(thickSrc) && !/<text/.test(thickHtml.slice(thickHtml.indexOf('id="dims"'), thickHtml.indexOf('id="dims"') + 80))
+  && dimRule.length > 40 && /font: [0-9]+ [0-9]+px\/1 var\(--mono\)/.test(dimRule) && !/border|background|stroke|box-shadow|outline|padding/.test(dimRule)
+  && !/\.dims \.dim text/.test(thickCss)
+  && thickSrc.includes("translate(-50%, -100%)`;") && thickSrc.includes('Math.min(sy(dimC), sy(dimD)) - 4'),
+  'dim text');
+check('thickness page: a thin catch-light on the side edge at the front corner of each piece',
+  thickSrc.includes('new THREE.PlaneGeometry(rimW, TILE_H)') && thickSrc.includes('const rimMaterial = ()') && /vec3\(0\.[0-9]+, 0\.[0-9]+, 0\.[0-9]+\) \* k/.test(thickSrc)
+  && thickSrc.includes('mesh.add(rim);') && thickSrc.includes('tile.rim.position.set(TILE_W / 2'),
+  'rim');
 const thickVisible = thickHtml.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]*>/g, ' ');
 const thickCallout = read('demos/11-thickness.html').match(/applied-callout-desc">[^<]*/)?.[0] || '';
 check('thickness page names no colour in its copy', !/\b(?:coral|orange|steel|chrome|green|red|blue|yellow|amber|gold|tint(?:ed)? (?:green|red|blue))\b/i.test(thickVisible) && !/\b(?:coral|orange|steel|chrome|green|red|blue|yellow|amber|gold)\b/i.test(thickCallout) && thickCallout.length > 20, 'colour');
@@ -663,6 +736,7 @@ check('thickness page names the ducks, the two pieces and the squaring',
 check('thickness page credits the duck and the room light, and says the tint and glass are drawn',
   thickHtml.includes('Rubber Duck Toy by Plat251') && thickHtml.includes('Studio Small 09 by Sergej Majboroda') && thickHtml.includes('CC0')
   && /not a catalogue glass/.test(thickHtml) && /glass tiles and their stands are drawn for this lesson/.test(thickHtml)
+  && /drawn deeper than the glass it stands for/.test(thickHtml) && /less as the glass gets thicker/.test(thickHtml) && /exactly twice as deep/.test(thickHtml)
   && fs.existsSync(path.join(ROOT, 'assets/applied/duck-toy.glb')) && fs.existsSync(path.join(ROOT, 'assets/applied/studio_small_09_1k.hdr')),
   'credit');
 check('thickness licenses are listed', /Rubber Duck Toy/.test(read('assets/applied/LICENSES.md')) && /plat251/i.test(read('assets/applied/LICENSES.md')) && /\| 11 \|/.test(read('assets/applied/LICENSES.md')), 'licenses');
