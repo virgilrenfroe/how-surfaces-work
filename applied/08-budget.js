@@ -85,7 +85,7 @@ function drawLabel(label, bar, finishName, colorHex, isLive) {
   g.fillStyle = 'rgba(255,255,255,0.45)';
   for (let x = x0 + full * bar.soft; x < x0 + full * (bar.soft + Math.min(bar.mirror, 1)); x += 14) g.fillRect(x, y0, 5, bh);
   if (bar.over > 0) {
-    g.fillStyle = '#ff5a1f';
+    g.fillStyle = '#5b7088';
     g.fillRect(x0 + full, y0 - 8, Math.min(w - 8 - x0 - full, full * bar.over), bh + 16);
   }
   g.strokeStyle = '#111214';
@@ -96,7 +96,7 @@ function drawLabel(label, bar, finishName, colorHex, isLive) {
   g.font = '700 36px "JetBrains Mono", monospace';
   g.fillText('FULL', x0 + full + 10, y0 + bh - 28);
   if (isLive) {
-    g.strokeStyle = '#ff5a1f';
+    g.strokeStyle = '#5b7088';
     g.lineWidth = 10;
     g.strokeRect(5, 5, w - 10, h - 10);
   }
@@ -309,7 +309,7 @@ new RGBELoader().loadAsync(`${root}studio_small_09_1k.hdr`).then((hdr) => {
   hooks.instanceMatrix.needsUpdate = true;
   scene.add(hooks);
 
-  // The live board, framed in coral.
+  // The live board, framed in steel.
   liveColor = new THREE.Color().setStyle(COLORS[LIVE.row], THREE.SRGBColorSpace);
   liveMat = new THREE.MeshPhysicalMaterial({
     color: liveColor.clone(),
@@ -323,7 +323,7 @@ new RGBELoader().loadAsync(`${root}studio_small_09_1k.hdr`).then((hdr) => {
   liveBoard.position.copy(lp);
   liveBoard.castShadow = true;
   scene.add(liveBoard);
-  const frameMat = new THREE.MeshStandardMaterial({ color: 0xff5a1f, roughness: 0.6 });
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x5b7088, roughness: 0.6 });
   const t = 0.006;
   [
     [BW + 2 * t + 0.006, t, 0, BH / 2 + t / 2 + 0.003],

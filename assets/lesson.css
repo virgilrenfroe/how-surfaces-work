@@ -4,7 +4,9 @@
   --cream: #e8dfd0;
   --mute: rgba(244, 239, 230, 0.58);
   --dim: rgba(244, 239, 230, 0.28);
-  --accent: #ff5a1f;
+  --accent: #5b7088;
+  --accent-text: #7f92a9;
+  --accent-on: #fff;
   --accent2: #c8f542;
   --steel: #7ec8ff;
   --line: rgba(244, 239, 230, 0.14);
@@ -91,7 +93,7 @@ body {
   margin: 0 0 1.1rem;
   max-width: 14ch;
 }
-.hero h1 em { font-style: normal; color: var(--accent); }
+.hero h1 em { font-style: normal; color: var(--accent-text); }
 .hero-sub {
   font-size: clamp(1.05rem, 2.2vw, 1.28rem);
   max-width: 38ch;
@@ -111,7 +113,7 @@ body {
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
   margin: 0 0 0.5rem;
 }
 .in-short p {
@@ -170,7 +172,7 @@ body {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   margin: 0 0 0.85rem;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .diagram-rows {
   display: grid;
@@ -266,7 +268,7 @@ body {
   font-size: 11px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
   margin: 0;
 }
 .specimen-title {
@@ -426,7 +428,7 @@ body {
   font-size: 11px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
   margin: 0 0 0.75rem;
 }
 .real-list { list-style: none; margin: 0; padding: 0; }
@@ -442,7 +444,7 @@ body {
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: 0.12em;
-  color: var(--accent);
+  color: var(--accent-text);
   padding-top: 0.2rem;
 }
 .real-list h3 {
@@ -589,7 +591,7 @@ footer a, .series-nav a {
 .ticker-track span::before {
   content: "✦";
   margin-right: 1.25rem;
-  color: var(--accent);
+  color: var(--accent-text);
   opacity: 0.7;
 }
 @keyframes ticker-scroll {
@@ -673,7 +675,7 @@ body::before {
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .applied-callout-desc { margin: 0.4rem 0 0; color: var(--mute); }
 .applied-callout-btn {
@@ -684,7 +686,7 @@ body::before {
   min-height: 44px;
   padding: 0.45rem 0.85rem;
   background: var(--accent);
-  color: #1a0a04;
+  color: var(--accent-on);
   font-family: var(--mono);
   font-size: 12px;
   letter-spacing: 0.08em;

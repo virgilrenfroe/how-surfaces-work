@@ -66,7 +66,7 @@ Drawn for these lessons: the slatwall, the sample boards, the hooks, and the lab
 
 ## Made for this lesson
 
-The drying line on the wet square, the racking, the snow mounds at the legs, and the coral edge are drawn for this lesson.
+The drying line on the wet square, the racking, the snow mounds at the legs, and the steel edge are drawn for this lesson.
 
 ## Bulbs — CC0
 

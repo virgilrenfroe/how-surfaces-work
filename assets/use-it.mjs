@@ -361,7 +361,7 @@ export function mountIndexUse(scene, { envMap }) {
   sphere.position.y = -0.02;
   const backdrop = new THREE.Mesh(
     new THREE.PlaneGeometry(1.5, 1.7),
-    new THREE.MeshStandardMaterial({ color: 0xff5a1f, roughness: 0.78, metalness: 0 }),
+    new THREE.MeshStandardMaterial({ color: 0x5b7088, roughness: 0.78, metalness: 0 }),
   );
   backdrop.position.set(0, 0.05, -0.95);
   scene.add(stand, sphere, backdrop);
@@ -961,7 +961,7 @@ export function mountThicknessUse(scene, { envMap }) {
   ctx.fillRect(48, 56, 416, 26);
   ctx.fillRect(48, 110, 280, 16);
   ctx.fillRect(48, 146, 340, 16);
-  ctx.fillStyle = '#ff5a1f';
+  ctx.fillStyle = '#5b7088';
   ctx.beginPath();
   ctx.arc(360, 360, 78, 0, Math.PI * 2);
   ctx.fill();

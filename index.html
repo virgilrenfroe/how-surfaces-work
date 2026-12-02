@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-lab="surfaces">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -21,144 +21,88 @@
   <meta name="twitter:description" content="Fourteen pictures of how a surface returns light." />
   <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og.png" />
   <meta name="twitter:image:alt" content="How Surfaces Work. A materials lab: same shape, different light rules." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23050505'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%23ff5a1f'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%235b7088'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%230d0c0b'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#5b7088" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./sts-system.css" />
   <style>
-    :root {
-      --ink: #050505;
-      --paper: #f4efe6;
-      --mute: rgba(244, 239, 230, 0.62);
-      --dim: rgba(244, 239, 230, 0.38);
-      --accent: #ff5a1f;
-      --line: rgba(244, 239, 230, 0.14);
-      --mono: "JetBrains Mono", ui-monospace, monospace;
-      --display: "Space Grotesk", sans-serif;
-      --body: "Gabarito", sans-serif;
+  .sts-lessons .sts-clip {
+    grid-column: 1 / -1;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    margin-top: 0.65rem;
+    border-radius: 0.85rem;
+    overflow: hidden;
+    background: var(--sts-ink) var(--clip-poster) center / cover no-repeat;
+    position: relative;
+  }
+  .sts-lessons .sts-clip video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    vertical-align: middle;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sts-lessons .sts-clip {
+      background: var(--sts-ink) var(--clip-poster) center / cover no-repeat;
     }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      background: var(--ink);
-      color: var(--paper);
-      font-family: var(--body);
-      font-size: 1.05rem;
-      line-height: 1.45;
+    .sts-lessons .sts-clip video { display: none; }
+  }
+
+  .sts-subtitle { max-width: 44rem; text-wrap: balance; }
+  @media (max-width: 899px) {
+    .sts-hero .sts-motif { width: 6rem; height: 6rem; right: var(--sts-padr); top: 0.9rem; opacity: 0.9; }
+    .sts-hero .sts-title { padding-right: 6.4rem; }
+  }
+  @media (min-width: 900px) {
+    .sts-lessons a {
+      grid-template-columns: auto minmax(0, 5fr) minmax(0, 7fr);
+      grid-template-rows: auto 1fr;
+      column-gap: 1.2rem;
+      align-items: start;
     }
-    a { color: inherit; }
-    .skip {
-      position: absolute;
-      left: 1rem;
-      top: -4rem;
-      background: var(--accent);
-      color: var(--ink);
-      padding: 0.4rem 0.7rem;
-      z-index: 5;
+    .sts-lessons .num { grid-column: 1; grid-row: 1 / span 2; }
+    .sts-lessons .name { grid-column: 2; grid-row: 1; }
+    .sts-lessons .desc { grid-column: 2; grid-row: 2; }
+    .sts-lessons a .sts-clip {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+      margin-top: 0;
+      width: 100%;
+      max-width: 640px;
+      justify-self: end;
     }
-    .skip:focus { top: 0.6rem; }
-    .nav, .hero, .lessons, .applied, .foot {
-      width: min(920px, calc(100% - 2rem));
-      margin-left: auto;
-      margin-right: auto;
-    }
-    .nav {
-      display: flex;
-      justify-content: space-between;
-      gap: 1rem;
-      align-items: baseline;
-      padding: 1.1rem 0 0.2rem;
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-    .nav a { color: var(--accent); text-decoration: none; }
-    .hero { padding: 2.2rem 0 1.2rem; }
-    .kicker {
-      margin: 0 0 0.8rem;
-      color: var(--accent);
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-    }
-    h1 {
-      margin: 0;
-      font-family: var(--display);
-      font-weight: 500;
-      font-size: clamp(3.2rem, 10vw, 6.4rem);
-      letter-spacing: -0.05em;
-      line-height: 0.88;
-    }
-    h1 em { font-style: normal; color: var(--accent); }
-    .lead { max-width: 36rem; color: var(--mute); font-size: 1.15rem; }
-    .lessons, .applied-list { list-style: none; margin: 0; padding: 0; }
-    .lessons { padding-bottom: 1rem; }
-    .lessons a, .applied-list a {
-      display: grid;
-      grid-template-columns: 3.2rem 1fr;
-      grid-template-areas: "num name" "num desc";
-      gap: 0.15rem 0.9rem;
-      padding: 0.95rem 0;
-      border-top: 1px solid var(--line);
-      text-decoration: none;
-    }
-    .lessons li:last-child a, .applied-list li:last-child a { border-bottom: 1px solid var(--line); }
-    .num {
-      grid-area: num;
-      font-family: var(--mono);
-      color: var(--accent);
-      font-size: 0.85rem;
-      padding-top: 0.25rem;
-    }
-    .name {
-      grid-area: name;
-      font-family: var(--display);
-      font-size: 1.45rem;
-      letter-spacing: -0.03em;
-    }
-    .desc { grid-area: desc; color: var(--mute); }
-    .lessons a:hover .name, .applied-list a:hover .name { color: var(--accent); }
-    .applied { padding: 1.4rem 0 2rem; }
-    .applied h2 {
-      margin: 0 0 0.4rem;
-      font-family: var(--display);
-      font-weight: 500;
-      font-size: 2rem;
-      letter-spacing: -0.04em;
-    }
-    .foot {
-      padding: 0.4rem 0 2.4rem;
-      color: var(--dim);
-      font-family: var(--mono);
-      font-size: 0.75rem;
-    }
-    .foot a { color: var(--paper); }
-    @media (max-width: 640px) {
-      .lessons a, .applied-list a { grid-template-columns: 2.6rem 1fr; }
-      .name { font-size: 1.25rem; }
-    }
-  </style>
+  }
+</style>
 </head>
-<body>
-  <a class="skip" href="#lessons">Skip to lessons</a>
-  <nav class="nav">
-    <span>How Surfaces Work</span>
-    <a href="https://seethesystems.com/labs/">All labs</a>
+<body class="sts">
+  <a class="sts-skip" href="#lessons">Skip to lessons</a>
+  <nav class="sts-nav">
+    <a class="sts-back" href="https://seethesystems.com/labs/">Back to all labs</a>
+    <span class="sts-nav-name">How Surfaces Work</span>
   </nav>
-  <header class="hero">
-    <p class="kicker">Fourteen lessons</p>
-    <h1>How <em>Surfaces</em> Work</h1>
-    <p class="lead">A materials lab for art, design, and intro materials science. Same shape. Different light rules.</p>
+  <header class="sts-hero">
+    <svg class="sts-motif" viewBox="0 0 100 100" aria-hidden="true"><path d="M6 74 H94" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M14 12 L44 72" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M56 72 L86 12" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 9"/><path d="M62 54 C70 36 82 24 90 28 C94 40 84 54 62 54 Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><circle cx="14" cy="12" r="4" fill="currentColor"/><circle cx="50" cy="74" r="4" fill="currentColor"/><circle cx="86" cy="12" r="4" fill="currentColor"/></svg>
+    <h1 class="sts-title"><span>How Surfaces</span> <span>Work</span></h1>
+    <p class="sts-subtitle">A materials lab for art, design, and intro materials science</p>
+    <p class="sts-lead">Fourteen pictures of how a surface returns light.</p>
   </header>
-  <ol class="lessons" id="lessons">
+  <ol class="sts-lessons" id="lessons">
     <li>
       <a href="demos/01-materials.html">
         <span class="num">01</span>
         <span class="name">Materials</span>
-        <span class="desc">A materials lab for art, design, and intro materials science. Same shape. Different light rules.</span>
+        <span class="desc">Matcap, physically based, and physical materials. The same shapes drawn with three different sets of light rules.</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/01-materials.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/01-materials.jpg" width="1280" height="800" aria-label="Clip of the Materials lesson: a roughness slider takes a chrome knot from a sharp mirror to a soft, dull metal.">
+            <source src="assets/hub/01-materials.webm" type="video/webm" />
+            <source src="assets/hub/01-materials.mp4" type="video/mp4" />
+          </video>
+        </span>
       </a>
     </li>
     <li>
@@ -166,6 +110,12 @@
         <span class="num">02</span>
         <span class="name">Soft</span>
         <span class="desc">Sheen, iridescence, and soft transmission for fabric, thin films, and wax.</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/02-sheen.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/02-sheen.jpg" width="1280" height="800" aria-label="Clip of the Soft lesson: a sheen slider adds a soft glow to the edges of a purple fabric-like shape.">
+            <source src="assets/hub/02-sheen.webm" type="video/webm" />
+            <source src="assets/hub/02-sheen.mp4" type="video/mp4" />
+          </video>
+        </span>
       </a>
     </li>
     <li>
@@ -173,6 +123,12 @@
         <span class="num">03</span>
         <span class="name">Index</span>
         <span class="desc">A clear material’s head-on mirror strength follows from its refractive index. Glass at n = 1.5 reflects four percent straight on.</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/03-index-mirror.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/03-index-mirror.jpg" width="1280" height="800" aria-label="Clip of the Index lesson: a refractive-index slider changes how strongly a glass sphere mirrors the room.">
+            <source src="assets/hub/03-index-mirror.webm" type="video/webm" />
+            <source src="assets/hub/03-index-mirror.mp4" type="video/mp4" />
+          </video>
+        </span>
       </a>
     </li>
     <li>
@@ -180,6 +136,12 @@
         <span class="num">04</span>
         <span class="name">Wet</span>
         <span class="desc">A rough surface looks darker when a thin film of water covers it, because some light is trapped and absorbed.</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/04-wet.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/04-wet.jpg" width="1280" height="800" aria-label="Clip of the Wet lesson: a wetness slider darkens the right half of a sand-colored slab while the left half stays dry.">
+            <source src="assets/hub/04-wet.webm" type="video/webm" />
+            <source src="assets/hub/04-wet.mp4" type="video/mp4" />
+          </video>
+        </span>
       </a>
     </li>
     <li>
@@ -187,6 +149,12 @@
         <span class="num">05</span>
         <span class="name">Signs</span>
         <span class="desc">A road sign sends headlight back toward the driver. White Type I sheeting is specified at 70, Type III at 250, and Type XI at 580 cd/lx/m².</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/05-sign.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/05-sign.jpg" width="1280" height="800" aria-label="Clip of the Signs lesson: a speed limit sign lit by a headlight, shown in three grades of sheeting in turn.">
+            <source src="assets/hub/05-sign.webm" type="video/webm" />
+            <source src="assets/hub/05-sign.mp4" type="video/mp4" />
+          </video>
+        </span>
       </a>
     </li>
     <li>
@@ -194,6 +162,12 @@
         <span class="num">06</span>
         <span class="name">Spread</span>
         <span class="desc">A rough surface spreads a highlight because its tiny facets tilt over a wider range.</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/06-spread.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/06-spread.jpg" width="1280" height="800" aria-label="Clip of the Spread lesson: a roughness slider widens the highlight on a cream-colored sphere.">
+            <source src="assets/hub/06-spread.webm" type="video/webm" />
+            <source src="assets/hub/06-spread.mp4" type="video/mp4" />
+          </video>
+        </span>
       </a>
     </li>
     <li>
@@ -201,6 +175,12 @@
         <span class="num">07</span>
         <span class="name">Matte</span>
         <span class="desc">A matte wall that follows Lambert’s law does not look darker as you walk past it. The cosine belongs to the arriving light.</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/07-matte.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/07-matte.jpg" width="1280" height="800" aria-label="Clip of the Matte lesson: a lamp tilts across a matte card and a shiny card side by side.">
+            <source src="assets/hub/07-matte.webm" type="video/webm" />
+            <source src="assets/hub/07-matte.mp4" type="video/mp4" />
+          </video>
+        </span>
       </a>
     </li>
     <li>
@@ -208,6 +188,12 @@
         <span class="num">08</span>
         <span class="name">Budget</span>
         <span class="desc">A surface cannot be a bright mirror and a bright paint at once. Light that leaves as a sharp reflection is not also available as soft color.</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/08-budget.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/08-budget.jpg" width="1280" height="800" aria-label="Clip of the Budget lesson: a diffuse slider changes how bright the soft color of a sphere is, next to its small mirror highlight.">
+            <source src="assets/hub/08-budget.webm" type="video/webm" />
+            <source src="assets/hub/08-budget.mp4" type="video/mp4" />
+          </video>
+        </span>
       </a>
     </li>
     <li>
@@ -215,6 +201,12 @@
         <span class="num">09</span>
         <span class="name">Gold</span>
         <span class="desc">Gold looks gold because its mirror color changes with wavelength.</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/09-gold.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/09-gold.jpg" width="1280" height="800" aria-label="Clip of the Gold lesson: a gold sphere and a gold-painted sphere side by side as the wavelength of the light changes.">
+            <source src="assets/hub/09-gold.webm" type="video/webm" />
+            <source src="assets/hub/09-gold.mp4" type="video/mp4" />
+          </video>
+        </span>
       </a>
     </li>
     <li>
@@ -222,6 +214,12 @@
         <span class="num">10</span>
         <span class="name">Glow</span>
         <span class="desc">A shiny plate returns light from a lamp. A glowing panel sends out light of its own. Turn the lamps down and only the panel remains.</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/10-glow.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/10-glow.jpg" width="1280" height="800" aria-label="Clip of the Glow lesson: as the room lights change, the shiny plate fades and the glowing panel stays bright.">
+            <source src="assets/hub/10-glow.webm" type="video/webm" />
+            <source src="assets/hub/10-glow.mp4" type="video/mp4" />
+          </video>
+        </span>
       </a>
     </li>
     <li>
@@ -229,6 +227,12 @@
         <span class="num">11</span>
         <span class="name">Thickness</span>
         <span class="desc">In a clear colored glass, color gets deeper as the piece gets thicker.</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/11-thickness.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/11-thickness.jpg" width="1280" height="800" aria-label="Clip of the Thickness lesson: a thickness slider deepens the color of a slab of tinted glass.">
+            <source src="assets/hub/11-thickness.webm" type="video/webm" />
+            <source src="assets/hub/11-thickness.mp4" type="video/mp4" />
+          </video>
+        </span>
       </a>
     </li>
     <li>
@@ -236,6 +240,12 @@
         <span class="num">12</span>
         <span class="name">Gloss</span>
         <span class="desc">A gloss meter compares a surface with polished black glass. That glass is 100 gloss units. The everyday angle is 60 degrees.</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/12-gloss.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/12-gloss.jpg" width="1280" height="800" aria-label="Clip of the Gloss lesson: a finish slider changes how a black panel returns the light of a lamp.">
+            <source src="assets/hub/12-gloss.webm" type="video/webm" />
+            <source src="assets/hub/12-gloss.mp4" type="video/mp4" />
+          </video>
+        </span>
       </a>
     </li>
     <li>
@@ -243,6 +253,12 @@
         <span class="num">13</span>
         <span class="name">Trace</span>
         <span class="desc">In a machine shop, roughness is a height. Optics formulas that use a height use the root-mean-square, not Ra.</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/13-trace.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/13-trace.jpg" width="1280" height="800" aria-label="Clip of the Trace lesson: a peak-scale slider changes the height of the tiny ridges on two machined surfaces.">
+            <source src="assets/hub/13-trace.webm" type="video/webm" />
+            <source src="assets/hub/13-trace.mp4" type="video/mp4" />
+          </video>
+        </span>
       </a>
     </li>
     <li>
@@ -250,77 +266,178 @@
         <span class="num">14</span>
         <span class="name">Albedo</span>
         <span class="desc">Albedo is the fraction of incoming light a surface sends back. Fresh snow guidance is 0.82. Dry asphalt is a range, 0.09 to 0.15.</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/14-albedo.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/14-albedo.jpg" width="1280" height="800" aria-label="Clip of the Albedo lesson: a bright sphere turns under a single lamp.">
+            <source src="assets/hub/14-albedo.webm" type="video/webm" />
+            <source src="assets/hub/14-albedo.mp4" type="video/mp4" />
+          </video>
+        </span>
       </a>
     </li>
   </ol>
-  <section class="applied" id="applied" aria-label="Applied">
-    <h2>Applied</h2>
-    <p class="lead">These pages put the lessons in one place. They are not numbered lessons.</p>
-    <ol class="applied-list">
-      <li>
-        <a href="applied/01-materials.html">
-          <span class="num">01</span>
-          <span class="name">Kettle</span>
-          <span class="desc">One kettle under a moving lamp. Chrome, satin, clay, and car paint. A stored highlight stays put.</span>
-        </a>
-      </li>
-      <li>
-        <a href="applied/03-index-mirror.html">
-          <span class="num">03</span>
-          <span class="name">Lens glare</span>
-          <span class="desc">A camera lens. Straight-on glare follows the index. The edge climbs toward a mirror.</span>
-        </a>
-      </li>
-      <li>
-        <a href="applied/04-wet.html">
-          <span class="num">04</span>
-          <span class="name">Wet square</span>
-          <span class="desc">A cobblestone square goes dark and glary as a water film crosses it.</span>
-        </a>
-      </li>
-      <li>
-        <a href="applied/05-sign.html">
-          <span class="num">05</span>
-          <span class="name">Wet night road</span>
-          <span class="desc">Headlights are points. Moonlight is a direction. Rain changes how much of that light the asphalt and the signs send back.</span>
-        </a>
-      </li>
-      <li>
-        <a href="applied/07-matte.html">
-          <span class="num">07</span>
-          <span class="name">Relief wall</span>
-          <span class="desc">At 60° a matte wall receives half the light. Walking past does not dim it.</span>
-        </a>
-      </li>
-      <li>
-        <a href="applied/08-budget.html">
-          <span class="num">08</span>
-          <span class="name">Finish wall</span>
-          <span class="desc">Painted sample boards from flat to gloss. Shine and color share one budget. Gold absorbs 0.213 of a head-on beam.</span>
-        </a>
-      </li>
-      <li>
-        <a href="applied/09-gold.html">
-          <span class="num">09</span>
-          <span class="name">Gold and silver</span>
-          <span class="desc">Gold, silver, and painted rings in a velvet tray under one lamp. The gold glint shifts from blue to red.</span>
-        </a>
-      </li>
-      <li>
-        <a href="applied/13-trace.html">
-          <span class="num">13</span>
-          <span class="name">Machine trace</span>
-          <span class="desc">An aluminium part in a vise. The ridges grow as the end mill passes. Ra and Rq are heights of that trace.</span>        </a>
-      </li>
-      <li>
-        <a href="applied/14-albedo.html">
-          <span class="num">14</span>
-          <span class="name">Snow field</span>
-          <span class="desc">Fresh snow feeds the backs of a solar field. Dry asphalt does not. Ranges stay ranges.</span>
-        </a>
-      </li>
-    </ol>
-  </section>
-  <footer class="foot"><a href="https://seethesystems.com/labs/">See the Systems</a></footer>
+  <h2 class="sts-sec" id="applied">See it applied</h2>
+  <p class="sts-sec-lead">Nine real places where a lesson matters. Each page is a scene you can explore.</p>
+  <ol class="sts-lessons">
+    <li>
+      <a href="applied/01-materials.html">
+        <span class="num">01</span>
+        <span class="name">Kettle</span>
+        <span class="desc">One kettle under a moving lamp. Chrome, satin, clay, and car paint. A stored highlight stays put.</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/applied-01-materials.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/applied-01-materials.jpg" width="1280" height="800" aria-label="Clip of the Kettle: one kettle under a moving lamp, with chrome, satin, clay, and car paint compared.">
+            <source src="assets/hub/applied-01-materials.webm" type="video/webm" />
+            <source src="assets/hub/applied-01-materials.mp4" type="video/mp4" />
+          </video>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a href="applied/03-index-mirror.html">
+        <span class="num">03</span>
+        <span class="name">Lens glare</span>
+        <span class="desc">A camera lens. Straight-on glare follows the index. The edge climbs toward a mirror.</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/applied-03-index-mirror.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/applied-03-index-mirror.jpg" width="1280" height="800" aria-label="Clip of the Lens glare: a camera lens turns and the reflection at its edge climbs toward a mirror.">
+            <source src="assets/hub/applied-03-index-mirror.webm" type="video/webm" />
+            <source src="assets/hub/applied-03-index-mirror.mp4" type="video/mp4" />
+          </video>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a href="applied/04-wet.html">
+        <span class="num">04</span>
+        <span class="name">Wet square</span>
+        <span class="desc">A cobblestone square goes dark and glary as a water film crosses it.</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/applied-04-wet.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/applied-04-wet.jpg" width="1280" height="800" aria-label="Clip of the Wet square: a drying front crosses a cobblestone square as the wetness changes.">
+            <source src="assets/hub/applied-04-wet.webm" type="video/webm" />
+            <source src="assets/hub/applied-04-wet.mp4" type="video/mp4" />
+          </video>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a href="applied/05-sign.html">
+        <span class="num">05</span>
+        <span class="name">Wet night road</span>
+        <span class="desc">Headlights are points. Moonlight is a direction. Rain changes how much of that light the asphalt and the signs send back.</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/applied-05-sign.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/applied-05-sign.jpg" width="1280" height="800" aria-label="Clip of the Wet night road: a car moves across a wet road at night and the signs brighten near its headlights.">
+            <source src="assets/hub/applied-05-sign.webm" type="video/webm" />
+            <source src="assets/hub/applied-05-sign.mp4" type="video/mp4" />
+          </video>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a href="applied/07-matte.html">
+        <span class="num">07</span>
+        <span class="name">Relief wall</span>
+        <span class="desc">At 60° a matte wall receives half the light. Walking past does not dim it.</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/applied-07-matte.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/applied-07-matte.jpg" width="1280" height="800" aria-label="Clip of the Relief wall: a matte relief wall seen while walking past it under a light.">
+            <source src="assets/hub/applied-07-matte.webm" type="video/webm" />
+            <source src="assets/hub/applied-07-matte.mp4" type="video/mp4" />
+          </video>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a href="applied/08-budget.html">
+        <span class="num">08</span>
+        <span class="name">Finish wall</span>
+        <span class="desc">Painted sample boards from flat to gloss. Shine and color share one budget. Gold absorbs 0.213 of a head-on beam.</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/applied-08-budget.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/applied-08-budget.jpg" width="1280" height="800" aria-label="Clip of the Finish wall: painted sample boards from flat to gloss hang on a wall, and the view moves along them.">
+            <source src="assets/hub/applied-08-budget.webm" type="video/webm" />
+            <source src="assets/hub/applied-08-budget.mp4" type="video/mp4" />
+          </video>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a href="applied/09-gold.html">
+        <span class="num">09</span>
+        <span class="name">Gold and silver</span>
+        <span class="desc">Gold, silver, and painted rings in a velvet tray under one lamp. The gold glint shifts from blue to red.</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/applied-09-gold.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/applied-09-gold.jpg" width="1280" height="800" aria-label="Clip of Gold and silver: a velvet jeweler’s tray holds gold, silver, and painted rings under one lamp as the light changes.">
+            <source src="assets/hub/applied-09-gold.webm" type="video/webm" />
+            <source src="assets/hub/applied-09-gold.mp4" type="video/mp4" />
+          </video>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a href="applied/13-trace.html">
+        <span class="num">13</span>
+        <span class="name">Machine trace</span>
+        <span class="desc">An aluminium part in a vise. The ridges grow as the end mill passes. Ra and Rq are heights of that trace.</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/applied-13-trace.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/applied-13-trace.jpg" width="1280" height="800" aria-label="Clip of Machine trace: an end mill passes over an aluminium part in a vise and the ridges grow behind it.">
+            <source src="assets/hub/applied-13-trace.webm" type="video/webm" />
+            <source src="assets/hub/applied-13-trace.mp4" type="video/mp4" />
+          </video>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a href="applied/14-albedo.html">
+        <span class="num">14</span>
+        <span class="name">Snow field</span>
+        <span class="desc">Fresh snow feeds the backs of a solar field. Dry asphalt does not. Ranges stay ranges.</span>
+        <span class="sts-clip" style="--clip-poster:url(assets/hub/applied-14-albedo.jpg)">
+          <video muted loop playsinline preload="metadata" poster="assets/hub/applied-14-albedo.jpg" width="1280" height="800" aria-label="Clip of the Snow field: the view turns around rows of solar panels standing in snow.">
+            <source src="assets/hub/applied-14-albedo.webm" type="video/webm" />
+            <source src="assets/hub/applied-14-albedo.mp4" type="video/mp4" />
+          </video>
+        </span>
+      </a>
+    </li>
+  </ol>
+  <footer class="sts-foot"><a href="https://seethesystems.com/labs/">See the Systems</a></footer>
+  <script>
+    (function () {
+      var clips = document.querySelectorAll(".sts-clip video");
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      function posterOnly(video) {
+        video.pause();
+        video.setAttribute("preload", "none");
+        Array.prototype.forEach.call(video.querySelectorAll("source"), function (source) {
+          source.remove();
+        });
+        video.removeAttribute("src");
+        video.load();
+      }
+
+      if (reduce.matches) {
+        Array.prototype.forEach.call(clips, posterOnly);
+        return;
+      }
+
+      function tryPlay(video) {
+        var play = video.play();
+        if (play && play.catch) play.catch(function () {});
+      }
+
+      if (!("IntersectionObserver" in window)) {
+        Array.prototype.forEach.call(clips, tryPlay);
+        return;
+      }
+
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) tryPlay(entry.target);
+          else entry.target.pause();
+        });
+      }, { rootMargin: "80px 0px", threshold: 0.2 });
+
+      Array.prototype.forEach.call(clips, function (video) {
+        observer.observe(video);
+      });
+    })();
+  </script>
 </body>
 </html>
