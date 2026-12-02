@@ -411,7 +411,7 @@ Promise.all([
       showReading();
     }
   });
-  stage.markReady({ lesson: 10, bulbs: 2, probe: probeMirror });
+  stage.markReady({ lesson: 10, bulbs: 2 });
 }).catch((err) => {
   console.error(err);
   const status = $('status');
@@ -420,47 +420,6 @@ Promise.all([
     status.textContent = 'The bulbs could not load. Reload the page.';
   }
 });
-
-// Debug read: the mirrored bulb's linear radiance, rendered without tone mapping or output
-// encoding, at a given room level. Returns the brightest and the mean value over the bulb.
-const probeBox = { x0: 0, x1: 0, y0: 0, y1: 0 };
-function probeMirror(level, box) {
-  const prev = state.lights;
-  const prevBg = scene.background;
-  state.lights = level;
-  applyLook();
-  wallMat.visible = false;
-  contacts.forEach((c) => { c.material.visible = false; });
-  scene.background = new THREE.Color(0x000000);
-  const size = renderer.getDrawingBufferSize(new THREE.Vector2());
-  const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.FloatType });
-  const oldTone = renderer.toneMapping;
-  renderer.toneMapping = THREE.NoToneMapping;
-  renderer.setRenderTarget(rt);
-  renderer.render(scene, camera);
-  renderer.setRenderTarget(null);
-  renderer.toneMapping = oldTone;
-  Object.assign(probeBox, box);
-  const w = probeBox.x1 - probeBox.x0;
-  const h = probeBox.y1 - probeBox.y0;
-  const buf = new Float32Array(w * h * 4);
-  renderer.readRenderTargetPixels(rt, probeBox.x0, size.y - probeBox.y1, w, h, buf);
-  rt.dispose();
-  let max = 0;
-  let sum = 0;
-  let count = 0;
-  for (let i = 0; i < buf.length; i += 4) {
-    const v = 0.2126 * buf[i] + 0.7152 * buf[i + 1] + 0.0722 * buf[i + 2];
-    max = Math.max(max, v);
-    if (v > 1e-9) { sum += v; count += 1; }
-  }
-  wallMat.visible = true;
-  contacts.forEach((c) => { c.material.visible = true; });
-  scene.background = prevBg;
-  state.lights = prev;
-  applyLook();
-  return { max, mean: sum / Math.max(1, count) };
-}
 
 const tagPoint = new THREE.Vector3();
 // Tags: the two bulbs, the room lamp (hung on its cord just above the globe), and the floor
