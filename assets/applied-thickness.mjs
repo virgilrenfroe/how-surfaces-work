@@ -14,6 +14,15 @@ export const THICK_INTRO_GROW = 1.5;
 
 export const THICK_BANDS = EXAMPLE_TINTED_GLASS.bands;
 
+/**
+ * Real glass this thin has no edge you could see. So the pieces are drawn this many times deeper
+ * than the number on the slider, and the page says so. The light through the face still uses the real
+ * path. The drawn depth is always this same multiple of d, so the second piece is exactly twice as deep.
+ */
+export const DEPTH_DRAWN = 4;
+/** An edge catches light that has run sideways through the glass: a longer path than the face's. */
+export const EDGE_PATHS = 2;
+
 export function clampThickness(mm) {
   return Math.min(THICK_MAX_MM, Math.max(THICK_MIN_MM, Number.isFinite(mm) ? mm : THICK_DEFAULT_MM));
 }
@@ -44,6 +53,11 @@ export function tintAt(mm) {
   return [transmittanceMm(byNm[650], mm), transmittanceMm(byNm[550], mm), transmittanceMm(byNm[450], mm)];
 }
 
+/** The side edge of a piece: its face tint over EDGE_PATHS times the path, so darker and greener. */
+export function edgeTint(tint) {
+  return tint.map((t) => t ** EDGE_PATHS);
+}
+
 /**
  * What the picture does. The open duck gets no glass. The second duck sits behind d, the
  * third behind 2d. Each tint is the table's number for that path, in linear light, red then
@@ -59,6 +73,10 @@ export function thicknessLook(mm) {
     thickMetres: (2 * r.mm) / 1000,
     thinGreen: r.green.t1,
     thickGreen: r.green.t2,
+    thinDepth: DEPTH_DRAWN * (r.mm / 1000),
+    thickDepth: DEPTH_DRAWN * ((2 * r.mm) / 1000),
+    thinEdge: edgeTint(tintAt(r.mm)),
+    thickEdge: edgeTint(tintAt(2 * r.mm)),
   };
 }
 

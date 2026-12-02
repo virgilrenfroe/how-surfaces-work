@@ -56,6 +56,7 @@ body.capture .tags { display: block; }
   .tag { min-width: 0; padding: 4px 6px 5px; font-size: 10.5px; }
   .tag b { font-size: 9px; }
   .tag span { display: block; }
+  .tag b .gl { display: none; }
   .tag span + span::before { content: none; }
 }
 
@@ -96,3 +97,12 @@ body.capture .tags { display: block; }
 .sum svg .dot2d { fill: #e6e4df; stroke: #151517; stroke-width: 1; }
 .sum svg .drop { stroke: rgba(242,241,238,.4); stroke-width: .8; stroke-dasharray: 2 2; }
 body.thick .tag.mine .mini s { background: #eef2f6; }
+
+.dims { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: visible; }
+.dims .dim path { fill: none; stroke: rgba(242,241,238,.85); stroke-width: 1; }
+.dims .dim text { fill: #e6e4df; font: 600 10.5px/1 var(--mono, ui-monospace, monospace); text-anchor: middle; letter-spacing: .02em; paint-order: stroke; stroke: rgba(20,20,22,.7); stroke-width: 3px; }
+.dims .dim.mine path { stroke: #a9bdd3; }
+.dims .dim.mine text { fill: #c5d4e3; }
+
+/* On a phone the tags sit to the left of each duck. */
+body.thick.stack .tag::after { left: 100%; top: 50%; width: 12px; height: 1px; }

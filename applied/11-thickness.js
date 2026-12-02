@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { createStage, bindReadout, isPhone } from '../assets/applied-stage.mjs';
 import {
   thicknessReading,
@@ -11,6 +10,7 @@ import {
   thicknessCurve,
   THICK_DEFAULT_MM,
   THICK_PLOT_MM,
+  DEPTH_DRAWN,
 } from '../assets/applied-thickness.mjs';
 
 bindReadout();
@@ -21,23 +21,46 @@ const stage = createStage(document.getElementById('scene'), {
   exposure: 1,
   shotExposure: 1.25,
 });
-const { renderer, scene, camera, shot } = stage;
+const { renderer, scene, shot } = stage;
 
 const phone = isPhone();
+if (phone) document.body.classList.add('stack');
 const $ = (id) => document.getElementById(id);
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const state = { mm: shot || reduced ? THICK_DEFAULT_MM : thicknessIntro(0), touched: Boolean(shot) || reduced };
 const tagEls = [...document.querySelectorAll('[data-tag]')];
 
-const LENS_FOV = 14;
-const SPACING = phone ? 0.35 : 0.42;
-const SPOTS = [-SPACING, 0, SPACING];
-const TILE_W = phone ? 0.3 : 0.34;
-const TILE_H = 0.36;
-const TILE_Z = 0.19; // front face of the tile's footprint, in front of the duck
-const FOOT = 0.012;
-const TILT = 0.12; // the tiles lean back a little so the top edge catches the room // how far the tile sits down into its stand
+const SVGNS = 'http://www.w3.org/2000/svg';
+// One small dimension mark on the right-hand edge of each tile, along the depth you set.
+const dims = [0, 1].map((k) => {
+  const g = document.createElementNS(SVGNS, 'g');
+  g.setAttribute('class', k === 0 ? 'dim mine' : 'dim');
+  const path = document.createElementNS(SVGNS, 'path');
+  const text = document.createElementNS(SVGNS, 'text');
+  g.append(path, text);
+  $('dims').append(g);
+  return { g, path, text };
+});
+
+// On a phone the three ducks stand one behind another and the camera looks down on them, so each can be
+// big. On a desk they stand in a row. Either way the camera is orthographic: no duck is nearer than
+// another, so the three are the same size and, turned the same way, the same picture.
+const STACK = phone;
+const SPACING = 0.46;
+const STACK_GAP = 0.75;
+const PLACES = STACK
+  ? [{ x: 0, z: -STACK_GAP }, { x: 0, z: 0 }, { x: 0, z: STACK_GAP }]
+  : [{ x: -SPACING, z: 0 }, { x: 0, z: 0 }, { x: SPACING, z: 0 }];
+const TILE_W = phone ? 0.36 : 0.38;
+const TILE_H = 0.34;
+const TILE_Z = 0.19; // the back face of each tile, just in front of its duck. The tile grows toward the camera.
+const FOOT = 0.012; // how far the tile sits down into its stand
 const STAND_H = 0.02;
+// Each tile is turned on its stand, 23 degrees on a phone and 32 on a desk, so it shows its right-hand edge.
+const YAW = phone ? 0.4 : 0.56;
+const DUCK_TURN = -0.5; // every duck gets exactly this turn
+const BACKDROP = [0.5, 0.51, 0.525];
+const EDGE_LIGHT = 0.8;
 const ROOM_CAP = 4;
 const ROOM_FULL = 0.3;
 const KEY_LIGHT = 2.4;
@@ -50,28 +73,37 @@ keyLight.position.set(1.4, 2.6, 2.6);
 scene.add(keyLight);
 scene.environmentIntensity = ROOM_FULL;
 
-function setTile(tile, tint, metres) {
+function setTile(tile, tint, metres, depth, edge) {
   tile.mesh.geometry.dispose();
-  tile.mesh.geometry = new RoundedBoxGeometry(TILE_W, TILE_H, metres, 3, Math.min(0.004, metres * 0.4));
-  tile.mesh.position.z = TILE_Z + metres / 2;
-  tile.stand.scale.z = Math.max(0.07, metres + 0.04) / 0.07;
-  tile.stand.position.z = TILE_Z + metres / 2;
+  tile.mesh.geometry = new THREE.BoxGeometry(TILE_W, TILE_H, depth);
+  tile.lines.geometry.dispose();
+  tile.lines.geometry = new THREE.EdgesGeometry(tile.mesh.geometry);
+  tile.mesh.position.z = depth / 2;
+  tile.sheen.position.z = depth / 2 + 0.001;
+  tile.stand.scale.z = (depth + 0.04) / 0.07;
+  tile.stand.position.z = depth / 2;
   tile.mat.thickness = metres;
   tile.mat.attenuationDistance = metres;
   tile.mat.attenuationColor.setRGB(tint[0], tint[1], tint[2], THREE.LinearSRGBColorSpace);
+  tile.edgeMat.color.setRGB(BACKDROP[0] * EDGE_LIGHT * edge[0], BACKDROP[1] * EDGE_LIGHT * edge[1], BACKDROP[2] * EDGE_LIGHT * edge[2], THREE.LinearSRGBColorSpace);
+  tile.edgeTopMat.color.copy(tile.edgeMat.color).multiplyScalar(1.5);
+  tile.depth = depth;
 }
 
 function applyLook() {
   const reading = thicknessReading(state.mm);
   const look = thicknessLook(state.mm);
   if (tiles.length === 2) {
-    setTile(tiles[0], look.thinTint, look.thinMetres);
-    setTile(tiles[1], look.thickTint, look.thickMetres);
+    setTile(tiles[0], look.thinTint, look.thinMetres, look.thinDepth, look.thinEdge);
+    setTile(tiles[1], look.thickTint, look.thickMetres, look.thickDepth, look.thickEdge);
   }
   return { reading, look };
 }
 
-const fmtMm = (mm) => (Number.isInteger(mm) || mm >= 10 ? String(Math.round(mm * 10) / 10) : mm.toFixed(1));
+const fmtMm = (mm) => {
+  const r = Math.round(mm * 10) / 10;
+  return Number.isInteger(r) ? String(r) : r.toFixed(1);
+};
 
 const PLOT_W = 280;
 const PLOT_H = 112;
@@ -142,6 +174,8 @@ function showReading() {
   });
   tagEls[1].querySelector('[data-mm]').textContent = mm;
   tagEls[2].querySelector('[data-mm]').textContent = mm2;
+  dims[0].text.textContent = `${mm} mm`;
+  dims[1].text.textContent = `${mm2} mm`;
   $('plot-d').textContent = `${mm} mm`;
   $('plot-2d').textContent = `${mm2} mm`;
   $('thick-note').textContent = `At 550 nm, ${mm} mm lets through ${r.green.t1.toFixed(2)}. Twice the glass lets through ${r.green.t2.toFixed(2)}, which is ${r.green.t1.toFixed(2)} × ${r.green.t1.toFixed(2)}, not ${(r.green.t1 / 2).toFixed(2)}.`;
@@ -219,13 +253,39 @@ function shadowTexture(size) {
     ctx.fill();
     ctx.restore();
   };
-  SPOTS.forEach((x) => blob(x, 0.02, 0.17, 0.15, 0.62));
-  SPOTS.slice(1).forEach((x) => blob(x, TILE_Z + 0.04, 0.2, 0.05, 0.5));
+  PLACES.forEach((p) => blob(p.x, p.z + 0.02, 0.17, 0.15, 0.62));
+  PLACES.slice(1).forEach((p) => blob(p.x, p.z + TILE_Z + 0.04, 0.2, 0.05, 0.5));
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   return tex;
 }
+
+// A faint reflection of the room in the glass face: Schlick's Fresnel, about 4% looking straight at it
+// and more at a low angle, times a soft band of light across the face. It only adds to the face. The
+// tint that passes through the glass is not touched.
+const sheenMaterial = () => new THREE.ShaderMaterial({
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  toneMapped: false,
+  vertexShader: `varying vec2 vUv; varying vec3 vView; varying vec3 vNormal;
+    void main() {
+      vUv = uv;
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      vView = -mv.xyz;
+      vNormal = normalMatrix * normal;
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: `varying vec2 vUv; varying vec3 vView; varying vec3 vNormal;
+    void main() {
+      float c = clamp(abs(dot(normalize(vNormal), normalize(vView))), 0.0, 1.0);
+      float f = 0.04 + 0.96 * pow(1.0 - c, 5.0);
+      float band = smoothstep(0.15, 0.85, 0.55 * vUv.x + 0.75 * vUv.y - 0.15);
+      float room = 0.45 + 2.0 * band;
+      gl_FragColor = vec4(vec3(f * room), 1.0);
+    }`,
+});
 
 const root = '../assets/applied/';
 const SHADOW = { w: 4, d: 3 };
@@ -257,40 +317,58 @@ Promise.all([
   const bb = duckMesh.geometry.boundingBox;
   const offset = new THREE.Vector3(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
 
-  SPOTS.forEach((x) => {
+  PLACES.forEach((pl) => {
     const holder = new THREE.Group();
     const duck = new THREE.Mesh(duckMesh.geometry, duckMat);
     duck.position.copy(offset);
     holder.add(duck);
-    holder.position.set(x, 0, 0);
-    holder.userData.x = x;
+    holder.position.set(pl.x, 0, pl.z);
+    holder.rotation.y = DUCK_TURN;
     ducks.push(holder);
     scene.add(holder);
   });
 
   const standMat = new THREE.MeshStandardMaterial({ color: 0x2b2c2f, roughness: 0.45, metalness: 0.6, envMapIntensity: 0.8 });
-  SPOTS.slice(1).forEach((x) => {
+  PLACES.slice(1).forEach((pl) => {
     const mat = new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
       metalness: 0,
-      roughness: 0.02,
+      roughness: 0,
       transmission: 1,
       ior: 1.5,
       thickness: 0.005,
       attenuationDistance: 0.005,
-      envMapIntensity: 1.8,
-      specularIntensity: 1,
+      specularIntensity: 0,
     });
-    mat.envMap = scene.environment;
-    const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
-    mesh.position.set(x, TILE_H / 2 + FOOT, 0);
-    mesh.rotation.x = -TILT;
-    const stand = new THREE.Mesh(new THREE.BoxGeometry(TILE_W + 0.03, STAND_H, 0.07), standMat);
-    stand.position.set(x, STAND_H / 2, 0);
-    scene.add(mesh, stand);
-    tiles.push({ mesh, mat, stand });
+    // The stock glass reads the scene behind it through a smoothing filter. Read it straight so what is behind the glass stays as sharp as what is not.
+    mat.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <transmission_pars_fragment>',
+        THREE.ShaderChunk.transmission_pars_fragment
+          .replace('float lod = log2( transmissionSamplerSize.x ) * applyIorToRoughness( roughness, ior );', 'float lod = 0.0;')
+          .replace('return textureBicubic( transmissionSamplerMap, fragCoord.xy, lod );', 'return textureLod( transmissionSamplerMap, fragCoord.xy, lod );'),
+      );
+    };
+    mat.customProgramCacheKey = () => 'sharp-transmission';
+    const edgeMat = new THREE.MeshBasicMaterial({ color: 0x103018 });
+    const edgeTopMat = new THREE.MeshBasicMaterial({ color: 0x103018 });
+    // Box faces run +x, -x, +y, -y, +z, -z. Only the front face is the see-through glass.
+    const mesh = new THREE.Mesh(new THREE.BufferGeometry(), [edgeMat, edgeMat, edgeTopMat, edgeMat, mat, edgeMat]);
+    mesh.position.set(0, TILE_H / 2 + FOOT, 0);
+    const lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xe6f0e8 }));
+    mesh.add(lines);
+    const sheen = new THREE.Mesh(new THREE.PlaneGeometry(TILE_W, TILE_H), sheenMaterial());
+    mesh.add(sheen);
+    const stand = new THREE.Mesh(new THREE.BoxGeometry(TILE_W, STAND_H, 0.07), standMat);
+    stand.position.set(0, STAND_H / 2, 0);
+    // The tile and its stand turn together about the middle of the tile's back face, which sits just in front of the duck.
+    const group = new THREE.Group();
+    group.position.set(pl.x, 0, pl.z + TILE_Z);
+    group.rotation.y = -YAW;
+    group.add(mesh, stand);
+    scene.add(group);
+    tiles.push({ group, mesh, mat, edgeMat, edgeTopMat, lines, sheen, stand, depth: 0 });
   });
-  turnDucks();
   lastShown = '';
   showReading();
 
@@ -315,65 +393,100 @@ Promise.all([
   }
 });
 
-const DUCK_TURN = -0.45;
 const tagPoint = new THREE.Vector3();
 const TAG_Y = TILE_H + FOOT + 0.025;
+const DIM_UP = 0.03;
+const dimA = new THREE.Vector3();
+const dimB = new THREE.Vector3();
+const dimC = new THREE.Vector3();
+const dimD = new THREE.Vector3();
 function placeTags() {
   const w = shot === 'og' ? 1200 : window.innerWidth;
   const h = shot === 'og' ? 630 : window.innerHeight;
+  const sx = (v) => (v.x * 0.5 + 0.5) * w;
+  const sy = (v) => (-v.y * 0.5 + 0.5) * h;
   tagEls.forEach((el, i) => {
-    tagPoint.set(SPOTS[i], TAG_Y, i === 0 ? 0 : TILE_Z).project(camera);
-    const px = (tagPoint.x * 0.5 + 0.5) * w;
-    const py = (-tagPoint.y * 0.5 + 0.5) * h;
-    el.style.transform = `translate(${px}px, ${py}px) translate(-50%, -100%)`;
+    const pl = PLACES[i];
+    const tile = i > 0 && tiles.length === 2 ? tiles[i - 1] : null;
+    if (STACK) {
+      // Stacked on a phone: each tag sits to the left of its duck, with a short line in.
+      if (tile) tile.group.localToWorld(tagPoint.set(-TILE_W / 2, TILE_H * 0.62, tile.depth / 2));
+      else tagPoint.set(pl.x - 0.19, 0.2, pl.z);
+    } else if (tile) {
+      tile.group.localToWorld(tagPoint.set(0, TAG_Y, tile.depth / 2));
+    } else {
+      tagPoint.set(pl.x, TAG_Y, pl.z);
+    }
+    tagPoint.project(view);
+    const anchor = STACK ? 'translate(calc(-100% - 12px), -50%)' : 'translate(-50%, -100%)';
+    el.style.transform = `translate(${sx(tagPoint)}px, ${sy(tagPoint)}px) ${anchor}`;
     el.classList.add('on');
+  });
+  if (tiles.length !== 2) return;
+  const top = TILE_H + FOOT;
+  dims.forEach((d, k) => {
+    const tile = tiles[k];
+    const at = (v, y, z) => tile.group.localToWorld(v.set(TILE_W / 2, y, z)).project(view);
+    at(dimA, top, 0);
+    at(dimB, top, tile.depth);
+    at(dimC, top + DIM_UP, 0);
+    at(dimD, top + DIM_UP, tile.depth);
+    d.path.setAttribute('d', `M${sx(dimA)} ${sy(dimA)}L${sx(dimC)} ${sy(dimC) - 2}M${sx(dimB)} ${sy(dimB)}L${sx(dimD)} ${sy(dimD) - 2}M${sx(dimC)} ${sy(dimC)}L${sx(dimD)} ${sy(dimD)}`);
+    d.text.setAttribute('x', String((sx(dimC) + sx(dimD)) / 2));
+    d.text.setAttribute('y', String(Math.min(sy(dimC), sy(dimD)) - 6));
   });
 }
 
-const ELEV = 5 * Math.PI / 180;
-camera.fov = LENS_FOV;
-camera.position.set(0, 2, 10);
-const controls = new OrbitControls(camera, renderer.domElement);
+// An orthographic camera: parallel sight lines, so a duck does not get bigger for being nearer.
+const ELEV = (STACK ? 25 : 5) * Math.PI / 180;
+const view = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 80);
+const controls = new OrbitControls(view, renderer.domElement);
 controls.enableDamping = true;
 controls.enablePan = false;
-controls.minPolarAngle = Math.PI / 2 - 0.25;
-controls.maxPolarAngle = Math.PI / 2 - 0.02;
-controls.minAzimuthAngle = -0.5;
-controls.maxAzimuthAngle = 0.5;
-controls.minDistance = 0.8;
-controls.maxDistance = 14;
-controls.update();
+controls.enableZoom = false;
+controls.minPolarAngle = Math.PI / 2 - ELEV - 0.2;
+controls.maxPolarAngle = Math.PI / 2 - ELEV + 0.2;
+controls.minAzimuthAngle = -0.3;
+controls.maxAzimuthAngle = 0.3;
+stage.setRender(() => renderer.render(scene, view));
 
 const TARGET_Y = 0.24;
 function frameCamera() {
   const w = window.innerWidth;
   const h = window.innerHeight;
   const aspect = Math.max(0.3, w / h);
-  const half = Math.tan((camera.fov * Math.PI / 180) / 2);
   const cardOpen = phone && document.body.classList.contains('card-open');
-  const rowW = SPACING * 2 + TILE_W + 0.04;
+  const left = PLACES[0].x - 0.17;
+  const right = PLACES[2].x + (TILE_W / 2) * Math.cos(YAW) + 0.07;
+  let rowW = right - left + 0.03;
+  const centreX = (left + right) / 2;
+  let subjectH = 0.62;
   let heightShare;
   let widthShare;
   let spot;
-  if (shot === 'still') { heightShare = 0.7; widthShare = 0.62; spot = [0.5, 0.56]; }
-  else if (shot) { heightShare = 0.84; widthShare = 0.86; spot = [0.5, 0.54]; }
-  else if (cardOpen) { heightShare = 0.4; widthShare = 0.92; spot = [0.5, 0.34]; }
-  else if (phone) { heightShare = 0.4; widthShare = 0.92; spot = [0.5, 0.6]; }
-  else { heightShare = 0.6; widthShare = 0.72; spot = [0.385, 0.68]; }
-  const subjectH = 0.62;
-  const dist = Math.max((subjectH / heightShare) / (2 * half), rowW / (widthShare * 2 * half * aspect));
-  camera.position.set(0, TARGET_Y + dist * Math.tan(ELEV), dist);
+  if (STACK) {
+    subjectH = 1.02;
+    rowW = 0.5;
+  }
+  if (shot === 'still') { heightShare = 0.8; widthShare = 0.8; spot = [0.5, 0.5]; }
+  else if (shot) { heightShare = 0.84; widthShare = 0.86; spot = [0.5, 0.48]; }
+  else if (cardOpen) { heightShare = 0.3; widthShare = 0.9; spot = [0.62, 0.31]; }
+  else if (phone) { heightShare = 0.66; widthShare = 0.9; spot = [0.62, 0.575]; }
+  else { heightShare = 0.53; widthShare = 0.66; spot = [0.385, 0.655]; }
+  // Visible height in metres. Everything on screen is the same scale, so the ducks match.
+  const worldH = Math.max(subjectH / heightShare, rowW / (widthShare * aspect));
+  view.left = (-worldH * aspect) / 2;
+  view.right = (worldH * aspect) / 2;
+  view.top = worldH / 2;
+  view.bottom = -worldH / 2;
+  const cx = STACK ? 0 : centreX;
+  const cy = STACK ? 0.12 : TARGET_Y;
+  view.position.set(cx, cy + 20 * Math.sin(ELEV), 20 * Math.cos(ELEV));
   const fullW = 1000 * aspect;
-  camera.setViewOffset(fullW, 1000, (0.5 - spot[0]) * fullW, (0.5 - spot[1]) * 1000, fullW, 1000);
-  camera.updateProjectionMatrix();
-  controls.target.set(0, TARGET_Y, 0);
+  view.setViewOffset(fullW, 1000, (0.5 - spot[0]) * fullW, (0.5 - spot[1]) * 1000, fullW, 1000);
+  view.updateProjectionMatrix();
+  controls.target.set(cx, cy, 0);
   controls.update();
-  turnDucks();
-}
-// Each duck turns to meet the camera by the same amount, so the three are the same picture of one duck.
-function turnDucks() {
-  const d = Math.max(1, camera.position.length());
-  ducks.forEach((h) => { h.rotation.y = DUCK_TURN - 0.3 * Math.atan(h.userData.x / d); });
 }
 frameCamera();
 window.addEventListener('resize', frameCamera);

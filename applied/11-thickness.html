@@ -39,10 +39,11 @@
   <div class="stage" id="stage">
     <canvas id="scene" aria-label="Three identical rubber ducks in a row. The first stands in open air. The second is behind a thin tile of clear tinted glass and the third behind a tile twice as thick, so each is darker than the one before."></canvas>
   </div>
+  <svg class="dims" id="dims" aria-hidden="true"></svg>
   <div class="tags" id="tags" aria-hidden="true">
     <div class="tag" data-tag="0"><b>No glass</b><span>T <i data-out>1.00</i></span><em class="mini"><s></s></em></div>
-    <div class="tag mine" data-tag="1"><b>Glass · d <i data-mm>5</i> mm</b><span>T <i data-out>0.87</i></span><em class="mini"><s></s></em></div>
-    <div class="tag" data-tag="2"><b>Glass · 2d <i data-mm>10</i> mm</b><span>T <i data-out>0.76</i></span><em class="mini"><s></s></em></div>
+    <div class="tag mine" data-tag="1"><b><span class="gl">Glass · </span>d <i data-mm>5</i> mm</b><span>T <i data-out>0.87</i></span><em class="mini"><s></s></em></div>
+    <div class="tag" data-tag="2"><b><span class="gl">Glass · </span>2d <i data-mm>10</i> mm</b><span>T <i data-out>0.76</i></span><em class="mini"><s></s></em></div>
   </div>
   <header class="hud-top">
     <nav class="crumbs" aria-label="Back to the lesson">
@@ -82,7 +83,7 @@
         <p class="dark" id="plot-note">d <b id="plot-d">5 mm</b> · 2d <b id="plot-2d">10 mm</b></p>
       </figure>
       <p class="note" id="thick-note"></p>
-      <p class="note credit">Duck: Rubber Duck Toy by Plat251. Room light: Studio Small 09 by Sergej Majboroda. Poly Haven, CC0. The tint is a worked example, not a catalogue glass. The glass tiles and their stands are drawn for this lesson.</p>
+      <p class="note credit">Duck: Rubber Duck Toy by Plat251. Room light: Studio Small 09 by Sergej Majboroda. Poly Haven, CC0. The tint is a worked example, not a catalogue glass. The glass tiles and their stands are drawn for this lesson. To show the side edge, each tile is drawn four times deeper than the glass it stands for; the tile that is twice as thick is always exactly twice as deep.</p>
       <a class="lesson-link" href="../demos/11-thickness.html">Back to lesson 11 →</a>
     </div>
   </aside>

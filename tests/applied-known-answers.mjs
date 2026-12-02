@@ -81,6 +81,9 @@ import {
   THICK_PLOT_MM,
   THICK_INTRO_HOLD,
   THICK_INTRO_GROW,
+  DEPTH_DRAWN,
+  EDGE_PATHS,
+  edgeTint,
 } from '../assets/applied-thickness.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -572,27 +575,76 @@ const thickSrc = read('applied/11-thickness.js');
 const thickHtml = read('applied/11-thickness.html');
 check('thickness page rows and plot come from thicknessReading and the picture from thicknessLook',
   thickSrc.includes('thicknessReading(state.mm)') && thickSrc.includes('thicknessLook(state.mm)')
-  && thickSrc.includes('setTile(tiles[0], look.thinTint, look.thinMetres)') && thickSrc.includes('setTile(tiles[1], look.thickTint, look.thickMetres)')
+  && thickSrc.includes('setTile(tiles[0], look.thinTint, look.thinMetres, look.thinDepth, look.thinEdge)')
+  && thickSrc.includes('setTile(tiles[1], look.thickTint, look.thickMetres, look.thickDepth, look.thickEdge)')
   && thickSrc.includes('$(`t1-${i}`).textContent = row.t1.toFixed(2)') && thickSrc.includes('$(`t2-${i}`).textContent = row.t2.toFixed(2)')
   && thickSrc.includes('$(`sq-${i}`).textContent = row.squared.toFixed(2)')
   && thickSrc.includes('thicknessIntro(') && thickSrc.includes('thicknessCurve(nm, 80)'),
   'wiring');
-check('thickness page hands the glass the readout path and share with no extra curve',
+check('thickness page hands the glass the readout path and share with no extra curve, and no reflection on the transmitted light',
   thickSrc.includes('tile.mat.thickness = metres;') && thickSrc.includes('tile.mat.attenuationDistance = metres;')
   && thickSrc.includes('tile.mat.attenuationColor.setRGB(tint[0], tint[1], tint[2], THREE.LinearSRGBColorSpace)')
-  && !/(?:Math\.pow|\*\*)/.test(thickSrc.slice(thickSrc.indexOf('function setTile'), thickSrc.indexOf('const fmtMm')))
-  && !/scale\.set|scale\.setScalar|\.scale\s*=/.test(thickSrc.replace(/tile\.stand\.scale\.z[^\n]*\n/, '')),
+  && /specularIntensity: 0,/.test(thickSrc) && /transmission: 1,/.test(thickSrc)
+  && !/(?:Math\.pow|\*\*)/.test(thickSrc.slice(thickSrc.indexOf('function setTile'), thickSrc.indexOf('const fmtMm'))),
   'glass wiring');
 check('thickness page has no second copy of the exponential or the squaring',
   !/Math\.exp|Math\.log/.test(thickSrc) && !/t1\s*\*\s*t1|d\s*\*\s*d/.test(thickSrc), 'formula');
 check('thickness page: the duck mesh is shown unchanged three times, and the studio light is capped before use',
-  /new THREE\.Mesh\(duckMesh\.geometry, duckMat\)/.test(thickSrc) && (thickSrc.match(/SPOTS\.forEach\(\(x\) => \{\n    const holder/g) || []).length === 1
+  /new THREE\.Mesh\(duckMesh\.geometry, duckMat\)/.test(thickSrc) && (thickSrc.match(/PLACES\.forEach\(\(pl\) => \{\n    const holder/g) || []).length === 1
   && !/duckMesh\.geometry\.(?:scale|translate|rotate|applyMatrix4)|computeVertexNormals/.test(thickSrc)
   && /if \(px\[k\] > ROOM_CAP\) px\[k\] = ROOM_CAP/.test(thickSrc) && Number(thickSrc.match(/const ROOM_CAP = ([0-9.]+);/)?.[1]) > 0,
   'duck');
-check('thickness page glass is real-size, never scaled, so its path is the readout path',
-  /new RoundedBoxGeometry\(TILE_W, TILE_H, metres,/.test(thickSrc) && !/mesh\.scale/.test(thickSrc) && !/duck.*\.scale/.test(thickSrc),
-  'size');
+// Depth: the 2d piece is drawn exactly twice as deep as the d piece, whatever the slider says.
+check('applied thickness depth: the 2d piece is exactly twice as deep as the d piece at every millimetre, and each is the real path times one fixed drawing factor',
+  DEPTH_DRAWN >= 1
+  && everyMm.every((mm) => {
+    const look = lookAt(mm);
+    return look.thickDepth === 2 * look.thinDepth && near(look.thinDepth, DEPTH_DRAWN * (mm / 1000), 1e-12) && near(look.thickDepth, DEPTH_DRAWN * (2 * mm / 1000), 1e-12);
+  }),
+  'depth x2');
+check('applied thickness depth: a thicker slider draws a deeper piece, so the edge grows with the slider',
+  everyMm.slice(1).every((mm, i) => lookAt(mm).thinDepth > lookAt(everyMm[i]).thinDepth),
+  'depth grows');
+// Edges: the light takes a long path along the edge, so it is darker and greener than the face.
+const edgeLum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+const greenShare = (c) => c[1] / (c[0] + c[1] + c[2]);
+const EDGE_LIGHT_SRC = Number(thickSrc.match(/const EDGE_LIGHT = ([0-9.]+);/)?.[1]);
+check('applied thickness edges: at every millimetre the edge is darker and a greener share than the face, and it is the face tint over more path',
+  EDGE_PATHS > 1 && EDGE_LIGHT_SRC > 0 && EDGE_LIGHT_SRC <= 1
+  && everyMm.every((mm) => {
+    const look = lookAt(mm);
+    return [['thinTint', 'thinEdge'], ['thickTint', 'thickEdge']].every(([f, e]) => {
+      const shown = look[e].map((v) => v * EDGE_LIGHT_SRC);
+      return edgeLum(shown) < edgeLum(look[f]) && greenShare(look[e]) > greenShare(look[f])
+        && look[e].every((v, i) => near(v, look[f][i] ** EDGE_PATHS, 1e-12)) && near(edgeTint(look[f])[1], look[e][1], 1e-12);
+    });
+  }),
+  'edge darker greener');
+check('applied thickness edges: the 2d edge is darker than the d edge at every millimetre',
+  everyMm.every((mm) => edgeLum(lookAt(mm).thickEdge) < edgeLum(lookAt(mm).thinEdge)), 'edge order');
+check('thickness page draws each piece as a box of that depth, and puts the depth on the edge, the mark and the slider together',
+  thickSrc.includes('new THREE.BoxGeometry(TILE_W, TILE_H, depth)') && thickSrc.includes('tile.mesh.position.z = depth / 2;')
+  && thickSrc.includes('tile.edgeMat.color.setRGB(') && !/mesh\.scale|ducks?\[[^\]]*\]\.scale/.test(thickSrc)
+  && thickSrc.includes('at(dimB, top, tile.depth)') && thickSrc.includes('at(dimA, top, 0)')
+  && thickSrc.includes('dims[0].text.textContent = `${mm} mm`') && thickSrc.includes('dims[1].text.textContent = `${mm2} mm`')
+  && thickSrc.includes('const mm2 = fmtMm(2 * r.mm)')
+  && thickSrc.includes("tagEls[1].querySelector('[data-mm]').textContent = mm;") && thickSrc.includes("tagEls[2].querySelector('[data-mm]').textContent = mm2;") && /id="dims"/.test(thickHtml),
+  'depth wiring');
+check('thickness page: the three ducks have the same size and the same turn, and the camera is orthographic',
+  thickSrc.includes('holder.rotation.y = DUCK_TURN;') && !/holder\.rotation\.y\s*=\s*(?!DUCK_TURN)\S/.test(thickSrc)
+  && (thickSrc.match(/DUCK_TURN/g) || []).length === 2 && /const DUCK_TURN = -?[0-9.]+;/.test(thickSrc)
+  && thickSrc.includes('new THREE.OrthographicCamera(') && !/PerspectiveCamera/.test(thickSrc) && !/holder\.scale/.test(thickSrc),
+  'same turn');
+check('thickness page glass reads as glass: a faint Fresnel room reflection of 4% head-on rising at a low angle, an edge line, and sharp transmission',
+  /float f = 0\.04 \+ 0\.96 \* pow\(1\.0 - c, 5\.0\);/.test(thickSrc) && thickSrc.includes('THREE.AdditiveBlending')
+  && thickSrc.includes('new THREE.LineSegments(') && thickSrc.includes('new THREE.EdgesGeometry(')
+  && thickSrc.includes("'float lod = 0.0;'") && thickSrc.includes('textureLod( transmissionSamplerMap, fragCoord.xy, lod )')
+  && /roughness: 0,/.test(thickSrc),
+  'glass look');
+check('thickness page on a phone stacks the three ducks one behind another so each is large',
+  /const STACK = phone;/.test(thickSrc) && /\{ x: 0, z: -STACK_GAP \}, \{ x: 0, z: 0 \}, \{ x: 0, z: STACK_GAP \}/.test(thickSrc)
+  && thickSrc.includes('isPhone()') && /body\.thick\.stack/.test(read('applied/11-thickness.css')),
+  'phone stack');
 const thickVisible = thickHtml.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]*>/g, ' ');
 const thickCallout = read('demos/11-thickness.html').match(/applied-callout-desc">[^<]*/)?.[0] || '';
 check('thickness page names no colour in its copy', !/\b(?:coral|orange|steel|chrome|green|red|blue|yellow|amber|gold|tint(?:ed)? (?:green|red|blue))\b/i.test(thickVisible) && !/\b(?:coral|orange|steel|chrome|green|red|blue|yellow|amber|gold)\b/i.test(thickCallout) && thickCallout.length > 20, 'colour');
@@ -602,11 +654,11 @@ check('thickness page gives a learner try-this and no developer wording',
   'try');
 check('thickness page puts the one accent on the glass whose thickness you set',
   /class="tag mine" data-tag="1"/.test(thickHtml) && (thickHtml.match(/class="tag mine"/g) || []).length === 1
-  && /<b>Glass · d <i data-mm>/.test(thickHtml) && thickSrc.includes('tagPoint.set(SPOTS[i], TAG_Y, i === 0 ? 0 : TILE_Z)')
+  && /<b><span class="gl">Glass · <\/span>d <i data-mm>/.test(thickHtml)
   && /body\.thick\.card-open \.idea/.test(read('applied/11-thickness.css')) && /--steel: #5b7088/.test(read('applied/11-thickness.css')),
   'accent');
 check('thickness page names the ducks, the two pieces and the squaring',
-  /No glass/.test(thickHtml) && /Glass · d /.test(thickHtml) && /Glass · 2d /.test(thickHtml) && thickHtml.includes('T(2d) = T(d)²') && thickHtml.includes('id="sq-0"') && thickHtml.includes('T(d)²'),
+  /No glass/.test(thickHtml) && /Glass · <\/span>d /.test(thickHtml) && /Glass · <\/span>2d /.test(thickHtml) && thickHtml.includes('T(2d) = T(d)²') && thickHtml.includes('id="sq-0"') && thickHtml.includes('T(d)²'),
   'names');
 check('thickness page credits the duck and the room light, and says the tint and glass are drawn',
   thickHtml.includes('Rubber Duck Toy by Plat251') && thickHtml.includes('Studio Small 09 by Sergej Majboroda') && thickHtml.includes('CC0')
