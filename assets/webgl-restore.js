@@ -1,9 +1,14 @@
-/* Shared WebGL restore for applied pages.
-   A page restored from the back-forward cache can come back with a blank
-   canvas. pageshow with persisted is that restore: reload so the view starts
-   clean. Also listen for webglcontextlost / webglcontextrestored on every
-   canvas: prevent the default loss, then fire resize and a resume event so
-   the in-page loop can redraw. */
+/* Shared back-forward-cache restore for the hub, lesson and applied pages.
+   Safari (and sometimes other browsers) may show solid black pictures after
+   Back, because the page was restored from the back-forward cache with a
+   discarded or blank GPU surface: a WebGL canvas on a lesson or applied page,
+   or the looping <video> clips on the hub. pageshow with persisted is that
+   restore: reload so the renderer, video, resize, and animation loop start
+   clean (the browser keeps the scroll position on reload). Also listen for
+   webglcontextlost / webglcontextrestored on every canvas: prevent the
+   default loss (so a restore can happen), then fire resize and a resume
+   event so an in-page loop can redraw. three.js re-uploads its own buffers,
+   textures and state on restore, so this file never touches GL state. */
 (function () {
   const RESUME = 'how-surfaces-webgl-resume';
 
@@ -13,7 +18,10 @@
 
   window.addEventListener('pageshow', (event) => {
     if (!event.persisted) return;
-    if (!document.querySelector('canvas')) return;
+    if (!document.querySelector('canvas, video')) return;
+    // A restored page can report a live context (or a playing video) and still
+    // draw black in Safari, so reloading is the reliable fix. persisted is
+    // false after the reload, so this cannot loop.
     location.reload();
   });
 
@@ -26,12 +34,6 @@
     canvas.addEventListener('webglcontextrestored', () => {
       window.dispatchEvent(new Event('resize'));
       window.dispatchEvent(new Event(RESUME));
-      const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
-      if (gl && !gl.isContextLost()) {
-        const w = canvas.width;
-        const h = canvas.height;
-        if (w && h) gl.viewport(0, 0, w, h);
-      }
     });
   }
 

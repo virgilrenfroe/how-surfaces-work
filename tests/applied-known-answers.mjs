@@ -5,6 +5,7 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { spawnSync } from 'node:child_process';
 import {
   f0FromIndex,
   criticalAngleDeg,
@@ -958,6 +959,12 @@ check(
   glossSrc.includes('InstancedMesh'),
   'instances',
 );
+
+
+const bfcache = spawnSync(process.execPath, ['--test', 'tests/bfcache-restore.test.mjs'], { cwd: ROOT, encoding: 'utf8' });
+check('bfcache restore: pageshow, canvas and video guards, and every canvas or video page loads the script',
+  bfcache.status === 0,
+  (bfcache.stdout + bfcache.stderr).trim().split('\n').slice(-8).join(' | '));
 
 if (failures.length) {
   console.error(`\n${failures.length} applied known-answer check(s) failed.`);
