@@ -1,0 +1,67 @@
+/* Page accent: chrome steel. One accent marks the meter the angle rule asks for. */
+body.gloss {
+  --steel: #5b7088;
+  --steel-text: #a9bdd3;
+  --coral: #f2f1ee;
+}
+body.gloss .hud-top h1 em { color: var(--ink); font-weight: 700; }
+body.gloss .idea b { color: var(--mute); }
+body.gloss .idea .watch { color: var(--ink); font-weight: 700; }
+body.gloss .lesson-link { color: var(--ink); border-bottom-color: var(--ink); }
+body.gloss .crumbs a:hover { color: var(--ink); border-color: var(--ink); }
+body.gloss .nums td.watch, body.gloss .nums .watch { color: var(--steel-text); font-weight: 700; }
+body.gloss .card-toggle .watch { color: var(--steel-text); }
+body.gloss .slider input { accent-color: var(--steel); }
+body.gloss .card button.chip[aria-pressed="true"] {
+  background: var(--steel); color: #fff; border-color: var(--steel);
+}
+body.gloss .card .try {
+  margin: 6px 0 8px; padding: 8px 10px; border: 1px solid var(--rule);
+  background: rgba(14, 14, 16, 0.6); font: 500 12.5px/1.4 var(--sans); color: var(--ink);
+}
+body.gloss .card .try b {
+  display: block; font: 700 10px/1.2 var(--mono); letter-spacing: .08em;
+  text-transform: uppercase; color: var(--mute); margin-bottom: 3px;
+}
+body.gloss .advice {
+  margin: 4px 0 0; font: 500 12.5px/1.4 var(--sans); color: var(--ink);
+}
+body.gloss .note.credit { font-size: 11.5px; }
+
+.tags { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
+.tag {
+  position: absolute; left: 0; top: 0; transform: translate(-50%, -100%);
+  min-width: 108px; padding: 6px 10px 7px; text-align: left;
+  background: rgba(14, 14, 16, 0.86); border: 1px solid rgba(242, 241, 238, 0.22);
+  font: 500 12px/1.35 var(--mono); color: var(--ink); white-space: nowrap;
+  opacity: 0; transition: opacity .25s;
+}
+.tag.on { opacity: 1; }
+.tag::after {
+  content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 18px;
+  background: rgba(242, 241, 238, 0.4);
+}
+.tag b {
+  display: block; font: 700 10px/1.2 var(--mono); letter-spacing: .08em;
+  text-transform: uppercase; color: var(--mute); margin-bottom: 2px;
+}
+.tag i { font-style: normal; font-weight: 700; }
+.tag.mine { background: var(--steel); border-color: #8ea4bb; color: #eef2f6; }
+.tag.mine b { color: #e3ebf3; }
+.tag.mine::after { background: #8ea4bb; width: 2px; margin-left: -1px; }
+body.capture .tags .tag { opacity: 1; }
+body.capture-still .tags { display: none; }
+
+@media (max-width: 760px), ((pointer: coarse) and (max-height: 600px)) {
+  .tag { min-width: 0; padding: 4px 6px 5px; font-size: 10.5px; }
+  .tag b { font-size: 9px; }
+  body.gloss.card-open .idea { display: none; }
+  body.gloss .card.open { max-height: min(56vh, calc(100dvh - 9rem)); }
+}
+
+@media (min-width: 761px) and (min-height: 601px) {
+  body.gloss .card { width: 320px; right: 18px; top: 18px; max-height: calc(100vh - 36px); padding: 12px 14px 14px; }
+  body.gloss .foot { left: auto; right: calc(18px + 320px + 20px); transform: none; bottom: 22px; }
+  body.gloss .hint { max-width: calc(100vw - 22px - 320px - 16px - 28px - 8em); }
+  body.gloss .hud-top { max-width: 420px; }
+}
