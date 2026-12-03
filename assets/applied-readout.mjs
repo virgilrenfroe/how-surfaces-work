@@ -42,7 +42,22 @@ import {
   ggxD,
   ggxDNormal,
   alphaFromRoughness,
+  GLOSS_STANDARD,
+  glossUnits,
+  glossAngleAdvice,
+  pictureGlossReflectance,
+  MPI_GLOSS_LEVELS,
+  mpiLevel,
 } from './optics-17.mjs';
+
+export {
+  GLOSS_STANDARD,
+  glossUnits,
+  glossAngleAdvice,
+  pictureGlossReflectance,
+  MPI_GLOSS_LEVELS,
+  mpiLevel,
+};
 
 export { RETRO_VIEW_POWER };
 
@@ -398,3 +413,39 @@ export function spreadLobeArea(alpha, steps = 40000, thetaMax = SPREAD_LOBE_MAX_
   for (let i = 1; i < n; i += 1) sum += spreadLobe(alpha, i * h) * (i % 2 === 0 ? 2 : 4);
   return (sum * h) / 3;
 }
+
+/**
+ * Classroom finish spreads for the hallway panel. Roughness 0 is the black-glass standard.
+ * The other three land near 80, 40 and 5 gloss units at 60° under pictureGlossReflectance.
+ * They are not measured coupons.
+ */
+export const GLOSS_FINISH = {
+  standard: 0,
+  near80: 0.1597,
+  near40: 0.3236,
+  near5: 0.5851,
+};
+
+/** Three-meter gloss reading from the shared ASTM picture. Formulas stay in optics-17. */
+export function glossReading(roughness) {
+  const rough = Number.isFinite(roughness) ? Math.min(1, Math.max(0, roughness)) : 0;
+  const r20 = pictureGlossReflectance(20, rough);
+  const r60 = pictureGlossReflectance(60, rough);
+  const r85 = pictureGlossReflectance(85, rough);
+  const g20 = glossUnits(r20, 20);
+  const g60 = glossUnits(r60, 60);
+  const g85 = glossUnits(r85, 85);
+  return {
+    roughness: rough,
+    r20,
+    r60,
+    r85,
+    g20,
+    g60,
+    g85,
+    advice: glossAngleAdvice(g60),
+    f0: f0FromIndex(GLOSS_STANDARD.n),
+    standard: rough === 0,
+  };
+}
+

@@ -81,7 +81,7 @@ function drawTrace(reading, pass) {
   }
   g.stroke();
   const cx = 8 + shown * (w - 16);
-  g.strokeStyle = '#ff5a1f';
+  g.strokeStyle = '#5b7088';
   g.lineWidth = 2;
   g.beginPath();
   g.moveTo(cx, 6);
@@ -327,8 +327,8 @@ Promise.all([
   face.receiveShadow = true;
   scene.add(face);
 
-  const coral = new THREE.MeshStandardMaterial({ color: 0xff5a1f, emissive: 0xff5a1f, emissiveIntensity: 0.6, roughness: 0.5 });
-  cutLine = new THREE.Mesh(new THREE.BoxGeometry(0.0012, 0.0012, PART_D + 0.006), coral);
+  const steel = new THREE.MeshStandardMaterial({ color: 0x5b7088, emissive: 0x5b7088, emissiveIntensity: 0.6, roughness: 0.5 });
+  cutLine = new THREE.Mesh(new THREE.BoxGeometry(0.0012, 0.0012, PART_D + 0.006), steel);
   cutLine.position.set(0, partTop + 0.0012, partZ);
   scene.add(cutLine);
 

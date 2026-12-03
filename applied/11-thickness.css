@@ -1,0 +1,114 @@
+/* Page accent: chrome steel. Fills and lines use the steel itself;
+   small text uses a lighter steel so it stays readable on the dark panels. */
+body.thick {
+  --steel: #5b7088;
+  --steel-text: #a9bdd3;
+  --coral: #f2f1ee;
+}
+/* One accent, one meaning: steel marks the glass thickness you set (its tag, the slider, the readout, its dot on the plot). The ducks and the second tile stay ink.
+   Everything else is ink and weight. */
+body.thick .hud-top h1 em { color: var(--ink); font-weight: 700; }
+body.thick .idea b { color: var(--mute); }
+body.thick .idea .watch { color: var(--ink); font-weight: 700; }
+body.thick .lesson-link { color: var(--ink); border-bottom-color: var(--ink); }
+body.thick .crumbs a:hover { color: var(--ink); border-color: var(--ink); }
+body.thick .nums td.watch, body.thick .nums .watch { color: var(--steel-text); font-weight: 700; }
+body.thick .card-toggle .watch { color: var(--steel-text); }
+body.thick .slider input { accent-color: var(--steel); }
+body.thick .slider.plain input { accent-color: #9a9ea4; }
+body.thick .card .try { margin: 6px 0 8px; padding: 8px 10px; border: 1px solid var(--rule); background: rgba(14, 14, 16, 0.6); font: 500 12.5px/1.4 var(--sans); color: var(--ink); }
+body.thick .card .try b { display: block; font: 700 10px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin-bottom: 3px; }
+
+.tags { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
+.tag {
+  position: absolute; left: 0; top: 0; transform: translate(-50%, -100%);
+  min-width: 112px; padding: 6px 10px 7px; text-align: left;
+  background: rgba(14, 14, 16, 0.86); border: 1px solid rgba(242, 241, 238, 0.22);
+  font: 500 12px/1.35 var(--mono); color: var(--ink); white-space: nowrap;
+  opacity: 0; transition: opacity .25s;
+}
+.tag.on { opacity: 1; }
+.tag::after {
+  content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 22px;
+  background: rgba(242, 241, 238, 0.4);
+}
+.tag b { display: block; font: 700 10px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin-bottom: 2px; }
+.tag span { display: inline; }
+.tag span + span::before { content: " · "; }
+.tag i { font-style: normal; font-weight: 700; }
+.tag.mine { background: var(--steel); border-color: #8ea4bb; color: #eef2f6; }
+.tag.mine b { color: #e3ebf3; }
+.tag.mine::after { background: #8ea4bb; width: 2px; margin-left: -1px; }
+body.capture .tags .tag { opacity: 1; }
+body.capture .tags { display: block; }
+
+.tag .mini { display: block; height: 5px; margin-top: 5px; background: #000; border: 1px solid rgba(242,241,238,.25); position: relative; font-style: normal; }
+.tag .mini s { position: absolute; left: 0; top: 0; bottom: 0; background: #8d98a4; width: 0; text-decoration: none; }
+.tag.mine .mini { background: rgba(0,0,0,.35); border-color: rgba(255,255,255,.45); }
+.tag.mine .mini s { background: #eef2f6; }
+
+.bars { display: grid; gap: 4px; margin: 2px 0 6px; }
+.bar { height: 6px; background: #111; border: 1px solid var(--rule); position: relative; }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #7d8791; width: 0; transition: width .2s; }
+.bar.mine i { background: var(--steel); }
+
+@media (max-width: 760px), ((pointer: coarse) and (max-height: 600px)) {
+  .tag { min-width: 0; padding: 4px 6px 5px; font-size: 10.5px; }
+  .tag b { font-size: 9px; }
+  .tag span { display: block; }
+  .tag b .gl { display: none; }
+  .tag span + span::before { content: none; }
+}
+
+@media (max-width: 760px), ((pointer: coarse) and (max-height: 600px)) {
+  body.thick.card-open .idea { display: none; }
+}
+
+.note.credit { font-size: 11.5px; }
+
+@media (min-width: 761px) and (min-height: 601px) {
+  body.thick .card { width: 300px; right: 18px; top: 18px; max-height: calc(100vh - 36px); padding: 12px 14px 14px; }
+  body.thick .foot { left: auto; right: calc(18px + 300px + 20px); transform: none; bottom: 22px; }
+  body.thick .hint { max-width: none; white-space: nowrap; }
+}
+
+@media (max-width: 760px), ((pointer: coarse) and (max-height: 600px)) {
+  body.thick .card.open { max-height: min(50vh, calc(100dvh - 9rem)); }
+}
+
+.sum { margin: 6px 0 8px; padding: 8px 10px 8px; background: rgba(14, 14, 16, 0.6); border: 1px solid var(--rule); }
+.sum figcaption {
+  font: 700 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin-bottom: 6px;
+}
+.sum svg { display: block; width: 100%; height: auto; }
+.sum svg text { fill: #a7a6a2; font: 9px var(--mono); }
+.sum .key { display: flex; gap: 14px; margin: 4px 0 0; font: 10.5px/1.2 var(--mono); color: var(--mute); }
+.sum .key i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; border: 1px solid rgba(242,241,238,.5); }
+.sum .dark { margin: 6px 0 0; font: 11px/1.35 var(--mono); color: var(--mute); }
+.sum .dark b { color: var(--ink); font-weight: 700; }
+.sum .key i { width: 16px; height: 0; border: 0; border-top: 2px solid #e6e4df; vertical-align: 3px; }
+.sum .key .l450 { border-top-style: dotted; }
+.sum .key .l650 { border-top-style: dashed; }
+.sum svg .grid { stroke: rgba(242,241,238,.14); stroke-width: .6; }
+.sum svg .curve { fill: none; stroke: #e6e4df; stroke-width: 1.4; }
+.sum svg .c450 { stroke-dasharray: 1.5 3; }
+.sum svg .c650 { stroke-dasharray: 5 3; }
+.sum svg .dotd { fill: var(--steel); stroke: #dfe7ef; stroke-width: 1; }
+.sum svg .dot2d { fill: #e6e4df; stroke: #151517; stroke-width: 1; }
+.sum svg .drop { stroke: rgba(242,241,238,.4); stroke-width: .8; stroke-dasharray: 2 2; }
+body.thick .tag.mine .mini s { background: #eef2f6; }
+
+.dims { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: visible; }
+.dims .dim path { fill: none; stroke: #1b1c1f; stroke-width: 1; stroke-opacity: .8; }
+.dims .dim.mine path { stroke: #5b7088; stroke-opacity: 1; stroke-width: 1.4; }
+/* The size on an edge is plain text in the tags' face, above its bracket line. */
+.dimtag {
+  position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; white-space: nowrap;
+  font: 700 11px/1 var(--mono); letter-spacing: .02em; color: #1b1c1f;
+}
+.dimtag.mine { color: #3f5368; }
+
+/* On a phone the open-air duck's tag sits to its right and the other two sit under their pieces. */
+body.thick.twoup .tag::after { left: 14px; top: auto; bottom: 100%; width: 1px; height: 10px; }
+body.thick.twoup .tag.mine::after { left: 14px; margin-left: 0; width: 2px; }
+body.thick.twoup .tag[data-tag="0"]::after { left: auto; right: 100%; bottom: auto; top: 50%; width: 12px; height: 1px; }

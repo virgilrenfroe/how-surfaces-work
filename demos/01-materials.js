@@ -263,7 +263,7 @@ function addKeyLight(scene, color = 0xffe6d0, intensity = 2.4) {
 // Hero specimen — chrome knot + stylized reveal (same canvas)
 const heroEl = document.querySelector('[data-scene="hero"]');
 if (!heroEl) throw new Error('Missing hero view [data-scene=hero]');
-const heroPost = makeHeroPost('#ff5a1f');
+const heroPost = makeHeroPost('#5b7088');
 const heroScene = makeScene(heroEl, { bg: 0x050505, camZ: 3.15 });
 {
   heroScene.background = null; // RT alpha = object mask

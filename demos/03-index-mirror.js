@@ -9,7 +9,7 @@ import {
   NBK7,
 } from '../assets/optics-core.mjs';
 
-const stage = mountLesson({ accent: '#ff5a1f', clear: 0x050505 });
+const stage = mountLesson({ accent: '#5b7088', clear: 0x050505 });
 const { THREE, makeScene, addFloor, addKeyLight, makeHeroPost, bindHeroPointer, fitHero, start } = stage;
 
 const nWater = daimonWaterN();
@@ -62,7 +62,7 @@ function addGlassBall(scene, n, scale = 1, transmission = 0.72, withFloor = true
   return mat;
 }
 
-const heroPost = makeHeroPost('#ff5a1f');
+const heroPost = makeHeroPost('#5b7088');
 const hero = makeScene('[data-scene="hero"]', { background: null, camZ: 3.2 });
 hero.background = null;
 {

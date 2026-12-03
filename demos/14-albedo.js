@@ -5,7 +5,7 @@ import {
   hemisphericalReflectanceLambert,
 } from '../assets/optics-core.mjs';
 
-const stage = mountLesson({ accent: '#ff5a1f', clear: 0x050505 });
+const stage = mountLesson({ accent: '#5b7088', clear: 0x050505 });
 const { THREE, makeScene, makeHeroPost, bindHeroPointer, fitHero, start } = stage;
 
 const MATERIALS = {
@@ -38,7 +38,7 @@ function addSwatch(scene, rho) {
   return mat;
 }
 
-const heroPost = makeHeroPost('#ff5a1f');
+const heroPost = makeHeroPost('#5b7088');
 const hero = makeScene('[data-scene="hero"]', { background: null, room: false, camZ: 4.2, fov: 38 });
 hero.background = null;
 {

@@ -17,7 +17,7 @@ window.addEventListener('unhandledrejection', (event) => {
   showErr();
 });
 
-export function mountLesson({ accent = '#ff5a1f', clear = 0x050505 } = {}) {
+export function mountLesson({ accent = '#5b7088', clear = 0x050505 } = {}) {
   let reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   try {
     window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (event) => {

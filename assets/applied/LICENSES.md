@@ -66,7 +66,7 @@ Drawn for these lessons: the slatwall, the sample boards, the hooks, and the lab
 
 ## Made for this lesson
 
-The drying line on the wet square, the racking, the snow mounds at the legs, and the coral edge are drawn for this lesson.
+The drying line on the wet square, the racking, the snow mounds at the legs, and the steel edge are drawn for this lesson.
 
 ## Metal pitchers — CC0
 
@@ -78,3 +78,28 @@ Checked live on 1 December 2026. https://polyhaven.com/license states that all P
 | Kloofendal Overcast (Pure Sky) | Greg Zaal | https://polyhaven.com/a/kloofendal_overcast_puresky | kloofendal_overcast_puresky_1k.hdr | 06 |
 
 The model file is the 1k glTF from Poly Haven with its three textures removed, so the shape is unchanged and the page gives it plain metal, one roughness per pitcher. The mesh is not smoothed or deformed. The sky file is shared with the wet square. The lamp is a plain directional light and the backdrop sweep is drawn for this lesson.
+
+## Bulbs — CC0
+
+Checked live on 1 December 2026. https://polyhaven.com/license states that all Poly Haven HDRIs, textures, and models are licensed CC0. Each asset page below returned successfully that day.
+
+| Asset | Author | Page | Files | Used on |
+|---|---|---|---|---|
+| Lightbulb 01 | Josh Dean | https://polyhaven.com/a/lightbulb_01 | bulb-01.glb | 10 |
+| Modern Ceiling Lamp 01 | James Ray Cock | https://polyhaven.com/a/modern_ceiling_lamp_01 | ceiling-lamp-01.glb | 10 |
+| Studio Small 09 | Sergej Majboroda | https://polyhaven.com/a/studio_small_09 | studio_small_09_1k.hdr | 10 |
+
+Processing: the 1k glTF maps were resized to 512 px and stored as WebP in one glb. The mesh is unchanged: nothing is smoothed or deformed. The page replaces the glass and base materials so one bulb is mirror-plated and the other glows; the original emissive map marks the filament on the lit bulb. The printed lettering on the glass texture is not used. The bulb holders, their collars and cords, the lamp's upper cord and the backdrop are drawn for this lesson.
+
+Modern Ceiling Lamp 01: the 1k glTF maps were resized to 512 px and stored as WebP in one glb. The mesh is unchanged. The page draws the frosted globe as light that follows the room lights; the fittings and the small bulb inside keep the model's own materials. The studio light's brightest spots are capped before it is used, so no reflection reads as a white window.
+
+## Ducks — CC0
+
+Checked live on 2 December 2026. https://polyhaven.com/license states that all Poly Haven HDRIs, textures, and models are licensed CC0. Each asset page below returned successfully that day.
+
+| Asset | Author | Page | Files | Used on |
+|---|---|---|---|---|
+| Rubber Duck Toy | Plat251 | https://polyhaven.com/a/rubber_duck_toy | duck-toy.glb | 11 |
+| Studio Small 09 | Sergej Majboroda | https://polyhaven.com/a/studio_small_09 | studio_small_09_1k.hdr | 11 |
+
+Processing: the 1k glTF maps were resized to 512 px and stored as WebP in one glb. The mesh is unchanged: nothing is smoothed, scaled or deformed, and the same mesh is shown three times. The model's own material is kept; only its sheen is toned down so no highlight clips. The studio light's brightest spots are capped before it is used, so no reflection reads as a white window. The two glass tiles and their stands are drawn for this lesson, so the glass is not a downloaded model. The light's path through each tile is the real thickness set from the slider; the tile's drawn depth is larger than that so its side edge shows (about four times at 5 mm, tapering to about one and a half times at 40 mm so the deepest tile is no deeper than a third of its face), and the 2d tile is always exactly twice the d tile. The shine on the tile faces and the darker edge are stylised.
