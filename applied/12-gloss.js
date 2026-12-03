@@ -22,47 +22,66 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const phone = isPhone();
-const motionParam = new URLSearchParams(window.location.search).get('motion');
+const params = new URLSearchParams(window.location.search);
+const motionParam = params.get('motion');
+const finishParam = params.get('finish');
 const reduced = motionParam === 'reduce'
   || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (id) => document.getElementById(id);
+const startFinish = (finishParam && GLOSS_FINISH[finishParam] != null)
+  ? finishParam
+  : (shot ? 'near80' : (reduced ? 'near40' : 'standard'));
 const state = {
-  finish: shot ? 'near40' : (reduced ? 'near40' : 'standard'),
-  rough: shot ? GLOSS_FINISH.near40 : (reduced ? GLOSS_FINISH.near40 : GLOSS_FINISH.standard),
-  touched: Boolean(shot) || reduced,
+  finish: startFinish,
+  rough: GLOSS_FINISH[startFinish] ?? GLOSS_FINISH.standard,
+  touched: Boolean(shot) || reduced || Boolean(finishParam),
 };
 
+const ANGLES = [20, 60, 85];
 const tagEls = {
   20: document.querySelector('[data-tag="20"]'),
   60: document.querySelector('[data-tag="60"]'),
   85: document.querySelector('[data-tag="85"]'),
 };
+const leadersSvg = document.getElementById('tag-leaders');
+const tagStack = document.getElementById('tag-stack');
+const leaderPaths = {};
+ANGLES.forEach((angle) => {
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.dataset.tag = String(angle);
+  leadersSvg.appendChild(path);
+  leaderPaths[angle] = path;
+});
 const tagPoint = new THREE.Vector3();
 const tagWorld = {
-  20: new THREE.Vector3(-0.18, 1.42, 0.06),
-  60: new THREE.Vector3(0.02, 1.42, 0.06),
-  85: new THREE.Vector3(0.22, 1.42, 0.06),
+  20: new THREE.Vector3(-0.1, 1.48, -0.42),
+  60: new THREE.Vector3(0.1, 1.48, -0.42),
+  85: new THREE.Vector3(0.3, 1.48, -0.42),
 };
+const panelCenter = new THREE.Vector3(0.08, 1.15, -0.48);
 
-const subject = new THREE.Vector3(0.02, 1.08, 0.1);
+const subject = new THREE.Vector3(0.18, 1.12, 0.05);
 const panelMat = new THREE.MeshPhysicalMaterial({
-  color: 0xd8d2c6,
-  roughness: 0,
+  color: 0xc8c2b6,
+  roughness: 0.04,
   metalness: 0,
-  envMapIntensity: 0.55,
-  clearcoat: 0.35,
-  clearcoatRoughness: 0.2,
+  envMapIntensity: 1.55,
+  clearcoat: 1,
+  clearcoatRoughness: 0.04,
+  reflectivity: 0.65,
 });
 const glassMat = new THREE.MeshPhysicalMaterial({
   color: 0x050608,
   roughness: 0,
   metalness: 0,
-  envMapIntensity: 1.15,
+  envMapIntensity: 1.25,
   clearcoat: 1,
   clearcoatRoughness: 0.02,
 });
 let panelMesh = null;
 let glassMesh = null;
+let sheenMesh = null;
+let sheenUniforms = null;
 let lamp = null;
 let lampTarget = null;
 const raycaster = new THREE.Raycaster();
@@ -106,11 +125,30 @@ function adviceSentence(reading) {
   return `The 60° reading is ${g.toFixed(0)} gloss units. Stay at 60°.`;
 }
 
+/** Visual gloss amount for the overlay: near-mirror at low roughness, gone when matte. */
+function sheenAmount(roughness) {
+  // Near 80 (~0.16) stays bright; Near 40 softens; Near 5 (~0.59) is nearly gone.
+  if (roughness < 0.02) return 1;
+  if (roughness < 0.22) return 0.92; // near80 band
+  if (roughness < 0.42) return 0.48; // near40 band
+  return Math.max(0, 1 - (roughness - 0.42) / 0.28) * 0.12;
+}
+
 function paint() {
   const reading = glossReading(state.rough);
-  panelMat.roughness = Math.min(1, 0.04 + reading.roughness * 0.92);
-  panelMat.clearcoatRoughness = Math.min(1, 0.05 + reading.roughness * 0.85);
+  const r = reading.roughness;
+  const shine = sheenAmount(r);
+
+  panelMat.roughness = Math.min(1, 0.04 + r * 0.96);
+  panelMat.clearcoat = Math.max(0, shine * 1.0);
+  panelMat.clearcoatRoughness = Math.min(1, 0.02 + r * 0.95);
+  panelMat.envMapIntensity = 0.12 + shine * 1.7;
+  panelMat.normalScale.set(0.12 + (1 - shine) * 0.28, 0.12 + (1 - shine) * 0.28);
   panelMat.needsUpdate = true;
+  if (sheenUniforms) {
+    sheenUniforms.uAmount.value = shine;
+    sheenUniforms.uSharp.value = Math.pow(shine, 1.15);
+  }
 
   const fmt = (n) => n.toFixed(1);
   $('gu20').textContent = fmt(reading.g20);
@@ -130,6 +168,7 @@ function paint() {
     if (!el) return;
     el.querySelector('[data-out]').textContent = fmt(reading[{ 20: 'g20', 60: 'g60', 85: 'g85' }[angle]]);
     el.classList.toggle('mine', Number(angle) === reading.advice);
+    leaderPaths[angle]?.classList.toggle('mine', Number(angle) === reading.advice);
   });
 
   const level = sheenLabel(reading.g60);
@@ -144,9 +183,9 @@ function paint() {
         : band.max != null
           ? `${band.max} maximum`
           : `${band.min} minimum`;
-    $('sheen-note').textContent = `This 60° reading sits with MPI ${level.mpi} ${level.label} (${bandText} at 60°). ${MPI_GLOSS_LEVELS.source}`;
+    $('sheen-note').textContent = `This 60° reading sits with MPI ${level.mpi} ${level.label} (${bandText} at 60°).`;
   } else {
-    $('sheen-note').textContent = MPI_GLOSS_LEVELS.source;
+    $('sheen-note').textContent = '';
   }
 
   document.querySelectorAll('[data-finish]').forEach((button) => {
@@ -180,40 +219,147 @@ $('finish').addEventListener('input', () => {
 function placeTags() {
   const w = shot === 'og' ? 1200 : window.innerWidth;
   const h = shot === 'og' ? 630 : window.innerHeight;
-  Object.entries(tagEls).forEach(([angle, el]) => {
-    if (!el) return;
+  const anchors = {};
+  let panelX = 0;
+  let panelY = 0;
+  let visible = true;
+
+  ANGLES.forEach((angle) => {
     tagPoint.copy(tagWorld[angle]).project(camera);
     const x = (tagPoint.x * 0.5 + 0.5) * w;
     const y = (-tagPoint.y * 0.5 + 0.5) * h;
-    el.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
-    el.classList.toggle('on', tagPoint.z < 1);
+    anchors[angle] = { x, y, z: tagPoint.z };
+    if (tagPoint.z >= 1) visible = false;
+  });
+  tagPoint.copy(panelCenter).project(camera);
+  panelX = (tagPoint.x * 0.5 + 0.5) * w;
+  panelY = (-tagPoint.y * 0.5 + 0.5) * h;
+
+  if (!tagStack) return;
+  // Show the stack so layout sizes are real, then park it beside the panel.
+  tagStack.classList.toggle('on', visible);
+  tagStack.style.visibility = 'hidden';
+  tagStack.style.transform = 'translate(0, 0)';
+  const stackBox = tagStack.getBoundingClientRect();
+  const stackW = Math.max(stackBox.width || 0, phone ? 96 : 112);
+  const stackH = Math.max(stackBox.height || 0, phone ? 120 : 160);
+  const stackTop = Math.min(
+    Math.max(panelY - stackH / 2, phone ? h * 0.24 : h * 0.14),
+    h - stackH - (phone ? 84 : 52),
+  );
+  const stackX = Math.max(
+    phone ? 6 : 14,
+    Math.min(panelX - stackW - (phone ? 22 : 36), w * (phone ? 0.32 : 0.34)),
+  );
+  tagStack.style.visibility = '';
+  tagStack.style.transform = `translate(${stackX}px, ${stackTop}px)`;
+
+  ANGLES.forEach((angle) => {
+    const el = tagEls[angle];
+    if (!el) return;
+    el.classList.add('on');
+    const box = el.getBoundingClientRect();
+    const y = box.top + box.height / 2;
+    const midX = box.right;
+    const ax = anchors[angle].x;
+    const ay = anchors[angle].y;
+    const path = leaderPaths[angle];
+    if (path) {
+      const elbow = midX + Math.max(8, (ax - midX) * 0.4);
+      path.setAttribute('d', `M ${midX} ${y} L ${elbow} ${y} L ${ax} ${ay}`);
+      path.style.opacity = visible ? '1' : '0';
+    }
   });
 }
 
 function frameCamera() {
-  const spot = shot ? [0.5, 0.5] : (phone ? [0.5, 0.48] : subjectSpot(shot));
+  if (phone && !shot) {
+    // Pull back further so the panel, black-glass tile, and meters clear the edges.
+    frameSubject(camera, controls, {
+      target: new THREE.Vector3(0.3, 1.0, 0.04),
+      radius: 2.05,
+      dir: new THREE.Vector3(0.28, 0.36, 1.5),
+      fill: 0.42,
+      screen: [0.4, 0.53],
+    });
+    return;
+  }
+  const spot = shot ? [0.5, 0.5] : subjectSpot(shot);
   frameSubject(camera, controls, {
-    target: phone && !shot ? new THREE.Vector3(0.08, 1.18, 0.05) : subject,
-    radius: phone ? 1.05 : 0.9,
-    dir: new THREE.Vector3(0.55, 0.32, 1.2),
-    fill: shot ? 0.9 : (phone ? 0.72 : 0.7),
+    target: subject,
+    radius: 1.12,
+    dir: new THREE.Vector3(0.48, 0.28, 1.2),
+    fill: shot ? 0.86 : 0.64,
     screen: spot,
   });
   if (shot === 'still') {
-    camera.position.set(1.25, 1.32, 2.15);
-    controls.target.set(0.12, 1.05, 0.02);
+    camera.position.set(1.15, 1.26, 2.0);
+    controls.target.set(0.16, 1.08, 0.0);
     controls.update();
   }
   if (shot === 'og') {
-    camera.position.set(1.15, 1.25, 1.95);
-    controls.target.set(0.12, 1.0, 0.02);
+    camera.position.set(1.05, 1.2, 1.82);
+    controls.target.set(0.14, 1.04, 0.0);
     controls.update();
   }
+}
+
+function sheenMaterial() {
+  sheenUniforms = {
+    uAmount: { value: 1 },
+    uSharp: { value: 0.9 },
+  };
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    blending: THREE.NormalBlending,
+    toneMapped: false,
+    uniforms: sheenUniforms,
+    vertexShader: `varying vec2 vUv; varying vec3 vView; varying vec3 vNormal;
+      void main() {
+        vUv = uv;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vView = -mv.xyz;
+        vNormal = normalMatrix * normal;
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `varying vec2 vUv; varying vec3 vView; varying vec3 vNormal;
+      uniform float uAmount; uniform float uSharp;
+      void main() {
+        if (uAmount < 0.03) discard;
+        float fres = 0.08 + 0.92 * pow(1.0 - clamp(abs(dot(normalize(vNormal), normalize(vView))), 0.0, 1.0), 3.0);
+        // Lamp hotspot: tight mirror streak when sharp, soft wash when dull.
+        float sx = 0.045 + (1.0 - uSharp) * 0.32;
+        float sy = 0.035 + (1.0 - uSharp) * 0.26;
+        float lamp = exp(-pow((vUv.x - 0.58) / sx, 2.0) - pow((vUv.y - 0.68) / sy, 2.0));
+        float streak = exp(-pow((vUv.x - 0.52) / (sx * 2.2), 2.0) - pow((vUv.y - 0.5) / (sy * 3.0), 2.0));
+        // Vertical door-frame reflection (two jambs + lintel hint) on the left.
+        float jambL = exp(-pow((vUv.x - 0.14) / (0.012 + (1.0 - uSharp) * 0.04), 2.0));
+        float jambR = exp(-pow((vUv.x - 0.26) / (0.014 + (1.0 - uSharp) * 0.05), 2.0));
+        float lintel = exp(-pow((vUv.y - 0.82) / (0.02 + (1.0 - uSharp) * 0.06), 2.0))
+          * smoothstep(0.08, 0.14, vUv.x) * (1.0 - smoothstep(0.28, 0.34, vUv.x));
+        float door = (jambL * 1.1 + jambR * 0.85 + lintel * 0.7)
+          * smoothstep(0.06, 0.16, vUv.y) * (1.0 - smoothstep(0.9, 0.99, vUv.y));
+        door *= mix(0.15, 1.0, uSharp);
+        float band = lamp * (2.1 + 1.8 * uSharp) + streak * (0.7 + 1.0 * uSharp) + door * (1.0 + 1.2 * uSharp);
+        band *= 0.45 + 0.9 * fres;
+        float a = clamp(band * uAmount, 0.0, 1.0);
+        // Bright cool highlight over the painted face — strong enough to read on Near 80.
+        vec3 col = mix(vec3(0.94, 0.92, 0.86), vec3(1.0, 0.995, 0.97), uSharp);
+        gl_FragColor = vec4(col, a * (0.72 + 0.28 * uSharp));
+      }`,
+  });
 }
 
 function buildHallway() {
   const plasterDiff = loadMap('painted_plaster_wall_diff.webp', true, [2.2, 1.6]);
   const plasterNor = loadMap('painted_plaster_wall_nor.webp', false, [2.2, 1.6]);
+  const panelDiff = loadMap('painted_plaster_wall_diff.webp', true, [1.1, 1.4]);
+  const panelNor = loadMap('painted_plaster_wall_nor.webp', false, [1.1, 1.4]);
+  panelMat.map = panelDiff;
+  panelMat.normalMap = panelNor;
+  panelMat.normalScale = new THREE.Vector2(0.22, 0.22);
 
   const wallMat = new THREE.MeshStandardMaterial({
     color: 0xb7b3aa,
@@ -226,6 +372,7 @@ function buildHallway() {
   const trimMat = new THREE.MeshStandardMaterial({ color: 0x8a8680, roughness: 0.7, metalness: 0.05 });
   const floorMat = new THREE.MeshStandardMaterial({ color: 0x6e6a64, roughness: 0.88, metalness: 0 });
   const rackMat = new THREE.MeshStandardMaterial({ color: 0x4a4d52, roughness: 0.55, metalness: 0.4 });
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x6a6660, roughness: 0.55, metalness: 0.12 });
 
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 5.2), floorMat);
   floor.rotation.x = -Math.PI / 2;
@@ -265,7 +412,41 @@ function buildHallway() {
   panelMesh.receiveShadow = true;
   scene.add(panelMesh);
 
-  // Quiet steel edge on the panel under test.
+  // Slight frame / bevel around the sample so the face reads as a painted panel.
+  const frameGroup = new THREE.Group();
+  frameGroup.position.copy(panelMesh.position);
+  const bevelMat = new THREE.MeshStandardMaterial({ color: 0x8a857c, roughness: 0.42, metalness: 0.18 });
+  const frameBits = [
+    [0.76, 0.022, 0.04, 0, 0.486, 0.004],
+    [0.76, 0.022, 0.04, 0, -0.486, 0.004],
+    [0.022, 0.972, 0.04, 0.379, 0, 0.004],
+    [0.022, 0.972, 0.04, -0.379, 0, 0.004],
+  ];
+  frameBits.forEach(([sx, sy, sz, x, y, z]) => {
+    const bit = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), frameMat);
+    bit.position.set(x, y, z);
+    bit.castShadow = true;
+    frameGroup.add(bit);
+  });
+  // Inner bevel lip catching light on the face edge.
+  const bevelBits = [
+    [0.72, 0.008, 0.012, 0, 0.468, 0.016],
+    [0.72, 0.008, 0.012, 0, -0.468, 0.016],
+    [0.008, 0.928, 0.012, 0.356, 0, 0.016],
+    [0.008, 0.928, 0.012, -0.356, 0, 0.016],
+  ];
+  bevelBits.forEach(([sx, sy, sz, x, y, z]) => {
+    const bit = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), bevelMat);
+    bit.position.set(x, y, z);
+    frameGroup.add(bit);
+  });
+  scene.add(frameGroup);
+
+  sheenMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.70, 0.93), sheenMaterial());
+  sheenMesh.position.set(0.08, 1.15, -0.458);
+  scene.add(sheenMesh);
+
+  // Quiet steel ledge under the panel under test.
   const edge = new THREE.Mesh(
     new THREE.BoxGeometry(0.74, 0.012, 0.012),
     new THREE.MeshStandardMaterial({ color: 0x5b7088, emissive: 0x5b7088, emissiveIntensity: 0.45, roughness: 0.45 }),
@@ -367,25 +548,29 @@ Promise.all([
   hdr.mapping = THREE.EquirectangularReflectionMapping;
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromEquirectangular(hdr).texture;
-  scene.environmentIntensity = 0.55;
+  scene.environmentIntensity = 0.7;
   pmrem.dispose();
   scene.background = new THREE.Color(BOOTH);
 
   buildHallway();
 
-  scene.add(new THREE.HemisphereLight(0xf2f1ee, 0x6a6762, 0.45));
-  lamp = new THREE.SpotLight(0xfff4e8, shot ? 28 : 22, 12, 0.42, 0.35, 1.1);
-  lamp.position.set(1.1, 2.35, 1.4);
+  scene.add(new THREE.HemisphereLight(0xf2f1ee, 0x6a6762, 0.4));
+  lamp = new THREE.SpotLight(0xfff4e8, shot ? 34 : 28, 12, 0.38, 0.28, 1.05);
+  lamp.position.set(1.15, 2.4, 1.55);
   lampTarget = new THREE.Object3D();
-  lampTarget.position.copy(subject);
+  lampTarget.position.set(0.08, 1.25, -0.48);
   scene.add(lamp, lampTarget);
   lamp.target = lampTarget;
   lamp.castShadow = true;
   lamp.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048);
   lamp.shadow.bias = -0.0003;
-  const fill = new THREE.DirectionalLight(0xe8e6e1, 0.55);
+  const fill = new THREE.DirectionalLight(0xe8e6e1, 0.45);
   fill.position.set(-1.2, 1.6, 0.8);
   scene.add(fill);
+  // Glancing accent so the sheen band reads on glossy finishes.
+  const skim = new THREE.DirectionalLight(0xfff2e0, 0.85);
+  skim.position.set(1.8, 2.0, 1.2);
+  scene.add(skim);
 
   frameCamera();
   paint();
@@ -420,9 +605,9 @@ $('card')?.addEventListener('click', () => {
 stage.setLoop((frame) => {
   if (!reduced && !shot && lamp) {
     const t = frame * 0.016;
-    const z = 1.25 + 0.22 * Math.sin(t * 0.35);
+    const z = 1.4 + 0.18 * Math.sin(t * 0.35);
     lamp.position.z = z;
-    lamp.position.x = 1.05 + 0.12 * Math.cos(t * 0.28);
+    lamp.position.x = 1.1 + 0.1 * Math.cos(t * 0.28);
   }
   controls.update();
   placeTags();

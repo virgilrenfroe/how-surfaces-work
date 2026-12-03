@@ -40,9 +40,12 @@
     <canvas id="scene" aria-label="A painted hallway panel beside a black-glass standard tile. Three gloss meters sit on the panel at 20°, 60° and 85°. A rack of test panels stands to the side."></canvas>
   </div>
   <div class="tags" id="tags" aria-hidden="true">
-    <div class="tag" data-tag="20"><b>20° meter</b><span><i data-out>100.0</i> GU</span></div>
-    <div class="tag mine" data-tag="60"><b>60° meter</b><span><i data-out>100.0</i> GU</span></div>
-    <div class="tag" data-tag="85"><b>85° meter</b><span><i data-out>100.0</i> GU</span></div>
+    <svg class="tag-leaders" id="tag-leaders" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="tag-stack" id="tag-stack">
+      <div class="tag" data-tag="20"><b>20° meter</b><span><i data-out>100.0</i> GU</span></div>
+      <div class="tag mine" data-tag="60"><b>60° meter</b><span><i data-out>100.0</i> GU</span></div>
+      <div class="tag" data-tag="85"><b>85° meter</b><span><i data-out>100.0</i> GU</span></div>
+    </div>
   </div>
   <header class="hud-top">
     <nav class="crumbs" aria-label="Back to the lesson">
@@ -84,8 +87,11 @@
       </table>
       <p class="advice" id="advice">The 60° reading is 100 gloss units, higher than 70, so the next measurement is 20°.</p>
       <p class="note" id="sheen-note"></p>
-      <p class="note" id="source-note">ASTM D523 defines polished black glass of n = 1.567 at 589.3 nm as 100 gloss units at 20°, 60° and 85°. NIST Special Publication 250-70 restates that theoretical standard. NPL Measurement Good Practice Guide No. 94 lists the matching unpolarized reflectances as 4.908%, 10.006% and 61.915%. Head-on F0 of the same glass is 4.879%, which is not the gloss number. Master Painters Institute, Maintenance Repainting Manual, Interior Guide Specification, revision August 2024, section 2.5 Gloss/Sheen. Units are gloss units at the stated angle.</p>
-      <p class="note credit">Paint texture: Painted Plaster Wall by Amal Kumar, Poly Haven, CC0. Light: Studio Small 09 by Sergej Majboroda, Poly Haven, CC0. The hallway, meters, black-glass tile, and rack are drawn for this lesson.</p>
+      <details class="sources">
+        <summary>Sources</summary>
+        <p class="note" id="source-note">ASTM D523 defines polished black glass of n = 1.567 at 589.3 nm as 100 gloss units at 20°, 60° and 85°. NIST Special Publication 250-70 restates that theoretical standard. NPL Measurement Good Practice Guide No. 94 lists the matching unpolarized reflectances as 4.908%, 10.006% and 61.915%. Head-on F0 of the same glass is 4.879%, which is not the gloss number. Master Painters Institute, Maintenance Repainting Manual, Interior Guide Specification, revision August 2024, section 2.5 Gloss/Sheen. Units are gloss units at the stated angle.</p>
+        <p class="note credit">Paint texture: Painted Plaster Wall by Amal Kumar, Poly Haven, CC0. Light: Studio Small 09 by Sergej Majboroda, Poly Haven, CC0. The hallway, meters, black-glass tile, and rack are drawn for this lesson.</p>
+      </details>
       <a class="lesson-link" href="../demos/12-gloss.html">Back to lesson 12 →</a>
     </div>
   </aside>
