@@ -1,0 +1,147 @@
+/* Page accent: chrome steel. One accent marks the meter the angle rule asks for. */
+body.gloss {
+  --steel: #5b7088;
+  --steel-text: #a9bdd3;
+  --coral: #f2f1ee;
+}
+body.gloss .hud-top h1 em { color: var(--ink); font-weight: 700; }
+body.gloss .idea b { color: var(--mute); }
+body.gloss .idea .watch { color: var(--ink); font-weight: 700; }
+body.gloss .lesson-link { color: var(--ink); border-bottom-color: var(--ink); }
+body.gloss .crumbs a:hover { color: var(--ink); border-color: var(--ink); }
+body.gloss .nums td.watch, body.gloss .nums .watch { color: var(--steel-text); font-weight: 700; }
+body.gloss .card-toggle .watch { color: var(--steel-text); }
+body.gloss .slider input { accent-color: var(--steel); }
+body.gloss .card button.chip[aria-pressed="true"] {
+  background: var(--steel); color: #fff; border-color: var(--steel);
+}
+body.gloss .card .try {
+  margin: 6px 0 8px; padding: 8px 10px; border: 1px solid var(--rule);
+  background: rgba(14, 14, 16, 0.6); font: 500 12.5px/1.4 var(--sans); color: var(--ink);
+}
+body.gloss .card .try b {
+  display: block; font: 700 10px/1.2 var(--mono); letter-spacing: .08em;
+  text-transform: uppercase; color: var(--mute); margin-bottom: 3px;
+}
+body.gloss .advice {
+  margin: 4px 0 0; font: 700 12.5px/1.4 var(--sans); color: var(--ink);
+}
+body.gloss .note.credit { font-size: 11.5px; }
+
+/* Keep idea text inside the viewport on this page only. */
+body.gloss .hud-top,
+body.gloss .idea {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  box-sizing: border-box;
+}
+body.gloss .idea { white-space: normal; }
+
+.tags { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
+.tag-leaders {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  overflow: visible; pointer-events: none;
+}
+.tag-leaders path {
+  fill: none; stroke: rgba(242, 241, 238, 0.45); stroke-width: 1;
+}
+.tag-leaders path.mine { stroke: #8ea4bb; stroke-width: 1.5; }
+.tag-stack {
+  position: absolute; left: 0; top: 0;
+  display: flex; flex-direction: column; gap: 20px;
+  opacity: 0; transition: opacity .25s;
+}
+.tag-stack.on { opacity: 1; }
+.tag {
+  /* Flex children — never absolute, so the column gap always separates them. */
+  position: relative !important; left: auto !important; top: auto !important;
+  transform: none !important;
+  flex: 0 0 auto;
+  min-width: 108px; padding: 6px 10px 7px; text-align: left;
+  background: rgba(14, 14, 16, 0.86); border: 1px solid rgba(242, 241, 238, 0.22);
+  font: 500 12px/1.35 var(--mono); color: var(--ink); white-space: nowrap;
+  opacity: 1;
+}
+.tag.on { opacity: 1; }
+.tag b {
+  display: block; font: 700 10px/1.2 var(--mono); letter-spacing: .08em;
+  text-transform: uppercase; color: var(--mute); margin-bottom: 2px;
+}
+.tag i { font-style: normal; font-weight: 700; }
+.tag.mine { background: var(--steel); border-color: #8ea4bb; color: #eef2f6; }
+.tag.mine b { color: #e3ebf3; }
+body.capture .tags .tag-stack { opacity: 1; }
+body.capture-still .tags { display: none; }
+
+body.gloss .sources {
+  margin: 10px 0 0; padding: 0;
+  border-top: 1px solid var(--rule);
+}
+body.gloss .sources summary {
+  cursor: pointer; list-style: none;
+  font: 700 10px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--mute); padding: 8px 0 2px;
+}
+body.gloss .sources summary::-webkit-details-marker { display: none; }
+body.gloss .sources summary::before {
+  content: "▸ "; color: var(--steel-text);
+}
+body.gloss .sources[open] summary::before { content: "▾ "; }
+body.gloss .sources .note { font-size: 11px; line-height: 1.4; color: var(--mute); }
+
+@media (max-width: 760px), ((pointer: coarse) and (max-height: 600px)) {
+  .tag-stack { gap: 12px; }
+  .tag { min-width: 0; padding: 4px 6px 5px; font-size: 10.5px; }
+  .tag b { font-size: 9px; }
+  body.gloss {
+    overflow-x: hidden;
+  }
+  body.gloss .hud-top {
+    left: 8px; right: 8px; top: 6px; max-width: none; width: auto;
+    padding: 8px 10px 10px;
+  }
+  body.gloss .hud-top h1 { font-size: 22px; margin: 6px 0 6px; }
+  body.gloss .idea { font-size: 12px; padding: 7px 8px; line-height: 1.35; }
+  body.gloss.card-open .idea { display: none; }
+  body.gloss .card {
+    left: 8px; right: 8px; bottom: 8px; width: auto;
+    max-width: none; box-sizing: border-box;
+    /* Keep the closed bottom bar fully on-screen above the home indicator. */
+    padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  }
+  body.gloss .card.open { max-height: min(48vh, calc(100dvh - 10rem)); }
+  body.gloss .card-toggle {
+    gap: 6px; font-size: 10.5px; padding: 10px 0;
+  }
+}
+
+/* Phone portrait (390×844 class): tighter type so the idea card wraps inside. */
+@media (max-width: 420px) {
+  body.gloss .hud-top {
+    left: 8px; right: auto; top: 4px; padding: 6px 10px 8px;
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+  }
+  body.gloss .hud-top h1 { font-size: 19px; margin: 4px 0 5px; }
+  body.gloss .idea {
+    font-size: 11px; padding: 6px 8px; line-height: 1.3;
+    width: 100%; max-width: 100%;
+    box-sizing: border-box;
+  }
+  body.gloss .card {
+    left: 8px; right: 8px; bottom: 8px;
+    width: auto;
+    max-width: calc(100vw - 16px);
+  }
+  .tag-stack { gap: 14px; max-width: calc(100vw - 16px); }
+  .tag { font-size: 10px; padding: 3px 5px 4px; max-width: 100%; }
+  .tag b { font-size: 8.5px; }
+}
+
+@media (min-width: 761px) and (min-height: 601px) {
+  body.gloss .card { width: 300px; right: 18px; top: 18px; max-height: calc(100vh - 36px); padding: 12px 14px 14px; }
+  body.gloss .foot { left: auto; right: calc(18px + 300px + 20px); transform: none; bottom: 22px; }
+  body.gloss .hint { max-width: calc(100vw - 22px - 300px - 16px - 28px - 8em); }
+  body.gloss .hud-top { max-width: 400px; }
+}

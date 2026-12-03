@@ -49,6 +49,13 @@ import {
   metalF0Rgb,
   budgetReading,
   budgetBar,
+  GLOSS_STANDARD,
+  glossUnits,
+  glossAngleAdvice,
+  pictureGlossReflectance,
+  MPI_GLOSS_LEVELS,
+  GLOSS_FINISH,
+  glossReading,
 } from '../assets/applied-readout.mjs';
 import {
   glowReading,
@@ -313,6 +320,12 @@ const PAGES = [
     image: 'og/applied-11.png',
     url: 'https://seethesystems.com/how-surfaces-work/applied/11-thickness.html',
     lesson: '../demos/11-thickness.html',
+  },
+  {
+    file: 'applied/12-gloss.html',
+    image: 'og/applied-12.png',
+    url: 'https://seethesystems.com/how-surfaces-work/applied/12-gloss.html',
+    lesson: '../demos/12-gloss.html',
   },
   {
     file: 'applied/13-trace.html',
@@ -749,6 +762,120 @@ check('thickness page restores the view and loads webgl-restore.js', thickHtml.i
 const restore = read('assets/webgl-restore.js');
 check('restore listens for context loss', restore.includes('webglcontextlost') && restore.includes('webglcontextrestored'), 'context');
 check('restore reloads a persisted page', restore.includes('pageshow') && restore.includes('persisted'), 'pageshow');
+
+// —— Page 12: gloss. 100 GU is black glass, not F0 × 100. ——
+const glassStd = glossReading(GLOSS_FINISH.standard);
+check(
+  'applied gloss black-glass standard reads 100 at 20, 60 and 85',
+  near(glassStd.g20, 100, 0.05) && near(glassStd.g60, 100, 0.05) && near(glassStd.g85, 100, 0.05)
+    && glassStd.standard === true
+    && near(glossUnits(GLOSS_STANDARD.reflectance[20], 20), 100, 1e-12)
+    && near(glossUnits(GLOSS_STANDARD.reflectance[60], 60), 100, 1e-12)
+    && near(glossUnits(GLOSS_STANDARD.reflectance[85], 85), 100, 1e-12),
+  `${glassStd.g20} ${glassStd.g60} ${glassStd.g85}`,
+);
+check(
+  'applied gloss standard reflectances are 4.908%, 10.006% and 61.915%',
+  near(GLOSS_STANDARD.reflectance[20] * 100, 4.908, 1e-9)
+    && near(GLOSS_STANDARD.reflectance[60] * 100, 10.006, 1e-9)
+    && near(GLOSS_STANDARD.reflectance[85] * 100, 61.915, 1e-9),
+  JSON.stringify(GLOSS_STANDARD.reflectance),
+);
+check(
+  'applied gloss F0 of the standard is 4.879% and is not the gloss number',
+  near(glassStd.f0 * 100, 4.879, 0.0005) && Math.abs(glassStd.f0 * 100 - 100) > 50,
+  `${(glassStd.f0 * 100).toFixed(3)}`,
+);
+check('applied gloss advice above 70 is 20', glossAngleAdvice(80) === 20 && glossAngleAdvice(70.01) === 20, `${glossAngleAdvice(80)}`);
+check('applied gloss advice below 10 is 85', glossAngleAdvice(5) === 85 && glossAngleAdvice(9.99) === 85, `${glossAngleAdvice(5)}`);
+check('applied gloss advice between is 60', glossAngleAdvice(40) === 60 && glossAngleAdvice(70) === 60 && glossAngleAdvice(10) === 60, `${glossAngleAdvice(40)}`);
+const near80 = glossReading(GLOSS_FINISH.near80);
+const near40 = glossReading(GLOSS_FINISH.near40);
+const near5 = glossReading(GLOSS_FINISH.near5);
+check(
+  'applied gloss finish near 80, 40 and 5 at 60° (tolerance 1.5 GU)',
+  near(near80.g60, 80, 1.5) && near(near40.g60, 40, 1.5) && near(near5.g60, 5, 1.5)
+    && near80.advice === 20 && near40.advice === 60 && near5.advice === 85,
+  `${near80.g60.toFixed(1)} ${near40.g60.toFixed(1)} ${near5.g60.toFixed(1)}`,
+);
+check(
+  'applied gloss finish uses pictureGlossReflectance and glossUnits, not a second formula',
+  near(near80.g60, glossUnits(pictureGlossReflectance(60, GLOSS_FINISH.near80), 60), 1e-12)
+    && near(near40.g60, glossUnits(pictureGlossReflectance(60, GLOSS_FINISH.near40), 60), 1e-12)
+    && near(near5.g60, glossUnits(pictureGlossReflectance(60, GLOSS_FINISH.near5), 60), 1e-12),
+  'same path',
+);
+check(
+  'applied gloss sheen names come only from MPI_GLOSS_LEVELS',
+  MPI_GLOSS_LEVELS.levels.some((level) => level.id === 'flat')
+    && MPI_GLOSS_LEVELS.levels.some((level) => level.id === 'eggshell')
+    && MPI_GLOSS_LEVELS.levels.some((level) => level.id === 'satin')
+    && MPI_GLOSS_LEVELS.levels.some((level) => level.id === 'semi')
+    && /Master Painters Institute/.test(MPI_GLOSS_LEVELS.source),
+  MPI_GLOSS_LEVELS.levels.map((level) => level.id).join(','),
+);
+
+const glossSrc = read('applied/12-gloss.js');
+const glossHtml = read('applied/12-gloss.html');
+const glossVisible = glossHtml.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]*>/g, ' ');
+check(
+  'gloss page rows come from glossReading and the picture from the same finish control',
+  glossSrc.includes('glossReading(')
+    && glossSrc.includes('GLOSS_FINISH')
+    && glossSrc.includes("from '../assets/applied-readout.mjs'")
+    && glossSrc.includes("$('gu20')")
+    && glossSrc.includes("$('gu60')")
+    && glossSrc.includes("$('gu85')"),
+  'wiring',
+);
+check(
+  'gloss page has no second copy of the gloss-unit or reflectance formulas',
+  !/100\s*\*\s*reflectance|reflectance\s*\/\s*standard|Math\.exp\(\s*\(-\(r/i.test(glossSrc)
+    && !/const\s+GLOSS_STANDARD\s*=/.test(glossSrc),
+  'formula',
+);
+check(
+  'gloss page publishes the ASTM / NIST / NPL source text and the three reflectances',
+  glossHtml.includes('ASTM D523')
+    && glossHtml.includes('NIST Special Publication 250-70')
+    && glossHtml.includes('NPL Measurement Good Practice Guide No. 94')
+    && glossHtml.includes('4.908%')
+    && glossHtml.includes('10.006%')
+    && glossHtml.includes('61.915%')
+    && glossHtml.includes('4.879%')
+    && glossHtml.includes('n = 1.567')
+    && glossHtml.includes(MPI_GLOSS_LEVELS.source),
+  'sources',
+);
+check(
+  'gloss page names a coatings inspector or paint specifier and has no personal names',
+  /(coatings inspector|paint specifier)/i.test(glossVisible)
+    && !NAMES.some((name) => glossVisible.includes(name)),
+  'job',
+);
+check(
+  'gloss page puts the one accent on the meter the angle rule asks for',
+  glossSrc.includes('advice') && /class="tag mine"|classList.*mine|\.mine/.test(glossSrc + glossHtml)
+    && glossHtml.includes('id="gu60"') && glossHtml.includes('id="advice"'),
+  'accent',
+);
+check(
+  'gloss page restores the view and loads webgl-restore.js',
+  glossHtml.includes('src="../assets/webgl-restore.js"') && glossSrc.includes('createStage('),
+  'restore',
+);
+check(
+  'gloss lesson page shows the applied callout with its still',
+  /applied-callout-gloss/.test(read('demos/12-gloss.html'))
+    && read('demos/12-gloss.html').includes('href="../applied/12-gloss.html"')
+    && fs.existsSync(path.join(ROOT, 'applied/12-gloss-still.jpg')),
+  'callout',
+);
+check(
+  'gloss page uses InstancedMesh for the rack of test panels',
+  glossSrc.includes('InstancedMesh'),
+  'instances',
+);
 
 if (failures.length) {
   console.error(`\n${failures.length} applied known-answer check(s) failed.`);
