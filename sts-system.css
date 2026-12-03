@@ -188,13 +188,20 @@ html[data-lab="samples"] body.sts .sts-lessons a:focus-visible {
 .sts-lessons .num {
   grid-row: 1 / span 2;
   font-family: var(--sts-mono);
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: var(--sts-lab);
-  padding-top: 0.55rem;
+  line-height: 1.2;
+  /* A chip in the lab color with text that passes 4.5:1. The old numerals were the lab color on paper
+     (yellow on paper measured 1.22:1 in Light Lab). Machines and Soft Matter use ink text on their chips. */
+  color: var(--sts-num-ink, var(--sts-on-lab));
+  background: var(--sts-lab);
+  align-self: start;
+  justify-self: start;
+  margin-top: 0.45rem;
+  padding: 0.18rem 0.42rem 0.14rem;
 }
-html[data-lab="samples"] .sts-lessons .num { color: var(--sts-ink); }
+html[data-lab="machines"], html[data-lab="soft"] { --sts-num-ink: var(--sts-ink); }
 .sts-lessons .name {
   margin: 0;
   font-family: var(--sts-display);
@@ -217,7 +224,7 @@ html[data-lab="samples"] .sts-lessons .num { color: var(--sts-ink); }
   color: var(--sts-on-lab);
 }
 .sts-lessons a:hover .num,
-.sts-lessons a:focus-visible .num { color: inherit; }
+.sts-lessons a:focus-visible .num { background: var(--sts-ink); color: var(--sts-paper); }
 
 .sts-sec {
   margin: 0;
@@ -369,4 +376,3 @@ html[data-lab="geometry"] body.demo > .top .brand { display: none; }
    Text on a steel fill is white (ink on steel is short of 4.5:1). */
 :root { --sts-steel: #5b7088; --sts-steel-text: #4e6074; }
 html[data-lab="surfaces"] { --sts-lab: var(--sts-steel); --sts-on-lab: #fff; }
-html[data-lab="surfaces"] .sts-lessons .num { color: var(--sts-steel-text); }

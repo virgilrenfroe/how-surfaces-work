@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thickness, applied — How Surfaces Work</title>
+  <meta name="description" content="Lesson 11 applied: three identical ducks, one in open air and two behind clear tinted glass. Double the glass and the light that gets through is squared, not halved.">
+  <meta property="og:title" content="Thickness, applied — How Surfaces Work">
+  <meta property="og:description" content="Twice the glass lets through the square of the light, not half. Lesson 11 of How Surfaces Work.">
+  <meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/applied-11.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Three identical rubber ducks in a row. The first stands in open air. The second is behind a thin tile of clear tinted glass and the third behind a tile twice as thick, so each is darker than the one before.">
+  <meta property="og:url" content="https://seethesystems.com/how-surfaces-work/applied/11-thickness.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="How Surfaces Work">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Thickness, applied — How Surfaces Work">
+  <meta name="twitter:description" content="Twice the glass lets through the square of the light, not half.">
+  <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/applied-11.png">
+  <meta name="twitter:image:alt" content="Three identical rubber ducks in a row. The first stands in open air. The second is behind a thin tile of clear tinted glass and the third behind a tile twice as thick, so each is darker than the one before.">
+  <meta name="theme-color" content="#1c1c1e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231c1c1e'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%235b7088'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/applied-showcase.css">
+  <link rel="stylesheet" href="./11-thickness.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  } }
+  </script>
+  <script src="../assets/webgl-restore.js"></script>
+</head>
+<body class="showcase thick">
+  <div class="stage" id="stage">
+    <canvas id="scene" aria-label="Three identical rubber ducks in a row. The first stands in open air. The second is behind a thin tile of clear tinted glass and the third behind a tile twice as thick, so each is darker than the one before."></canvas>
+  </div>
+  <svg class="dims" id="dims" aria-hidden="true"></svg>
+  <div class="tags" id="tags" aria-hidden="true">
+    <div class="tag" data-tag="0"><b>No glass</b><span>T <i data-out>1.00</i></span><em class="mini"><s></s></em></div>
+    <div class="tag mine" data-tag="1"><b><span class="gl">Glass · </span>d <i data-mm>5</i> mm</b><span>T <i data-out>0.87</i></span><em class="mini"><s></s></em></div>
+    <div class="tag" data-tag="2"><b><span class="gl">Glass · </span>2d <i data-mm>10</i> mm</b><span>T <i data-out>0.76</i></span><em class="mini"><s></s></em></div>
+  </div>
+  <header class="hud-top">
+    <nav class="crumbs" aria-label="Back to the lesson">
+      <a href="../demos/11-thickness.html">← Lesson 11 · Thickness</a>
+      <span>How Surfaces Work · Applied</span>
+    </nav>
+    <h1>Twice the glass.<br>The <em>square</em> of the light.</h1>
+    <p class="idea"><b>This is lesson 11's idea</b>
+      Every millimetre of the glass takes away the same share of the light. So glass twice as thick lets through the <span class="watch">square</span> of what the thin piece does, not half. T(2d) = T(d)².</p>
+  </header>
+  <aside class="card" id="card" aria-label="Readout">
+    <button class="card-toggle" id="card-toggle" type="button" aria-expanded="false">
+      <span>Glass d <span class="watch" id="m-mm">5 mm</span></span>
+      <span>T <span id="m-t">0.87 → 0.76</span></span>
+      <span aria-hidden="true">▴</span>
+    </button>
+    <div class="card-body">
+      <div class="card-head"><span>Glass · lesson 11</span></div>
+      <label class="slider">
+        <span class="row"><span>Thickness d</span><output id="thick-out">5 mm</output></span>
+        <input id="thick" type="range" min="1" max="40" step="1" value="5">
+        <span class="ends"><span>1 mm</span><span>40 mm</span></span>
+      </label>
+      <p class="try"><b>Try this</b>Set d to 10 mm and read T at 550 nm. Now set 20 mm. Is the new T half the old one, or something else?</p>
+      <table class="nums" aria-label="Share of light through the glass">
+        <thead><tr><th>Light</th><th>T(d)</th><th>T(2d)</th><th>T(d)²</th></tr></thead>
+        <tbody>
+          <tr><td>450 nm</td><td id="t1-0">0.43</td><td id="t2-0">0.19</td><td id="sq-0">0.19</td></tr>
+          <tr><td>550 nm</td><td id="t1-1">0.87</td><td id="t2-1">0.76</td><td id="sq-1">0.76</td></tr>
+          <tr><td>650 nm</td><td id="t1-2">0.51</td><td id="t2-2">0.26</td><td id="sq-2">0.26</td></tr>
+        </tbody>
+      </table>
+      <figure class="sum">
+        <figcaption>A · T = exp(−α d), 0 to 80 mm</figcaption>
+        <svg id="plot" role="img" aria-label="Share of light through the glass against thickness, for three kinds of light. Each curve falls steeply at first and then flattens. Two dots mark d and 2d on the 550 nanometre curve."></svg>
+        <p class="key"><span><i class="l450"></i>450</span><span><i class="l550"></i>550</span><span><i class="l650"></i>650 nm</span></p>
+        <p class="dark" id="plot-note">d <b id="plot-d">5 mm</b> · 2d <b id="plot-2d">10 mm</b></p>
+      </figure>
+      <p class="note" id="thick-note"></p>
+      <p class="note credit">Duck: Rubber Duck Toy by Plat251. Room light: Studio Small 09 by Sergej Majboroda. Poly Haven, CC0. The tint is a worked example, not a catalogue glass. The glass tiles and their stands are drawn for this lesson. To show the side edge, each tile is drawn deeper than the glass it stands for, about four times deeper at 5 mm and less as the glass gets thicker; the tile that is twice as thick is always exactly twice as deep.</p>
+      <a class="lesson-link" href="../demos/11-thickness.html">Back to lesson 11 →</a>
+    </div>
+  </aside>
+  <p class="hint">The glass grows by itself. Drag the slider to take over.</p>
+  <footer class="foot"><a href="../">All lessons</a></footer>
+  <p class="status" id="status">Setting out the ducks…</p>
+  <script type="module" src="./11-thickness.js"></script>
+</body>
+</html>

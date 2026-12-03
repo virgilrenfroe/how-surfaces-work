@@ -39,7 +39,25 @@ import {
   rootMeanSquareDeviation,
   irradianceFactor,
   lambertianRadiance,
+  ggxD,
+  ggxDNormal,
+  alphaFromRoughness,
+  GLOSS_STANDARD,
+  glossUnits,
+  glossAngleAdvice,
+  pictureGlossReflectance,
+  MPI_GLOSS_LEVELS,
+  mpiLevel,
 } from './optics-17.mjs';
+
+export {
+  GLOSS_STANDARD,
+  glossUnits,
+  glossAngleAdvice,
+  pictureGlossReflectance,
+  MPI_GLOSS_LEVELS,
+  mpiLevel,
+};
 
 export { RETRO_VIEW_POWER };
 
@@ -331,3 +349,103 @@ export function traceReading(id, amplitude) {
     rq: rootMeanSquareDeviation(heights),
   };
 }
+
+/**
+ * Highlight spread on the pitchers. The width is set by alpha; the peak at the
+ * surface normal is D = 1 / (pi alpha^2). With the usual remap alpha = roughness squared.
+ * With the remap off, alpha equals the slider. renderRoughness is the value the
+ * renderer takes, because it squares whatever it is given.
+ */
+export const SPREAD_POLISHED_ROUGHNESS = 0.2;
+export const SPREAD_DUSTY_ROUGHNESS = 0.6;
+
+export function spreadReading(roughness, remap = true) {
+  const r = Math.min(1, Math.max(0.02, roughness));
+  const alpha = remap ? alphaFromRoughness(r) : r;
+  return {
+    roughness: r,
+    alpha,
+    peak: ggxDNormal(alpha),
+    renderRoughness: remap ? r : Math.sqrt(alpha),
+  };
+}
+
+/** The three pitchers: two fixed references and the one the slider moves. */
+export function spreadTrio(sliderRoughness, remap = true) {
+  return [
+    { id: 'polished', label: 'Polished', ...spreadReading(SPREAD_POLISHED_ROUGHNESS, true) },
+    { id: 'yours', label: 'Your finish', ...spreadReading(sliderRoughness, remap) },
+    { id: 'dusty', label: 'Dusty', ...spreadReading(SPREAD_DUSTY_ROUGHNESS, true) },
+  ];
+}
+
+/**
+ * The lobe the inset plots: the share of the surface whose facets tilt by theta
+ * from the normal, per radian. It is 2 pi D cos(theta) sin(theta). GGX is normalized so that
+ * the area under this curve from 0 to 90 degrees is 1 for every alpha: a rougher
+ * finish spreads the same light, it does not add any.
+ */
+export function spreadLobe(alpha, thetaRad) {
+  return 2 * Math.PI * ggxD(Math.cos(thetaRad), alpha) * Math.cos(thetaRad) * Math.sin(thetaRad);
+}
+
+/** The inset and the area label both cover this range: 0 to 90 degrees. */
+export const SPREAD_LOBE_MAX_RAD = Math.PI / 2;
+
+/**
+ * Share of the lobe's light that sits inside angle theta.
+ * Closed form for the cos-weighted GGX lobe: tan²θ / (α² + tan²θ).
+ * At 90 degrees this is 1 for every alpha.
+ */
+export function spreadLobeShare(alpha, thetaRad) {
+  if (!(alpha > 0)) return thetaRad > 0 ? 1 : 0;
+  if (thetaRad <= 0) return 0;
+  if (thetaRad >= SPREAD_LOBE_MAX_RAD) return 1;
+  const t2 = Math.tan(thetaRad) ** 2;
+  return t2 / (alpha * alpha + t2);
+}
+
+/** Area under the lobe from 0 to thetaMax, by Simpson's rule on a fine grid. Defaults to 0–90°. */
+export function spreadLobeArea(alpha, steps = 40000, thetaMax = SPREAD_LOBE_MAX_RAD) {
+  const n = steps % 2 === 0 ? steps : steps + 1;
+  const h = thetaMax / n;
+  let sum = spreadLobe(alpha, 0) + spreadLobe(alpha, thetaMax);
+  for (let i = 1; i < n; i += 1) sum += spreadLobe(alpha, i * h) * (i % 2 === 0 ? 2 : 4);
+  return (sum * h) / 3;
+}
+
+/**
+ * Classroom finish spreads for the hallway panel. Roughness 0 is the black-glass standard.
+ * The other three land near 80, 40 and 5 gloss units at 60° under pictureGlossReflectance.
+ * They are not measured coupons.
+ */
+export const GLOSS_FINISH = {
+  standard: 0,
+  near80: 0.1597,
+  near40: 0.3236,
+  near5: 0.5851,
+};
+
+/** Three-meter gloss reading from the shared ASTM picture. Formulas stay in optics-17. */
+export function glossReading(roughness) {
+  const rough = Number.isFinite(roughness) ? Math.min(1, Math.max(0, roughness)) : 0;
+  const r20 = pictureGlossReflectance(20, rough);
+  const r60 = pictureGlossReflectance(60, rough);
+  const r85 = pictureGlossReflectance(85, rough);
+  const g20 = glossUnits(r20, 20);
+  const g60 = glossUnits(r60, 60);
+  const g85 = glossUnits(r85, 85);
+  return {
+    roughness: rough,
+    r20,
+    r60,
+    r85,
+    g20,
+    g60,
+    g85,
+    advice: glossAngleAdvice(g60),
+    f0: f0FromIndex(GLOSS_STANDARD.n),
+    standard: rough === 0,
+  };
+}
+
