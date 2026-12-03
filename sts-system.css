@@ -376,4 +376,3 @@ html[data-lab="geometry"] body.demo > .top .brand { display: none; }
    Text on a steel fill is white (ink on steel is short of 4.5:1). */
 :root { --sts-steel: #5b7088; --sts-steel-text: #4e6074; }
 html[data-lab="surfaces"] { --sts-lab: var(--sts-steel); --sts-on-lab: #fff; }
-html[data-lab="surfaces"] .sts-lessons .num { color: var(--sts-steel-text); }
