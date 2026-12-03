@@ -236,21 +236,51 @@ function placeTags() {
   panelY = (-tagPoint.y * 0.5 + 0.5) * h;
 
   if (!tagStack) return;
-  // Show the stack so layout sizes are real, then park it beside the panel.
+  // Show the stack so layout sizes are real, then park it clear of the panel.
   tagStack.classList.toggle('on', visible);
   tagStack.style.visibility = 'hidden';
   tagStack.style.transform = 'translate(0, 0)';
   const stackBox = tagStack.getBoundingClientRect();
   const stackW = Math.max(stackBox.width || 0, phone ? 96 : 112);
   const stackH = Math.max(stackBox.height || 0, phone ? 120 : 160);
-  const stackTop = Math.min(
-    Math.max(panelY - stackH / 2, phone ? h * 0.24 : h * 0.14),
-    h - stackH - (phone ? 84 : 52),
-  );
-  const stackX = Math.max(
-    phone ? 6 : 14,
-    Math.min(panelX - stackW - (phone ? 22 : 36), w * (phone ? 0.32 : 0.34)),
-  );
+  const margin = phone ? 8 : 14;
+  const bottomClear = phone ? 84 : 52;
+  // Panel bottom in screen space — used when the stack must sit under the board.
+  tagPoint.set(panelCenter.x, 0.67, panelCenter.z).project(camera);
+  const panelBottom = (-tagPoint.y * 0.5 + 0.5) * h;
+  tagPoint.set(panelCenter.x - 0.36, panelCenter.y, panelCenter.z).project(camera);
+  const panelLeft = (tagPoint.x * 0.5 + 0.5) * w;
+
+  let stackX;
+  let stackTop;
+  let leadersFrom = 'left';
+  if (phone) {
+    const besideX = panelLeft - stackW - 12;
+    const canBeside = besideX >= margin && panelLeft - margin >= stackW + 12;
+    if (canBeside) {
+      stackX = Math.min(besideX, w * 0.34);
+      stackTop = Math.min(
+        Math.max(panelY - stackH / 2, h * 0.24),
+        h - stackH - bottomClear,
+      );
+      leadersFrom = 'left';
+    } else {
+      // Narrow portrait: stack under the panel so the board and glass keep ≥8px margins.
+      const underX = Math.max(panelLeft, margin) + 4;
+      stackX = Math.max(margin, Math.min(underX, w - stackW - margin));
+      stackTop = Math.min(
+        Math.max(panelBottom + 10, h * 0.48),
+        h - stackH - bottomClear,
+      );
+      leadersFrom = 'below';
+    }
+  } else {
+    stackTop = Math.min(
+      Math.max(panelY - stackH / 2, h * 0.14),
+      h - stackH - bottomClear,
+    );
+    stackX = Math.max(margin, Math.min(panelX - stackW - 36, w * 0.34));
+  }
   tagStack.style.visibility = '';
   tagStack.style.transform = `translate(${stackX}px, ${stackTop}px)`;
 
@@ -259,14 +289,21 @@ function placeTags() {
     if (!el) return;
     el.classList.add('on');
     const box = el.getBoundingClientRect();
-    const y = box.top + box.height / 2;
-    const midX = box.right;
     const ax = anchors[angle].x;
     const ay = anchors[angle].y;
     const path = leaderPaths[angle];
     if (path) {
-      const elbow = midX + Math.max(8, (ax - midX) * 0.4);
-      path.setAttribute('d', `M ${midX} ${y} L ${elbow} ${y} L ${ax} ${ay}`);
+      if (leadersFrom === 'below') {
+        const midX = box.left + box.width / 2;
+        const topY = box.top;
+        const elbow = topY - Math.max(10, (topY - ay) * 0.35);
+        path.setAttribute('d', `M ${midX} ${topY} L ${midX} ${elbow} L ${ax} ${ay}`);
+      } else {
+        const y = box.top + box.height / 2;
+        const midX = box.right;
+        const elbow = midX + Math.max(8, (ax - midX) * 0.4);
+        path.setAttribute('d', `M ${midX} ${y} L ${elbow} ${y} L ${ax} ${ay}`);
+      }
       path.style.opacity = visible ? '1' : '0';
     }
   });
@@ -274,13 +311,14 @@ function placeTags() {
 
 function frameCamera() {
   if (phone && !shot) {
-    // Pull back further so the panel, black-glass tile, and meters clear the edges.
+    // Pull back so panel + black-glass tile clear ≥8px; bias slightly right
+    // for the left frame, tags park under the board on portrait.
     frameSubject(camera, controls, {
-      target: new THREE.Vector3(0.3, 1.0, 0.04),
-      radius: 2.05,
-      dir: new THREE.Vector3(0.28, 0.36, 1.5),
-      fill: 0.42,
-      screen: [0.4, 0.53],
+      target: new THREE.Vector3(0.2, 1.1, 0.0),
+      radius: 2.6,
+      dir: new THREE.Vector3(0.18, 0.3, 1.62),
+      fill: 0.225,
+      screen: [0.5, 0.46],
     });
     return;
   }

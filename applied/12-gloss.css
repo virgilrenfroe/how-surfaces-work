@@ -134,8 +134,8 @@ body.gloss .sources .note { font-size: 11px; line-height: 1.4; color: var(--mute
     width: auto;
     max-width: calc(100vw - 16px);
   }
-  .tag-stack { gap: 16px; }
-  .tag { font-size: 10px; padding: 3px 5px 4px; }
+  .tag-stack { gap: 14px; max-width: calc(100vw - 16px); }
+  .tag { font-size: 10px; padding: 3px 5px 4px; max-width: 100%; }
   .tag b { font-size: 8.5px; }
 }
 
