@@ -3,9 +3,10 @@
   --paper: #f4efe6;
   --mute: rgba(244, 239, 230, 0.68);
   --dim: rgba(244, 239, 230, 0.4);
-  --accent: #ff5a1f;
-  --accent2: #c8f542;
-  --steel: #7ec8ff;
+  --accent: #5b7088;
+  --accent-text: #7f92a9;
+  --accent2: var(--accent-text);
+  --steel: #d7d0c4;
   --line: rgba(244, 239, 230, 0.16);
   --mono: "JetBrains Mono", ui-monospace, monospace;
   --display: "Space Grotesk", sans-serif;
@@ -52,9 +53,9 @@ h1 {
   line-height: 0.95;
   margin: 0 0 0.55rem;
 }
-h1 em { font-style: normal; color: var(--accent); }
+h1 em { font-style: normal; color: var(--accent-text); }
 .idea { margin: 0; max-width: 38ch; color: var(--paper); }
-.idea a { color: var(--steel); }
+.idea a { color: var(--paper); text-decoration-color: var(--accent); text-underline-offset: 0.16em; }
 .card {
   position: fixed;
   z-index: 3;
@@ -135,9 +136,9 @@ th, td {
   border-bottom: 1px solid var(--line);
 }
 th { text-align: left; color: var(--dim); font-weight: 500; }
-.tcol { color: var(--accent); }
+.tcol { color: var(--accent-text); }
 .links { display: flex; flex-wrap: wrap; gap: 0.35rem 0.7rem; margin-top: 0.45rem; }
-.links a { color: var(--steel); font-size: 13px; }
+.links a { color: var(--paper); font-size: 13px; }
 .more { margin-top: 0.35rem; }
 .more summary {
   font-family: var(--mono);
@@ -216,7 +217,7 @@ th { text-align: left; color: var(--dim); font-weight: 500; }
     font-size: 11px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-text);
   }
   .sheet-body { display: none; max-height: 58vh; overflow: auto; padding: 0 0.8rem 0.8rem; }
   .card.is-open .sheet-body { display: block; }

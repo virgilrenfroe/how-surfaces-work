@@ -64,9 +64,9 @@ export function createRoad({ block, loader, retro, phone, renderer }) {
     float alongB = dot(relB, uAim);
     float sideA = length(relA - uAim * alongA);
     float sideB = length(relB - uAim * alongB);
-    float poolA = exp(-sideA * sideA * 0.55) * smoothstep(0.15, 0.8, alongA) * exp(-alongA * 0.085);
-    float poolB = exp(-sideB * sideB * 0.55) * smoothstep(0.15, 0.8, alongB) * exp(-alongB * 0.085);
-    totalEmissiveRadiance += vec3(1.0, 0.82, 0.48) * (poolA + poolB) * wetAmt * 3.4;`);
+    float poolA = exp(-sideA * sideA * 0.9) * smoothstep(0.15, 0.8, alongA) * exp(-alongA * 0.11);
+    float poolB = exp(-sideB * sideB * 0.9) * smoothstep(0.15, 0.8, alongB) * exp(-alongB * 0.11);
+    totalEmissiveRadiance += vec3(1.0, 0.86, 0.62) * (poolA + poolB) * wetAmt * 0.65;`);
   };
 
   const road = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_W, ROAD_L), roadMat);
