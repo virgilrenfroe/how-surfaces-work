@@ -2,9 +2,9 @@
 
 A materials lab for art, design, and intro materials science.
 
-**Live preview:** https://how-surfaces-work-production.up.railway.app/
+**Live:** https://seethesystems.com/how-surfaces-work/
 
-GitHub Pages (same source): https://seethesystems.com/how-surfaces-work/
+Railway preview (same source): https://how-surfaces-work-production.up.railway.app/
 
 The root page is the hub. Lessons 01–14 are flat files in `demos/` (`01-materials.html` through `14-albedo.html`). The wet night road is lesson 05’s applied page at `applied/05-sign.html`. `applied/night-road.html` is a stub that sends the old address there. Shared CSS and the optics formulas (`assets/optics-core.mjs`) live in `assets/`. Old public paths such as `/wet/` and `/sheen/` are small HTML stubs with a canonical link, a meta refresh, and `location.replace()`, so they work on a plain static server. Caddy also 301s those paths. Single-page three.js exhibits. One shared WebGL context; specimens render via scissor/viewport into DOM regions (three.js multiple-elements pattern).
 
