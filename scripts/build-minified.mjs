@@ -294,14 +294,21 @@ async function main() {
       stats.html += 1;
     } else if (JS_EXT.has(ext)) {
       const original = await readFile(full, 'utf8');
-      const result = esbuild.transformSync(original, {
-        loader: 'js',
-        minify: true,
-        legalComments: 'none',
-        target: TARGET,
-      });
-      await emit(rel, result.code);
-      after = Buffer.byteLength(result.code);
+      // Standalone files that esbuild cannot transform at this target (for example Node
+      // scripts with top-level await) are copied unchanged, with a warning.
+      let code = original;
+      try {
+        code = esbuild.transformSync(original, {
+          loader: 'js',
+          minify: true,
+          legalComments: 'none',
+          target: TARGET,
+        }).code;
+      } catch (err) {
+        warn(rel, `js left as-is (${err.message.split('\n')[0]})`);
+      }
+      await emit(rel, code);
+      after = Buffer.byteLength(code);
       stats.js += 1;
     } else if (CSS_EXT.has(ext)) {
       const original = await readFile(full, 'utf8');
