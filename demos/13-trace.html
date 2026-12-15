@@ -1,308 +1,2067 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="description" content="How Surfaces Work — Lesson 13. In a machine shop, roughness is a height, usually Ra. The root-mean-square height is a different number. Optics formulas that use a height use the root-mean-square, not Ra." />
-  <title>How Surfaces Work · Lesson 13 · How Rough Is Rough</title>
-  <meta property="og:title" content="How Surfaces Work · Lesson 13 · How Rough Is Rough" />
-  <meta property="og:description" content="Ra is the average height of the peaks and valleys. Rq is the root-mean-square of the same trace. They are not the same number, and neither one is a highlight slider." />
-  <meta property="og:type" content="website" />
-  <link rel="canonical" href="https://seethesystems.com/how-surfaces-work/demos/13-trace.html" />
-  <meta property="og:url" content="https://seethesystems.com/how-surfaces-work/demos/13-trace.html" />
-  <meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-13.png" />
-  <meta property="og:image:type" content="image/png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="How Surfaces Work, lesson 13: Trace." />
-  <meta property="og:site_name" content="How Surfaces Work" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="How Surfaces Work · Lesson 13 · How Rough Is Rough" />
-  <meta name="twitter:description" content="Ra is the average height of the peaks and valleys. Rq is the root-mean-square of the same trace. They are not the same number, and neither one is a highlight slider." />
-  <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-13.png" />
-  <meta name="twitter:image:alt" content="How Surfaces Work, lesson 13: Trace." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23050505'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%235b7088'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="../assets/lesson.css" />
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f182b">
+<title>How Surfaces Work · Lesson 13 · How Rough Is Rough</title>
+<meta name="description" content="How Surfaces Work — Lesson 13. In a machine shop, roughness is a height, usually Ra. The root-mean-square height is a different number. Optics formulas that use a height use the root-mean-square, not Ra." />
+<meta property="og:title" content="How Surfaces Work · Lesson 13 · How Rough Is Rough" />
+<meta property="og:description" content="Ra is the average height of the peaks and valleys. Rq is the root-mean-square of the same trace. They are not the same number, and neither one is a highlight slider." />
+<meta property="og:type" content="website" />
+<link rel="canonical" href="https://seethesystems.com/how-surfaces-work/demos/13-trace.html" />
+<meta property="og:url" content="https://seethesystems.com/how-surfaces-work/demos/13-trace.html" />
+<meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-13.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="How Surfaces Work, lesson 13: Trace." />
+<meta property="og:site_name" content="How Surfaces Work" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="How Surfaces Work · Lesson 13 · How Rough Is Rough" />
+<meta name="twitter:description" content="Ra is the average height of the peaks and valleys. Rq is the root-mean-square of the same trace. They are not the same number, and neither one is a highlight slider." />
+<meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-13.png" />
+<meta name="twitter:image:alt" content="How Surfaces Work, lesson 13: Trace." />
+<style>
+:root{
+  --bg0:#0f182b;
+  --bg1:#17243d;
+  --cyan:#38bdf8;
+  --ice:#7dd3fc;
+  --amber:#fde047;
+  --warm:#e09153;
+  --rose:#f472b6;
+  --lilac:#a78bfa;
+  --mint:#6ee7b7;
+  --ink:#e3edfb;
+  --dim:#8c9fba;
+  --line:#25365a;
+  --panel:rgba(16,26,46,.82);
+}
+*{box-sizing:border-box}
+html,body{
+  height:100%;
+  margin:0;
+  background:var(--bg0);
+  color:var(--ink);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible{
+  outline:2px solid var(--ice);
+  outline-offset:3px;
+}
+#app{
+  position:fixed;
+  inset:0;
+  background:radial-gradient(ellipse at 48% 48%,#1b2d4b,#0f182b 78%);
+}
+#app canvas{
+  display:block;
+  width:100%;
+  height:100%;
+  touch-action:none;
+  cursor:grab;
+}
+#app canvas:active{cursor:grabbing}
+.vignette{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(120% 90% at 50% 44%,transparent 46%,rgba(9,15,29,.5) 100%),
+    radial-gradient(55% 45% at 50% 40%,rgba(70,120,200,.08),transparent 72%),
+    radial-gradient(60% 50% at 50% 100%,rgba(56,189,248,.07),transparent 70%);
+}
+.mono{
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  font-variant-numeric:tabular-nums;
+}
+.hud{
+  position:fixed;
+  top:16px;
+  left:16px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  pointer-events:none;
+  z-index:20;
+  width:318px;
+  max-width:calc(100vw - 32px);
+}
+.badge{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:9px 14px;
+  border-radius:11px;
+  background:linear-gradient(180deg,rgba(24,36,62,.93),rgba(14,22,40,.93));
+  border:1px solid var(--line);
+  box-shadow:0 10px 30px -12px #000,inset 0 1px 0 rgba(255,255,255,.06);
+  font-size:13px;
+  letter-spacing:.2px;
+  color:var(--dim);
+  white-space:nowrap;
+}
+.badge b{color:#fff;font-weight:600}
+.badge b#drawCount,.badge b#instCount{color:var(--cyan)}
+.dot{
+  flex:0 0 auto;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--cyan);
+  box-shadow:0 0 10px 2px rgba(56,189,248,.7);
+  animation:pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%,100%{opacity:.45;transform:scale(.85)}
+  50%{opacity:1;transform:scale(1.1)}
+}
+.metrics{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:5px 8px;
+  padding:11px 13px;
+  border-radius:11px;
+  width:100%;
+  background:linear-gradient(180deg,rgba(24,36,62,.88),rgba(14,22,40,.88));
+  border:1px solid var(--line);
+  box-shadow:0 10px 30px -12px #000,inset 0 1px 0 rgba(255,255,255,.05);
+  font-size:11.5px;
+  line-height:1.35;
+  color:var(--dim);
+}
+.metrics b{
+  color:#fff;
+  font-weight:600;
+  text-align:right;
+  white-space:nowrap;
+}
+.metrics span{white-space:nowrap}
+.metrics .split{
+  border-top:1px solid rgba(125,211,252,.13);
+  padding-top:7px;
+  margin-top:2px;
+}
+.metrics #ra{color:var(--amber)}
+.metrics #rq{color:#c4b5fd}
+.metrics #tis{color:var(--ice)}
+.metrics #profileName{
+  color:#d0e8f8;
+  font-size:11px;
+}
+.perf{
+  display:flex;
+  gap:8px;
+  font-size:11.5px;
+  color:var(--dim);
+  padding-left:4px;
+}
+.perf span{color:#b0c3de}
+.legend{
+  display:flex;
+  gap:8px;
+  font-size:10.5px;
+  color:var(--dim);
+  padding-left:4px;
+  flex-wrap:wrap;
+  max-width:340px;
+}
+.legend i{
+  display:inline-block;
+  width:7px;
+  height:7px;
+  border-radius:2px;
+  margin-right:4px;
+  vertical-align:1px;
+}
+.legend span{transition:opacity .2s}
+.legend span.off{opacity:.32}
+.back{
+  pointer-events:auto;
+  align-self:flex-start;
+  margin-left:4px;
+  font-size:11.5px;
+  letter-spacing:.3px;
+  color:var(--dim);
+  text-decoration:none;
+  padding:5px 10px;
+  border-radius:8px;
+  border:1px solid var(--line);
+  background:rgba(16,26,46,.6);
+  transition:.18s;
+}
+.back:hover{
+  color:#eaf7ff;
+  border-color:rgba(56,189,248,.5);
+  box-shadow:0 0 14px -4px rgba(56,189,248,.6);
+}
+.panel{
+  position:fixed;
+  right:16px;
+  top:16px;
+  width:322px;
+  max-width:calc(100vw - 32px);
+  z-index:30;
+  background:var(--panel);
+  backdrop-filter:blur(14px) saturate(1.2);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);
+  border:1px solid var(--line);
+  border-radius:14px;
+  overflow:hidden;
+  box-shadow:0 24px 60px -24px #000,inset 0 1px 0 rgba(255,255,255,.07);
+}
+.panel-head{
+  display:flex;
+  width:100%;
+  align-items:center;
+  justify-content:space-between;
+  padding:13px 15px;
+  background:none;
+  border:0;
+  border-bottom:1px solid var(--line);
+  color:#eef5ff;
+  font:inherit;
+  font-size:12.5px;
+  font-weight:600;
+  letter-spacing:.7px;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+.panel-head:hover{background:rgba(56,189,248,.06)}
+.panel-head .chev{
+  color:var(--cyan);
+  transition:transform .25s;
+  font-size:11px;
+}
+.panel.collapsed .panel-head .chev{transform:rotate(-90deg)}
+.panel.collapsed .panel-head{border-bottom-color:transparent}
+.panel-body{
+  display:grid;
+  gap:2px;
+  padding:6px 0 10px;
+  max-height:calc(100dvh - 100px);
+  overflow:auto;
+  scrollbar-width:thin;
+  scrollbar-color:#2a3d63 transparent;
+}
+.panel.collapsed .panel-body{display:none}
+.panel-body::-webkit-scrollbar{width:8px}
+.panel-body::-webkit-scrollbar-thumb{background:#2a3d63;border-radius:8px}
+section{
+  padding:11px 15px 13px;
+  border-bottom:1px solid rgba(37,54,90,.6);
+}
+section:last-child{border-bottom:0}
+h3{
+  margin:0 0 10px;
+  font-size:10.5px;
+  letter-spacing:1.1px;
+  text-transform:uppercase;
+  color:#8298b9;
+  font-weight:600;
+}
+.row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-height:30px;
+}
+.row + .row{margin-top:7px}
+.row label{
+  font-size:12.5px;
+  color:#c6d4e8;
+  display:flex;
+  justify-content:space-between;
+  width:100%;
+  gap:8px;
+}
+.row label b{
+  color:var(--cyan);
+  font-weight:600;
+  font-size:11.5px;
+  padding-right:2px;
+}
+.row.slider{display:block}
+.row.slider label{margin-bottom:2px}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  height:20px;
+  background:transparent;
+  cursor:pointer;
+  margin:2px 0 0;
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:4px;
+  border-radius:3px;
+  background:linear-gradient(90deg,#24426b,#2f5688);
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:14px;
+  height:14px;
+  margin-top:-5px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#bfe9ff,#38bdf8 60%,#1d7fb0);
+  box-shadow:0 0 10px 1px rgba(56,189,248,.55);
+  border:0;
+}
+input[type=range]::-moz-range-track{
+  height:4px;
+  border-radius:3px;
+  background:#2f5688;
+}
+input[type=range]::-moz-range-thumb{
+  width:14px;
+  height:14px;
+  border:0;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#bfe9ff,#38bdf8 60%,#1d7fb0);
+  box-shadow:0 0 10px 1px rgba(56,189,248,.55);
+}
+.seg{
+  display:flex;
+  gap:4px;
+  padding:3px;
+  background:rgba(9,15,29,.6);
+  border:1px solid var(--line);
+  border-radius:9px;
+  width:100%;
+}
+.seg button{
+  flex:1;
+  padding:6px 5px;
+  border:0;
+  border-radius:6px;
+  background:transparent;
+  color:#8c9fba;
+  font:inherit;
+  font-size:11.5px;
+  line-height:1.3;
+  font-weight:600;
+  cursor:pointer;
+  transition:.18s;
+  letter-spacing:.1px;
+}
+.seg button:hover{color:#d6e8fa}
+.seg button.on{
+  background:linear-gradient(180deg,rgba(56,189,248,.28),rgba(56,189,248,.13));
+  color:#eaf7ff;
+  box-shadow:inset 0 0 0 1px rgba(56,189,248,.45);
+}
+#profile button:last-child{flex:1.65}
+#slopes{display:grid;grid-template-columns:1fr 1fr}
+.toggle{
+  position:relative;
+  width:42px;
+  height:23px;
+  flex:0 0 auto;
+  border-radius:99px;
+  border:1px solid var(--line);
+  background:#101b31;
+  cursor:pointer;
+  transition:.22s;
+  padding:0;
+}
+.toggle i{
+  position:absolute;
+  top:2px;
+  left:2px;
+  width:17px;
+  height:17px;
+  border-radius:50%;
+  background:#51668c;
+  transition:.22s;
+}
+.toggle[aria-pressed=true]{
+  background:linear-gradient(180deg,rgba(56,189,248,.35),rgba(56,189,248,.16));
+  border-color:rgba(56,189,248,.55);
+  box-shadow:0 0 14px -2px rgba(56,189,248,.6);
+}
+.toggle[aria-pressed=true] i{
+  left:21px;
+  background:linear-gradient(180deg,#d6f1ff,#38bdf8);
+  box-shadow:0 0 10px 1px rgba(56,189,248,.8);
+}
+.btn{
+  width:100%;
+  padding:9px 12px;
+  border-radius:9px;
+  cursor:pointer;
+  font:inherit;
+  font-size:12px;
+  font-weight:600;
+  color:#eaf7ff;
+  border:1px solid rgba(56,189,248,.4);
+  background:linear-gradient(180deg,rgba(56,189,248,.22),rgba(56,189,248,.07));
+  transition:.18s;
+  letter-spacing:.3px;
+}
+.btn:hover{
+  background:linear-gradient(180deg,rgba(56,189,248,.34),rgba(56,189,248,.12));
+  box-shadow:0 0 18px -4px rgba(56,189,248,.7);
+}
+.btn:active{transform:translateY(1px)}
+.hint{
+  margin:7px 0 0;
+  font-size:10.5px;
+  line-height:1.5;
+  color:#8b9fbd;
+}
+.formula{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:7px 9px;
+  margin-top:5px;
+  border-radius:6px;
+  border:1px solid rgba(125,211,252,.1);
+  background:rgba(9,15,29,.32);
+  color:#c6d4e8;
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:14px;
+}
+.formula small{
+  font:10px ui-monospace,monospace;
+  color:var(--ice);
+}
+.swatch{
+  display:inline-block;
+  flex:0 0 auto;
+  width:8px;
+  height:8px;
+  border-radius:2px;
+  margin-right:7px;
+}
+.overlay-label{
+  display:flex;
+  align-items:center;
+  font-size:12.5px;
+  color:#c6d4e8;
+}
+.footer{
+  position:fixed;
+  left:16px;
+  bottom:16px;
+  font-size:11px;
+  color:#7186a8;
+  z-index:10;
+  pointer-events:none;
+  max-width:55ch;
+  line-height:1.55;
+}
+#fallback{
+  position:fixed;
+  inset:0;
+  display:none;
+  place-items:center;
+  text-align:center;
+  padding:32px;
+  z-index:99;
+  background:radial-gradient(80% 60% at 50% 40%,#17233b,#0f182b);
+}
+#fallback.show{display:grid}
+#fallback h1{font-size:18px;margin:0 0 10px;color:#eef5ff;font-weight:600}
+#fallback p{
+  max-width:44ch;
+  color:#8c9fba;
+  font-size:13px;
+  line-height:1.65;
+  margin:0 auto;
+}
+@media (min-width:721px) and (max-width:1080px){
+  .hud{width:274px;left:12px;top:12px}
+  .badge{font-size:11.5px;padding:8px 10px}
+  .metrics{font-size:10.5px;padding:9px 10px;gap:4px 5px}
+  .metrics #profileName{font-size:10px}
+  .panel{width:278px;right:12px;top:12px}
+  .legend{gap:6px;font-size:9.5px}
+  .seg button{font-size:10.5px}
+  section{padding:10px 12px}
+}
+@media (max-width:720px){
+  .panel{
+    width:calc(100vw - 24px);
+    max-width:none;
+    right:12px;
+    top:auto;
+    bottom:max(12px,env(safe-area-inset-bottom));
   }
-  </script>
+  .panel-body{max-height:min(40dvh,350px)}
+  .panel-head{padding:11px 15px}
+  .hud{top:12px;left:12px;width:290px;gap:5px}
+  .badge{font-size:11.5px;padding:7px 11px}
+  .metrics{font-size:10.5px;gap:2px 6px;padding:7px 10px}
+  .metrics .split{padding-top:4px;margin-top:1px}
+  .metrics #profileName{font-size:10px}
+  .perf{font-size:10px}
+  .back{font-size:10.5px;margin-left:0;padding:4px 8px}
+  .legend,.footer{display:none}
+  section{padding:10px 14px}
+}
+@media (max-width:360px){
+  .hud{width:calc(100vw - 24px)}
+  .badge{font-size:10.5px}
+  .metrics{font-size:10px}
+}
+@media (max-height:560px) and (orientation:landscape){
+  .hud{width:246px;gap:4px;top:8px;left:8px}
+  .badge{font-size:10px;padding:6px 8px}
+  .metrics{font-size:9.5px;gap:2px 3px;padding:6px 8px}
+  .metrics #profileName{font-size:9px}
+  .metrics .split{padding-top:3px;margin-top:1px}
+  .legend,.footer{display:none}
+  .panel{width:248px;top:8px;bottom:auto;right:8px}
+  .panel-body{max-height:calc(100dvh - 68px)}
+  .back,.perf{font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  .dot{animation:none}
+  *{transition:none!important}
+}
+</style>
+<script type="importmap">
+{
+  "imports":{
+    "three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
 <script src="../assets/webgl-restore.js"></script>
 </head>
 <body>
-  <canvas id="c"></canvas>
-  <div class="err" id="err" hidden></div>
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker-track">
-      <span>Ra</span><span>Rq</span><span>Mean line</span><span>Stylus</span><span>Micrometers</span><span>RMS</span><span>Slope</span><span>Not a slider</span>
-      <span>Ra</span><span>Rq</span><span>Mean line</span><span>Stylus</span><span>Micrometers</span><span>RMS</span><span>Slope</span><span>Not a slider</span>
-    </div>
+<div id="app" aria-label="Interactive stylus profilometer and surface-height chart"></div>
+<div class="vignette"></div>
+
+<div class="hud">
+  <div class="badge mono">
+    <span class="dot"></span>
+    <span><b>Trace</b> · <b id="instCount">0</b> instanced · <b id="drawCount">0</b> draws</span>
   </div>
-  <div class="content">
-        <nav class="series-nav" aria-label="Lessons">
-      <a href="01-materials.html">Lesson 01 · Surfaces</a>
-      <a href="02-sheen.html">Lesson 02 · Soft</a>
-      <a href="03-index-mirror.html">Lesson 03 · Index</a>
-      <a href="04-wet.html">Lesson 04 · Wet</a>
-      <a href="05-sign.html">Lesson 05 · Signs</a>
-      <a href="06-spread.html">Lesson 06 · Spread</a>
-      <a href="07-matte.html">Lesson 07 · Matte</a>
-      <a href="08-budget.html">Lesson 08 · Budget</a>
-      <a href="09-gold.html">Lesson 09 · Gold</a>
-      <a href="10-glow.html">Lesson 10 · Glow</a>
-      <a href="11-thickness.html">Lesson 11 · Thickness</a>
-      <a href="12-gloss.html">Lesson 12 · Gloss</a>
-      <a href="13-trace.html" aria-current="page">Lesson 13 · Trace</a>
-      <a href="14-albedo.html">Lesson 14 · Albedo</a>
-      <a href="https://how-textures-work-production.up.railway.app/">How Textures Work</a>
-    </nav>
-    <header class="hero" id="top">
-      <div class="hero-copy">
-        <p class="hero-kicker">Lesson 13 · Measuring surfaces</p>
-        <h1>How rough is <em>rough</em></h1>
-        <p class="hero-sub">In a machine shop, roughness is a length, usually Ra, the average height of the little peaks and valleys along a trace. A highlight slider is not that length.</p>
-        <aside class="applied-callout" aria-labelledby="applied-callout-trace">
-          <div class="applied-callout-card">
-            <img class="applied-callout-still" src="../applied/13-trace-still.jpg" width="1280" height="720" alt="An aluminium part in a bench vise. An end mill passes and ridges grow behind it." />
-            <div class="applied-callout-body">
-              <p class="applied-callout-label" id="applied-callout-trace">See it applied</p>
-              <p class="applied-callout-desc">An aluminium part in a vise. The ridges grow as the end mill passes. Ra and Rq stay heights.</p>
-              <a class="applied-callout-btn" href="../applied/13-trace.html">Open the vise <span aria-hidden="true">→</span></a>
-            </div>
-          </div>
-        </aside>
-        <div class="in-short">
-          <h2 class="in-short-label">In short</h2>
-          <p>Ra is the average of the absolute height from the mean line. A second number, Rq, is the root-mean-square of the same heights. Ra is not Rq.</p>
-          <p>For a very smooth surface, the fraction of light thrown out of the mirror direction follows the root-mean-square height, not Ra.</p>
-          <p>Two traces can share an Ra and still have different slopes, so they do not have to look equally glossy. This page does not convert Ra into a highlight width.</p>
-        </div>
-        <div class="hero-meta">
-          <div>Time <span>15 min</span></div>
-          <div>You will learn <span>Ra, Rq, and why they are not a shine slider</span></div>
-          <div>Try first <span>switch the two traces with the same Ra</span></div>
-        </div>
-        <p class="scroll-cue"><a href="#s01">Enter the lab ↓</a></p>
-      </div>
-      <div class="hero-stage">
-        <div class="view" data-scene="hero" tabindex="0" aria-label="Two metal faces with the same average height and different slopes. Drag to see the real material under the dot pattern."></div>
-      </div>
-      <div class="hero-diagram" aria-label="Lesson map">
-        <h2>What you will see</h2>
-        <div class="diagram-rows">
-          <div><b>Trace</b><span>A magnified stylus profile. The mean line is removed first.</span></div>
-          <div><b>Ra</b><span>Average of the absolute heights.</span></div>
-          <div><b>Rq</b><span>Root-mean-square of those heights. The optics symbol σ is this kind of number.</span></div>
-          <div><b>Same Ra</b><span>Two shapes, one average height, different slopes.</span></div>
-          <div><b>Scatter</b><span>For a smooth surface, total integrated scatter uses σ / λ.</span></div>
-          <div><b>No shortcut</b><span>There is no Ra-to-highlight conversion on this page.</span></div>
-        </div>
-      </div>
-    </header>
-
-    <section class="specimen" id="s01">
-      <div class="figure-wrap">
-        <div>
-          <svg id="profile" viewBox="0 0 640 280" role="img" aria-label="Stylus trace around its mean line.">
-            <rect width="640" height="280" fill="#100e0c" />
-            <line x1="36" y1="150" x2="610" y2="150" stroke="rgba(126,200,255,0.7)" stroke-width="1.5" />
-            <polyline id="trace-line" fill="none" stroke="#5b7088" stroke-width="2.5" />
-            <text x="40" y="28" fill="#e8dfd0" font-family="JetBrains Mono, monospace" font-size="11">HEIGHT FROM THE MEAN LINE</text>
-          </svg>
-          <p class="figure-caption">The blue line is the mean. Heights are measured from it, in the unit of this trace.</p>
-        </div>
-      </div>
-      <aside class="placard">
-        <p class="specimen-num">Specimen 01 — The trace</p>
-        <h2 class="specimen-title">Average height is not the root-mean-square</h2>
-        <div class="lesson">
-          <p>Scale the peaks. Ra is the average of the absolute heights after the mean is removed. Rq is the root-mean-square of the same list. On a square wave they can match. On the other trace they do not.</p>
-          <p>An offset that is already in the mean does not change Ra. Flipping the sign of every height does not change it either.</p>
-        </div>
-        <div class="try">
-          <strong>Try this</strong>
-          <p>Select the square trace and the stepped trace at the same scale. Read Ra and Rq. Then add a vertical offset in your head: the page removes the mean before it averages.</p>
-        </div>
-        <div class="chips" role="group" aria-label="Traces">
-          <button type="button" class="chip" data-trace="square" aria-pressed="true">Square</button>
-          <button type="button" class="chip" data-trace="step">Stepped</button>
-          <button type="button" class="chip" data-trace="offset">Square, shifted up</button>
-        </div>
-        <div class="ctrls">
-          <label class="ctrl">Peak scale
-            <input id="scale" type="range" min="0.2" max="3" step="0.1" value="1" />
-            <output id="scale-out" for="scale">1.0</output>
-          </label>
-        </div>
-        <div class="stats">
-          <div class="stat"><span>Ra</span><b id="ra-out">1.00</b></div>
-          <div class="stat"><span>Rq</span><b id="rq-out">1.00</b></div>
-        </div>
-        <p class="note" id="trace-note">Square trace. Ra and Rq are both 1 at scale 1.</p>
-      </aside>
-    </section>
-
-    <section class="specimen stack" id="s02">
-      <div class="views">
-        <div class="view-pane">
-          <div class="view-label">Same Ra, tight slopes</div>
-          <div class="view" data-scene="gentle" tabindex="0" aria-label="Face whose highlight follows gentler slopes"></div>
-        </div>
-        <div class="view-pane">
-          <div class="view-label">Same Ra, steep slopes</div>
-          <div class="view" data-scene="steep" tabindex="0" aria-label="Face whose highlight follows steeper slopes"></div>
-        </div>
-      </div>
-      <aside class="placard">
-        <div>
-          <p class="specimen-num">Specimen 02 — Same Ra, different slopes</p>
-          <h2 class="specimen-title">The light sees the slopes</h2>
-          <div class="lesson">
-            <p id="slope-read">Both traces are scaled to the same Ra. Their slopes are not the same, so the highlights in this picture are not the same.</p>
-            <p>That picture follows the slopes of the drawn trace. It is not a formula from Ra, and this lab does not offer one.</p>
-          </div>
-        </div>
-        <div class="try">
-          <strong>Try this</strong>
-          <p>Read the two Ra numbers. They match. Then look at the highlights. A pass on Ra would not, by itself, be a pass on gloss.</p>
-        </div>
-        <div class="stats">
-          <div class="stat"><span>σ / λ = 0.01</span><b id="small-tis">0.0158</b></div>
-          <div class="stat"><span>Exponential TIS</span><b id="exp-tis">0.0157</b></div>
-        </div>
-        <p class="note">For a surface much smoother than the wavelength, at normal incidence, the small-roughness scatter is (4π σ / λ)². The check uses σ, the root-mean-square height. At σ/λ = 0.01 that value is 0.0158. Ra is not substituted in.</p>
-      </aside>
-    </section>
-
-    <section class="real-world" id="real-world" aria-labelledby="real-world-title">
-      <div>
-        <p class="kicker">After the lab</p>
-        <h2 id="real-world-title">Where you see this</h2>
-        <p class="lede">A profilometer and a gloss meter can disagree because they are not measuring the same thing.</p>
-      </div>
-      <ol class="real-list">
-        <li>
-          <span class="n" aria-hidden="true">01</span>
-          <div>
-            <h3>A bearing journal or a seal face</h3>
-            <p class="job">Machinist</p>
-            <p>A machinist checks a bearing journal, a sealing face, or a mold cavity against an Ra spec with a profilometer. The number is a height along a sampling length. Passing that height does not automatically pass a gloss spec.</p>
-          </div>
-        </li>
-        <li>
-          <span class="n" aria-hidden="true">02</span>
-          <div>
-            <h3>A finish that also has to look right</h3>
-            <p class="job">Coatings quality technician</p>
-            <p>A coatings quality technician who also cares how the part looks has to remember that the optical measurement sees slopes and a different length scale. Two traces with the same Ra can still scatter differently.</p>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <section class="faq" id="common-mistakes" aria-labelledby="faq-title">
-      <div>
-        <p class="kicker">Check the idea</p>
-        <h2 id="faq-title">Common mistakes</h2>
-        <p class="lede">Ra, Rq, and a highlight width are three numbers with three jobs.</p>
-      </div>
-      <div class="faq-list">
-        <article class="teach-card">
-          <h3>Is Ra the root-mean-square height?</h3>
-          <p>No. Ra averages the absolute values. Rq squares them, averages, then takes the square root. On the stepped trace they differ. Calling Ra by the symbol σ mixes them up.</p>
-        </article>
-        <article class="teach-card">
-          <h3>Can I turn an Ra in micrometers into a highlight slider?</h3>
-          <p>Not with a rule this page is willing to teach. No such conversion is provided. The smooth-surface scatter formula uses σ and a wavelength, and only while the surface is much smoother than that wavelength.</p>
-        </article>
-        <article class="teach-card">
-          <h3>If two parts have the same Ra, will they look the same?</h3>
-          <p>Not necessarily. Spacing changes the slopes. Specimen 02 keeps Ra matched and lets the slopes differ.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="teachers" id="teachers">
-      <div>
-        <h2>For teachers</h2>
-        <p class="lede">Compute both heights from one pinned trace, then refuse the fake conversion.</p>
-      </div>
-      <div class="teach-grid">
-        <div class="teach-card">
-          <h3>Learning objectives</h3>
-          <ul>
-            <li>Compute Ra and Rq for a short list of heights, after the mean line.</li>
-            <li>State that the smooth-surface scatter formula uses σ, not Ra.</li>
-            <li>Explain why equal Ra does not force equal gloss.</li>
-          </ul>
-        </div>
-        <div class="teach-card">
-          <h3>10-minute classroom activity</h3>
-          <p>Give students the lists 1, −1, 1, −1 and 2, 0, −2, 0. They compute both averages by hand, then check the page. Finish by saying which number would enter a scatter formula, and why the page will not turn Ra into a slider.</p>
-        </div>
-        <div class="map-cols">
-          <div class="teach-card">
-            <h3>Art and design map</h3>
-            <p>A highlight slider is a picture of slopes. A machinist’s Ra is a height. They are related only loosely.</p>
-          </div>
-          <div class="teach-card">
-            <h3>Materials science map</h3>
-            <p>ISO 4287 Ra and Rq, and the smooth-surface total integrated scatter that uses RMS height over wavelength.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="sources" id="sources">
-      <div>
-        <p class="kicker">Sources</p>
-        <h2>Where the numbers come from</h2>
-        <p class="lede">The trace math is the definition. The scatter check is the smooth-surface formula at one stated ratio.</p>
-      </div>
-      <ol>
-        <li>Ra, the arithmetical mean deviation of the roughness profile, is the average of the absolute height from the mean line over a sampling length. That is the ISO 4287 definition. For a discrete trace, Ra = (1/N) Σ |Zᵢ|. ASME B46.1 is the usual U.S. companion standard for surface texture. Rq is the root-mean-square of the same Z. The page computes both and does not label Ra as σ.</li>
-        <li>For an optically smooth surface at normal incidence, “Relation Between Surface Roughness and Specular Reflectance at Normal Incidence,” Journal of the Optical Society of America 51, 123–129 (1961), gives a specular fraction about exp[−(4π σ / λ)²]. Total integrated scatter is then about 1 − exp[−(4π σ / λ)²], which is about (4π σ / λ)² when that quantity is small. σ is the RMS height. At σ/λ = 0.01 the small-roughness value is 0.015791.</li>
-        <li>This page does not convert Ra in micrometers into a highlight width. The two spheres in Specimen 02 follow the slopes of two traces that were scaled to the same Ra. That is a picture of the traces, not a sourced conversion.</li>
-      </ol>
-    </section>
-
-    <section class="specimen use-it compact-phone" id="use-it">
-      <div class="view-wrap">
-        <div class="view" data-scene="use" tabindex="0" aria-label="A countertop and a stylus trace with the mean line removed. Compare equal heights, then equal Ra with different slopes."></div>
-      </div>
-      <aside class="placard">
-        <p class="specimen-num">Use it</p>
-        <h2 class="specimen-title">Does the same Ra mean the same gloss?</h2>
-        <div class="stats">
-          <div class="stat"><span>Ra</span><b id="use-ra">1.00</b></div>
-          <div class="stat"><span>Rq</span><b id="use-rq">1.00</b></div>
-        </div>
-        <div class="lesson">
-          <p>The mean line is already removed. Square and stepped traces share Ra and not Rq. The two waves share Ra, and the light still sees the slopes.</p>
-        </div>
-        <div class="chips" role="group" aria-label="Trace">
-          <button type="button" class="chip" data-use-trace="square" aria-pressed="true">Square</button>
-          <button type="button" class="chip" data-use-trace="step">Stepped</button>
-          <button type="button" class="chip" data-use-trace="gentle">Gentle slopes</button>
-          <button type="button" class="chip" data-use-trace="steep">Steep slopes</button>
-        </div>
-        <p class="takeaway">Ra is an average height, not a highlight slider. Equal Ra does not force equal gloss.</p>
-        <p class="note" id="use-source"></p>
-      </aside>
-    </section>
-
-        <footer>
-      <div>How Surfaces Work · Lesson 13 · How Rough Is Rough</div>
-      <div><a href="12-gloss.html">Lesson 12</a> <a href="14-albedo.html">Lesson 14</a> <a href="#top">Back to top</a></div>
-    </footer>
+  <div class="metrics mono">
+    <span>scale (um)</span><b id="scaleMetric">1.000</b>
+    <span>Ra (um)</span><b id="ra">1.000</b>
+    <span>Rq (um)</span><b id="rq">1.000</b>
+    <span>Rq / Ra</span><b id="rqRa">1.000</b>
+    <span>mean line offset removed</span><b id="meanOffset">0.000</b>
+    <span class="split">sigma over lambda</span><b class="split" id="sigmaRatio">0.0100</b>
+    <span>TIS (percent)</span><b id="tis">1.5667</b>
+    <span>small-roughness TIS (percent)</span><b id="tisSmall">1.5791</b>
+    <span class="split">profile name</span><b class="split" id="profileName">Square</b>
   </div>
-  <script type="module" src="./13-trace.js"></script>
+  <div class="perf mono">
+    <span id="ms">—</span> ms · <span id="fps">—</span> fps
+  </div>
+  <div class="legend">
+    <span><i style="background:#38bdf8"></i>trace</span>
+    <span id="raLegend"><i style="background:#fde047"></i>Ra area</span>
+    <span id="rqLegend"><i style="background:#a78bfa"></i>Rq squares</span>
+    <span><i style="background:#fff"></i>mean line</span>
+  </div>
+  <a class="back" href="../index.html">← Back to How Surfaces Work</a>
+</div>
+
+<aside class="panel" id="panel">
+  <button id="panelToggle" class="panel-head" aria-expanded="true" aria-controls="panelBody">
+    <span>Controls</span><span class="chev" aria-hidden="true">▾</span>
+  </button>
+  <div class="panel-body" id="panelBody">
+    <section>
+      <h3>Profile</h3>
+      <div class="seg" id="profile" role="group" aria-label="Profile">
+        <button data-v="square" class="on" aria-pressed="true">Square</button>
+        <button data-v="stepped" aria-pressed="false">Stepped</button>
+        <button data-v="shifted" aria-pressed="false">Square, shifted up</button>
+      </div>
+      <div class="row slider" style="margin-top:12px">
+        <label for="scale">Scale <b class="mono" id="scaleVal">1.00 µm</b></label>
+        <input id="scale" type="range" min="0.2" max="3.0" step="0.01" value="1">
+      </div>
+      <p class="hint" id="profileHint">Eight heights. Subtract their mean before measuring roughness.</p>
+    </section>
+    <section>
+      <h3>Slopes</h3>
+      <div class="seg" id="slopes" role="group" aria-label="Slopes">
+        <button class="on" data-v="square" aria-pressed="true">Square</button>
+        <button data-v="stepped" aria-pressed="false">Stepped</button>
+        <button data-v="gentle" aria-pressed="false">Gentle slopes</button>
+        <button data-v="steep" aria-pressed="false">Steep slopes</button>
+      </div>
+      <p class="hint">Compare gentle and steep slopes at the same Ra. Watch the amber reflection spread.</p>
+    </section>
+    <section>
+      <h3>Optical scatter</h3>
+      <div class="row slider">
+        <label for="sigmaLambda">sigma over lambda <b class="mono" id="sigmaVal">0.0100</b></label>
+        <input id="sigmaLambda" type="range" min="0.001" max="0.05" step="0.0001" value="0.01">
+      </div>
+      <div class="formula">
+        <span>1 − exp[−(4πσ / λ)²]</span>
+        <small id="tisFraction">0.015667</small>
+      </div>
+      <p class="hint" id="opticsHint">σ = 5.50 nm at λ = 550 nm. This separate optical example uses rms height, not Ra.</p>
+      <p class="hint">Small-roughness limit: (4πσ / λ)² = <span id="smallFraction" class="mono">0.015791</span>.</p>
+    </section>
+    <section>
+      <h3>Trace overlays</h3>
+      <div class="row">
+        <span class="overlay-label" id="raLabel"><i class="swatch" style="background:#fde047"></i>Show Ra area</span>
+        <button class="toggle" id="showRa" aria-labelledby="raLabel" aria-pressed="true"><i></i></button>
+      </div>
+      <div class="row">
+        <span class="overlay-label" id="rqLabel"><i class="swatch" style="background:#a78bfa"></i>Show Rq squares</span>
+        <button class="toggle" id="showRq" aria-labelledby="rqLabel" aria-pressed="true"><i></i></button>
+      </div>
+      <p class="hint">Amber integrates |z|. Violet squares have area proportional to z². The chart removes the mean line.</p>
+    </section>
+  </div>
+</aside>
+
+<div class="footer" id="footer">Drag to orbit · scroll to zoom · scale the trace · compare profiles</div>
+<div id="fallback" role="alert">
+  <div>
+    <h1>WebGL unavailable</h1>
+    <p id="fbmsg">This sandbox needs WebGL 2. Enable hardware acceleration or open this file in a recent desktop browser.</p>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const $ = id => document.getElementById(id);
+const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+  || Math.min(innerWidth,innerHeight)<640;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BG = 0x0f182b;
+const CYAN = 0x38bdf8;
+const ICE = 0x7dd3fc;
+const AMBER = 0xfde047;
+const COPPER = 0xe09153;
+const VIOLET = 0xa78bfa;
+const MINT = 0x6ee7b7;
+const PI = Math.PI;
+const TAU = PI*2;
+const clamp = THREE.MathUtils.clamp;
+const fmt = (value,digits=2) => Number.isFinite(value) ? value.toFixed(digits) : '0';
+const setText = (id,value) => {
+  const element = $(id);
+  if(element.textContent!==value) element.textContent=value;
+};
+const panel = $('panel');
+const portrait = () => innerWidth<=720 && innerHeight>560;
+
+if(innerWidth<=720 || innerWidth<940){
+  panel.classList.add('collapsed');
+  $('panelToggle').setAttribute('aria-expanded','false');
+}
+
+function fallback(message){
+  $('fbmsg').textContent=message;
+  $('fallback').classList.add('show');
+}
+
+function start(){
+  const canvas=document.createElement('canvas');
+  let context;
+  try{
+    context=canvas.getContext('webgl2',{
+      alpha:false,
+      antialias:true,
+      powerPreference:'high-performance'
+    });
+  }catch{
+    context=null;
+  }
+  if(!context){
+    fallback('This sandbox needs WebGL 2. Enable hardware acceleration or try a recent desktop browser.');
+    return;
+  }
+
+  let renderer;
+  try{
+    renderer=new THREE.WebGLRenderer({
+      canvas,context,antialias:true,alpha:false,
+      powerPreference:'high-performance'
+    });
+  }catch{
+    fallback('The graphics context could not be initialized. Try reloading this page.');
+    return;
+  }
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,IS_MOBILE?1.5:2));
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setClearColor(BG,1);
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.3;
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  $('app').appendChild(renderer.domElement);
+
+  const scene=new THREE.Scene();
+  scene.fog=new THREE.FogExp2(BG,.012);
+  const environment=new RoomEnvironment();
+  const pmrem=new THREE.PMREMGenerator(renderer);
+  const roomTarget=pmrem.fromScene(environment,.04);
+  scene.environment=roomTarget.texture;
+  scene.environmentIntensity=.78;
+  environment.dispose();
+  pmrem.dispose();
+
+  const camera=new THREE.PerspectiveCamera(41,innerWidth/innerHeight,.05,180);
+  const controls=new OrbitControls(camera,renderer.domElement);
+  controls.target.set(0,.05,0);
+  camera.position.set(2.75,4.05,14.3);
+  controls.enableDamping=true;
+  controls.dampingFactor=.075;
+  controls.enablePan=false;
+  controls.rotateSpeed=.65;
+  controls.zoomSpeed=.8;
+  controls.minPolarAngle=.49;
+  controls.maxPolarAngle=PI*.485;
+  controls.autoRotate=false;
+  controls.update();
+
+  const studio=new THREE.Group();
+  scene.add(studio);
+  const hardware=new THREE.Group();
+  studio.add(hardware);
+  const carriage=new THREE.Group();
+  studio.add(carriage);
+  const needle=new THREE.Group();
+  carriage.add(needle);
+  const chart=new THREE.Group();
+  studio.add(chart);
+  chart.position.set(0,2.03,-.47);
+
+  const Y_UP=new THREE.Vector3(0,1,0);
+  const tempVector=new THREE.Vector3();
+  const tempObject=new THREE.Object3D();
+  const tempColor=new THREE.Color();
+  const unitBox=new THREE.BoxGeometry(1,1,1);
+  const unitCylinder=new THREE.CylinderGeometry(1,1,1,8);
+  const beadGeo=new THREE.IcosahedronGeometry(1,0);
+  const FLOOR=-3.05;
+  const halfTrack=2.56;
+  const scanZ=.33;
+  const couponDatum=-1.13;
+  const chartHalf=2.98;
+  const measureHeight=.058;
+  const chartHeight=.315;
+  const state={
+    profile:'square',
+    scale:1,
+    sigma:.01,
+    showRa:true,
+    showRq:true,
+    mean:0,
+    ra:1,
+    rq:1,
+    tis:0,
+    small:0,
+    rmsSlope:0,
+    scan:.345,
+    direction:1,
+    elapsed:0
+  };
+
+  const backdrop=new THREE.Mesh(
+    new THREE.SphereGeometry(95,32,20),
+    new THREE.ShaderMaterial({
+      side:THREE.BackSide,
+      depthWrite:false,
+      uniforms:{
+        dark:{value:new THREE.Color(BG)},
+        blue:{value:new THREE.Color(0x17243d)}
+      },
+      vertexShader:`
+        varying vec3 vDirection;
+        void main(){
+          vDirection=position;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        }`,
+      fragmentShader:`
+        varying vec3 vDirection;
+        uniform vec3 dark;
+        uniform vec3 blue;
+        void main(){
+          vec3 d=normalize(vDirection);
+          float band=exp(-3.8*pow(abs(d.y+.08),1.55));
+          vec3 c=mix(dark,blue,.82*band);
+          gl_FragColor=vec4(c,1.);
+          #include <colorspace_fragment>
+        }`
+    })
+  );
+  backdrop.renderOrder=-100;
+  scene.add(backdrop);
+
+  function directional(color,intensity,x,y,z){
+    const light=new THREE.DirectionalLight(color,intensity);
+    light.position.set(x,y,z);
+    scene.add(light);
+    return light;
+  }
+  scene.add(new THREE.HemisphereLight(0x8fb8ff,0x302c35,.83));
+  const key=directional(0xffe3c0,2.1,4.5,7,6);
+  directional(0x9db8ff,.72,-5,3,5);
+  directional(CYAN,2.3,-6,2.5,-7);
+  directional(0xffba74,1.55,5,4,-6);
+
+  if(!IS_MOBILE){
+    renderer.shadowMap.enabled=true;
+    renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    renderer.shadowMap.autoUpdate=false;
+    renderer.shadowMap.needsUpdate=true;
+    key.castShadow=true;
+    key.shadow.mapSize.set(1024,1024);
+    Object.assign(key.shadow.camera,{
+      left:-5,right:5,top:5,bottom:-5,near:.5,far:22
+    });
+    key.shadow.camera.updateProjectionMatrix();
+    key.shadow.bias=-.00025;
+    key.shadow.normalBias=.018;
+    key.shadow.radius=3;
+  }
+
+  const probeLight=new THREE.PointLight(CYAN,.85,1.25,2);
+  const laserLight=new THREE.PointLight(AMBER,.75,1.6,2);
+  studio.add(probeLight,laserLight);
+
+  function metal(color,roughness=.3,metalness=.94){
+    return new THREE.MeshPhysicalMaterial({
+      color,roughness,metalness,
+      clearcoat:.13,clearcoatRoughness:.28,
+      envMapIntensity:1.06
+    });
+  }
+  function glass(color=0x9fd8ff,opacity=.2){
+    return new THREE.MeshPhysicalMaterial({
+      color,roughness:.12,metalness:.08,
+      transparent:true,opacity,clearcoat:1,
+      clearcoatRoughness:.13,
+      depthWrite:false,side:THREE.DoubleSide,
+      envMapIntensity:.68
+    });
+  }
+  function glow(color,opacity=1){
+    return new THREE.MeshBasicMaterial({
+      color,transparent:opacity<1,opacity,
+      depthWrite:opacity>=1,toneMapped:false
+    });
+  }
+  function additive(color,opacity=.85){
+    return new THREE.MeshBasicMaterial({
+      color,transparent:true,opacity,
+      blending:THREE.AdditiveBlending,
+      depthWrite:false,toneMapped:false
+    });
+  }
+  const steel=metal(0xb7c4d4,.29);
+  const polished=metal(0xc5d0de,.195);
+  const titanium=metal(0x8e99a8,.34);
+  const brass=metal(0xc9a24a,.26);
+  const satinBrass=metal(0xb98d43,.36);
+  const copper=metal(COPPER,.33);
+  const dark=metal(0x2b3a55,.35,.75);
+  const anodized=metal(0x40536f,.32,.83);
+  const inset=metal(0x2b3a55,.45,.57);
+  const lens=glass(ICE,.31);
+  const cyanGlow=glow(CYAN);
+  const whiteGlow=glow(0xe8f7ff);
+  const warmGlow=glow(AMBER);
+  const cyanAdd=additive(CYAN,.55);
+
+  function canvasMap(size,draw){
+    const mapCanvas=document.createElement('canvas');
+    mapCanvas.width=mapCanvas.height=size;
+    draw(mapCanvas.getContext('2d'),size);
+    const texture=new THREE.CanvasTexture(mapCanvas);
+    return texture;
+  }
+  const fadeMap=canvasMap(256,(ctx,size)=>{
+    const gradient=ctx.createRadialGradient(128,128,8,128,128,128);
+    gradient.addColorStop(0,'white');
+    gradient.addColorStop(.35,'#d6d6d6');
+    gradient.addColorStop(.7,'#555');
+    gradient.addColorStop(1,'black');
+    ctx.fillStyle=gradient;
+    ctx.fillRect(0,0,size,size);
+  });
+  const haloMap=canvasMap(128,(ctx,size)=>{
+    const gradient=ctx.createRadialGradient(64,64,0,64,64,64);
+    gradient.addColorStop(0,'rgba(255,255,255,1)');
+    gradient.addColorStop(.12,'rgba(255,255,255,.75)');
+    gradient.addColorStop(.32,'rgba(255,255,255,.28)');
+    gradient.addColorStop(.65,'rgba(255,255,255,.06)');
+    gradient.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=gradient;
+    ctx.fillRect(0,0,size,size);
+  });
+
+  function halo(parent,color,size,opacity){
+    const result=new THREE.Sprite(new THREE.SpriteMaterial({
+      map:haloMap,color,opacity,transparent:true,
+      depthWrite:false,blending:THREE.AdditiveBlending,
+      toneMapped:false
+    }));
+    result.scale.setScalar(size);
+    result.renderOrder=8;
+    parent.add(result);
+    return result;
+  }
+
+  const floor=new THREE.Mesh(
+    new THREE.PlaneGeometry(36,36),
+    new THREE.MeshStandardMaterial({
+      color:0x172b48,roughness:.41,metalness:.31,
+      transparent:true,opacity:.82,alphaMap:fadeMap,
+      depthWrite:false
+    })
+  );
+  floor.rotation.x=-PI/2;
+  floor.position.y=FLOOR;
+  floor.receiveShadow=true;
+  floor.renderOrder=-9;
+  scene.add(floor);
+
+  const grid=new THREE.Mesh(
+    new THREE.PlaneGeometry(28,28),
+    new THREE.ShaderMaterial({
+      transparent:true,depthWrite:false,
+      uniforms:{tint:{value:new THREE.Color(0x477ca5)}},
+      vertexShader:`
+        varying vec2 floorPos;
+        void main(){
+          floorPos=position.xy;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        }`,
+      fragmentShader:`
+        varying vec2 floorPos;
+        uniform vec3 tint;
+        float gridLine(vec2 p){
+          vec2 a=abs(fract(p-.5)-.5)/max(fwidth(p),vec2(.0001));
+          return 1.-min(min(a.x,a.y),1.);
+        }
+        void main(){
+          float fine=gridLine(floorPos*2.);
+          float coarse=gridLine(floorPos*.5);
+          float fade=1.-smoothstep(2.,11.,length(floorPos));
+          float a=(fine*.115+coarse*.19)*fade;
+          gl_FragColor=vec4(tint,a);
+          #include <colorspace_fragment>
+        }`
+    })
+  );
+  grid.rotation.x=-PI/2;
+  grid.position.y=FLOOR+.008;
+  grid.renderOrder=-7;
+  scene.add(grid);
+
+  function floorPool(x,z,width,depth,color,opacity,add=false){
+    const material=new THREE.MeshBasicMaterial({
+      color,map:haloMap,transparent:true,opacity,
+      depthWrite:false,toneMapped:false,
+      blending:add?THREE.AdditiveBlending:THREE.NormalBlending
+    });
+    const plane=new THREE.Mesh(new THREE.PlaneGeometry(width,depth),material);
+    plane.rotation.x=-PI/2;
+    plane.position.set(x,FLOOR+.013,z);
+    plane.renderOrder=-6;
+    scene.add(plane);
+    return plane;
+  }
+  floorPool(0,.12,10.6,5.8,0x101c33,.95);
+  floorPool(-2.3,.1,5.5,3.5,CYAN,.13,true);
+  floorPool(2.3,.15,4.8,3.1,COPPER,.095,true);
+  floorPool(0,1.4,7,.8,ICE,.055,true);
+
+  const batches=new Map();
+  function part(parent,geometry,material,x=0,y=0,z=0,rx=0,ry=0,rz=0){
+    if(parent===hardware && !material.transparent){
+      geometry.rotateX(rx);
+      geometry.rotateY(ry);
+      geometry.rotateZ(rz);
+      geometry.translate(x,y,z);
+      if(!batches.has(material)) batches.set(material,[]);
+      batches.get(material).push(geometry);
+      return null;
+    }
+    const result=new THREE.Mesh(geometry,material);
+    result.position.set(x,y,z);
+    result.rotation.set(rx,ry,rz);
+    result.castShadow=!material.transparent && !material.isMeshBasicMaterial;
+    result.receiveShadow=result.castShadow;
+    parent.add(result);
+    return result;
+  }
+  function box(parent,material,w,h,d,x,y,z,r=.04){
+    const radius=Math.min(r,w*.48,h*.48,d*.48);
+    const geometry=radius>.001
+      ?new RoundedBoxGeometry(w,h,d,2,radius)
+      :new THREE.BoxGeometry(w,h,d);
+    return part(parent,geometry,material,x,y,z);
+  }
+  function cyl(parent,material,r,h,x,y,z,axis='y',sides=40,top=r){
+    const geometry=new THREE.CylinderGeometry(top,r,h,sides,1);
+    return part(parent,geometry,material,x,y,z,
+      axis==='z'?PI/2:0,0,axis==='x'?-PI/2:0);
+  }
+  function ring(parent,material,r,t,x,y,z,axis='y'){
+    return part(parent,new THREE.TorusGeometry(r,t,8,48),
+      material,x,y,z,axis==='y'?PI/2:0,axis==='x'?PI/2:0,0);
+  }
+  function lathe(parent,material,profile,x,y,z,axis='y'){
+    const points=profile.map(pair=>new THREE.Vector2(pair[0],pair[1]));
+    return part(parent,new THREE.LatheGeometry(points,48),material,
+      x,y,z,axis==='z'?PI/2:0,0,axis==='x'?-PI/2:0);
+  }
+  function flushHardware(){
+    for(const [material,geometries] of batches){
+      const source=geometries.map(geometry=>{
+        const flat=geometry.index?geometry.toNonIndexed():geometry;
+        if(!flat.getAttribute('uv')){
+          flat.setAttribute('uv',new THREE.BufferAttribute(
+            new Float32Array(flat.getAttribute('position').count*2),2
+          ));
+        }
+        return flat;
+      });
+      const combined=mergeGeometries(source,false);
+      const mesh=new THREE.Mesh(combined,material);
+      mesh.castShadow=!material.isMeshBasicMaterial;
+      mesh.receiveShadow=mesh.castShadow;
+      hardware.add(mesh);
+      for(const geometry of source) geometry.dispose();
+      for(const geometry of geometries) geometry.dispose();
+    }
+    batches.clear();
+  }
+
+  let instTotal=0;
+  function instances(parent,geometry,material,count,dynamic=false){
+    const mesh=new THREE.InstancedMesh(geometry,material,count);
+    if(dynamic) mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.frustumCulled=false;
+    parent.add(mesh);
+    instTotal+=count;
+    return mesh;
+  }
+  function place(mesh,index,x,y,z,sx,sy=sx,sz=sx,rx=0,ry=0,rz=0){
+    tempObject.position.set(x,y,z);
+    tempObject.rotation.set(rx,ry,rz);
+    tempObject.scale.set(sx,sy,sz);
+    tempObject.updateMatrix();
+    mesh.setMatrixAt(index,tempObject.matrix);
+  }
+  function segment(mesh,index,ax,ay,az,bx,by,bz,radius){
+    tempVector.set(bx-ax,by-ay,bz-az);
+    const length=Math.max(.000001,tempVector.length());
+    tempVector.divideScalar(length);
+    tempObject.position.set((ax+bx)/2,(ay+by)/2,(az+bz)/2);
+    tempObject.quaternion.setFromUnitVectors(Y_UP,tempVector);
+    tempObject.scale.set(radius,length+.0005,radius);
+    tempObject.updateMatrix();
+    mesh.setMatrixAt(index,tempObject.matrix);
+  }
+  function tint(mesh,index,color,brightness=1){
+    tempColor.set(color).multiplyScalar(brightness);
+    mesh.setColorAt(index,tempColor);
+  }
+  function finish(mesh){
+    mesh.instanceMatrix.needsUpdate=true;
+    if(mesh.instanceColor) mesh.instanceColor.needsUpdate=true;
+  }
+
+  const boltLocations=[];
+  function bolt(x,y,z,axis='y',radius=.082){
+    boltLocations.push({x,y,z,axis,radius});
+  }
+
+  box(hardware,dark,7.04,.36,3.05,0,-2.59,0,.15);
+  box(hardware,satinBrass,6.97,.045,2.99,0,-2.397,0,.02);
+  box(hardware,anodized,6.98,.15,3.01,0,-2.31,0,.065);
+  box(hardware,titanium,6.76,.055,2.8,0,-2.215,0,.022);
+  box(hardware,dark,6.46,.14,2.55,0,-2.12,0,.055);
+  box(hardware,inset,5.98,.21,.035,0,-2.58,1.526,.012);
+  box(hardware,brass,4.7,.024,.018,0,-2.525,1.551,.005);
+  box(hardware,steel,4.7,.012,.018,0,-2.635,1.551,.004);
+  box(hardware,polished,6.52,.022,.022,0,-2.305,1.51,.008);
+
+  for(const side of [-1,1]){
+    for(const fore of [-1,1]){
+      const x=side*2.91;
+      const z=fore*1.11;
+      lathe(hardware,anodized,[
+        [0,-.15],[.23,-.15],[.265,-.12],[.265,-.075],
+        [.23,-.04],[.23,.045],[.28,.065],[.28,.115],
+        [.255,.15],[0,.15]
+      ],x,-2.9,z);
+      ring(hardware,brass,.244,.018,x,-2.944,z);
+      cyl(hardware,titanium,.235,.026,x,-3.026,z);
+      bolt(side*3.13,-2.17,fore*1.22,'y',.095);
+    }
+    for(const z of [-.82,.82]){
+      box(hardware,titanium,.65,.24,.57,side*2.88,-1.96,z,.065);
+      box(hardware,dark,.54,.11,.48,side*2.88,-1.8,z,.035);
+      bolt(side*2.99,-1.735,z,'y',.068);
+    }
+    for(let index=0;index<3;index++){
+      bolt(side*(2.65+index*.29),-2.59,1.557,'z',.057);
+    }
+  }
+
+  box(hardware,anodized,5.88,.27,2.12,0,-1.89,.03,.08);
+  box(hardware,titanium,5.76,.12,1.93,0,-1.705,.04,.035);
+  for(const z of [-.78,.9]){
+    box(hardware,dark,5.91,.31,.34,0,-1.58,z,.055);
+    box(hardware,steel,5.78,.155,.27,0,-1.385,z,.025);
+    box(hardware,polished,5.73,.028,.17,0,-1.29,z,.01);
+    for(const x of [-2.51,-1.28,0,1.28,2.51]){
+      bolt(x,-1.57,z+.175,'z',.063);
+    }
+  }
+  for(const side of [-1,1]){
+    box(hardware,brass,.14,.34,1.28,side*2.74,-1.51,.055,.025);
+    box(hardware,titanium,.065,.3,1.2,side*2.63,-1.5,.055,.014);
+    cyl(hardware,polished,.135,.52,side*2.99,-1.56,.06,'x');
+    cyl(hardware,dark,.21,.17,side*3.19,-1.56,.06,'x');
+    cyl(hardware,brass,.174,.15,side*3.32,-1.56,.06,'x');
+    ring(hardware,polished,.16,.015,side*3.387,-1.56,.06,'x');
+  }
+
+  const knobX=-1.74;
+  lathe(hardware,brass,[
+    [0,-.22],[.16,-.22],[.195,-.19],[.195,-.12],
+    [.25,-.09],[.26,-.065],[.26,.065],
+    [.246,.09],[.19,.1],[.18,.14],[0,.14]
+  ],knobX,-1.72,1.25,'z');
+  cyl(hardware,steel,.16,.045,knobX,-1.72,1.405,'z');
+  ring(hardware,dark,.119,.014,knobX,-1.72,1.434,'z');
+  bolt(knobX,-1.72,1.445,'z',.071);
+  for(let index=0;index<2;index++){
+    const x=1.42+index*.3;
+    cyl(hardware,brass,.083,.045,x,-1.82,1.105,'z');
+    cyl(hardware,index?cyanGlow:whiteGlow,.053,.05,x,-1.82,1.13,'z');
+  }
+
+  const knurl=instances(studio,unitBox,satinBrass,64);
+  for(let index=0;index<64;index++){
+    const angle=TAU*index/64;
+    place(knurl,index,knobX+.261*Math.cos(angle),
+      -1.72+.261*Math.sin(angle),1.25,.018,.012,.126,0,0,angle);
+    tint(knurl,index,index%2?0xc9a24a:0xe0ba68);
+  }
+  finish(knurl);
+
+  for(const side of [-1,1]){
+    const x=side*3.02;
+    box(hardware,dark,.59,.32,.79,x,-1.87,-.69,.075);
+    box(hardware,satinBrass,.48,.12,.67,x,-1.65,-.69,.03);
+    lathe(hardware,brass,[
+      [0,0],[.258,0],[.285,.035],[.285,.13],
+      [.246,.155],[.246,.22],[.18,.26],
+      [.18,1.72],[.205,1.77],[.205,1.86],
+      [.25,1.9],[.25,2.04],[.21,2.08],[0,2.08]
+    ],x,-1.61,-.69);
+    cyl(hardware,polished,.146,1.65,x,-.57,-.69);
+    for(const y of [-1.4,-1.31,.14,.23,.36]){
+      ring(hardware,y>.2?steel:satinBrass,.208,.021,x,y,-.69);
+    }
+    box(hardware,brass,.48,.52,.65,x,.42,-.47,.078);
+    box(hardware,steel,.42,.29,.44,x,.45,-.03,.055);
+    bolt(x,.46,.203,'z',.096);
+    box(hardware,dark,.095,.94,.15,x,.94,-.68,.024);
+    cyl(hardware,polished,.063,.92,x,.99,-.65);
+    cyl(hardware,brass,.105,.19,x,1.21,-.65);
+    bolt(x,-1.815,-.23,'y',.085);
+  }
+
+  box(hardware,satinBrass,6.1,.32,.35,0,.45,-.53,.055);
+  box(hardware,brass,5.92,.145,.16,0,.59,-.31,.028);
+  box(hardware,dark,5.88,.135,.075,0,.375,-.295,.017);
+  cyl(hardware,polished,.065,5.87,0,.27,-.08,'x');
+  cyl(hardware,steel,.054,5.86,0,.59,-.055,'x');
+  cyl(hardware,brass,.043,5.84,0,.42,.002,'x');
+  for(const side of [-1,1]){
+    cyl(hardware,polished,.112,.22,side*2.82,.27,-.08,'x');
+    cyl(hardware,satinBrass,.093,.19,side*2.82,.59,-.055,'x');
+  }
+
+  const threadCount=IS_MOBILE?70:140;
+  const threads=instances(studio,new THREE.TorusGeometry(.045,.006,5,12),steel,threadCount);
+  for(let index=0;index<threadCount;index++){
+    const x=-2.72+5.44*index/(threadCount-1);
+    place(threads,index,x,.42,.002,1,1,1,0,PI/2,.13);
+    tint(threads,index,0xb7c4d4);
+  }
+  finish(threads);
+
+  const rulerCount=IS_MOBILE?81:161;
+  const ruler=instances(studio,unitBox,inset,rulerCount);
+  for(let index=0;index<rulerCount;index++){
+    const major=index%(IS_MOBILE?5:10)===0;
+    const length=major?.093:.043;
+    place(ruler,index,-2.77+5.54*index/(rulerCount-1),
+      .65-length/2,-.223,.009,length,.008);
+    tint(ruler,index,major?0x2b3a55:0x40536f);
+  }
+  finish(ruler);
+
+  box(carriage,dark,.67,.53,.52,0,.43,-.005,.078);
+  box(carriage,brass,.56,.45,.27,0,.37,.225,.05);
+  box(carriage,steel,.45,.29,.15,0,.4,.411,.035);
+  box(carriage,inset,.34,.175,.038,0,.406,.494,.012);
+  box(carriage,cyanGlow,.225,.023,.012,0,.433,.519,.005);
+  for(const side of [-1,1]){
+    cyl(carriage,polished,.044,.035,side*.18,.31,.49,'z',12);
+    cyl(carriage,dark,.022,.012,side*.18,.31,.512,'z',6);
+  }
+  lathe(carriage,brass,[
+    [0,-.1],[.135,-.1],[.16,-.065],[.16,.03],
+    [.12,.055],[.12,.13],[.14,.145],[.14,.2],[0,.2]
+  ],0,.07,scanZ);
+  cyl(carriage,lens,.115,.27,0,-.155,scanZ);
+  cyl(carriage,titanium,.065,.36,0,-.19,scanZ);
+  ring(carriage,brass,.118,.016,0,-.27,scanZ);
+  ring(carriage,polished,.122,.014,0,-.05,scanZ);
+  cyl(needle,polished,.043,.73,0,.48,scanZ);
+  lathe(needle,titanium,[
+    [0,.07],[.046,.07],[.085,.13],
+    [.085,.195],[.056,.222],[0,.222]
+  ],0,0,scanZ);
+  const diamond=new THREE.MeshPhysicalMaterial({
+    color:0xc9efff,roughness:.08,metalness:.12,
+    clearcoat:1,transparent:true,opacity:.91,
+    emissive:0x38bdf8,emissiveIntensity:.38
+  });
+  cyl(needle,diamond,.004,.105,0,.0525,scanZ,'y',8,.054);
+  ring(needle,brass,.078,.012,0,.16,scanZ);
+  const contactHalo=halo(needle,CYAN,.64,.8);
+  contactHalo.position.set(0,.023,scanZ+.01);
+
+  const backing=glass(0x477299,.18);
+  box(chart,backing,6.78,2.45,.085,0,0,-.092,.04);
+  const plotGlass=new THREE.Mesh(
+    new THREE.PlaneGeometry(6.64,2.3),
+    new THREE.ShaderMaterial({
+      transparent:true,depthWrite:false,side:THREE.DoubleSide,
+      uniforms:{time:{value:0}},
+      vertexShader:`
+        varying vec2 panelUV;
+        void main(){
+          panelUV=uv;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        }`,
+      fragmentShader:`
+        varying vec2 panelUV;
+        uniform float time;
+        void main(){
+          vec2 p=panelUV;
+          float edge=min(min(p.x,1.-p.x),min(p.y,1.-p.y));
+          float bevel=1.-smoothstep(0.,.017,edge);
+          float sweep=exp(-95.*pow(p.x+.18*p.y-.22,2.));
+          float reflection=pow(max(0.,1.-p.y),4.);
+          vec3 c=vec3(.012,.033,.073)+vec3(.013,.038,.068)*sweep;
+          c+=vec3(.024,.061,.095)*reflection;
+          c+=vec3(.075,.19,.3)*bevel;
+          gl_FragColor=vec4(c,.83);
+          #include <colorspace_fragment>
+        }`
+    })
+  );
+  plotGlass.position.z=-.038;
+  plotGlass.renderOrder=1;
+  chart.add(plotGlass);
+
+  for(const side of [-1,1]){
+    box(chart,anodized,6.75,.063,.105,0,side*1.201,-.044,.024);
+    box(chart,polished,6.59,.015,.025,0,side*1.162,.015,.007);
+    box(chart,satinBrass,.095,2.415,.125,side*3.345,0,-.045,.035);
+    for(const end of [-1,1]){
+      box(chart,brass,.235,.16,.14,side*3.265,end*1.149,-.018,.037);
+      cyl(chart,steel,.041,.028,side*3.265,end*1.15,.063,'z',16);
+      cyl(chart,dark,.019,.01,side*3.265,end*1.15,.081,'z',6);
+    }
+    box(chart,cyanAdd,.019,1.89,.013,side*3.21,0,.009,.005);
+  }
+
+  for(const loc of boltLocations){
+    loc.rx=loc.axis==='z'?PI/2:0;
+  }
+  const bolts=instances(studio,new THREE.CylinderGeometry(1,1.04,1,16),polished,boltLocations.length);
+  const sockets=instances(studio,new THREE.CylinderGeometry(1,1,1,6),inset,boltLocations.length);
+  boltLocations.forEach((loc,index)=>{
+    const {x,y,z,radius,rx,axis}=loc;
+    place(bolts,index,x,y,z,radius,.035,radius,rx);
+    place(sockets,index,x,y+(axis==='y'?.021:0),z+(axis==='z'?.021:0),
+      radius*.48,.01,radius*.48,rx);
+    tint(bolts,index,index%5===0?0xc9a24a:0xc5d0de);
+    tint(sockets,index,0x2b3a55);
+  });
+  finish(bolts);
+  finish(sockets);
+
+  const chartGridCount=IS_MOBILE?40:80;
+  const gridTicks=instances(chart,unitBox,additive(0xffffff,.29),chartGridCount+17);
+  gridTicks.renderOrder=2;
+  for(let index=0;index<chartGridCount;index++){
+    const x=-chartHalf+2*chartHalf*index/chartGridCount;
+    const major=index%(chartGridCount/8)===0;
+    place(gridTicks,index,x,0,.006,major?.008:.0035,major?2.03:.12,.004);
+    tint(gridTicks,index,major?ICE:CYAN,major?.8:.65);
+  }
+  for(let index=0;index<17;index++){
+    const y=(index-8)*.125;
+    place(gridTicks,chartGridCount+index,0,y,.005,chartHalf*2,.004,.004);
+    tint(gridTicks,chartGridCount+index,index%4===0?ICE:CYAN,index%4===0?.67:.29);
+  }
+  finish(gridTicks);
+
+  const meanCount=IS_MOBILE?42:76;
+  const meanLine=instances(chart,unitBox,additive(0xffffff,.75),meanCount);
+  meanLine.renderOrder=5;
+  for(let index=0;index<meanCount;index++){
+    const step=2*chartHalf/meanCount;
+    place(meanLine,index,-chartHalf+(index+.5)*step,0,.055,step*.61,.012,.008);
+    tint(meanLine,index,0xffffff);
+  }
+  finish(meanLine);
+
+  const N=IS_MOBILE?256:512;
+  const raw=new Float64Array(N);
+  const heights=new Float64Array(N);
+  const profileNames={
+    square:'Square',
+    stepped:'Stepped',
+    shifted:'Square, shifted up',
+    gentle:'Gentle slopes',
+    steep:'Steep slopes'
+  };
+  const square=[1,-1,1,-1,1,-1,1,-1];
+  const stepped=[2,0,-2,0,2,0,-2,0];
+
+  function sampleAt(u){
+    const position=clamp(u,0,1)*(N-1);
+    const left=Math.floor(position);
+    const right=Math.min(N-1,left+1);
+    return heights[left]+(heights[right]-heights[left])*(position-left);
+  }
+  function surfaceAt(u){
+    return couponDatum+measureHeight*(sampleAt(u)+state.mean);
+  }
+  function physicalProfile(){
+    const name=state.profile;
+    const smooth=name==='gentle'||name==='steep';
+    const cycles=name==='steep'?8:2;
+    let normalization=0;
+    for(let index=0;index<N;index++){
+      const u=(index+.5)/N;
+      if(smooth){
+        raw[index]=Math.sin(TAU*cycles*u);
+        normalization+=Math.abs(raw[index]);
+      }else{
+        const bin=Math.min(7,Math.floor(u*8));
+        raw[index]=(name==='stepped'?stepped:square)[bin];
+      }
+    }
+    const multiplier=smooth?N/Math.max(normalization,1e-10):1;
+    let total=0;
+    for(let index=0;index<N;index++){
+      raw[index]=raw[index]*multiplier*state.scale+(name==='shifted'?3:0);
+      total+=raw[index];
+    }
+    state.mean=total/N;
+    if(Math.abs(state.mean)<1e-10) state.mean=0;
+    let absSum=0;
+    let squareSum=0;
+    let slopeSum=0;
+    for(let index=0;index<N;index++){
+      const z=raw[index]-state.mean;
+      heights[index]=z;
+      absSum+=Math.abs(z);
+      squareSum+=z*z;
+      const next=raw[(index+1)%N];
+      const slope=(next-raw[index])/(800/N);
+      slopeSum+=slope*slope;
+    }
+    state.ra=absSum/N;
+    state.rq=Math.sqrt(Math.max(0,squareSum/N));
+    state.rmsSlope=Math.sqrt(Math.max(0,slopeSum/N));
+  }
+
+  const couponWidth=2*halfTrack;
+  const couponDepth=1.22;
+  const couponBottom=-1.66;
+  const surfaceGeometry=new THREE.BufferGeometry();
+  const surfacePositions=new Float32Array((N+1)*6);
+  const surfaceUvs=new Float32Array((N+1)*4);
+  const surfaceIndices=[];
+  for(let index=0;index<=N;index++){
+    const u=index/N;
+    surfaceUvs.set([u,0,u,1],index*4);
+    if(index<N){
+      const a=index*2;
+      surfaceIndices.push(a,a+1,a+2,a+1,a+3,a+2);
+    }
+  }
+  surfaceGeometry.setAttribute('position',new THREE.BufferAttribute(surfacePositions,3));
+  surfaceGeometry.setAttribute('uv',new THREE.BufferAttribute(surfaceUvs,2));
+  surfaceGeometry.setIndex(surfaceIndices);
+
+  const couponMaterial=metal(0xc5d0de,.31,.86);
+  couponMaterial.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 couponPoint;\n'+shader.vertexShader;
+    shader.vertexShader=shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\ncouponPoint=position;'
+    );
+    shader.fragmentShader='varying vec3 couponPoint;\n'+shader.fragmentShader;
+    shader.fragmentShader=shader.fragmentShader.replace(
+      '#include <roughnessmap_fragment>',
+      `#include <roughnessmap_fragment>
+       float feed=couponPoint.x*195.+.65*sin(couponPoint.z*4.);
+       float groove=.5+.5*cos(feed);
+       float brush=fract(sin(dot(floor(couponPoint.xz*vec2(450.,160.)),
+         vec2(17.13,91.77)))*43758.54);
+       roughnessFactor=clamp(roughnessFactor+.065*groove+.035*(brush-.5),.15,.65);
+       diffuseColor.rgb*=.93+.07*groove+.025*brush;`
+    );
+  };
+  const coupon=new THREE.Mesh(surfaceGeometry,couponMaterial);
+  coupon.castShadow=true;
+  coupon.receiveShadow=true;
+  studio.add(coupon);
+
+  const wallsGeometry=new THREE.BufferGeometry();
+  const wallPositions=new Float32Array((N+1)*12+24);
+  const wallIndices=[];
+  for(let side=0;side<2;side++){
+    for(let index=0;index<N;index++){
+      const a=(side*(N+1)+index)*2;
+      if(side===0) wallIndices.push(a,a+2,a+1,a+1,a+2,a+3);
+      else wallIndices.push(a,a+1,a+2,a+1,a+3,a+2);
+    }
+  }
+  const endStart=4*(N+1);
+  for(let side=0;side<2;side++){
+    const a=endStart+side*4;
+    wallIndices.push(a,a+1,a+2,a+2,a+1,a+3);
+  }
+  wallsGeometry.setAttribute('position',new THREE.BufferAttribute(wallPositions,3));
+  wallsGeometry.setIndex(wallIndices);
+  const wallMaterial=metal(0xa5b4c8,.36,.86);
+  wallMaterial.side=THREE.DoubleSide;
+  const walls=new THREE.Mesh(wallsGeometry,wallMaterial);
+  walls.castShadow=true;
+  walls.receiveShadow=true;
+  studio.add(walls);
+
+  const ridgeCount=IS_MOBILE?112:240;
+  const ridges=instances(studio,unitBox,titanium,ridgeCount);
+  function updateCoupon(){
+    for(let index=0;index<=N;index++){
+      const u=index/N;
+      const x=(u-.5)*couponWidth;
+      const y=surfaceAt(u);
+      const base=index*6;
+      surfacePositions[base]=surfacePositions[base+3]=x;
+      surfacePositions[base+1]=surfacePositions[base+4]=y;
+      surfacePositions[base+2]=-couponDepth/2+.055;
+      surfacePositions[base+5]=couponDepth/2+.055;
+      for(let side=0;side<2;side++){
+        const offset=(side*(N+1)+index)*6;
+        const z=(side?1:-1)*couponDepth/2+.055;
+        wallPositions[offset]=wallPositions[offset+3]=x;
+        wallPositions[offset+1]=couponBottom;
+        wallPositions[offset+4]=y;
+        wallPositions[offset+2]=wallPositions[offset+5]=z;
+      }
+    }
+    for(let side=0;side<2;side++){
+      const x=side?halfTrack:-halfTrack;
+      const y=surfaceAt(side);
+      const offset=(endStart+side*4)*3;
+      wallPositions.set([
+        x,couponBottom,-.555,x,couponBottom,.665,
+        x,y,-.555,x,y,.665
+      ],offset);
+    }
+    for(const geometry of [surfaceGeometry,wallsGeometry]){
+      geometry.attributes.position.needsUpdate=true;
+      geometry.computeVertexNormals();
+      geometry.computeBoundingSphere();
+    }
+    for(let index=0;index<ridgeCount;index++){
+      const u=(index+.5)/ridgeCount;
+      const x=(u-.5)*couponWidth;
+      const y=surfaceAt(u);
+      place(ridges,index,x,y+.002,.055,.005,.004,couponDepth-.016);
+      tint(ridges,index,index%4===0?0x9aa7ba:0xb7c4d4);
+    }
+    finish(ridges);
+    renderer.shadowMap.needsUpdate=true;
+  }
+
+  const trace=instances(chart,unitCylinder,additive(0xffffff,.98),N-1);
+  const traceBloom=instances(chart,unitCylinder,additive(0xffffff,.16),N-1);
+  const area=instances(chart,unitBox,additive(0xffffff,.31),N);
+  const tickBeads=instances(chart,beadGeo,additive(0xffffff,.86),IS_MOBILE?64:128);
+  const squareCount=8;
+  const squareFill=instances(chart,unitBox,additive(0xffffff,.32),squareCount);
+  const squareEdges=instances(chart,unitBox,additive(0xffffff,.86),squareCount*4);
+  const squareHatch=instances(chart,unitBox,additive(0xffffff,.33),squareCount*7);
+  trace.renderOrder=7;
+  traceBloom.renderOrder=6;
+  area.renderOrder=3;
+  tickBeads.renderOrder=8;
+  squareFill.renderOrder=4;
+  squareEdges.renderOrder=5;
+  squareHatch.renderOrder=5;
+
+  let verticalFactor=chartHeight;
+  function updateChart(){
+    let maxHeight=0;
+    for(let index=0;index<N;index++){
+      maxHeight=Math.max(maxHeight,Math.abs(heights[index]));
+    }
+    verticalFactor=Math.min(chartHeight,1.015/Math.max(maxHeight,.001));
+    const step=2*chartHalf/(N-1);
+    for(let index=0;index<N;index++){
+      const x=-chartHalf+step*index;
+      const y=heights[index]*verticalFactor;
+      place(area,index,x,y*.5,.022,step*1.025,Math.max(.0001,Math.abs(y)),.005);
+      tint(area,index,AMBER,.77+.17*Math.abs(y));
+      if(index<N-1){
+        const nextY=heights[index+1]*verticalFactor;
+        segment(trace,index,x,y,.075,x+step,nextY,.075,.016);
+        segment(traceBloom,index,x,y,.069,x+step,nextY,.069,.043);
+        tint(trace,index,index%9===0?ICE:CYAN,1.15);
+        tint(traceBloom,index,CYAN);
+      }
+    }
+    for(let index=0;index<tickBeads.count;index++){
+      const u=index/(tickBeads.count-1);
+      const y=sampleAt(u)*verticalFactor;
+      const size=index%8===0?.027:.014;
+      place(tickBeads,index,(u-.5)*2*chartHalf,y,.085,size);
+      tint(tickBeads,index,index%8===0?0xe8f7ff:ICE);
+    }
+
+    for(let bin=0;bin<squareCount;bin++){
+      let energy=0;
+      let average=0;
+      const per=N/squareCount;
+      for(let index=bin*per;index<(bin+1)*per;index++){
+        energy+=heights[index]*heights[index];
+        average+=heights[index];
+      }
+      const rms=Math.sqrt(Math.max(0,energy/per));
+      const sign=average<0?-1:1;
+      const size=Math.max(.0001,rms*Math.min(.247,.6/Math.max(maxHeight,.001)));
+      const x=-chartHalf+(bin+.5)*2*chartHalf/squareCount;
+      const y=sign*(size*.5+.035);
+      const edge=.011;
+      place(squareFill,bin,x,y,.031,size,size,.004);
+      tint(squareFill,bin,VIOLET);
+      for(let side=0;side<4;side++){
+        const horizontal=side<2;
+        const direction=side%2===0?-1:1;
+        const width=horizontal?size:Math.min(size,edge);
+        const height=horizontal?Math.min(size,edge):size;
+        place(squareEdges,4*bin+side,
+          x+(horizontal?0:direction*size*.5),
+          y+(horizontal?direction*size*.5:0),
+          .041,width,height,.004);
+        tint(squareEdges,4*bin+side,VIOLET);
+      }
+      for(let line=0;line<7;line++){
+        const p=(line-3)/4;
+        const length=Math.max(.0001,size*(1-Math.abs(p))*Math.SQRT2);
+        place(squareHatch,bin*7+line,x+p*size*.5,y-p*size*.5,
+          .043,length,Math.min(size,.005),.003,0,0,PI/4);
+        tint(squareHatch,bin*7+line,VIOLET);
+      }
+    }
+    for(const mesh of [trace,traceBloom,area,tickBeads,squareFill,squareEdges,squareHatch]){
+      finish(mesh);
+    }
+  }
+
+  const cursor=new THREE.Group();
+  chart.add(cursor);
+  const cursorLine=box(cursor,additive(ICE,.48),.012,2.08,.006,0,0,.108,.002);
+  cursorLine.renderOrder=9;
+  const cursorPoint=new THREE.Mesh(new THREE.SphereGeometry(.045,16,10),whiteGlow);
+  cursor.add(cursorPoint);
+  const cursorHalo=halo(cursor,CYAN,.46,.95);
+  const cursorCap=part(cursor,new THREE.ConeGeometry(.06,.09,4),cyanGlow,0,1.064,.109,0,0,PI);
+  cursorCap.rotation.y=PI/4;
+
+  const trailCount=IS_MOBILE?120:280;
+  const ribbon=instances(studio,unitCylinder,additive(0xffffff,.83),trailCount,true);
+  const trail=instances(studio,beadGeo,additive(0xffffff,.88),trailCount,true);
+  ribbon.renderOrder=7;
+  trail.renderOrder=8;
+  for(let index=0;index<trailCount;index++){
+    const fraction=index/trailCount;
+    tint(ribbon,index,CYAN,1-.82*fraction);
+    tint(trail,index,index%7===0?0xffffff:ICE,1-.91*fraction);
+  }
+  finish(ribbon);
+  finish(trail);
+
+  const laserX=1.13;
+  const laserZ=-.255;
+  const laserU=laserX/couponWidth+.5;
+  const laserSource=new THREE.Group();
+  studio.add(laserSource);
+  laserSource.position.set(2.39,.07,laserZ);
+  const laserDirection=new THREE.Vector3();
+  const laserTarget=new THREE.Vector3();
+  const mount=new THREE.Group();
+  studio.add(mount);
+  box(mount,dark,.29,.27,.31,2.39,.26,-.35,.045);
+  cyl(mount,brass,.087,.21,2.39,.13,-.33);
+  lathe(laserSource,titanium,[
+    [0,-.12],[.14,-.12],[.15,-.09],[.15,.12],
+    [.131,.145],[.12,.19],[.106,.226],[0,.226]
+  ],0,0,0);
+  cyl(laserSource,brass,.139,.065,0,.115,0);
+  ring(laserSource,polished,.11,.012,0,.205,0);
+  cyl(laserSource,warmGlow,.068,.012,0,.229,0);
+  const laserBeam=instances(studio,unitCylinder,additive(0xffffff,.88),2);
+  const beamCount=IS_MOBILE?62:138;
+  const incoming=instances(studio,beadGeo,additive(0xffffff,.7),beamCount,true);
+  const lobeCount=IS_MOBILE?160:420;
+  const scatterBeads=instances(studio,beadGeo,additive(0xffffff,.68),lobeCount,true);
+  const lobeRays=instances(studio,unitCylinder,additive(0xffffff,.2),IS_MOBILE?13:27);
+  const spot=halo(studio,AMBER,.85,.9);
+  const spotCore=new THREE.Mesh(new THREE.SphereGeometry(.04,16,10),warmGlow);
+  studio.add(spotCore);
+  const spotRing=new THREE.Mesh(new THREE.RingGeometry(.065,.08,32),additive(AMBER,.8));
+  spotRing.rotation.x=-PI/2;
+  studio.add(spotRing);
+
+  let laserY=0;
+  let spread=.1;
+  let reflectedX=0;
+  let reflectedY=0;
+  const randomValues=new Float32Array(lobeCount*4);
+  let seed=13014;
+  function random(){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    return seed/4294967296;
+  }
+  for(let index=0;index<lobeCount;index++){
+    const offset=index*4;
+    const radius=Math.min(2.4,Math.sqrt(-2*Math.log(Math.max(.00001,random()))));
+    const angle=random()*TAU;
+    randomValues[offset]=Math.cos(angle)*radius;
+    randomValues[offset+1]=Math.sin(angle)*radius;
+    randomValues[offset+2]=random();
+    randomValues[offset+3]=.65+.7*random();
+  }
+
+  function updateOptics(){
+    const phase=4*PI*state.sigma;
+    state.small=phase*phase;
+    state.tis=-Math.expm1(-state.small);
+    laserY=surfaceAt(laserU)+.025;
+    laserTarget.set(laserX,laserY,laserZ);
+    laserDirection.copy(laserTarget).sub(laserSource.position).normalize();
+    laserSource.quaternion.setFromUnitVectors(Y_UP,laserDirection);
+    spot.position.set(laserX,laserY+.02,laserZ);
+    spotCore.position.set(laserX,laserY,laserZ);
+    spotRing.position.set(laserX,laserY+.006,laserZ);
+    laserLight.position.set(laserX,laserY+.15,laserZ);
+    reflectedX=laserDirection.x;
+    reflectedY=-laserDirection.y;
+    spread=.027+Math.min(.42,2*Math.atan(state.rmsSlope));
+    segment(laserBeam,0,laserX,laserY,laserZ,
+      laserSource.position.x,laserSource.position.y,laserZ,.009);
+    segment(laserBeam,1,laserX,laserY,laserZ,
+      laserX+reflectedX*1.56,laserY+reflectedY*1.56,laserZ,.008);
+    tint(laserBeam,0,AMBER,.95);
+    tint(laserBeam,1,AMBER,Math.max(.12,1-state.tis));
+    finish(laserBeam);
+    for(let index=0;index<lobeRays.count;index++){
+      const u=index/(lobeRays.count-1)*2-1;
+      const a=Math.atan2(reflectedY,reflectedX)+spread*1.75*u;
+      const distance=1.37-.19*Math.abs(u);
+      segment(lobeRays,index,laserX,laserY,laserZ,
+        laserX+Math.cos(a)*distance,laserY+Math.sin(a)*distance,
+        laserZ+.055*Math.sin(index*2.4),.0035);
+      tint(lobeRays,index,index%3===0?COPPER:AMBER,
+        (.4+state.tis*2.2)*(1-.7*Math.abs(u)));
+    }
+    finish(lobeRays);
+    for(let index=0;index<lobeCount;index++){
+      const radial=Math.hypot(randomValues[index*4],randomValues[index*4+1]);
+      const brightness=(.33+1.9*state.tis)*Math.exp(-.19*radial*radial);
+      tint(scatterBeads,index,index%6===0?COPPER:AMBER,brightness);
+    }
+    for(let index=0;index<beamCount;index++){
+      tint(incoming,index,index%5===0?0xfff4bd:AMBER,.76);
+    }
+    finish(incoming);
+    finish(scatterBeads);
+    laserLight.intensity=.48+.85*state.tis;
+    spot.scale.setScalar(.64+.62*state.tis);
+    setText('sigmaRatio',fmt(state.sigma,4));
+    setText('sigmaVal',fmt(state.sigma,4));
+    setText('tis',fmt(state.tis*100,4));
+    setText('tisSmall',fmt(state.small*100,4));
+    setText('tisFraction',fmt(state.tis,6));
+    setText('smallFraction',fmt(state.small,6));
+    setText('opticsHint',
+      `σ = ${fmt(state.sigma*550,2)} nm at λ = 550 nm. This separate optical example uses rms height, not Ra.`);
+  }
+
+  function animateLight(time){
+    for(let index=0;index<beamCount;index++){
+      const u=(index/beamCount+time*.47)%1;
+      const size=.009+.006*Math.sin(PI*u);
+      place(incoming,index,
+        2.39+(laserX-2.39)*u,
+        .07+(laserY-.07)*u,
+        laserZ,size);
+    }
+    const angle=Math.atan2(reflectedY,reflectedX);
+    for(let index=0;index<lobeCount;index++){
+      const off=index*4;
+      const u=(randomValues[off+2]+time*.32)%1;
+      const a=angle+randomValues[off]*spread;
+      const r=.045+u*1.48;
+      const size=(.008+.006*(1-u))*randomValues[off+3]
+        *Math.max(.12,Math.sin(PI*u));
+      place(scatterBeads,index,
+        laserX+Math.cos(a)*r,
+        laserY+Math.sin(a)*r,
+        laserZ+randomValues[off+1]*spread*r*.54,
+        size);
+    }
+    finish(incoming);
+    finish(scatterBeads);
+  }
+
+  function animateProbe(){
+    const u=state.scan;
+    const x=(u-.5)*couponWidth;
+    const contact=surfaceAt(u);
+    carriage.position.x=x;
+    needle.position.y=contact;
+    probeLight.position.set(x,contact+.13,scanZ+.05);
+    cursor.position.x=(u-.5)*chartHalf*2;
+    const y=sampleAt(u)*verticalFactor;
+    cursorPoint.position.set(0,y,.122);
+    cursorHalo.position.set(0,y,.13);
+    const available=state.direction>0?u:1-u;
+    const length=Math.min(.55,available);
+    const step=length/trailCount;
+    for(let index=0;index<trailCount;index++){
+      const fraction=index/trailCount;
+      const a=clamp(u-state.direction*index*step,0,1);
+      const b=clamp(u-state.direction*(index+1)*step,0,1);
+      const ax=(a-.5)*couponWidth;
+      const bx=(b-.5)*couponWidth;
+      const ay=surfaceAt(a)+.016;
+      const by=surfaceAt(b)+.016;
+      const taper=(1-fraction)*Math.min(1,length*18);
+      segment(ribbon,index,ax,ay,scanZ,bx,by,scanZ,
+        Math.max(.00001,.014*taper));
+      const jitter=.007*Math.sin(index*2.399+state.elapsed*.9);
+      const size=Math.max(.00001,(.008+.014*taper)*taper);
+      place(trail,index,ax,ay+.009,scanZ+jitter,size);
+    }
+    finish(ribbon);
+    finish(trail);
+  }
+
+  function updateMetrics(){
+    setText('scaleMetric',fmt(state.scale,3));
+    setText('scaleVal',`${fmt(state.scale,2)} µm`);
+    setText('ra',fmt(state.ra,3));
+    setText('rq',fmt(state.rq,3));
+    setText('rqRa',fmt(state.rq/Math.max(state.ra,1e-12),3));
+    setText('meanOffset',fmt(state.mean,3));
+    setText('profileName',profileNames[state.profile]);
+    let hint='Eight heights. Subtract their mean before measuring roughness.';
+    if(state.profile==='stepped'){
+      hint='The same Ra as the square trace. Larger excursions carry more weight in Rq.';
+    }else if(state.profile==='shifted'){
+      hint='The coupon rises by 3 µm. Removing the shifted mean leaves Ra and Rq unchanged.';
+    }else if(state.profile==='gentle'||state.profile==='steep'){
+      hint='Equal mean absolute height, different spacing. Shorter wavelengths make steeper slopes.';
+    }
+    setText('profileHint',hint);
+  }
+
+  function refreshProfile(){
+    physicalProfile();
+    updateCoupon();
+    updateChart();
+    updateMetrics();
+    updateOptics();
+    animateProbe();
+    animateLight(state.elapsed);
+  }
+
+  function selectProfile(name){
+    if(!Object.hasOwn(profileNames,name)) return;
+    state.profile=name;
+    for(const groupId of ['profile','slopes']){
+      for(const button of $(groupId).querySelectorAll('button')){
+        const active=button.dataset.v===name ||
+          (groupId==='slopes'&&name==='shifted'&&button.dataset.v==='square');
+        button.classList.toggle('on',active);
+        button.setAttribute('aria-pressed',String(active));
+      }
+    }
+    refreshProfile();
+  }
+
+  for(const groupId of ['profile','slopes']){
+    $(groupId).addEventListener('click',event=>{
+      const button=event.target.closest('button[data-v]');
+      if(button) selectProfile(button.dataset.v);
+    });
+  }
+
+  $('scale').addEventListener('input',event=>{
+    const value=Number(event.target.value);
+    state.scale=Number.isFinite(value)?clamp(value,.2,3):1;
+    refreshProfile();
+  });
+  $('sigmaLambda').addEventListener('input',event=>{
+    const value=Number(event.target.value);
+    state.sigma=Number.isFinite(value)?clamp(value,.001,.05):.01;
+    updateOptics();
+    animateLight(state.elapsed);
+  });
+
+  function bindToggle(id,callback){
+    const button=$(id);
+    button.addEventListener('click',()=>{
+      const value=button.getAttribute('aria-pressed')!=='true';
+      button.setAttribute('aria-pressed',String(value));
+      callback(value);
+    });
+  }
+  bindToggle('showRa',value=>{
+    state.showRa=value;
+    area.visible=value;
+    $('raLegend').classList.toggle('off',!value);
+  });
+  bindToggle('showRq',value=>{
+    state.showRq=value;
+    squareFill.visible=value;
+    squareEdges.visible=value;
+    squareHatch.visible=value;
+    $('rqLegend').classList.toggle('off',!value);
+  });
+
+  flushHardware();
+  refreshProfile();
+  setText('instCount',instTotal.toLocaleString('en-US'));
+
+  const bounds=[
+    [-3.55,-3.05,-1.56],[3.55,-3.05,-1.56],
+    [-3.55,-3.05,1.56],[3.55,-3.05,1.56],
+    [-3.55,-2.19,-1.56],[3.55,-2.19,-1.56],
+    [-3.55,-2.19,1.56],[3.55,-2.19,1.56],
+    [-3.42,-1.9,-.98],[3.42,-1.9,-.98],
+    [-3.42,.76,.33],[3.42,.76,.33],
+    [-3.43,.79,-.66],[3.43,.79,-.66],
+    [-3.43,3.31,-.66],[3.43,3.31,-.66],
+    [-3.43,3.31,-.28],[3.43,3.31,-.28]
+  ].map(point=>new THREE.Vector3(...point));
+
+  const fitDirection=new THREE.Vector3();
+  const fitPoint=new THREE.Vector3();
+  let previousFitDistance=0;
+  function fitView(){
+    const width=Math.max(1,innerWidth);
+    const height=Math.max(1,innerHeight);
+    const isPortrait=portrait();
+    const collapsed=panel.classList.contains('collapsed');
+    const hudRect=document.querySelector('.hud').getBoundingClientRect();
+    const panelRect=panel.getBoundingClientRect();
+    let left=12;
+    let right=width-12;
+    let top=22;
+    let bottom=height-42;
+
+    if(isPortrait){
+      left=11;
+      right=width-11;
+      top=hudRect.bottom+12;
+      bottom=panelRect.top-12;
+      if(bottom-top<120){
+        top=Math.max(8,bottom-120);
+      }
+    }else{
+      left=hudRect.right+13;
+      right=collapsed?width-24:panelRect.left-13;
+      if(collapsed){
+        right=Math.min(width-18,width*.91);
+      }
+      if(right-left<180){
+        left=Math.min(hudRect.right+6,width*.33);
+        right=width-12;
+        if(!collapsed) right=panelRect.left-6;
+      }
+      if(height<560){
+        top=10;
+        bottom=height-15;
+      }
+    }
+
+    const availableWidth=Math.max(80,right-left);
+    const availableHeight=Math.max(80,bottom-top);
+    const stageX=(left+right)*.5;
+    const stageY=(top+bottom)*.5;
+    camera.clearViewOffset();
+    camera.aspect=width/height;
+    camera.zoom=1;
+    camera.updateProjectionMatrix();
+    fitDirection.copy(camera.position).sub(controls.target).normalize();
+    if(fitDirection.lengthSq()<.5) fitDirection.set(.18,.26,.95).normalize();
+
+    let low=7;
+    let high=95;
+    let mid=15;
+    let minX=0,maxX=0,minY=0,maxY=0;
+    function projectDistance(distance){
+      camera.position.copy(controls.target).addScaledVector(fitDirection,distance);
+      camera.lookAt(controls.target);
+      camera.updateMatrixWorld(true);
+      minX=Infinity;
+      minY=Infinity;
+      maxX=-Infinity;
+      maxY=-Infinity;
+      for(const point of bounds){
+        fitPoint.copy(point).project(camera);
+        const px=fitPoint.x*width*.5;
+        const py=-fitPoint.y*height*.5;
+        minX=Math.min(minX,px);
+        maxX=Math.max(maxX,px);
+        minY=Math.min(minY,py);
+        maxY=Math.max(maxY,py);
+      }
+    }
+    for(let iteration=0;iteration<22;iteration++){
+      mid=(low+high)*.5;
+      projectDistance(mid);
+      if(maxX-minX>availableWidth*.97||maxY-minY>availableHeight*.96){
+        low=mid;
+      }else{
+        high=mid;
+      }
+    }
+    const fitDistance=high;
+    projectDistance(fitDistance);
+    const centerX=(maxX+minX)*.5;
+    const centerY=(maxY+minY)*.5;
+    const offsetX=width*.5+centerX-stageX;
+    const offsetY=height*.5+centerY-stageY;
+    camera.setViewOffset(width,height,offsetX,offsetY,width,height);
+    camera.updateProjectionMatrix();
+    controls.minDistance=fitDistance*.74;
+    controls.maxDistance=fitDistance*2.05;
+    controls.update();
+    previousFitDistance=fitDistance;
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,IS_MOBILE?1.5:2));
+    renderer.setSize(width,height);
+  }
+
+  $('panelToggle').addEventListener('click',()=>{
+    const collapsed=panel.classList.toggle('collapsed');
+    $('panelToggle').setAttribute('aria-expanded',String(!collapsed));
+    fitView();
+  });
+
+  let lastPortrait=portrait();
+  window.addEventListener('resize',()=>{
+    const nowPortrait=portrait();
+    if(nowPortrait!==lastPortrait){
+      panel.classList.toggle('collapsed',nowPortrait);
+      $('panelToggle').setAttribute('aria-expanded',String(!nowPortrait));
+      lastPortrait=nowPortrait;
+    }
+    fitView();
+  });
+  fitView();
+
+  let contextLost=false;
+  renderer.domElement.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();
+    contextLost=true;
+    fallback('The WebGL context was lost. Reload the page to restart the sandbox.');
+  });
+  renderer.domElement.addEventListener('webglcontextrestored',()=>{
+    contextLost=false;
+    $('fallback').classList.remove('show');
+    renderer.shadowMap.needsUpdate=true;
+  });
+
+  window.__sandbox={frames:0,ready:true};
+  let lastTime=performance.now();
+  let sampleStart=lastTime;
+  let sampleFrames=0;
+  let scanPhase=Math.acos(1-2*state.scan);
+  function advance(dt){
+    const speed=REDUCED?.12:.58;
+    state.elapsed+=dt*(REDUCED?.12:1);
+    scanPhase=(scanPhase+dt*speed)%TAU;
+    state.scan=.5-.489*Math.cos(scanPhase);
+    state.direction=Math.sin(scanPhase)>=0?1:-1;
+  }
+
+  function frame(now){
+    if(contextLost) return;
+    const dt=clamp((now-lastTime)*.001,0,.05);
+    lastTime=now;
+    const steps=Math.max(1,Math.ceil(dt/.0125));
+    const substep=dt/steps;
+    for(let step=0;step<steps;step++) advance(substep);
+    animateProbe();
+    animateLight(state.elapsed);
+    controls.update();
+    backdrop.position.copy(camera.position);
+    renderer.render(scene,camera);
+    window.__sandbox.frames++;
+    sampleFrames++;
+    const interval=now-sampleStart;
+    if(interval>=260){
+      const ms=interval/Math.max(1,sampleFrames);
+      setText('ms',fmt(ms,1));
+      setText('fps',String(Math.round(1000/Math.max(ms,.001))));
+      setText('drawCount',String(renderer.info.render.calls));
+      sampleStart=now;
+      sampleFrames=0;
+    }
+  }
+  renderer.setAnimationLoop(frame);
+}
+start();
+</script>
 </body>
 </html>
+<!-- SELF-CHECK
+House style: dark-glass studio, machined brass and steel, cyan trace and restrained optical accents.
+Nature realism: not applicable to the instrument; optical samples use a distributed, tapered angular lobe.
+DPR clamped to 2 desktop / 1.5 mobile; reduced-motion mode slows ambient scanning.
+Responsive framing computes projected instrument bounds for desktop and portrait, including 1280 and 390.
+No console or WebGL errors expected by static review; runtime rendering and frame rate not independently tested.
+Single self-contained HTML document; only pinned Three.js modules imported externally.
+-->

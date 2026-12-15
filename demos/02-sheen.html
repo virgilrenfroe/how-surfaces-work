@@ -1,1267 +1,2781 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="description" content="How Soft Surfaces Shimmer — Lesson 02 · Materials. Sheen, iridescence, and soft transmission for fabric, thin films, and wax." />
-  <title>How Soft Surfaces Shimmer · Lesson 02 · Materials</title>
-  <meta property="og:title" content="How Soft Surfaces Shimmer · Lesson 02 · Materials" />
-  <meta property="og:description" content="Lesson 02 · Materials. See why velvet edges glow, soap films shift color, and wax lets light in." />
-  <meta property="og:type" content="website" />
-  <link rel="canonical" href="https://seethesystems.com/how-surfaces-work/demos/02-sheen.html" />
-  <meta property="og:url" content="https://seethesystems.com/how-surfaces-work/demos/02-sheen.html" />
-  <meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-02.png" />
-  <meta property="og:image:type" content="image/png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="How Surfaces Work, lesson 02: Soft." />
-  <meta property="og:site_name" content="How Surfaces Work" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="How Soft Surfaces Shimmer · Lesson 02 · Materials" />
-  <meta name="twitter:description" content="Lesson 02 · Materials. See why velvet edges glow, soap films shift color, and wax lets light in." />
-  <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-02.png" />
-  <meta name="twitter:image:alt" content="How Surfaces Work, lesson 02: Soft." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --ink: #050505;
-      --paper: #f4efe6;
-      --cream: #ebe0d0;
-      --warm: #e8a878;
-      --mute: rgba(244, 239, 230, 0.58);
-      --dim: rgba(244, 239, 230, 0.28);
-      --accent: #b388ff;
-      --accent2: #5ce1e6;
-      --steel: #9ad4ff;
-      --line: rgba(244, 239, 230, 0.14);
-      --card: #12100e;
-      --placard: #100e0c;
-      --mono: "JetBrains Mono", ui-monospace, monospace;
-      --display: "Space Grotesk", sans-serif;
-      --body: "Gabarito", sans-serif;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-    }
-    body {
-      margin: 0;
-      background: var(--ink);
-      color: var(--paper);
-      font-family: var(--body);
-      font-size: 16px;
-      line-height: 1.5;
-      overflow-x: hidden;
-    }
-    #c {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 1;
-      pointer-events: none;
-    }
-    .content {
-      overflow-x: clip;
-      position: relative;
-      z-index: 2;
-      pointer-events: none;
-    }
-    .content a, .content button, .content input, .content label,
-    .content .view, .content .chip, .content .ctrl {
-      pointer-events: auto;
-    }
-
-    .hero {
-      min-height: 92vh;
-      padding: clamp(1.25rem, 4vw, 3rem);
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: clamp(1rem, 3vw, 2.5rem);
-      align-items: end;
-      position: relative;
-    }
-    .hero-kicker {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--accent2);
-      margin-bottom: 1rem;
-    }
-    .hero h1 {
-      font-family: var(--display);
-      font-weight: 500;
-      font-size: clamp(3.2rem, 10.5vw, 6.8rem);
-      line-height: 0.9;
-      letter-spacing: -0.045em;
-      margin: 0 0 1.25rem;
-      max-width: 12ch;
-    }
-    .hero h1 em {
-      font-style: normal;
-      color: var(--accent);
-    }
-    .hero-sub {
-      font-size: clamp(1.05rem, 2.2vw, 1.35rem);
-      max-width: 36ch;
-      color: var(--mute);
-      margin: 0 0 1.75rem;
-      font-weight: 500;
-    }
-    .hero-sub:has(+ .in-short) { margin-bottom: 1rem; }
-    .in-short {
-      margin: 0 0 1.35rem;
-      max-width: 42ch;
-      padding: 0.05rem 0 0.1rem 0.85rem;
-      border-left: 2px solid var(--accent);
-    }
-    .in-short-label {
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin: 0 0 0.5rem;
-      line-height: 1.3;
-    }
-    .in-short p {
-      margin: 0 0 0.45rem;
-      font-size: 15px;
-      line-height: 1.45;
-      color: var(--cream);
-    }
-    .in-short p:last-child { margin-bottom: 0; }
-    .hero-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem 1.2rem;
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--dim);
-    }
-    .hero-meta span { color: var(--paper); }
-    .hero-aside {
-      align-self: stretch;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 1.5rem;
-      padding-top: 0.5rem;
-    }
-    .hero-diagram {
-      border: 1px solid var(--line);
-      background: linear-gradient(160deg, #16121c 0%, #0c0a10 100%);
-      padding: 1.1rem 1.2rem;
-      position: relative;
-      overflow: hidden;
-    }
-    .hero-diagram::before {
-      content: "";
-      position: absolute;
-      top: -40%;
-      right: -20%;
-      width: 70%;
-      height: 90%;
-      background: radial-gradient(circle, rgba(179,136,255,0.28), transparent 65%);
-      pointer-events: none;
-    }
-    .hero-diagram h2 {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      margin: 0 0 0.85rem;
-      color: var(--accent);
-      position: relative;
-    }
-    .diagram-rows {
-      display: grid;
-      gap: 0.55rem;
-      position: relative;
-      font-size: 13px;
-      color: var(--cream);
-    }
-    .diagram-rows div {
-      display: grid;
-      grid-template-columns: 7.5rem 1fr;
-      gap: 0.6rem;
-      align-items: baseline;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 0.45rem;
-    }
-    .diagram-rows b {
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--steel);
-      font-weight: 400;
-    }
-    .scroll-cue {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--dim);
-    }
-    .scroll-cue a { color: var(--paper); text-decoration: none; border-bottom: 1px solid var(--accent); }
-
-    .specimen {
-      scroll-margin-top: 8px;
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.85fr);
-      gap: 0;
-      min-height: 78vh;
-      border-top: 1px solid var(--line);
-      position: relative;
-    }
-    .specimen.centerpiece {
-      grid-template-columns: 1fr;
-      min-height: 92vh;
-    }
-    .view-wrap {
-      position: relative;
-      min-height: 52vh;
-      background: transparent;
-    }
-    .view {
-      width: 100%;
-      height: 100%;
-      min-height: 52vh;
-      position: relative;
-      touch-action: none;
-    }
-    .centerpiece .views {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      min-height: 58vh;
-      border-bottom: 1px solid var(--line);
-    }
-    .centerpiece .view-pane {
-      position: relative;
-      border-right: 1px solid var(--line);
-      min-height: 58vh;
-    }
-    .centerpiece .view-pane:last-child { border-right: none; }
-    .view-label {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      z-index: 3;
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      padding: 6px 10px;
-      background: rgba(12,10,8,0.72);
-      border: 1px solid var(--line);
-      color: var(--accent2);
-      pointer-events: none;
-    }
-    .placard {
-      background: var(--placard);
-      border-left: 1px solid var(--line);
-      padding: clamp(1.25rem, 3vw, 2rem);
-      display: flex;
-      flex-direction: column;
-      gap: 1.1rem;
-      justify-content: center;
-    }
-    .centerpiece .placard {
-      border-left: none;
-      border-top: 1px solid var(--line);
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 1.5rem 2rem;
-      align-items: start;
-    }
-    .specimen-num {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin: 0;
-    }
-    .specimen-title {
-      font-family: var(--display);
-      font-weight: 500;
-      font-size: clamp(1.7rem, 3.6vw, 2.55rem);
-      letter-spacing: -0.035em;
-      line-height: 1.05;
-      margin: 0;
-    }
-    .lesson { font-size: 14.5px; color: var(--cream); margin: 0; }
-    .lesson p { margin: 0 0 0.55rem; }
-    .lesson p:last-child { margin-bottom: 0; }
-    .try {
-      border: 1px dashed rgba(232, 168, 120, 0.45);
-      background: linear-gradient(135deg, rgba(232,168,120,0.08), rgba(179,136,255,0.06));
-      padding: 0.85rem 1rem;
-    }
-    .try strong {
-      display: block;
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--accent2);
-      margin-bottom: 0.35rem;
-      font-weight: 700;
-    }
-    .try p { margin: 0; font-size: 14px; color: var(--paper); }
-    .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
-    .chip {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 0.45rem 0.7rem;
-      border: 1px solid var(--line);
-      background: transparent;
-      color: var(--paper);
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, color 0.15s;
-    }
-    .chip:hover, .chip[aria-pressed="true"] {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #0c0a08;
-    }
-    .ctrls { display: grid; gap: 0.65rem; }
-    .ctrl {
-      display: grid;
-      grid-template-columns: 7.2rem 1fr 2.8rem;
-      gap: 0.55rem;
-      align-items: center;
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--mute);
-    }
-    .ctrl input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      height: 1.4rem;
-      /* iPhone: enlarge hit area without changing visual track much */
-      touch-action: none;
-    }
-    .ctrl output { text-align: right; color: var(--paper); }
-
-
-    /* —— Where you see this (real-world jobs) —— */
-    .real-world {
-      border-top: 1px solid var(--line);
-      padding: clamp(2.25rem, 5.5vw, 4.5rem) clamp(1.25rem, 4vw, 3rem);
-      background: #100e12;
-      display: grid;
-      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-      gap: clamp(1.75rem, 4vw, 3.5rem);
-      align-items: start;
-    }
-    .real-world h2 {
-      font-family: var(--display);
-      font-weight: 500;
-      font-size: clamp(2.1rem, 5.2vw, 3.5rem);
-      letter-spacing: -0.04em;
-      line-height: 1;
-      margin: 0 0 0.85rem;
-      max-width: 12ch;
-    }
-    .real-world .lede {
-      color: var(--mute);
-      max-width: 34ch;
-      margin: 0;
-      font-size: 15.5px;
-    }
-    .real-world-kicker {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin: 0 0 0.75rem;
-    }
-    .real-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: grid;
-      gap: 0;
-    }
-    .real-list > li {
-      display: grid;
-      grid-template-columns: 2.4rem minmax(0, 1fr);
-      gap: 0.85rem 1rem;
-      padding: 1.15rem 0 1.25rem;
-      border-top: 1px solid var(--line);
-    }
-    .real-list > li:last-child { border-bottom: 1px solid var(--line); }
-    .real-list .n {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      color: var(--accent);
-      padding-top: 0.2rem;
-    }
-    .real-list h3 {
-      font-family: var(--display);
-      font-weight: 500;
-      font-size: clamp(1.15rem, 2.4vw, 1.45rem);
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-      margin: 0 0 0.35rem;
-      color: var(--paper);
-    }
-    .real-list .job {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--steel);
-      margin: 0 0 0.55rem;
-    }
-    .real-list p {
-      margin: 0;
-      color: var(--cream);
-      font-size: 15px;
-      max-width: 58ch;
-    }
-
-    .faq {
-      border-top: 1px solid var(--line);
-      padding: clamp(2.25rem, 5.5vw, 4.5rem) clamp(1.25rem, 4vw, 3rem);
-      background: #0c0a10;
-      display: grid;
-      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-      gap: clamp(1.75rem, 4vw, 3.5rem);
-      align-items: start;
-    }
-    .faq h2 {
-      font-family: var(--display);
-      font-weight: 500;
-      font-size: clamp(2.1rem, 5.2vw, 3.5rem);
-      letter-spacing: -0.04em;
-      line-height: 1;
-      margin: 0 0 0.85rem;
-      max-width: 12ch;
-    }
-    .faq .lede {
-      color: var(--mute);
-      max-width: 34ch;
-      margin: 0;
-      font-size: 15.5px;
-    }
-    .faq-kicker {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin: 0 0 0.75rem;
-    }
-    .faq-list {
-      display: grid;
-      gap: 0.75rem;
-    }
-    .faq .teach-card h3 {
-      font-family: var(--display);
-      font-size: clamp(1.05rem, 2vw, 1.28rem);
-      font-weight: 500;
-      letter-spacing: -0.02em;
-      text-transform: none;
-      color: var(--paper);
-      line-height: 1.25;
-      margin: 0 0 0.45rem;
-    }
-    .faq .teach-card p {
-      margin: 0;
-      font-size: 14.5px;
-      color: var(--cream);
-      max-width: 62ch;
-    }
-
-    .teachers {
-      border-top: 1px solid var(--line);
-      padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 4vw, 3rem);
-      background: #100e12;
-      display: grid;
-      grid-template-columns: 0.9fr 1.1fr;
-      gap: clamp(1.5rem, 4vw, 3rem);
-    }
-    .teachers h2 {
-      font-family: var(--display);
-      font-weight: 500;
-      font-size: clamp(2.1rem, 5.2vw, 3.5rem);
-      letter-spacing: -0.04em;
-      line-height: 1;
-      margin: 0 0 0.75rem;
-    }
-    .teachers .lede { color: var(--mute); max-width: 36ch; margin: 0; }
-    .teach-grid { display: grid; gap: 1rem; }
-    .teach-card {
-      border: 1px solid var(--line);
-      padding: 1.1rem 1.2rem;
-      background: var(--card);
-    }
-    .teach-card h3 {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--steel);
-      margin: 0 0 0.6rem;
-      font-weight: 700;
-    }
-    .teach-card ul {
-      margin: 0;
-      padding-left: 1.1rem;
-      color: var(--cream);
-      font-size: 14.5px;
-    }
-    .teach-card li { margin-bottom: 0.35rem; }
-    .teach-card p { margin: 0; font-size: 14.5px; color: var(--cream); }
-    .map-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-    .map-cols .teach-card { margin: 0; }
-
-    .glossary {
-      border-top: 1px solid var(--line);
-      padding: clamp(2rem, 4vw, 3rem) clamp(1.25rem, 4vw, 3rem);
-      background: #0a090c;
-    }
-    .glossary h2 {
-      font-family: var(--display);
-      font-weight: 500;
-      font-size: clamp(1.6rem, 3.5vw, 2.2rem);
-      letter-spacing: -0.03em;
-      margin: 0 0 1.25rem;
-    }
-    .glossary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 0.85rem;
-    }
-    .glossary-item {
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 1rem 1.1rem;
-      background: var(--card);
-    }
-    .glossary-item dt {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin: 0 0 0.4rem;
-    }
-    .glossary-item dd {
-      margin: 0;
-      font-size: 14px;
-      color: var(--cream);
-    }
-
-    footer {
-      border-top: 1px solid var(--line);
-      padding: 1.25rem clamp(1.25rem, 4vw, 3rem) 2rem;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem 1.5rem;
-      justify-content: space-between;
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--dim);
-    }
-    footer a { color: var(--paper); text-decoration: none; border-bottom: 1px solid var(--accent); }
-    .series-nav {
-      position: absolute;
-      top: clamp(1rem, 3vw, 1.75rem);
-      right: clamp(1rem, 3vw, 2rem);
-      z-index: 5;
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-      justify-content: flex-end;
-      max-width: min(92vw, 420px);
-    }
-    .series-nav a {
-      color: var(--paper);
-      text-decoration: none;
-      border-bottom: 1px solid var(--accent);
-      pointer-events: auto;
-    }
-
-    .err {
-      position: fixed;
-      left: 12px; right: 12px; bottom: 12px;
-      z-index: 20;
-      background: #3a1212;
-      color: #ffd6d6;
-      padding: 12px 14px;
-      border-radius: 8px;
-      display: none;
-      white-space: pre-wrap;
-      font-family: var(--mono);
-      font-size: 12px;
-      pointer-events: none;
-    }
-
-    @media (max-width: 860px) {
-      .hero {
-        grid-template-columns: 1fr;
-        min-height: auto;
-        padding-top: 2rem;
-        padding-bottom: 2rem;
-      }
-      .hero h1 { max-width: none; }
-      .specimen, .centerpiece .placard, .teachers, .map-cols, .real-world, .faq {
-        grid-template-columns: 1fr;
-      }
-      .real-world, .faq { gap: 1.5rem; }
-      .real-list > li { grid-template-columns: 2rem minmax(0, 1fr); }
-
-      .placard { border-left: none; border-top: 1px solid var(--line); }
-      .centerpiece .views { grid-template-columns: 1fr; }
-      .centerpiece .view-pane { border-right: none; border-bottom: 1px solid var(--line); min-height: 42vh; }
-      .view, .view-wrap { min-height: 42vh; }
-      .specimen { min-height: auto; }
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 50;
-      opacity: 0.045;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-      mix-blend-mode: overlay;
-    }
-    .hero-kicker::before {
-      content: "";
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      margin-right: 0.55rem;
-      border-radius: 50%;
-      background: var(--accent2);
-      box-shadow: 0 0 10px var(--accent2);
-      vertical-align: 1px;
-    }
-    .chip {
-      border-radius: 999px !important;
-      padding: 0.5rem 0.95rem !important;
-      letter-spacing: 0.08em !important;
-      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
-    }
-    .chip:hover { transform: translateY(-1px); border-color: var(--accent); }
-    .chip:active { transform: translateY(0); }
-    .try { border-radius: 14px; }
-    .hero-diagram { border-radius: 16px; }
-    .teach-card {
-      border-radius: 14px;
-      transition: border-color 0.2s ease, transform 0.2s ease;
-    }
-    .teach-card:hover {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-    }
-    .series-nav a {
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      border-bottom: 1px solid var(--accent);
-      padding: 0.45rem 0.85rem;
-      transition: background 0.18s ease, color 0.18s ease;
-    }
-    .series-nav a:hover {
-      background: var(--accent);
-      color: #0a0a0a;
-      border-color: var(--accent);
-    }
-    .view-label { border-radius: 999px; }
-    .ctrl input[type="range"] { height: 1.25rem; }
-    /* iPhone / coarse pointer: ≥44px tall touch target (Apple HIG) */
-    @media (pointer: coarse), (hover: none) {
-      .ctrl {
-        grid-template-columns: 7.2rem 1fr 2.8rem;
-        min-height: 44px;
-      }
-      .ctrl input[type="range"] {
-        height: 44px;
-        min-height: 44px;
-        margin: 0;
-        padding: 0;
-      }
-    }
-    @media (max-width: 700px) {
-      .ctrl input[type="range"] {
-        height: 44px;
-        min-height: 44px;
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .chip, .teach-card, .series-nav a { transition: none !important; }
-    }
-
-    .ticker {
-      position: relative;
-      z-index: 6;
-      overflow: hidden;
-      border-bottom: 1px solid var(--line);
-      background: #000;
-      height: 28px;
-      display: flex;
-      align-items: center;
-      pointer-events: none;
-    }
-    .ticker-track {
-      display: flex;
-      width: max-content;
-      gap: 0;
-      animation: ticker-scroll 42s linear infinite;
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--accent2);
-      white-space: nowrap;
-    }
-    .ticker-track span { padding: 0 1.25rem; }
-    .ticker-track span::before {
-      content: "✦";
-      margin-right: 1.25rem;
-      color: var(--accent);
-      opacity: 0.7;
-    }
-    @keyframes ticker-scroll {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .ticker-track { animation: none; }
-    }
-    .hero {
-      padding-top: clamp(1rem, 3vw, 2rem);
-      align-items: stretch !important;
-      grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.25fr) !important;
-      grid-template-rows: auto auto;
-      min-height: 0 !important;
-      overflow: visible;
-    }
-    .hero-copy {
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding-bottom: 1rem;
-    }
-    .hero-copy .scroll-cue { margin-top: 1.75rem; }
-    .hero-stage {
-      position: relative;
-      min-height: min(76vh, 780px);
-      margin-right: clamp(-5rem, -6vw, -1.25rem);
-    }
-    .hero-stage .view[data-scene="hero"] {
-      position: absolute;
-      inset: 0;
-      width: auto;
-      height: auto;
-      touch-action: pan-y;
-      cursor: crosshair;
-    }
-    .hero-gloss {
-      grid-column: 1 / -1;
-      position: relative;
-    }
-    .hero-gloss .diagram-rows {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      column-gap: 1.5rem;
-    }
-    .series-nav {
-      position: relative !important;
-      top: auto !important;
-      right: auto !important;
-      display: flex;
-      justify-content: flex-end;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-      padding: 0.9rem clamp(1.25rem, 4vw, 3rem) 0;
-      max-width: none;
-    }
-    @media (max-width: 860px) {
-      .hero { grid-template-columns: 1fr !important; padding-top: 0.75rem; }
-      .hero-stage {
-        order: -1;
-        min-height: 46vh;
-        margin: 0 -1.25rem 0.5rem;
-      }
-      .hero-copy { padding-bottom: 0; }
-      .hero-gloss .diagram-rows { grid-template-columns: 1fr; }
-      .series-nav {
-        padding-top: 0.75rem;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        justify-content: flex-start;
-        overscroll-behavior-x: contain;
-        scrollbar-width: thin;
-        max-width: none;
-        padding-bottom: 0.55rem;
-      }
-      .series-nav a { flex: 0 0 auto; white-space: nowrap; }
-    }
-
-    .use-it { min-height: 0; }
-    .use-it .view, .use-it .view-wrap { min-height: 42vh; }
-    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
-    .stat {
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 0.7rem 0.8rem;
-      background: #141210;
-    }
-    .stat span {
-      display: block;
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--steel);
-      margin-bottom: 0.25rem;
-    }
-    .stat b {
-      font-family: var(--display);
-      font-weight: 500;
-      font-size: 1.2rem;
-      letter-spacing: -0.03em;
-      color: var(--paper);
-    }
-    .takeaway {
-      margin: 0;
-      font-family: var(--display);
-      font-weight: 500;
-      font-size: 1.2rem;
-      letter-spacing: -0.03em;
-      line-height: 1.25;
-    }
-    .note { font-size: 13.5px; color: var(--mute); margin: 0; }
-    .use-it .specimen-num { color: var(--accent2); }
-    @media (max-width: 700px) {
-      .use-it.compact-phone .view,
-      .use-it.compact-phone .view-wrap { min-height: 30vh; }
-    }
-  </style>
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f182b">
+<title>How Soft Surfaces Shimmer · Lesson 02 · Materials</title>
+<meta name="description" content="How Soft Surfaces Shimmer — Lesson 02 · Materials. Sheen, iridescence, and soft transmission for fabric, thin films, and wax." />
+<meta property="og:title" content="How Soft Surfaces Shimmer · Lesson 02 · Materials" />
+<meta property="og:description" content="Lesson 02 · Materials. See why velvet edges glow, soap films shift color, and wax lets light in." />
+<meta property="og:type" content="website" />
+<link rel="canonical" href="https://seethesystems.com/how-surfaces-work/demos/02-sheen.html" />
+<meta property="og:url" content="https://seethesystems.com/how-surfaces-work/demos/02-sheen.html" />
+<meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-02.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="How Surfaces Work, lesson 02: Soft." />
+<meta property="og:site_name" content="How Surfaces Work" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="How Soft Surfaces Shimmer · Lesson 02 · Materials" />
+<meta name="twitter:description" content="Lesson 02 · Materials. See why velvet edges glow, soap films shift color, and wax lets light in." />
+<meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-02.png" />
+<meta name="twitter:image:alt" content="How Surfaces Work, lesson 02: Soft." />
+<style>
+:root{
+  --bg0:#0f182b;
+  --bg1:#17243d;
+  --cyan:#38bdf8;
+  --ice:#7dd3fc;
+  --amber:#fde047;
+  --warm:#e09153;
+  --rose:#f472b6;
+  --lilac:#a78bfa;
+  --mint:#6ee7b7;
+  --ink:#e3edfb;
+  --dim:#8c9fba;
+  --line:#25365a;
+  --panel:rgba(16,26,46,.84);
+}
+*{box-sizing:border-box}
+html,body{
+  width:100%;
+  height:100%;
+  margin:0;
+  background:var(--bg0);
+  color:var(--ink);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+#app{
+  position:fixed;
+  inset:0;
+  background:radial-gradient(ellipse at 49% 47%,#213858,#0f182b 76%);
+}
+#app canvas{
+  display:block;
+  width:100%;
+  height:100%;
+  touch-action:none;
+  outline:none;
+}
+.vignette{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(120% 90% at 50% 44%,transparent 46%,rgba(9,15,29,.5) 100%),
+    radial-gradient(55% 45% at 50% 40%,rgba(70,120,200,.065),transparent 72%),
+    radial-gradient(60% 50% at 50% 100%,rgba(56,189,248,.055),transparent 70%);
+}
+.mono{
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  font-variant-numeric:tabular-nums;
+}
+.hud{
+  position:fixed;
+  top:16px;
+  left:16px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:8px;
+  pointer-events:none;
+  z-index:20;
+  max-width:calc(100vw - 32px);
+}
+.badge{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:9px 14px;
+  border-radius:11px;
+  background:linear-gradient(180deg,rgba(24,36,62,.93),rgba(14,22,40,.93));
+  border:1px solid var(--line);
+  box-shadow:0 10px 30px -12px #000,inset 0 1px 0 rgba(255,255,255,.06);
+  font-size:13px;
+  letter-spacing:.2px;
+  color:var(--dim);
+  white-space:nowrap;
+}
+.badge b{color:#fff;font-weight:600}
+.badge #drawCount,.badge #instCount{color:var(--cyan)}
+.dot{
+  flex:0 0 auto;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--cyan);
+  box-shadow:0 0 10px 2px rgba(56,189,248,.7);
+  animation:pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%,100%{opacity:.45;transform:scale(.85)}
+  50%{opacity:1;transform:scale(1.1)}
+}
+.metrics{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:5px 12px;
+  padding:11px 13px;
+  border-radius:11px;
+  width:324px;
+  max-width:100%;
+  background:linear-gradient(180deg,rgba(24,36,62,.91),rgba(14,22,40,.89));
+  border:1px solid var(--line);
+  box-shadow:0 10px 30px -12px #000,inset 0 1px 0 rgba(255,255,255,.05);
+  font-size:11.5px;
+  color:var(--dim);
+  line-height:1.35;
+}
+.metrics b{
+  color:#fff;
+  font-weight:600;
+  text-align:right;
+  white-space:nowrap;
+}
+.metrics .rule{
+  border-top:1px solid rgba(125,175,225,.13);
+  padding-top:6px;
+  margin-top:1px;
+}
+.metrics #mPeak{color:var(--mint)}
+.metrics #mShift{color:var(--ice)}
+.metrics #mWax{color:#ffce8c;font-size:10.5px;align-self:center}
+.metrics #mSheen{color:#cbb9ff}
+.perf{
+  display:flex;
+  gap:8px;
+  font-size:11.5px;
+  color:var(--dim);
+  padding-left:4px;
+}
+.perf span{color:#b0c3de}
+.legend{
+  display:flex;
+  gap:7px 12px;
+  font-size:11px;
+  color:var(--dim);
+  padding-left:4px;
+  flex-wrap:wrap;
+  max-width:324px;
+}
+.legend i{
+  display:inline-block;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  margin-right:5px;
+  vertical-align:1px;
+}
+.back{
+  pointer-events:auto;
+  align-self:flex-start;
+  margin-left:4px;
+  font-size:11.5px;
+  letter-spacing:.3px;
+  color:var(--dim);
+  text-decoration:none;
+  padding:5px 10px;
+  border-radius:8px;
+  border:1px solid var(--line);
+  background:rgba(16,26,46,.6);
+  transition:.18s;
+}
+.back:hover{
+  color:#eaf7ff;
+  border-color:rgba(56,189,248,.5);
+  box-shadow:0 0 14px -4px rgba(56,189,248,.6);
+}
+.panel{
+  position:fixed;
+  right:16px;
+  top:16px;
+  width:322px;
+  max-width:calc(100vw - 32px);
+  z-index:30;
+  background:var(--panel);
+  backdrop-filter:blur(14px) saturate(1.2);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);
+  border:1px solid var(--line);
+  border-radius:14px;
+  overflow:hidden;
+  box-shadow:0 24px 60px -24px #000,inset 0 1px 0 rgba(255,255,255,.07);
+}
+.panel-head{
+  display:flex;
+  width:100%;
+  align-items:center;
+  justify-content:space-between;
+  padding:13px 15px;
+  background:none;
+  border:0;
+  border-bottom:1px solid var(--line);
+  color:#eef5ff;
+  font:inherit;
+  font-size:12.5px;
+  font-weight:600;
+  letter-spacing:.7px;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+.panel-head:hover{background:rgba(56,189,248,.06)}
+.panel-head .chev{color:var(--cyan);transition:transform .25s;font-size:11px}
+.panel.collapsed .panel-head .chev{transform:rotate(-90deg)}
+.panel.collapsed .panel-head{border-bottom-color:transparent}
+.panel-body{
+  display:grid;
+  gap:2px;
+  padding:5px 0 9px;
+  max-height:calc(100dvh - 83px);
+  overflow:auto;
+  scrollbar-color:#2a3d63 transparent;
+  scrollbar-width:thin;
+  overscroll-behavior:contain;
+}
+.panel.collapsed .panel-body{display:none}
+.panel-body::-webkit-scrollbar{width:7px}
+.panel-body::-webkit-scrollbar-thumb{background:#2a3d63;border-radius:8px}
+section{
+  padding:10px 15px 12px;
+  border-bottom:1px solid rgba(37,54,90,.7);
+}
+section:last-child{border-bottom:0}
+h3{
+  margin:0 0 9px;
+  font-size:10.5px;
+  letter-spacing:1.1px;
+  text-transform:uppercase;
+  color:#8fa5c4;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+h3::before{
+  content:"";
+  width:6px;
+  height:6px;
+  background:var(--section-color,var(--cyan));
+  border-radius:50%;
+  box-shadow:0 0 8px var(--section-color,var(--cyan));
+}
+.row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-height:28px;
+}
+.row+.row{margin-top:5px}
+.row label{
+  font-size:12.5px;
+  color:#c6d4e8;
+  display:flex;
+  justify-content:space-between;
+  width:100%;
+  gap:8px;
+}
+.row label b{
+  color:var(--cyan);
+  font-weight:600;
+  font-size:11.5px;
+  padding-right:2px;
+}
+.row.slider{display:block}
+.row.slider label{margin-bottom:1px}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  display:block;
+  width:100%;
+  height:19px;
+  margin:0;
+  background:transparent;
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:4px;
+  border-radius:3px;
+  background:linear-gradient(90deg,#317eaa 0%,#317eaa var(--progress,50%),#24426b var(--progress,50%),#2f5688);
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:14px;
+  height:14px;
+  margin-top:-5px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#bfe9ff,#38bdf8 60%,#1d7fb0);
+  box-shadow:0 0 10px 1px rgba(56,189,248,.55);
+  border:0;
+}
+input[type=range]::-moz-range-track{
+  height:4px;
+  border-radius:3px;
+  background:#2f5688;
+}
+input[type=range]::-moz-range-progress{background:#317eaa;height:4px}
+input[type=range]::-moz-range-thumb{
+  width:14px;
+  height:14px;
+  border:0;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#bfe9ff,#38bdf8 60%,#1d7fb0);
+  box-shadow:0 0 10px 1px rgba(56,189,248,.55);
+}
+.seg{
+  display:flex;
+  gap:4px;
+  padding:3px;
+  background:rgba(9,15,29,.6);
+  border:1px solid var(--line);
+  border-radius:9px;
+  width:100%;
+}
+.seg button{
+  flex:1;
+  padding:6px 3px;
+  border:0;
+  border-radius:6px;
+  background:transparent;
+  color:#8c9fba;
+  font:inherit;
+  font-size:11.5px;
+  font-weight:600;
+  cursor:pointer;
+  transition:.18s;
+  letter-spacing:.1px;
+  white-space:nowrap;
+}
+.seg button:hover{color:#d6e8fa}
+.seg button.on{
+  background:linear-gradient(180deg,rgba(56,189,248,.28),rgba(56,189,248,.13));
+  color:#eaf7ff;
+  box-shadow:inset 0 0 0 1px rgba(56,189,248,.45);
+}
+.toggle{
+  position:relative;
+  width:42px;
+  height:23px;
+  flex:0 0 auto;
+  border-radius:99px;
+  border:1px solid var(--line);
+  background:#101b31;
+  cursor:pointer;
+  transition:.22s;
+  padding:0;
+}
+.toggle i{
+  position:absolute;
+  top:2px;
+  left:2px;
+  width:17px;
+  height:17px;
+  border-radius:50%;
+  background:#51668c;
+  transition:.22s;
+}
+.toggle[aria-pressed=true]{
+  background:linear-gradient(180deg,rgba(56,189,248,.35),rgba(56,189,248,.16));
+  border-color:rgba(56,189,248,.55);
+  box-shadow:0 0 14px -2px rgba(56,189,248,.6);
+}
+.toggle[aria-pressed=true] i{
+  left:21px;
+  background:linear-gradient(180deg,#d6f1ff,#38bdf8);
+  box-shadow:0 0 10px 1px rgba(56,189,248,.55);
+}
+.btn{
+  width:100%;
+  padding:9px 12px;
+  border-radius:9px;
+  cursor:pointer;
+  font:inherit;
+  font-size:12px;
+  font-weight:600;
+  color:#eaf7ff;
+  border:1px solid rgba(56,189,248,.4);
+  background:linear-gradient(180deg,rgba(56,189,248,.22),rgba(56,189,248,.07));
+  transition:.18s;
+  letter-spacing:.3px;
+}
+.btn:hover{
+  background:linear-gradient(180deg,rgba(56,189,248,.34),rgba(56,189,248,.12));
+  box-shadow:0 0 18px -4px rgba(56,189,248,.6);
+}
+.btn:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,a:focus-visible{
+  outline:2px solid var(--ice);
+  outline-offset:3px;
+}
+.hint{
+  margin:7px 0 0;
+  font-size:10.5px;
+  line-height:1.5;
+  color:#8499b9;
+}
+.footer{
+  position:fixed;
+  left:16px;
+  bottom:16px;
+  font-size:11px;
+  color:#7891b4;
+  z-index:10;
+  pointer-events:none;
+  max-width:47ch;
+  line-height:1.55;
+}
+#fallback{
+  position:fixed;
+  inset:0;
+  display:none;
+  place-items:center;
+  text-align:center;
+  padding:32px;
+  z-index:99;
+  background:radial-gradient(80% 60% at 50% 40%,#17233b,#0f182b);
+}
+#fallback.show{display:grid}
+#fallback h1{font-size:18px;margin:0 0 10px;color:#eef5ff;font-weight:600}
+#fallback p{max-width:44ch;color:#8c9fba;font-size:13px;line-height:1.65;margin:0 auto}
+#spectrum{
+  position:fixed;
+  z-index:12;
+  left:16px;
+  bottom:72px;
+  width:304px;
+  pointer-events:none;
+  border:1px solid rgba(89,128,182,.29);
+  background:linear-gradient(160deg,rgba(24,39,66,.84),rgba(15,25,45,.83));
+  box-shadow:0 16px 30px -20px #000,inset 0 1px 0 rgba(255,255,255,.05);
+  border-radius:13px;
+  padding:13px 15px 12px;
+}
+.chart-head{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  align-items:center;
+}
+.chart-head strong{
+  font:normal 18px Georgia,"Times New Roman",serif;
+  color:#e5ecf9;
+}
+#swatch{
+  width:38px;
+  height:24px;
+  border-radius:6px;
+  border:1px solid rgba(255,255,255,.4);
+  background:#38bdf8;
+}
+.chart-sub{
+  font-size:10px;
+  margin:5px 0 10px;
+  color:#8fa7c9;
+  letter-spacing:.15px;
+}
+#plot{
+  height:86px;
+  margin-left:24px;
+  position:relative;
+  border-left:1px solid #47648c;
+  border-bottom:1px solid #47648c;
+  background:
+    repeating-linear-gradient(0deg,transparent 0,transparent calc(25% - 1px),rgba(125,168,218,.13) calc(25% - 1px),rgba(125,168,218,.13) 25%),
+    repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 1px),rgba(125,168,218,.09) calc(25% - 1px),rgba(125,168,218,.09) 25%);
+}
+#plot::before,#plot::after{
+  position:absolute;
+  right:calc(100% + 6px);
+  color:#7e96b7;
+  font:10px ui-monospace,monospace;
+}
+#plot::before{content:"1";top:-4px}
+#plot::after{content:"0";bottom:-4px}
+.scale{
+  margin:6px 0 10px 24px;
+  display:flex;
+  justify-content:space-between;
+  font-size:9px;
+  color:#8ba5c6;
+}
+.spectral-strip{
+  height:3px;
+  margin-left:24px;
+  border-radius:3px;
+  background:linear-gradient(90deg,#7149f5,#4078fa,#38bdf8,#6ee7b7,#c4e555,#fde047,#e09153,#ec647b);
+  opacity:.8;
+}
+.chart-readout{
+  margin-top:12px;
+  border-top:1px solid rgba(118,158,207,.17);
+  padding-top:9px;
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:5px;
+  font-size:10px;
+  color:#91a8c8;
+}
+.chart-readout b{font-weight:500;color:#d5e7ff;text-align:right}
+#chartCanvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+#heading{
+  position:fixed;
+  top:34px;
+  left:50%;
+  transform:translateX(-50%);
+  text-align:center;
+  pointer-events:none;
+  z-index:5;
+  white-space:nowrap;
+}
+#heading .eyebrow{
+  font-size:10px;
+  color:#8da9c9;
+  text-transform:uppercase;
+  letter-spacing:2.4px;
+}
+#heading h1{
+  font:normal 47px/1.1 Georgia,"Times New Roman",serif;
+  margin:5px 0 6px;
+  letter-spacing:-1.8px;
+  color:#e7edf8;
+}
+#heading p{
+  margin:0;
+  color:#93accc;
+  font-size:11px;
+  letter-spacing:.3px;
+}
+#stationNames{
+  position:fixed;
+  pointer-events:none;
+  display:flex;
+  justify-content:space-around;
+  z-index:6;
+  opacity:.94;
+}
+.station{
+  width:33.333%;
+  text-align:center;
+  white-space:nowrap;
+}
+.station span{
+  font-size:9px;
+  letter-spacing:1.6px;
+  text-transform:uppercase;
+  color:#a6bbd7;
+}
+.station b{
+  display:block;
+  margin-top:3px;
+  font:normal 16px Georgia,"Times New Roman",serif;
+  color:#e5edf8;
+}
+.station i{
+  display:inline-block;
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  margin-right:5px;
+  vertical-align:1px;
+}
+#selection{
+  position:fixed;
+  z-index:5;
+  pointer-events:none;
+  transform:translateX(-50%);
+  color:#94accc;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:10px;
+  letter-spacing:.3px;
+  white-space:nowrap;
+}
+#selection::before,#selection::after{
+  content:"";
+  width:24px;
+  height:1px;
+  background:linear-gradient(90deg,transparent,#53759c);
+}
+#selection::after{transform:rotate(180deg)}
+#selection b{font-weight:500;color:#c5d7f2}
+@media(max-height:740px){
+  #spectrum{bottom:50px;width:286px;padding:10px 13px}
+  #plot{height:65px}
+  #heading{top:21px}
+  #heading h1{font-size:37px}
+}
+@media(max-height:620px){
+  #spectrum,#heading,#selection,.footer{display:none}
+}
+@media(min-width:721px) and (max-width:1110px){
+  .panel{width:286px;right:12px}
+  .hud{left:12px}
+  .metrics{width:287px;font-size:10px;gap:5px 6px}
+  .badge{font-size:11.5px}
+  .legend{max-width:286px;font-size:10px}
+  #spectrum{left:12px;width:270px}
+  #heading p{display:none}
+  #heading h1{font-size:36px}
+  .station b{font-size:13px}
+  .station span{letter-spacing:.5px}
+  .seg button{font-size:10.5px}
+}
+@media(max-width:900px){
+  #heading,#stationNames,#selection{display:none}
+}
+@media(max-width:720px){
+  .panel{
+    width:calc(100vw - 24px);
+    max-width:none;
+    right:12px;
+    top:auto;
+    bottom:max(12px,env(safe-area-inset-bottom));
   }
-  </script>
-  <script src="../assets/webgl-restore.js"></script>
+  .panel-body{max-height:38dvh}
+  .panel-head{padding:12px 15px}
+  .hud{top:12px;left:12px;gap:5px;max-width:calc(100vw - 24px)}
+  .badge{font-size:11.5px;padding:7px 11px}
+  .metrics{
+    width:min(320px,calc(100vw - 24px));
+    font-size:10.5px;
+    gap:2px 8px;
+    padding:7px 10px;
+    line-height:1.25;
+  }
+  .metrics .rule{padding-top:3px;margin-top:1px}
+  .metrics #mWax{font-size:10px}
+  .perf{font-size:10px;gap:5px}
+  .back{font-size:10.5px;padding:4px 8px}
+  .footer,.legend,#spectrum{display:none}
+  .panel.collapsed{width:164px}
+  .panel.collapsed .panel-head{padding:12px 15px}
+  .panel.collapsed .panel-head .chev{transform:rotate(180deg)}
+  .panel:not(.collapsed) .panel-head .chev{transform:rotate(0)}
+  .seg button{font-size:11.5px}
+  .row+.row{margin-top:6px}
+  input[type=range]{height:23px}
+}
+@media(max-width:720px) and (max-height:650px){
+  .metrics{font-size:9.5px;gap:1px 7px}
+  .perf{display:none}
+  .panel-body{max-height:31dvh}
+}
+@media(prefers-reduced-motion:reduce){
+  .dot{animation:none}
+  *{transition:none!important}
+}
+</style>
+<script type="importmap">
+{
+  "imports":{
+    "three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+<script src="../assets/webgl-restore.js"></script>
 </head>
 <body>
-  <canvas id="c"></canvas>
-  <div class="err" id="err"></div>
+<div id="app"></div>
+<div class="vignette"></div>
 
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker-track">
-      <span>SHEEN</span><span>VELVET</span><span>IRIDESCENCE</span><span>THIN FILM</span>
-      <span>TRANSMISSION</span><span>ATTENUATION</span><span>WAX</span><span>JADE</span>
-      <span>GRAZING</span><span>FIBERS</span><span>SCATTER</span><span>VIEW ANGLE</span>
-      <span>SHEEN</span><span>VELVET</span><span>IRIDESCENCE</span><span>THIN FILM</span>
-      <span>TRANSMISSION</span><span>ATTENUATION</span><span>WAX</span><span>JADE</span>
-      <span>GRAZING</span><span>FIBERS</span><span>SCATTER</span><span>VIEW ANGLE</span>
-    </div>
+<header id="heading">
+  <div class="eyebrow mono">How Surfaces Work · 02 / 14</div>
+  <h1>Soft</h1>
+  <p>Sheen, iridescence &amp; soft transmission</p>
+</header>
+
+<div class="hud">
+  <div class="badge mono">
+    <span class="dot"></span>
+    <span><b>Soft</b> · <b id="instCount">0</b> instanced · <b id="drawCount">0</b> draws</span>
   </div>
-  <div class="content">
-        <nav class="series-nav" aria-label="Lessons">
-      <a href="01-materials.html">Lesson 01 · Surfaces</a>
-      <a href="02-sheen.html" aria-current="page">Lesson 02 · Soft</a>
-      <a href="03-index-mirror.html">Lesson 03 · Index</a>
-      <a href="04-wet.html">Lesson 04 · Wet</a>
-      <a href="05-sign.html">Lesson 05 · Signs</a>
-      <a href="06-spread.html">Lesson 06 · Spread</a>
-      <a href="07-matte.html">Lesson 07 · Matte</a>
-      <a href="08-budget.html">Lesson 08 · Budget</a>
-      <a href="09-gold.html">Lesson 09 · Gold</a>
-      <a href="10-glow.html">Lesson 10 · Glow</a>
-      <a href="11-thickness.html">Lesson 11 · Thickness</a>
-      <a href="12-gloss.html">Lesson 12 · Gloss</a>
-      <a href="13-trace.html">Lesson 13 · Trace</a>
-      <a href="14-albedo.html">Lesson 14 · Albedo</a>
-      <a href="https://how-textures-work-production.up.railway.app/">How Textures Work</a>
-    </nav>
-    <header class="hero" id="top">
-      <div class="hero-copy">
-        <p class="hero-kicker">Lesson 02 · Materials</p>
-        <h1>How Soft Surfaces <em>Shimmer</em></h1>
-        <p class="hero-sub">Velvet edges. Soap-film color. Soft light inside wax. Three finishes that change with the angle you look.</p>
-        <div class="in-short">
-          <h2 class="in-short-label">In short</h2>
-          <p>Sheen is a soft glow from cloth fibers when you look almost along the surface.</p>
-          <p>Iridescence is a color shift from a very thin film. The film color changes when you tilt the surface.</p>
-          <p>Soft transmission is light that enters a material and scatters inside, as in wax or jade.</p>
-        </div>
-        <div class="hero-meta">
-          <div>Time <span>20 min</span></div>
-          <div>You will learn <span>sheen, iridescence, soft transmission</span></div>
-          <div>Try first <span>drag the velvet knot to lift the shimmer lens</span></div>
-          <div>Core lesson <span>Angle decides the glow</span></div>
-        </div>
-        <p class="scroll-cue"><a href="#s01">Enter the lab ↓</a></p>
-      </div>
-      <div class="hero-stage">
-        <div class="view" data-scene="hero" tabindex="0" aria-label="Large velvet knot. Drag to move the shimmer lens and see the real material."></div>
-      </div>
-      <div class="hero-diagram hero-gloss" aria-label="Lesson map">
-          <h2>What you will see</h2>
-          <div class="diagram-rows">
-            <div><b>Sheen</b><span>Tiny fibers catch light at the rim.</span></div>
-            <div><b>Iridescence</b><span>A thin layer shifts color with angle.</span></div>
-            <div><b>Transmission</b><span>Light enters, scatters, and tints.</span></div>
-            <div><b>Thickness</b><span>More path inside means more tint.</span></div>
-            <div><b>Attenuation</b><span>Color builds as light travels in.</span></div>
-            <div><b>View angle</b><span>Both sheen and film color need a tilt.</span></div>
-          </div>
-        </div>
-    </header>
-
-    <section class="specimen" id="s01">
-      <div class="view-wrap">
-        <div class="view" data-scene="sheen" tabindex="0" aria-label="Sheen specimen: draped cushion. Drag to turn."></div>
-      </div>
-      <aside class="placard">
-        <p class="specimen-num">Specimen 01 — Sheen</p>
-        <h2 class="specimen-title">Fibers that glow at the rim</h2>
-        <div class="lesson">
-          <p>Fabric has tiny fibers that stick up from the weave.</p>
-          <p>At grazing angles those fibers catch and bounce light.</p>
-          <p>The rim glows. The front face stays soft and dark.</p>
-          <p>Sheen is that soft colored glow, not a hard mirror.</p>
-        </div>
-        <div class="try">
-          <strong>Try this</strong>
-          <p>Drag the cushion — it has weight. Then raise sheen and watch the rim glow. Soften with sheen roughness.</p>
-        </div>
-        <div class="chips" role="group" aria-label="Sheen presets">
-          <button type="button" class="chip" data-sheen="velvet" aria-pressed="true">Velvet</button>
-          <button type="button" class="chip" data-sheen="satin" aria-pressed="false">Satin cloth</button>
-          <button type="button" class="chip" data-sheen="wool" aria-pressed="false">Wool</button>
-        </div>
-        <div class="ctrls">
-          <label class="ctrl">Sheen
-            <input id="sheen-amt" type="range" min="0" max="1" step="0.01" value="1" />
-            <output id="sheen-amt-out" for="sheen-amt">1.00</output>
-          </label>
-          <label class="ctrl">Sheen rough
-            <input id="sheen-rough" type="range" min="0" max="1" step="0.01" value="0.35" />
-            <output id="sheen-rough-out" for="sheen-rough">0.35</output>
-          </label>
-        </div>
-      </aside>
-    </section>
-
-    <section class="specimen" id="s02">
-      <div class="view-wrap">
-        <div class="view" data-scene="iridescence" tabindex="0" aria-label="Iridescence specimen: thin-film sphere. Drag to turn."></div>
-      </div>
-      <aside class="placard">
-        <p class="specimen-num">Specimen 02 — Iridescence</p>
-        <h2 class="specimen-title">Color that shifts with tilt</h2>
-        <div class="lesson">
-          <p>A very thin layer sits on the surface.</p>
-          <p>Light waves bounce from the top and the bottom of that layer.</p>
-          <p>The waves overlap. Some colors get stronger. Some cancel.</p>
-          <p>Change the viewing angle and the color shifts.</p>
-        </div>
-        <div class="try">
-          <strong>Try this</strong>
-          <p>Orbit slowly. Watch cyan, magenta, and gold chase each other. Switch presets — each dissolves into the next.</p>
-        </div>
-        <div class="chips" role="group" aria-label="Iridescence presets">
-          <button type="button" class="chip" data-iri="bubble" aria-pressed="true">Soap bubble</button>
-          <button type="button" class="chip" data-iri="oil" aria-pressed="false">Oil slick</button>
-          <button type="button" class="chip" data-iri="beetle" aria-pressed="false">Beetle shell</button>
-        </div>
-        <div class="ctrls">
-          <label class="ctrl">Iridescence
-            <input id="iri-amt" type="range" min="0" max="1" step="0.01" value="1" />
-            <output id="iri-amt-out" for="iri-amt">1.00</output>
-          </label>
-          <label class="ctrl">Film IOR
-            <input id="iri-ior" type="range" min="1" max="2.5" step="0.01" value="1.6" />
-            <output id="iri-ior-out" for="iri-ior">1.60</output>
-          </label>
-          <label class="ctrl">Thickness
-            <input id="iri-thick" type="range" min="100" max="800" step="10" value="400" />
-            <output id="iri-thick-out" for="iri-thick">400</output>
-          </label>
-        </div>
-      </aside>
-    </section>
-
-    <section class="specimen" id="s03">
-      <div class="view-wrap">
-        <div class="view" data-scene="wax" tabindex="0" aria-label="Transmission specimen: wax and jade. Drag to turn."></div>
-      </div>
-      <aside class="placard">
-        <p class="specimen-num">Specimen 03 — Soft transmission</p>
-        <h2 class="specimen-title">Light that enters and tints</h2>
-        <div class="lesson">
-          <p>Wax, jade, and milky plastic are not clear glass.</p>
-          <p>Light enters the solid. It scatters inside.</p>
-          <p>As it travels, the color builds up.</p>
-          <p>Thickness and attenuation set how deep and how tinted the glow looks.</p>
-        </div>
-        <div class="try">
-          <strong>Try this</strong>
-          <p>Raise transmission a little. Then raise thickness. Watch the core warm up. Keep it milky — not clear.</p>
-        </div>
-        <div class="chips" role="group" aria-label="Transmission presets">
-          <button type="button" class="chip" data-wax="candle" aria-pressed="true">Candle wax</button>
-          <button type="button" class="chip" data-wax="jade" aria-pressed="false">Jade</button>
-          <button type="button" class="chip" data-wax="milk" aria-pressed="false">Milky plastic</button>
-        </div>
-        <div class="ctrls">
-          <label class="ctrl">Transmit
-            <input id="wax-tx" type="range" min="0" max="1" step="0.01" value="0.65" />
-            <output id="wax-tx-out" for="wax-tx">0.65</output>
-          </label>
-          <label class="ctrl">Thickness
-            <input id="wax-thick" type="range" min="0.1" max="4" step="0.05" value="1.5" />
-            <output id="wax-thick-out" for="wax-thick">1.50</output>
-          </label>
-          <label class="ctrl">Atten dist
-            <input id="wax-atten" type="range" min="0.1" max="4" step="0.05" value="0.8" />
-            <output id="wax-atten-out" for="wax-atten">0.80</output>
-          </label>
-        </div>
-      </aside>
-    </section>
-
-    <section class="specimen centerpiece" id="s04">
-      <div class="views">
-        <div class="view-pane">
-          <div class="view-label">Sheen · velvet</div>
-          <div class="view" data-scene="cmp-sheen" tabindex="0" aria-label="Sheen side of comparison"></div>
-        </div>
-        <div class="view-pane">
-          <div class="view-label">Iridescence · film</div>
-          <div class="view" data-scene="cmp-iri" tabindex="0" aria-label="Iridescence side of comparison"></div>
-        </div>
-        <div class="view-pane">
-          <div class="view-label">Satin · plain</div>
-          <div class="view" data-scene="cmp-satin" tabindex="0" aria-label="Plain satin side of comparison"></div>
-        </div>
-      </div>
-      <aside class="placard">
-        <div>
-          <p class="specimen-num">Specimen 04 — Centerpiece</p>
-          <h2 class="specimen-title">Same tilt. Three answers.</h2>
-          <div class="lesson">
-            <p>Left: velvet sheen. The rim glows.</p>
-            <p>Middle: thin-film color. The hue shifts.</p>
-            <p>Right: plain satin. Soft highlight only.</p>
-            <p>Both special effects need viewing angle. Satin does not shift color.</p>
-          </div>
-        </div>
-        <div>
-          <div class="try">
-            <strong>Try this</strong>
-            <p>Drag the angle slider. Watch which panel changes most. Ask: which finish would still read if the camera stayed fixed?</p>
-          </div>
-          <div class="ctrls" style="margin-top:1rem">
-            <label class="ctrl">View angle
-              <input id="cmp-angle" type="range" min="0" max="1" step="0.01" value="0.35" />
-              <output id="cmp-angle-out" for="cmp-angle">0.35</output>
-            </label>
-            <label class="ctrl">Auto orbit
-              <input id="cmp-orbit" type="range" min="0" max="1" step="1" value="1" />
-              <output id="cmp-orbit-out" for="cmp-orbit">ON</output>
-            </label>
-          </div>
-        </div>
-      </aside>
-    </section>
-
-
-    <section class="real-world" id="real-world" aria-labelledby="real-world-title">
-      <div>
-        <p class="real-world-kicker">After the lab</p>
-        <h2 id="real-world-title">Where you see this</h2>
-        <p class="lede">Soft finishes show up in costumes, paint, packaging, and product shots. People in named jobs use sheen, thin-film color, and soft transmission every day.</p>
-      </div>
-      <ol class="real-list">
-        <li>
-          <span class="n" aria-hidden="true">01</span>
-          <div>
-            <h3>Velvet costumes and soft furnishings</h3>
-            <p class="job">Look-development artist · texture artist</p>
-            <p>Look-development and texture artists build fabric materials for characters and props. Sheen helps velvet and fleece catch a bright rim of light at grazing angles without turning into shiny plastic.</p>
-          </div>
-        </li>
-        <li>
-          <span class="n" aria-hidden="true">02</span>
-          <div>
-            <h3>Color-shift car paint and cosmetics</h3>
-            <p class="job">Automotive CGI artist · CMF designer</p>
-            <p>Some automotive paints and cosmetics use thin-film interference pigments that change color with viewing angle. Artists and CMF designers check those shifts under moving light so a flip-flop paint or a pearlescent finish matches the real pigment.</p>
-          </div>
-        </li>
-        <li>
-          <span class="n" aria-hidden="true">03</span>
-          <div>
-            <h3>Soap films, oil slicks, and insect wings</h3>
-            <p class="job">Look-development artist</p>
-            <p>Thin-film iridescence is the same physics that colors a soap bubble. Look-development artists use it for bubbles, oil on water, and insect wings so hue bands move when the camera or the light moves.</p>
-          </div>
-        </li>
-        <li>
-          <span class="n" aria-hidden="true">04</span>
-          <div>
-            <h3>Wax, jade, and translucent packaging</h3>
-            <p class="job">3D product visualization artist</p>
-            <p>Catalog and packaging images of candles, soap, and milky plastic bottles often use soft transmission so light enters the volume and scatters. Visualization artists set that glow so the object reads as wax or jade, not as colored glass.</p>
-          </div>
-        </li>
-        <li>
-          <span class="n" aria-hidden="true">05</span>
-          <div>
-            <h3>Soft plastics and lit product parts</h3>
-            <p class="job">Industrial designer · materials scientist</p>
-            <p>Industrial designers and materials scientists study how light scatters in translucent plastics, wax, and stone. Soft transmission in a render helps them show whether a part will look solid, milky, or warmly lit from behind.</p>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <section class="faq" id="common-mistakes" aria-labelledby="faq-title">
-      <div>
-        <p class="faq-kicker">Check the idea</p>
-        <h2 id="faq-title">Common mistakes</h2>
-        <p class="lede">These are common mix-ups about soft finishes. Each answer uses the same ideas as the lab.</p>
-      </div>
-      <div class="faq-list">
-        <article class="teach-card">
-          <h3>Is sheen the same as specular?</h3>
-          <p>No. Specular is a mirror highlight. Sheen is a soft glow from fibers at the rim. The front of the cloth can stay dull while the edge glows.</p>
-        </article>
-        <article class="teach-card">
-          <h3>Why does iridescence need a tilt?</h3>
-          <p>A thin film sends back different colors at different angles. Face-on, the shift is weak. Tilt the surface and the hue moves.</p>
-        </article>
-        <article class="teach-card">
-          <h3>Is soft transmission clear glass?</h3>
-          <p>No. Clear glass lets you see through the object. Soft transmission scatters light inside wax, jade, or milky plastic. The solid glows. It does not become a window.</p>
-        </article>
-        <article class="teach-card">
-          <h3>Can sheen show when you look straight at the cloth?</h3>
-          <p>Sheen is strongest at a grazing angle, almost along the surface. Straight on, the fibers catch less light and the glow fades.</p>
-        </article>
-        <article class="teach-card">
-          <h3>Is iridescence just a rainbow painted on the surface?</h3>
-          <p>No. A painted rainbow stays the same when you move. Thin-film color changes with the angle of view. Tilt the surface and the hue shifts.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="teachers" id="teachers">
-      <div>
-        <h2>For teachers</h2>
-        <p class="lede">Short objectives, one classroom loop, and how soft finishes map to studio practice and materials science.</p>
-      </div>
-      <div class="teach-grid">
-        <div class="teach-card">
-          <h3>Learning objectives</h3>
-          <ul>
-            <li>Describe sheen as fiber glow at grazing angles.</li>
-            <li>Predict that thin-film color changes with tilt.</li>
-            <li>Contrast soft transmission (wax) with clear glass.</li>
-            <li>Explain why view angle matters for sheen and iridescence.</li>
-          </ul>
-        </div>
-        <div class="teach-card">
-          <h3>10-minute classroom activity</h3>
-          <p>1) Tilt a soap bubble, a CD, or a scrap of velvet under one desk lamp. 2) Students note where the glow or color appears. 3) Open Specimen 01 and match the velvet rim. 4) Open Specimen 02 and match the bubble shift. 5) Finish on Specimen 04: write one sentence on which effect needs angle most.</p>
-        </div>
-        <div class="map-cols">
-          <div class="teach-card">
-            <h3>Art &amp; design map</h3>
-            <p>Fashion velvet and satin, product finishes, cosmetics packaging, jewelry film coatings, concept art callouts for soft materials.</p>
-          </div>
-          <div class="teach-card">
-            <h3>Materials science map</h3>
-            <p>Thin-film interference, light scattering in translucent solids, fiber optics of fabric nap, attenuation through thickness.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="glossary" id="glossary">
-      <h2>Glossary</h2>
-      <dl class="glossary-grid">
-        <div class="glossary-item"><dt>Sheen</dt><dd>Soft colored glow at the rim of a fabric, from tiny fibers catching light.</dd></div>
-        <div class="glossary-item"><dt>Sheen roughness</dt><dd>How soft or sharp that fiber glow looks.</dd></div>
-        <div class="glossary-item"><dt>Iridescence</dt><dd>Color that shifts with viewing angle because of a very thin surface layer.</dd></div>
-        <div class="glossary-item"><dt>Film IOR</dt><dd>How strongly the thin layer bends light. It changes which colors win.</dd></div>
-        <div class="glossary-item"><dt>Film thickness</dt><dd>How deep the thin layer is. It sets the interference colors.</dd></div>
-        <div class="glossary-item"><dt>Transmission</dt><dd>How much light enters the solid instead of bouncing off the surface.</dd></div>
-        <div class="glossary-item"><dt>Attenuation</dt><dd>How fast light loses energy and picks up tint as it travels inside.</dd></div>
-        <div class="glossary-item"><dt>Grazing angle</dt><dd>A view almost along the surface. Edges and films show most here.</dd></div>
-      </dl>
-    </section>
-
-    <section class="specimen use-it compact-phone" id="use-it">
-      <div class="view-wrap">
-        <div class="view" data-scene="use" tabindex="0" aria-label="A velvet cushion, a satin cloth, and a thin film. The camera stays still while the surface turns."></div>
-      </div>
-      <aside class="placard">
-        <p class="specimen-num">Use it</p>
-        <h2 class="specimen-title">Will the velvet still shimmer if only the cloth turns?</h2>
-        <div class="stats">
-          <div class="stat"><span>Surface</span><b id="use-cloth">Velvet</b></div>
-          <div class="stat"><span>What you see</span><b id="use-read">Soft rim</b></div>
-        </div>
-        <div class="lesson">
-          <p>The camera stays put. Tilt the cloth. Velvet is a soft rim. Satin is a hard highlight. The film changes color only when it turns.</p>
-        </div>
-        <div class="chips" role="group" aria-label="Surface">
-          <button type="button" class="chip" data-cloth="velvet" aria-pressed="true">Velvet</button>
-          <button type="button" class="chip" data-cloth="satin">Satin</button>
-          <button type="button" class="chip" data-cloth="film">Thin film</button>
-        </div>
-        <div class="ctrls">
-          <label class="ctrl">Tilt
-            <input id="use-tilt" type="range" min="0" max="72" step="1" value="52" />
-            <output id="use-tilt-out" for="use-tilt">52°</output>
-          </label>
-        </div>
-        <p class="takeaway">Sheen is a soft fiber glow at a grazing angle, not a hard mirror. If you never move, only the turning surface shows it.</p>
-        <p class="note" id="use-source"></p>
-      </aside>
-    </section>
-
-        <footer>
-      <div>How Soft Surfaces Shimmer · Lesson 02 · Materials</div>
-      <div><a href="01-materials.html">Lesson 01</a> <a href="03-index-mirror.html">Lesson 03</a> <a href="#top">Back to top</a></div>
-    </footer>
+  <div class="metrics mono">
+    <span>Sheen amount</span><b id="mSheen">1.00</b>
+    <span>Sheen roughness</span><b id="mRough">0.35</b>
+    <span class="rule">Film index</span><b class="rule" id="mIndex">1.60</b>
+    <span>Film thickness (nm)</span><b id="mThickness">400</b>
+    <span>Strongest reflected λ (nm)</span><b id="mPeak">446</b>
+    <span>Tilt (deg)</span><b id="mTilt">52</b>
+    <span>Colour shift with tilt (nm)</span><b id="mShift">−66</b>
+    <span class="rule">Wax transmission<br>R, G, B</span><b class="rule" id="mWax">1.000, 0.689, 0.326</b>
+    <span>Thickness / distance</span><b id="mExponent">1.875</b>
   </div>
+  <div class="perf mono">
+    <span id="ms">—</span> ms · <span id="fps">—</span> fps
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--lilac)"></i>Sheen</span>
+    <span><i style="background:linear-gradient(90deg,#38bdf8,#f472b6)"></i>Film colour</span>
+    <span><i style="background:var(--amber)"></i>Wax glow</span>
+    <span><i style="background:#fff"></i>View</span>
+  </div>
+  <a class="back" href="../index.html">← Back to How Surfaces Work</a>
+</div>
 
-  <script type="module" src="./02-sheen.js"></script>
+<aside id="spectrum" aria-label="Thin-film reflectance spectrum">
+  <div class="chart-head">
+    <strong>Reflected light</strong>
+    <div id="swatch" aria-label="Integrated visible film colour"></div>
+  </div>
+  <div class="chart-sub">Relative reflectance · wavelength in nm</div>
+  <div id="plot"><canvas id="chartCanvas"></canvas></div>
+  <div class="scale mono">
+    <span>380</span><span>460</span><span>540</span><span>620</span><span>700</span>
+  </div>
+  <div class="spectral-strip"></div>
+  <div class="chart-readout mono">
+    <span>Optical path</span><b id="pathValue">—</b>
+    <span>cos θₜ</span><b id="cosValue">—</b>
+    <span>Normal peaks · m 1 / 2 / 3</span><b id="orders">—</b>
+  </div>
+</aside>
+
+<div id="stationNames">
+  <div class="station">
+    <span><i style="background:#a78bfa"></i>A · Sheen</span>
+    <b id="nameA">Velvet</b>
+  </div>
+  <div class="station">
+    <span><i style="background:#38bdf8"></i>B · Thin film</span>
+    <b id="nameB">Soap bubble</b>
+  </div>
+  <div class="station">
+    <span><i style="background:#fde047"></i>C · Soft</span>
+    <b id="nameC">Candle wax</b>
+  </div>
+</div>
+<div id="selection"><span>Comparing · <b id="selectionName">Velvet</b></span></div>
+
+<aside class="panel" id="panel">
+  <button id="panelToggle" class="panel-head" aria-expanded="true" aria-controls="panelBody">
+    <span>Controls</span><span class="chev">▾</span>
+  </button>
+  <div class="panel-body" id="panelBody">
+    <section style="--section-color:#a78bfa">
+      <h3>Sheen</h3>
+      <div class="row">
+        <div class="seg" id="sheenType" role="group" aria-label="Sheen">
+          <button data-v="0" class="on" aria-pressed="true">Velvet</button>
+          <button data-v="1" aria-pressed="false">Satin cloth</button>
+          <button data-v="2" aria-pressed="false">Wool</button>
+        </div>
+      </div>
+      <div class="row slider">
+        <label for="sheen">Sheen amount <b class="mono" id="sheenOut"></b></label>
+        <input id="sheen" type="range" min="0" max="1" step=".01" value="1">
+      </div>
+      <div class="row slider">
+        <label for="roughness">Sheen roughness <b class="mono" id="roughnessOut"></b></label>
+        <input id="roughness" type="range" min="0" max="1" step=".01" value=".35">
+      </div>
+    </section>
+
+    <section style="--section-color:#38bdf8">
+      <h3>Film</h3>
+      <div class="row">
+        <div class="seg" id="filmType" role="group" aria-label="Film">
+          <button data-v="0" class="on" aria-pressed="true">Soap bubble</button>
+          <button data-v="1" aria-pressed="false">Oil slick</button>
+          <button data-v="2" aria-pressed="false">Beetle shell</button>
+        </div>
+      </div>
+      <div class="row slider">
+        <label for="iridescence">Iridescence <b class="mono" id="iridescenceOut"></b></label>
+        <input id="iridescence" type="range" min="0" max="1" step=".01" value="1">
+      </div>
+      <div class="row slider">
+        <label for="filmIndex">Film index <b class="mono" id="filmIndexOut"></b></label>
+        <input id="filmIndex" type="range" min="1" max="2.5" step=".01" value="1.6">
+      </div>
+      <div class="row slider">
+        <label for="filmThickness">Film thickness <b class="mono" id="filmThicknessOut"></b></label>
+        <input id="filmThickness" type="range" min="100" max="800" step="1" value="400">
+      </div>
+    </section>
+
+    <section style="--section-color:#fde047">
+      <h3>Soft</h3>
+      <div class="row">
+        <div class="seg" id="softType" role="group" aria-label="Soft">
+          <button data-v="0" class="on" aria-pressed="true">Candle wax</button>
+          <button data-v="1" aria-pressed="false">Jade</button>
+          <button data-v="2" aria-pressed="false">Milky plastic</button>
+        </div>
+      </div>
+      <div class="row slider">
+        <label for="transmission">Transmission <b class="mono" id="transmissionOut"></b></label>
+        <input id="transmission" type="range" min="0" max="1" step=".01" value=".65">
+      </div>
+      <div class="row slider">
+        <label for="waxThickness">Wax thickness <b class="mono" id="waxThicknessOut"></b></label>
+        <input id="waxThickness" type="range" min=".1" max="4" step=".01" value="1.5">
+      </div>
+      <div class="row slider">
+        <label for="attenuationDistance">Attenuation distance <b class="mono" id="attenuationDistanceOut"></b></label>
+        <input id="attenuationDistance" type="range" min=".1" max="4" step=".01" value=".8">
+      </div>
+    </section>
+
+    <section style="--section-color:#dceaff">
+      <h3>Centerpiece</h3>
+      <div class="row slider">
+        <label for="viewAngle">Centerpiece view angle <b class="mono" id="viewAngleOut"></b></label>
+        <input id="viewAngle" type="range" min="0" max="1" step=".01" value=".35">
+      </div>
+      <div class="row slider">
+        <label for="orbit">Centerpiece orbit <b class="mono" id="orbitOut"></b></label>
+        <input id="orbit" type="range" min="0" max="1" step=".01" value="1">
+      </div>
+      <div class="row">
+        <label>Use</label>
+      </div>
+      <div class="row">
+        <div class="seg" id="use" role="group" aria-label="Use">
+          <button data-v="0" class="on" aria-pressed="true">Velvet</button>
+          <button data-v="1" aria-pressed="false">Satin</button>
+          <button data-v="2" aria-pressed="false">Thin film</button>
+        </div>
+      </div>
+      <div class="row slider">
+        <label for="tilt">Tilt <b class="mono" id="tiltOut"></b></label>
+        <input id="tilt" type="range" min="0" max="72" step="1" value="52">
+      </div>
+      <p class="hint">Tilt follows the same interference order. The spectrum shows the film at the probe angle.</p>
+    </section>
+  </div>
+</aside>
+
+<div class="footer" id="footer">Drag to orbit · scroll to zoom · tilt the view · pick a material</div>
+<div id="fallback">
+  <div>
+    <h1>WebGL unavailable</h1>
+    <p id="fbmsg">This sandbox needs WebGL 2. Enable hardware acceleration or open it in a recent browser.</p>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2;
+const RAD = Math.PI / 180;
+const BG = 0x0f182b;
+const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+  || Math.min(innerWidth, innerHeight) < 640;
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+const panel = $('panel');
+const narrow = () => innerWidth <= 720;
+const fmt = (value, places = 2) => Number(value).toFixed(places);
+const clamp = THREE.MathUtils.clamp;
+
+function text(id, value) {
+  const element = $(id);
+  if (element && element.textContent !== String(value)) {
+    element.textContent = String(value);
+  }
+}
+
+function unavailable(message) {
+  $('fallback').classList.add('show');
+  $('fbmsg').textContent = message;
+}
+
+function start() {
+  const surface = document.createElement('canvas');
+  const context = surface.getContext('webgl2', {
+    antialias:true,
+    alpha:false,
+    powerPreference:'high-performance'
+  });
+
+  if (!context) {
+    unavailable('No WebGL 2 context was available. Enable hardware acceleration and reload the page.');
+    return;
+  }
+
+  const renderer = new THREE.WebGLRenderer({
+    canvas:surface,
+    context,
+    antialias:true,
+    powerPreference:'high-performance'
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.5 : 2));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setClearColor(BG, 1);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.3;
+  renderer.info.autoReset = false;
+  $('app').appendChild(surface);
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(BG, .016);
+
+  const generator = new THREE.PMREMGenerator(renderer);
+  const room = new RoomEnvironment();
+  const environment = generator.fromScene(room, .04);
+  scene.environment = environment.texture;
+  scene.environmentIntensity = .79;
+  room.dispose();
+  generator.dispose();
+
+  const camera = new THREE.PerspectiveCamera(41, innerWidth / innerHeight, .05, 180);
+  const target = new THREE.Vector3(0, .12, 0);
+  camera.position.set(1.55, 3.72, 13.7);
+  camera.lookAt(target);
+
+  const controls = new OrbitControls(camera, surface);
+  controls.target.copy(target);
+  controls.enableDamping = true;
+  controls.dampingFactor = .075;
+  controls.enablePan = false;
+  controls.autoRotate = false;
+  controls.rotateSpeed = .65;
+  controls.zoomSpeed = .68;
+  controls.minPolarAngle = .52;
+  controls.maxPolarAngle = Math.PI * .485;
+  controls.minAzimuthAngle = -1.12;
+  controls.maxAzimuthAngle = 1.12;
+  controls.update();
+
+  const palette = {
+    cyan:0x38bdf8,
+    ice:0x7dd3fc,
+    amber:0xfde047,
+    copper:0xe09153,
+    rose:0xf472b6,
+    lilac:0xa78bfa,
+    mint:0x6ee7b7
+  };
+
+  function directional(colour, power, x, y, z) {
+    const light = new THREE.DirectionalLight(colour, power);
+    light.position.set(x, y, z);
+    scene.add(light);
+    return light;
+  }
+
+  scene.add(new THREE.HemisphereLight(0x8fb8ff, 0x37415b, .83));
+  directional(0xffe3c0, 2.1, 4.5, 7, 6);
+  directional(0x9db8ff, .7, -5, 3, 5);
+  directional(0x38bdf8, 2.35, -6, 2.5, -7);
+  directional(0xffb169, 1.8, 5, 4, -5);
+
+  const coolLamp = new THREE.PointLight(palette.cyan, 2.8, 5, 2);
+  coolLamp.position.set(-1.8, .24, .88);
+  scene.add(coolLamp);
+
+  const warmLamp = new THREE.PointLight(0xffad51, 3, 3.5, 2);
+  warmLamp.position.set(2.43, -.48, .48);
+  scene.add(warmLamp);
+
+  const state = {
+    sheenType:0,
+    filmType:0,
+    softType:0,
+    use:0,
+    sheen:1,
+    roughness:.35,
+    iridescence:1,
+    filmIndex:1.6,
+    filmThickness:400,
+    transmission:.65,
+    waxThickness:1.5,
+    attenuationDistance:.8,
+    viewAngle:.35,
+    orbit:1,
+    tilt:52
+  };
+
+  const math = {
+    normalPath:1280,
+    path:0,
+    cosine:1,
+    order:2,
+    normalPeak:512,
+    peak:512,
+    exponent:1.875,
+    wax:new THREE.Vector3(1, .689, .326),
+    colour:new THREE.Color()
+  };
+
+  const uniform = {
+    amount:{value:1},
+    softness:{value:.35},
+    indexFilm:{value:1.6},
+    thicknessFilm:{value:400},
+    filmStrength:{value:1},
+    probeTilt:{value:52 * RAD},
+    probeView:{value:.35},
+    opticalDepth:{value:1.875},
+    transmitted:{value:.65},
+    timeSoft:{value:0},
+    filmTint:{value:new THREE.Color(palette.cyan)},
+    lampPhase:{value:0}
+  };
+
+  let randomSeed = 14623;
+  function random() {
+    randomSeed = (Math.imul(randomSeed, 1664525) + 1013904223) >>> 0;
+    return randomSeed / 4294967296;
+  }
+
+  function metal(colour, roughness = .32, metalness = .9) {
+    return new THREE.MeshPhysicalMaterial({
+      color:colour,
+      metalness,
+      roughness,
+      clearcoat:.12,
+      clearcoatRoughness:.23,
+      envMapIntensity:1.12
+    });
+  }
+
+  function glass(colour = 0x9fd8ff, opacity = .2) {
+    return new THREE.MeshPhysicalMaterial({
+      color:colour,
+      roughness:.11,
+      metalness:.04,
+      transparent:true,
+      opacity,
+      clearcoat:1,
+      clearcoatRoughness:.12,
+      depthWrite:false,
+      side:THREE.DoubleSide,
+      envMapIntensity:1.35
+    });
+  }
+
+  function lightMaterial(colour, opacity = 1, additive = false) {
+    return new THREE.MeshBasicMaterial({
+      color:colour,
+      transparent:opacity < 1 || additive,
+      opacity,
+      depthWrite:!additive && opacity === 1,
+      blending:additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+      toneMapped:false
+    });
+  }
+
+  const steel = metal(0xb3c1d3, .28);
+  const brightSteel = metal(0xc5d0de, .24);
+  const titanium = metal(0x8e99a8, .36);
+  const brass = metal(0xc9a24a, .28, .93);
+  const dark = metal(0x2b3a55, .37, .8);
+  const blueMetal = metal(0x405779, .32, .82);
+  const glassMaterial = glass();
+  const cyanLine = lightMaterial(palette.cyan, .72, true);
+  const iceLine = lightMaterial(palette.ice, .65, true);
+  const goldLine = lightMaterial(palette.amber, .65, true);
+  const violetLine = lightMaterial(palette.lilac, .8, true);
+  const whiteLine = lightMaterial(0xe4f3ff, .8, true);
+
+  function mesh(geometry, material, x = 0, y = 0, z = 0, parent = scene) {
+    const object = new THREE.Mesh(geometry, material);
+    object.position.set(x, y, z);
+    parent.add(object);
+    return object;
+  }
+
+  function group(x = 0, y = 0, z = 0, parent = scene) {
+    const object = new THREE.Group();
+    object.position.set(x, y, z);
+    parent.add(object);
+    return object;
+  }
+
+  function rounded(w, h, d, radius, material, x, y, z, parent = scene, segments = 3) {
+    return mesh(
+      new RoundedBoxGeometry(w, h, d, segments, radius),
+      material, x, y, z, parent
+    );
+  }
+
+  function cylinder(radius, height, material, x, y, z, parent = scene, segments = 48) {
+    return mesh(
+      new THREE.CylinderGeometry(radius, radius, height, segments),
+      material, x, y, z, parent
+    );
+  }
+
+  function ring(radius, tube, material, x, y, z, parent = scene, flat = true) {
+    const object = mesh(
+      new THREE.TorusGeometry(radius, tube, 8, 80),
+      material, x, y, z, parent
+    );
+    if (flat) object.rotation.x = Math.PI / 2;
+    return object;
+  }
+
+  function lathe(points, material, x, y, z, parent = scene, segments = 64) {
+    const profile = points.map(point => new THREE.Vector2(point[0], point[1]));
+    return mesh(new THREE.LatheGeometry(profile, segments), material, x, y, z, parent);
+  }
+
+  function tube(points, radius, material, parent = scene, closed = false) {
+    const curve = new THREE.CatmullRomCurve3(points, closed, 'centripetal');
+    return mesh(
+      new THREE.TubeGeometry(curve, Math.max(24, points.length * 2), radius, 7, closed),
+      material, 0, 0, 0, parent
+    );
+  }
+
+  let totalInstances = 0;
+  const dummy = new THREE.Object3D();
+  const colourTemp = new THREE.Color();
+  const axisY = new THREE.Vector3(0, 1, 0);
+  const direction = new THREE.Vector3();
+
+  function instances(geometry, material, count, parent = scene, dynamic = false) {
+    const object = new THREE.InstancedMesh(geometry, material, count);
+    object.frustumCulled = false;
+    if (dynamic) object.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    parent.add(object);
+    totalInstances += count;
+    text('instCount', totalInstances.toLocaleString('en-US'));
+    return object;
+  }
+
+  function place(batch, index, x, y, z, sx = 1, sy = sx, sz = sx, rx = 0, ry = 0, rz = 0) {
+    dummy.position.set(x, y, z);
+    dummy.rotation.set(rx, ry, rz);
+    dummy.scale.set(sx, sy, sz);
+    dummy.updateMatrix();
+    batch.setMatrixAt(index, dummy.matrix);
+  }
+
+  function segment(batch, index, ax, ay, az, bx, by, bz, radius) {
+    direction.set(bx - ax, by - ay, bz - az);
+    const length = Math.max(direction.length(), .000001);
+    direction.divideScalar(length);
+    dummy.position.set((ax + bx) * .5, (ay + by) * .5, (az + bz) * .5);
+    dummy.quaternion.setFromUnitVectors(axisY, direction);
+    dummy.scale.set(radius, length, radius);
+    dummy.updateMatrix();
+    batch.setMatrixAt(index, dummy.matrix);
+  }
+
+  function paint(batch, index, colour, brightness = 1) {
+    colourTemp.set(colour).multiplyScalar(brightness);
+    batch.setColorAt(index, colourTemp);
+  }
+
+  function finish(batch) {
+    batch.instanceMatrix.needsUpdate = true;
+    if (batch.instanceColor) batch.instanceColor.needsUpdate = true;
+  }
+
+  function gradientTexture(stops, size = 256) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const context2d = canvas.getContext('2d');
+    const centre = size * .5;
+    const gradient = context2d.createRadialGradient(centre, centre, 0, centre, centre, centre);
+    for (const stop of stops) gradient.addColorStop(stop[0], stop[1]);
+    context2d.fillStyle = gradient;
+    context2d.fillRect(0, 0, size, size);
+    return new THREE.CanvasTexture(canvas);
+  }
+
+  const fadeMap = gradientTexture([
+    [0,'#ffffff'],[.42,'#d5d5d5'],[.75,'#555555'],[1,'#000000']
+  ]);
+  const haloMap = gradientTexture([
+    [0,'#ffffff'],[.12,'#d5d5d5'],[.35,'#555555'],[.7,'#111111'],[1,'#000000']
+  ]);
+
+  const floorY = -2.06;
+
+  const floor = mesh(
+    new THREE.CircleGeometry(23, 96),
+    new THREE.MeshStandardMaterial({
+      color:0x172b47,
+      roughness:.43,
+      metalness:.32,
+      transparent:true,
+      alphaMap:fadeMap,
+      opacity:.9,
+      depthWrite:false
+    }),
+    0, floorY, 0
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.renderOrder = -8;
+
+  const gridMaterial = new THREE.ShaderMaterial({
+    transparent:true,
+    depthWrite:false,
+    vertexShader:`
+      varying vec2 ground;
+      void main(){
+        vec4 world = modelMatrix * vec4(position,1.0);
+        ground = world.xz;
+        gl_Position = projectionMatrix * viewMatrix * world;
+      }
+    `,
+    fragmentShader:`
+      varying vec2 ground;
+      float gridLine(vec2 p){
+        vec2 width = max(fwidth(p),vec2(.0001));
+        vec2 line = abs(fract(p-.5)-.5)/width;
+        return 1.0-min(min(line.x,line.y),1.0);
+      }
+      void main(){
+        float radius = length(ground);
+        float fade = 1.0-smoothstep(2.4,14.0,radius);
+        float lines = .12*gridLine(ground*2.0)+.24*gridLine(ground*.5);
+        float radial = abs(fract(radius*.5+.5)-.5);
+        float circle = 1.0-smoothstep(.0,max(fwidth(radius)*.65,.0001),radial);
+        gl_FragColor = vec4(.20,.52,.78,(lines+circle*.09)*fade);
+        #include <colorspace_fragment>
+      }
+    `
+  });
+
+  const grid = mesh(new THREE.PlaneGeometry(36, 36), gridMaterial, 0, floorY + .006, 0);
+  grid.rotation.x = -Math.PI / 2;
+  grid.renderOrder = -7;
+
+  function pool(x, y, z, width, depth, colour, opacity, shadow = false, parent = scene) {
+    const material = new THREE.MeshBasicMaterial({
+      color:colour,
+      alphaMap:haloMap,
+      transparent:true,
+      opacity,
+      blending:shadow ? THREE.NormalBlending : THREE.AdditiveBlending,
+      depthWrite:false,
+      toneMapped:false
+    });
+    const object = mesh(new THREE.PlaneGeometry(width, depth), material, x, y, z, parent);
+    object.rotation.x = -Math.PI / 2;
+    object.renderOrder = shadow ? -3 : -2;
+    return object;
+  }
+
+  pool(0, floorY + .015, .2, 10, 5.7, 0x101b30, .95, true);
+  pool(-2.3, floorY + .021, .67, 3.4, 4.2, palette.lilac, .24);
+  pool(0, floorY + .022, .64, 4.7, 4.8, palette.cyan, .28);
+  const waxReflection = pool(2.42, floorY + .024, .5, 3.65, 4.3, palette.copper, .35);
+
+  const background = new THREE.Mesh(
+    new THREE.SphereGeometry(72, 32, 20),
+    new THREE.ShaderMaterial({
+      side:THREE.BackSide,
+      depthWrite:false,
+      uniforms:{},
+      vertexShader:`
+        varying vec3 ray;
+        void main(){
+          ray=position;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
+        }
+      `,
+      fragmentShader:`
+        varying vec3 ray;
+        void main(){
+          vec3 d=normalize(ray);
+          float light=exp(-3.8*pow(d.y+.075,2.0)-1.7*d.x*d.x);
+          vec3 base=vec3(.00478,.00913,.02416);
+          vec3 lit=vec3(.00857,.01764,.04667);
+          vec3 col=mix(base,lit,light);
+          col+=vec3(.002,.006,.015)*exp(-25.0*pow(d.y+.10,2.0));
+          gl_FragColor=vec4(col,1.0);
+          #include <colorspace_fragment>
+        }
+      `
+    })
+  );
+  background.renderOrder = -20;
+  scene.add(background);
+
+  const bench = group();
+  const stationX = [-2.34, 0, 2.34];
+  const stationColours = [palette.lilac, palette.cyan, palette.amber];
+
+  const footProfile = [
+    [0,0],[.22,0],[.25,.025],[.25,.075],[.228,.105],
+    [.19,.12],[.19,.17],[.21,.185],[.21,.21],[0,.21]
+  ];
+
+  for (const x of [-2.96, 2.96]) {
+    for (const z of [-.86, .86]) {
+      lathe(footProfile, dark, x, floorY + .005, z, bench);
+      ring(.229, .012, brass, x, floorY + .085, z, bench);
+      cylinder(.167, .14, titanium, x, -1.81, z, bench);
+      pool(x, floorY + .012, z, 1.2, .95, 0x0f182b, .85, true, bench);
+    }
+  }
+
+  rounded(6.93, .23, 2.58, .1, dark, 0, -1.67, 0, bench);
+  rounded(6.96, .058, 2.59, .026, steel, 0, -1.548, 0, bench);
+  rounded(6.79, .09, 2.44, .045, blueMetal, 0, -1.484, 0, bench);
+  rounded(6.99, .035, 2.60, .016, brass, 0, -1.726, 0, bench);
+  rounded(6.83, .118, 2.48, .052, glassMaterial, 0, -1.37, 0, bench);
+  rounded(6.69, .024, .024, .01, iceLine, 0, -1.345, 1.238, bench);
+  rounded(6.73, .018, .025, .008, cyanLine, 0, -1.41, 1.228, bench);
+
+  const sideRails = [-3.35, 3.35];
+  for (const x of sideRails) {
+    rounded(.105, .15, 2.49, .045, titanium, x, -1.38, 0, bench);
+    rounded(.028, .024, 2.26, .01, brass, x, -1.29, 0, bench);
+  }
+
+  const boltGeometry = new THREE.CylinderGeometry(.045, .045, .033, 6);
+  const bolts = instances(boltGeometry, brightSteel, 36, bench);
+  const slots = instances(new THREE.BoxGeometry(.056, .007, .011), dark, 36, bench);
+  let boltIndex = 0;
+
+  for (const z of [-1.12, 1.12]) {
+    for (let index = 0; index < 12; index++) {
+      const x = -3.18 + index * 6.36 / 11;
+      place(bolts, boltIndex, x, -1.294, z);
+      place(slots, boltIndex, x, -1.275, z, 1, 1, 1, 0, random() * Math.PI);
+      boltIndex++;
+    }
+  }
+
+  for (const x of stationX) {
+    for (const side of [-1, 1]) {
+      for (const z of [-.45, .45]) {
+        place(bolts, boltIndex, x + side * .84, -1.254, z, .84);
+        place(slots, boltIndex, x + side * .84, -1.239, z, .8, .8, .8, 0, random() * Math.PI);
+        boltIndex++;
+      }
+    }
+  }
+  finish(bolts);
+  finish(slots);
+
+  const dialTicks = IS_MOBILE ? 60 : 120;
+  const ticks = instances(
+    new THREE.BoxGeometry(1, 1, 1),
+    lightMaterial(0xffffff, .82, true),
+    dialTicks * 3,
+    bench
+  );
+
+  const knurlsPerDial = IS_MOBILE ? 48 : 96;
+  const knurls = instances(
+    new THREE.BoxGeometry(.017, .077, .024),
+    steel,
+    knurlsPerDial * 3,
+    bench
+  );
+
+  const plinthProfile = [
+    [0,0],[.89,0],[.925,.025],[.925,.064],
+    [.902,.086],[.872,.09],[.872,.167],[.895,.18],
+    [.895,.213],[.87,.233],[.76,.251],[0,.251]
+  ];
+
+  for (let station = 0; station < 3; station++) {
+    const x = stationX[station];
+    lathe(plinthProfile, dark, x, -1.31, .02, bench);
+    ring(.906, .016, brightSteel, x, -1.236, .02, bench);
+    ring(.883, .016, brass, x, -1.12, .02, bench);
+    cylinder(.76, .037, titanium, x, -1.049, .02, bench);
+    cylinder(.69, .035, blueMetal, x, -1.025, .02, bench);
+    ring(.683, .009, station === 0 ? violetLine : station === 1 ? cyanLine : goldLine,
+      x, -1.003, .02, bench);
+    ring(.73, .006, steel, x, -1.022, .02, bench);
+    pool(x, -.996, .02, 1.47, 1.47, stationColours[station], .22, false, bench);
+
+    for (let index = 0; index < dialTicks; index++) {
+      const angle = TAU * index / dialTicks;
+      const major = index % 5 === 0;
+      const radius = major ? .794 : .813;
+      const instance = station * dialTicks + index;
+      place(ticks, instance,
+        x + Math.sin(angle) * radius,
+        -1.054,
+        .02 + Math.cos(angle) * radius,
+        major ? .014 : .008, .007, major ? .09 : .045,
+        0, angle, 0
+      );
+      paint(ticks, instance, major ? stationColours[station] : 0x9bb6d3, major ? 1 : .46);
+    }
+
+    for (let index = 0; index < knurlsPerDial; index++) {
+      const angle = index * TAU / knurlsPerDial;
+      place(knurls, station * knurlsPerDial + index,
+        x + Math.sin(angle) * .876,
+        -1.183,
+        .02 + Math.cos(angle) * .876,
+        1, 1, 1, .18, angle, .07
+      );
+    }
+  }
+
+  finish(ticks);
+  finish(knurls);
+
+  const columns = [-2.91, 2.91];
+  for (const x of columns) {
+    const post = group(x, -1.26, -.88, bench);
+    lathe([
+      [0,0],[.21,0],[.23,.035],[.23,.095],[.18,.15],
+      [.15,.22],[.15,.32],[.10,.35],[0,.35]
+    ], steel, 0, 0, 0, post);
+    cylinder(.089, 2.73, titanium, 0, 1.57, 0, post);
+    cylinder(.117, .72, blueMetal, 0, .84, 0, post);
+    for (const y of [.32, .47, 1.19, 1.42, 2.68, 2.88]) {
+      ring(.117, .018, brass, 0, y, 0, post);
+    }
+    cylinder(.149, .33, steel, 0, 2.79, 0, post);
+    cylinder(.126, .12, brass, 0, 2.98, 0, post);
+    rounded(.045, 2.21, .023, .01, iceLine, 0, 1.54, .097, post);
+  }
+
+  rounded(6.05, .26, .28, .11, dark, 0, 1.53, -.89, bench);
+  rounded(5.96, .045, .29, .02, titanium, 0, 1.66, -.89, bench);
+  rounded(5.86, .022, .022, .01, brass, 0, 1.49, -.735, bench);
+  rounded(5.75, .023, .022, .01, cyanLine, 0, 1.56, -.735, bench);
+
+  const crown = group(0, 1.43, -.05, bench);
+  const crownX = [-1.94, 0, 1.94];
+
+  for (let index = 0; index < 3; index++) {
+    const x = crownX[index];
+    const cradle = group(x, 0, 0, crown);
+    const halo = ring(.881, .031, titanium, 0, 0, -.28, cradle, false);
+    halo.scale.y = 1.025;
+    ring(.91, .012, brass, 0, 0, -.29, cradle, false);
+    ring(.849, .008, index === 0 ? violetLine : index === 1 ? iceLine : cyanLine,
+      0, 0, -.25, cradle, false);
+    rounded(.19, .22, .57, .055, dark, 0, 0, -.56, cradle);
+    const spindle = cylinder(.107, .49, brass, 0, 0, -.49, cradle);
+    spindle.rotation.x = Math.PI / 2;
+
+    for (const sign of [-1, 1]) {
+      const bearing = cylinder(.093, .135, brightSteel, sign * .882, 0, -.275, cradle, 32);
+      bearing.rotation.z = Math.PI / 2;
+      const cap = cylinder(.066, .025, brass, sign * .957, 0, -.275, cradle, 32);
+      cap.rotation.z = Math.PI / 2;
+    }
+
+    const neck = lathe([
+      [0,0],[.28,0],[.3,.02],[.26,.06],[.18,.1],
+      [.15,.17],[.19,.19],[.19,.21],[0,.21]
+    ], titanium, 0, -.925, -.08, cradle);
+    neck.scale.z = .85;
+    ring(.212, .012, brass, 0, -.845, -.08, cradle);
+
+    const support = rounded(.175, .35, .18, .06, dark, 0, -.855, -.25, cradle);
+    support.rotation.x = .32;
+  }
+
+  const arcSteps = IS_MOBILE ? 54 : 108;
+  const haloTicks = instances(
+    new THREE.BoxGeometry(1, 1, 1),
+    lightMaterial(0xffffff, .66, true),
+    arcSteps * 3,
+    crown
+  );
+
+  for (let station = 0; station < 3; station++) {
+    for (let index = 0; index < arcSteps; index++) {
+      const angle = TAU * index / arcSteps;
+      const major = index % 6 === 0;
+      const instance = station * arcSteps + index;
+      place(haloTicks, instance,
+        crownX[station] + .878 * Math.sin(angle),
+        .878 * Math.cos(angle),
+        -.242,
+        major ? .012 : .007, major ? .058 : .028, .008,
+        0, 0, -angle
+      );
+      paint(haloTicks, instance, major ? 0xe8f4ff : stationColours[station], major ? .95 : .53);
+    }
+  }
+  finish(haloTicks);
+
+  const sharedVertex = `
+    varying vec3 worldPoint;
+    varying vec3 worldNormal;
+    varying vec3 localPoint;
+    varying vec2 surfaceUV;
+    void main(){
+      localPoint=position;
+      surfaceUV=uv;
+      vec4 wp=modelMatrix*vec4(position,1.0);
+      worldPoint=wp.xyz;
+      worldNormal=normalize((vec4(normalMatrix*normal,0.0)*viewMatrix).xyz);
+      gl_Position=projectionMatrix*viewMatrix*wp;
+    }
+  `;
+
+  const shaderCommon = `
+    varying vec3 worldPoint;
+    varying vec3 worldNormal;
+    varying vec3 localPoint;
+    varying vec2 surfaceUV;
+    uniform float amount;
+    uniform float softness;
+    uniform float indexFilm;
+    uniform float thicknessFilm;
+    uniform float filmStrength;
+    uniform float probeTilt;
+    uniform float probeView;
+    uniform float opticalDepth;
+    uniform float transmitted;
+    uniform float timeSoft;
+    uniform float lampPhase;
+    uniform vec3 filmTint;
+    const float PI=3.141592653589793;
+
+    float hash21(vec2 p){
+      vec3 p3=fract(vec3(p.xyx)*.1031);
+      p3+=dot(p3,p3.yzx+33.33);
+      return fract((p3.x+p3.y)*p3.z);
+    }
+
+    float noise21(vec2 p){
+      vec2 cell=floor(p);
+      vec2 f=fract(p);
+      f=f*f*(3.0-2.0*f);
+      return mix(
+        mix(hash21(cell),hash21(cell+vec2(1,0)),f.x),
+        mix(hash21(cell+vec2(0,1)),hash21(cell+vec2(1,1)),f.x),
+        f.y
+      );
+    }
+
+    float cloud(vec2 p){
+      return .55*noise21(p)+.28*noise21(p*2.07+3.7)+.17*noise21(p*4.21-2.1);
+    }
+
+    float safePow(float a,float b){
+      return pow(max(a,.000001),b);
+    }
+
+    vec3 studio(vec3 r,float width){
+      vec3 k=normalize(vec3(-.65,.82,.62));
+      vec3 b=normalize(vec3(.84,.45,-.4));
+      float strip=safePow(max(0.0,dot(r,k)),width);
+      float edge=safePow(max(0.0,dot(r,b)),width*.55);
+      float longLight=safePow(max(0.0,1.0-abs(r.x+.48)),38.0)
+        *smoothstep(-.15,.25,r.y)*(1.0-smoothstep(.78,.94,r.y));
+      float windowLight=safePow(max(0.0,dot(r,normalize(vec3(.24,.93,.28)))),width*.35);
+      return vec3(1.0,.88,.74)*strip*1.55
+        +vec3(.25,.68,1.0)*edge*1.2
+        +vec3(.65,.87,1.0)*longLight*.75
+        +vec3(.9,.95,1.0)*windowLight*.6;
+    }
+
+    vec3 lampDirection(){
+      float a=(probeView-.5)*2.0+lampPhase;
+      return normalize(vec3(-.67+.65*sin(a),.83,.63+.4*cos(a)));
+    }
+
+    vec3 reflectance(float path){
+      vec3 wavelengths=vec3(635.0,535.0,450.0);
+      vec3 phase=6.28318530718*path/wavelengths;
+      vec3 sum=.5-.5*cos(phase);
+      sum+=.38*(.5-.5*cos(6.28318530718*path/vec3(600.0,560.0,475.0)));
+      sum+=.25*(.5-.5*cos(6.28318530718*path/vec3(670.0,505.0,425.0)));
+      return sum/1.63;
+    }
+  `;
+
+  const shaderEnd = `
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }
+  `;
+
+  function shader(fragment, extra = {}, settings = {}) {
+    return new THREE.ShaderMaterial({
+      uniforms:{...uniform,...extra},
+      vertexShader:sharedVertex,
+      fragmentShader:shaderCommon + fragment + shaderEnd,
+      ...settings
+    });
+  }
+
+  function textile(kind) {
+    return shader(`
+      uniform float textileKind;
+      uniform float comparison;
+      void main(){
+        vec3 N=normalize(worldNormal);
+        vec3 V=normalize(cameraPosition-worldPoint);
+        vec3 L=lampDirection();
+        vec3 H=normalize(L+V);
+        vec3 R=reflect(-V,N);
+        float nv=clamp(dot(N,V),0.0,1.0);
+        float nl=max(dot(N,L),0.0);
+        float rough=clamp(softness,0.0,1.0);
+        float satin=1.0-step(.5,abs(textileKind-1.0));
+        float wool=step(1.5,textileKind);
+        vec2 coord=surfaceUV*vec2(280.0,145.0);
+        float fibre=hash21(floor(coord*2.25));
+        float warp=sin(coord.x*3.14159+.28*sin(coord.y));
+        float weft=sin(coord.y*3.14159+.14*warp);
+        float weave=mix(warp*weft,warp*.74+weft*.26,satin);
+        float nap=cloud(localPoint.xy*13.0+localPoint.z*3.5);
+        float fleck=cloud(localPoint.xz*43.0+localPoint.y*8.0);
+        vec3 velvet=vec3(.165,.025,.237);
+        vec3 silk=vec3(.035,.162,.275);
+        vec3 fleece=vec3(.255,.105,.17);
+        vec3 base=mix(mix(velvet,silk,satin),fleece,wool);
+        vec3 sheenColour=mix(vec3(.84,.43,1.0),vec3(.45,.88,1.0),satin);
+        sheenColour=mix(sheenColour,vec3(1.0,.72,.70),wool);
+        float tiltAngle=(probeView-.35)*1.5*comparison;
+        vec3 virtualView=normalize(V+vec3(sin(tiltAngle),.2*tiltAngle,0.0));
+        float grazing=1.0-clamp(dot(N,virtualView),0.0,1.0);
+        float lobe=grazing*grazing*grazing;
+        float broadened=mix(lobe,safePow(grazing,1.22),rough*.88);
+        float napShade=.76+.38*nap+.14*(fibre-.5)+.06*weave;
+        napShade+=wool*(fleck-.5)*.43;
+        vec3 diffuse=base*(.30+1.13*nl+.18*max(N.y,0.0))*napShade;
+        vec3 tangent=normalize(cross(vec3(.08,1.0,.15),N)+vec3(.0001));
+        float ht=dot(H,tangent);
+        float longitudinal=exp(-ht*ht/(.018+.13*rough));
+        float spec=safePow(max(dot(N,H),0.0),mix(135.0,18.0,rough));
+        vec3 specular=vec3(.68,.83,1.0)*spec*(.024+satin*.31);
+        specular+=satin*.23*longitudinal*safePow(max(dot(N,H),0.0),8.0)*vec3(.48,.78,1.0);
+        vec3 sheen=sheenColour*amount*broadened*(.54+.36*nl+.20*fibre);
+        float rim=safePow(1.0-nv,4.0);
+        vec3 colour=diffuse+specular+sheen+studio(R,54.0)*(.012+.048*satin);
+        colour+=vec3(.095,.18,.31)*rim*(.25+.75*amount);
+        gl_FragColor=vec4(colour,1.0);
+    `, {
+      textileKind:{value:kind},
+      comparison:{value:0}
+    });
+  }
+
+  function film(kind, comparison = false) {
+    return shader(`
+      uniform float filmKind;
+      uniform float comparison;
+      void main(){
+        vec3 N=normalize(worldNormal);
+        vec3 V=normalize(cameraPosition-worldPoint);
+        if(!gl_FrontFacing) N=-N;
+        float nv=clamp(dot(N,V),.0001,1.0);
+        float bubble=1.0-step(.5,filmKind);
+        float oil=1.0-step(.5,abs(filmKind-1.0));
+        float shell=step(1.5,filmKind);
+        vec3 R=reflect(-V,N);
+        vec2 p=localPoint.xy+localPoint.z*.26;
+        float flow=cloud(p*3.6+vec2(.13*timeSoft,.07*timeSoft));
+        float band=sin(8.0*localPoint.y+4.0*flow+.22*timeSoft);
+        float variation=bubble*(.026*band+.034*(flow-.5));
+        variation+=oil*(.16*(flow-.5)+.035*sin(28.0*length(localPoint.xz)+flow*6.0));
+        variation+=shell*.018*sin(70.0*surfaceUV.x)*sin(8.0*surfaceUV.y);
+        float tilt=probeTilt+comparison*(probeView-.35)*.9;
+        vec3 virtualRay=normalize(vec3(
+          cos(tilt)*V.x+sin(tilt)*V.z,
+          V.y,
+          cos(tilt)*V.z-sin(tilt)*V.x
+        ));
+        float incidence=clamp(abs(dot(N,virtualRay)),0.0,1.0);
+        float st2=max(0.0,1.0-incidence*incidence)/max(indexFilm*indexFilm,1.0);
+        float ct=sqrt(max(0.0,1.0-st2));
+        float path=2.0*indexFilm*thicknessFilm*ct*(1.0+variation);
+        vec3 wave=reflectance(path);
+        wave=pow(max(wave,vec3(.00001)),vec3(1.7));
+        float fresnel=.035+.965*safePow(1.0-nv,3.0);
+        float specPower=mix(105.0,54.0,oil);
+        vec3 highlights=studio(R,specPower);
+        vec3 base=mix(vec3(.027,.061,.103),vec3(.033,.08,.075),shell);
+        vec3 body=mix(base,vec3(.035,.06,.092),oil);
+        float brightness=.46+.5*fresnel+.18*shell;
+        vec3 colour=body+mix(vec3(.15),wave,filmStrength)*brightness;
+        colour+=highlights*(.34+.67*fresnel);
+        colour+=fresnel*mix(vec3(.16,.31,.44),wave,filmStrength)*.69;
+        colour+=shell*.065*vec3(.38,.9,.63)*sin(surfaceUV.x*110.0)*sin(surfaceUV.y*14.0);
+        colour+=bubble*.055*filmTint*(.5+.5*band);
+        float alpha=mix(1.0,.54+.44*fresnel,bubble);
+        alpha=min(1.0,alpha+length(highlights)*.25);
+        gl_FragColor=vec4(colour,alpha);
+    `, {
+      filmKind:{value:kind},
+      comparison:{value:comparison ? 1 : 0}
+    }, {
+      transparent:kind === 0,
+      depthWrite:kind !== 0,
+      side:THREE.FrontSide
+    });
+  }
+
+  function softMaterial(kind) {
+    return shader(`
+      uniform float softKind;
+      void main(){
+        vec3 N=normalize(worldNormal);
+        vec3 V=normalize(cameraPosition-worldPoint);
+        vec3 L=normalize(vec3(-.55,.8,.6));
+        vec3 R=reflect(-V,N);
+        float nv=clamp(dot(N,V),.002,1.0);
+        float wax=1.0-step(.5,softKind);
+        float jade=1.0-step(.5,abs(softKind-1.0));
+        float milk=step(1.5,softKind);
+        vec3 attenuation=mix(vec3(1.0,.82,.55),vec3(.39,.94,.68),jade);
+        attenuation=mix(attenuation,vec3(.79,.89,.98),milk);
+        vec2 p=localPoint.xy+localPoint.z*.4;
+        float vein=cloud(p*8.0+cloud(p*3.0)*3.3);
+        float marble=smoothstep(.48,.57,vein);
+        float depth=opticalDepth*(.26+.74*nv);
+        depth*=1.0+jade*.34*(vein-.5);
+        vec3 T=pow(max(attenuation,vec3(.0001)),vec3(max(depth,.00001)));
+        float wrap=clamp((dot(N,L)+.43)/1.43,0.0,1.0);
+        float back=max(0.0,dot(-N,normalize(vec3(.48,.7,-.57))));
+        float edge=safePow(1.0-nv,2.4);
+        float centre=exp(-4.3*dot(p-vec2(0.0,.18),p-vec2(0.0,.18)));
+        vec3 base=mix(vec3(.61,.37,.17),vec3(.037,.27,.18),jade);
+        base=mix(base,vec3(.56,.67,.80),milk);
+        base*=1.0+jade*(marble-.5)*.46;
+        vec3 colour=base*(.23+.78*wrap);
+        vec3 lamp=mix(vec3(1.0,.67,.29),vec3(.34,1.0,.72),jade);
+        lamp=mix(lamp,vec3(.7,.88,1.0),milk);
+        float flicker=1.0+wax*.025*sin(timeSoft*3.75);
+        vec3 subsurface=T*lamp*(.30+.72*centre+.48*back+.42*edge)*flicker;
+        colour=mix(colour,colour*.6+subsurface,transmitted);
+        colour+=studio(R,55.0)*(.095+.15*jade);
+        colour+=edge*vec3(.13,.19,.23);
+        colour+=wax*transmitted*centre*T*vec3(.34,.15,.038);
+        gl_FragColor=vec4(colour,1.0);
+    `, {softKind:{value:kind}});
+  }
+
+  const highSphere = new THREE.SphereGeometry(.754, IS_MOBILE ? 48 : 80, IS_MOBILE ? 32 : 56);
+  const upperMaterials = [textile(0), textile(1), film(0, true)];
+  upperMaterials[0].uniforms.comparison.value = 1;
+  upperMaterials[1].uniforms.comparison.value = 1;
+
+  const samples = [];
+  for (let index = 0; index < 3; index++) {
+    const sample = mesh(highSphere, upperMaterials[index], crownX[index], 0, 0, crown);
+    sample.rotation.y = index * .61;
+    samples.push(sample);
+  }
+
+  const focusRing = ring(.827, .013, whiteLine, crownX[0], 0, .045, crown, false);
+  const focusPins = instances(
+    new THREE.OctahedronGeometry(.042),
+    lightMaterial(0xe4f3ff, .95, true),
+    4,
+    crown,
+    true
+  );
+
+  const comparisonOrbit = group(0, 0, 0, crown);
+  const opticalOrbit = ring(.836, .005, whiteLine, 0, 0, 0, comparisonOrbit, false);
+  opticalOrbit.scale.y = .97;
+
+  const fabricGroup = group(-2.34, 0, .02, bench);
+  const cushionMaterial = textile(0);
+  const satinMaterial = textile(1);
+  const cushion = group(-.19, -.66, .21, fabricGroup);
+  cushion.rotation.set(.04, -.19, -.035);
+
+  function cushionGeometry() {
+    const geometry = new RoundedBoxGeometry(1.29, .53, 1.04, IS_MOBILE ? 9 : 15, .24);
+    const position = geometry.attributes.position;
+    for (let index = 0; index < position.count; index++) {
+      let x = position.getX(index);
+      let y = position.getY(index);
+      let z = position.getZ(index);
+      const top = Math.abs(y) / .265;
+      const sign = Math.sign(y);
+      const puff = Math.max(0, 1 - x * x / .43) * Math.max(0, 1 - z * z / .29);
+      const seamX = Math.cos(x * 12.0 + z * 1.5);
+      const seamZ = Math.cos(z * 13.2 - x * 1.7);
+      const quilting = Math.pow(Math.max(0, seamX * seamZ), 3);
+      y += sign * top * (.095 * puff - .063 * quilting * puff);
+      x *= 1 + .033 * Math.cos(z * 8) * (1 - top);
+      z *= 1 + .035 * Math.sin(x * 9) * (1 - top);
+      position.setXYZ(index, x, y, z);
+    }
+    geometry.computeVertexNormals();
+    return geometry;
+  }
+
+  mesh(cushionGeometry(), cushionMaterial, 0, 0, 0, cushion);
+
+  const seamPoints = [];
+  for (let index = 0; index < 80; index++) {
+    const angle = TAU * index / 80;
+    const cosine = Math.cos(angle);
+    const sine = Math.sin(angle);
+    seamPoints.push(new THREE.Vector3(
+      .645 * Math.sign(cosine) * Math.pow(Math.abs(cosine), .48),
+      .012 * Math.sin(4 * angle),
+      .52 * Math.sign(sine) * Math.pow(Math.abs(sine), .48)
+    ));
+  }
+
+  const seamMaterial = new THREE.MeshPhysicalMaterial({
+    color:0x9e6bbb,
+    roughness:.72,
+    sheen:1,
+    sheenColor:new THREE.Color(0xc5a0ff),
+    sheenRoughness:.5
+  });
+  tube(seamPoints, .014, seamMaterial, cushion, true);
+
+  const satinBall = mesh(
+    new THREE.SphereGeometry(.393, 48, 32),
+    satinMaterial, .41, -.536, -.36, fabricGroup
+  );
+  satinBall.rotation.z = -.42;
+  ring(.276, .014, brass, .41, -.894, -.36, fabricGroup);
+
+  const fibreCount = IS_MOBILE ? 440 : 1470;
+  const fibreMaterial = new THREE.ShaderMaterial({
+    uniforms:{
+      amount:uniform.amount,
+      softness:uniform.softness,
+      fibreTint:{value:new THREE.Color(0xbb86ef)}
+    },
+    transparent:true,
+    depthWrite:false,
+    side:THREE.DoubleSide,
+    vertexShader:`
+      varying float endpoint;
+      varying float intensity;
+      void main(){
+        endpoint=uv.y;
+        intensity=instanceColor.r;
+        gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.0);
+      }
+    `,
+    fragmentShader:`
+      uniform vec3 fibreTint;
+      uniform float amount;
+      uniform float softness;
+      varying float endpoint;
+      varying float intensity;
+      void main(){
+        float falloff=(1.0-endpoint*.86);
+        gl_FragColor=vec4(fibreTint*(.5+amount*.7),intensity*falloff*(.23+.28*softness));
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `
+  });
+
+  const fibreGeometry = new THREE.PlaneGeometry(1, 1);
+  fibreGeometry.translate(0, .5, 0);
+  const fuzz = instances(fibreGeometry, fibreMaterial, fibreCount, cushion);
+
+  for (let index = 0; index < fibreCount; index++) {
+    const angle = TAU * random();
+    const c = Math.cos(angle);
+    const s = Math.sin(angle);
+    const y = (random() - .5) * .37;
+    const bulge = 1 - .16 * Math.pow(Math.abs(y) / .185, 2);
+    const x = .642 * Math.sign(c) * Math.pow(Math.abs(c), .48) * bulge;
+    const z = .519 * Math.sign(s) * Math.pow(Math.abs(s), .48) * bulge;
+    const length = .013 + random() * .028;
+    place(fuzz, index, x, y, z,
+      .0035 + random() * .004, length, 1,
+      s * 1.24 + random() * .25, -angle, -c * 1.22 + random() * .35
+    );
+    paint(fuzz, index, 0xffffff, .38 + random() * .61);
+  }
+  finish(fuzz);
+
+  const filmGroup = group(0, 0, .02, bench);
+  const soapMaterial = film(0);
+  const oilMaterial = film(1);
+  const shellMaterial = film(2);
+  const bubble = mesh(
+    new THREE.SphereGeometry(.527, 64, 44),
+    soapMaterial, -.205, -.385, -.11, filmGroup
+  );
+  bubble.renderOrder = 4;
+
+  const bubbleRim = mesh(
+    new THREE.SphereGeometry(.532, 56, 36),
+    new THREE.ShaderMaterial({
+      uniforms:{filmTint:uniform.filmTint},
+      vertexShader:sharedVertex,
+      fragmentShader:`
+        varying vec3 worldPoint;
+        varying vec3 worldNormal;
+        uniform vec3 filmTint;
+        void main(){
+          float nv=abs(dot(normalize(worldNormal),normalize(cameraPosition-worldPoint)));
+          float edge=pow(1.0-clamp(nv,0.0,1.0),4.5);
+          gl_FragColor=vec4(mix(vec3(.38,.73,1.0),filmTint,.55),edge*.88);
+          #include <colorspace_fragment>
+        }
+      `,
+      transparent:true,
+      blending:THREE.AdditiveBlending,
+      depthWrite:false
+    }),
+    -.205, -.385, -.11, filmGroup
+  );
+  bubbleRim.renderOrder = 5;
+
+  const oilGeometry = new THREE.CircleGeometry(.68, 88, 0, TAU);
+  const oilPosition = oilGeometry.attributes.position;
+  for (let index = 1; index < oilPosition.count; index++) {
+    const x = oilPosition.getX(index);
+    const y = oilPosition.getY(index);
+    const angle = Math.atan2(y, x);
+    const factor = .955 + .085 * Math.sin(3 * angle + .8)
+      + .042 * Math.sin(5 * angle) + .035 * Math.cos(8 * angle);
+    oilPosition.setXYZ(index, x * factor, y * factor * .75, 0);
+  }
+  const oil = mesh(oilGeometry, oilMaterial, -.045, -.973, .21, filmGroup);
+  oil.rotation.x = -Math.PI / 2;
+
+  const beetle = group(.483, -.661, .26, filmGroup);
+  const shell = mesh(
+    new THREE.SphereGeometry(.342, 56, 36),
+    shellMaterial, 0, 0, 0, beetle
+  );
+  shell.scale.set(.87, .91, 1.06);
+  beetle.rotation.set(.06, -.36, -.13);
+
+  const shellSeam = [];
+  for (let index = 0; index <= 26; index++) {
+    const angle = -1.37 + 2.74 * index / 26;
+    shellSeam.push(new THREE.Vector3(
+      0, .313 * Math.cos(angle), .364 * Math.sin(angle)
+    ));
+  }
+  tube(shellSeam, .006, brass, beetle);
+
+  const softGroup = group(2.34, 0, .02, bench);
+  const waxMaterial = softMaterial(0);
+  const jadeMaterial = softMaterial(1);
+  const milkMaterial = softMaterial(2);
+  const wax = group(-.245, -.978, -.11, softGroup);
+  const waxBody = rounded(.77, 1.06, .72, .14, waxMaterial, 0, .535, 0, wax, 7);
+  waxBody.rotation.y = -.12;
+
+  const waxTop = mesh(
+    new THREE.CylinderGeometry(.24, .26, .045, 48),
+    new THREE.MeshPhysicalMaterial({
+      color:0xffce8e, roughness:.28, clearcoat:.85,
+      clearcoatRoughness:.2, emissive:0x8d4119, emissiveIntensity:.35
+    }),
+    0, 1.055, 0, wax
+  );
+
+  const wick = tube([
+    new THREE.Vector3(0, 1.05, 0),
+    new THREE.Vector3(.006, 1.12, .004),
+    new THREE.Vector3(-.017, 1.185, .01)
+  ], .013, dark, wax);
+
+  const flame = lathe([
+    [0,0],[.038,.014],[.06,.05],[.066,.09],
+    [.054,.135],[.025,.2],[.009,.244],[0,.27]
+  ], new THREE.ShaderMaterial({
+    uniforms:{timeSoft:uniform.timeSoft},
+    transparent:true,
+    depthWrite:false,
+    blending:THREE.AdditiveBlending,
+    vertexShader:`
+      varying float rise;
+      uniform float timeSoft;
+      void main(){
+        vec3 p=position;
+        rise=clamp(p.y/.27,0.0,1.0);
+        p.x+=rise*rise*(.023+.012*sin(timeSoft*3.4));
+        p.z+=rise*.008*cos(timeSoft*4.7);
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);
+      }
+    `,
+    fragmentShader:`
+      varying float rise;
+      void main(){
+        vec3 colour=mix(vec3(1.0,.88,.37),vec3(1.0,.29,.04),rise);
+        colour+=vec3(.45,.52,.63)*exp(-18.0*(rise-.26)*(rise-.26));
+        gl_FragColor=vec4(colour,(1.0-rise*.63)*.96);
+        #include <colorspace_fragment>
+      }
+    `
+  }), -.015, 1.137, .005, wax, 32);
+
+  const glowSpriteMaterial = new THREE.SpriteMaterial({
+    map:haloMap,
+    color:0xffad4e,
+    transparent:true,
+    blending:THREE.AdditiveBlending,
+    depthWrite:false,
+    opacity:.48,
+    toneMapped:false
+  });
+  const flameGlow = new THREE.Sprite(glowSpriteMaterial);
+  flameGlow.position.set(-.008, 1.235, .015);
+  flameGlow.scale.set(.93, 1.05, 1);
+  wax.add(flameGlow);
+
+  const jade = group(.423, -.65, -.25, softGroup);
+  const jadeRing = mesh(
+    new THREE.TorusGeometry(.231, .115, 24, 64),
+    jadeMaterial, 0, 0, 0, jade
+  );
+  jadeRing.scale.set(.94, 1.18, .91);
+  jade.rotation.set(-.16, -.43, .24);
+
+  const jadeBase = rounded(.55, .095, .36, .043, brass, .42, -.944, -.25, softGroup);
+  const milk = rounded(.54, .57, .52, .086, milkMaterial, .371, -.687, .39, softGroup, 5);
+  milk.rotation.y = -.26;
+
+  const materialNames = [
+    ['Velvet','Satin cloth','Wool'],
+    ['Soap bubble','Oil slick','Beetle shell'],
+    ['Candle wax','Jade','Milky plastic']
+  ];
+
+  const highlighted = [
+    [cushion, satinBall, cushion],
+    [bubble, oil, beetle],
+    [wax, jade, milk]
+  ];
+
+  const selectorRings = [];
+  for (let index = 0; index < 3; index++) {
+    const selector = ring(.6, .011,
+      index === 0 ? violetLine : index === 1 ? cyanLine : goldLine,
+      0, -.985, 0,
+      index === 0 ? fabricGroup : index === 1 ? filmGroup : softGroup
+    );
+    selectorRings.push(selector);
+  }
+
+  const guideCount = IS_MOBILE ? 64 : 144;
+  const guideDots = instances(
+    new THREE.IcosahedronGeometry(1, 0),
+    lightMaterial(0xffffff, .93, true),
+    guideCount * 3,
+    crown,
+    true
+  );
+
+  const guideSeed = new Float32Array(guideCount * 3);
+  for (let index = 0; index < guideSeed.length; index++) {
+    guideSeed[index] = random() - .5;
+  }
+
+  const guideColours = [0xa78bfa, 0x7dd3fc, 0xf472b6];
+  const raySteps = IS_MOBILE ? 22 : 48;
+  const rays = instances(
+    new THREE.IcosahedronGeometry(1, 0),
+    lightMaterial(0xffffff, .84, true),
+    raySteps * 6,
+    bench,
+    true
+  );
+
+  const rayLines = instances(
+    new THREE.CylinderGeometry(1, 1, 1, 6),
+    lightMaterial(0xffffff, .34, true),
+    6,
+    bench,
+    true
+  );
+
+  const rayPoints = new Float32Array(6 * 6);
+
+  function rayDefinition(index, ax, ay, az, bx, by, bz) {
+    const offset = index * 6;
+    rayPoints[offset] = ax;
+    rayPoints[offset + 1] = ay;
+    rayPoints[offset + 2] = az;
+    rayPoints[offset + 3] = bx;
+    rayPoints[offset + 4] = by;
+    rayPoints[offset + 5] = bz;
+    segment(rayLines, index, ax, ay, az, bx, by, bz, .006);
+  }
+
+  function rebuildRays() {
+    const angle = state.tilt * RAD;
+    const incidentX = Math.sin(angle) * .57;
+    const incidentY = Math.cos(angle) * .57;
+    const incidentZ = .31 + state.viewAngle * .23;
+    const x = -.15;
+    const y = -.318;
+    const z = .406;
+    rayDefinition(0, x - incidentX, y + incidentY, z + incidentZ, x, y, z);
+    rayDefinition(1, x, y, z, x + incidentX, y + incidentY, z + incidentZ);
+    const inside = Math.asin(clamp(Math.sin(angle) / state.filmIndex, -1, 1));
+    const refX = Math.sin(inside) * .33;
+    const refY = Math.cos(inside) * .33;
+    rayDefinition(2, x, y, z, x + refX, y - refY, z - .22);
+    rayDefinition(3, x + refX, y - refY, z - .22, x + refX * 2, y, z);
+    rayDefinition(4, 2.095, -.13, .18, 2.095, -.79, .18);
+    rayDefinition(5, 2.095, -.79, .18, 2.095 + .29 * state.transmission, -.79, .63);
+    for (let index = 0; index < 6; index++) {
+      if (index === 0) paint(rayLines, index, 0xeaf5ff, .88);
+      else if (index < 4) paint(rayLines, index, math.colour, .83);
+      else paint(rayLines, index, 0xffb657, state.transmission * .8);
+    }
+    finish(rayLines);
+  }
+
+  const chartScene = new THREE.Scene();
+  const chartCamera = new THREE.OrthographicCamera(0, 1, 1, 0, .01, 10);
+  chartCamera.position.z = 2;
+  const chartCount = IS_MOBILE ? 96 : 192;
+  const chartSegments = instances(
+    new THREE.PlaneGeometry(1, 1),
+    new THREE.MeshBasicMaterial({
+      color:0xffffff,
+      transparent:true,
+      opacity:1,
+      depthTest:false,
+      depthWrite:false,
+      toneMapped:false,
+      side:THREE.DoubleSide
+    }),
+    chartCount,
+    chartScene
+  );
+
+  const chartCursor = mesh(
+    new THREE.PlaneGeometry(.005, 1),
+    lightMaterial(0xe9f5ff, .48),
+    .5, .5, -.01, chartScene
+  );
+  const chartPoint = mesh(
+    new THREE.CircleGeometry(.016, 20),
+    lightMaterial(0xfff3cc),
+    .5, .5, .02, chartScene
+  );
+  chartPoint.scale.y = 2.7;
+
+  const chartCanvas = $('chartCanvas');
+  const chartContext = chartCanvas.getContext('2d');
+  const chartSize = new THREE.Vector2();
+  let chartTarget = null;
+  let chartPixels = null;
+  let chartImage = null;
+  let chartDirty = true;
+  let chartDrawCalls = 0;
+
+  function resizeChart() {
+    if (getComputedStyle($('spectrum')).display === 'none') return;
+    const bounds = $('plot').getBoundingClientRect();
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    const width = Math.max(2, Math.round(bounds.width * ratio));
+    const height = Math.max(2, Math.round(bounds.height * ratio));
+    if (chartSize.x === width && chartSize.y === height) return;
+    chartSize.set(width, height);
+    chartCanvas.width = width;
+    chartCanvas.height = height;
+    if (chartTarget) chartTarget.dispose();
+    chartTarget = new THREE.WebGLRenderTarget(width, height, {
+      depthBuffer:false,
+      stencilBuffer:false,
+      type:THREE.UnsignedByteType
+    });
+    chartTarget.texture.colorSpace = THREE.SRGBColorSpace;
+    chartPixels = new Uint8Array(width * height * 4);
+    chartImage = chartContext.createImageData(width, height);
+    chartDirty = true;
+  }
+
+  function spectralRGB(wavelength, out) {
+    const gaussian = (centre, spread) =>
+      Math.exp(-.5 * Math.pow((wavelength - centre) / spread, 2));
+    out.setRGB(
+      gaussian(610, 42) + .18 * gaussian(430, 22),
+      gaussian(545, 34),
+      gaussian(450, 28)
+    );
+    return out;
+  }
+
+  function reflect(path, wavelength) {
+    return .5 - .5 * Math.cos(TAU * path / Math.max(wavelength, .001));
+  }
+
+  function filmColour(path) {
+    let red = 0;
+    let green = 0;
+    let blue = 0;
+    let normR = 0;
+    let normG = 0;
+    let normB = 0;
+    for (let wavelength = 380; wavelength <= 740; wavelength += 4) {
+      const reflectance = reflect(path, wavelength);
+      spectralRGB(wavelength, colourTemp);
+      red += reflectance * colourTemp.r;
+      green += reflectance * colourTemp.g;
+      blue += reflectance * colourTemp.b;
+      normR += colourTemp.r;
+      normG += colourTemp.g;
+      normB += colourTemp.b;
+    }
+    const strength = state.iridescence;
+    math.colour.setRGB(
+      .16 * (1 - strength) + strength * Math.pow(red / Math.max(.001, normR), 2.2),
+      .16 * (1 - strength) + strength * Math.pow(green / Math.max(.001, normG), 2.2),
+      .16 * (1 - strength) + strength * Math.pow(blue / Math.max(.001, normB), 2.2)
+    );
+    const maximum = Math.max(math.colour.r, math.colour.g, math.colour.b, .01);
+    math.colour.multiplyScalar(.88 / Math.max(maximum, .28));
+    uniform.filmTint.value.copy(math.colour);
+    const css = '#' + math.colour.getHexString();
+    $('swatch').style.background = css;
+    $('swatch').style.boxShadow = `0 0 16px ${css}50`;
+  }
+
+  function rebuildChart() {
+    const strength = state.iridescence;
+    const aspect = Math.max(1, chartSize.x / Math.max(1, chartSize.y));
+    for (let index = 0; index < chartCount; index++) {
+      const x1 = index / chartCount;
+      const x2 = (index + 1) / chartCount;
+      const lambda1 = 380 + x1 * 320;
+      const lambda2 = 380 + x2 * 320;
+      const y1 = .04 + .92 * (.5 + strength * (reflect(math.path, lambda1) - .5));
+      const y2 = .04 + .92 * (.5 + strength * (reflect(math.path, lambda2) - .5));
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const length = Math.max(.00001, Math.hypot(dx, dy));
+      const angle = Math.atan2(dy, dx);
+      const width = .019 * length / Math.max(.00001, Math.hypot(dx, dy / aspect));
+      place(chartSegments, index, (x1 + x2) * .5, (y1 + y2) * .5, 0,
+        length * 1.15, Math.min(.028, width / aspect), 1, 0, 0, angle);
+      spectralRGB(lambda1, colourTemp);
+      const maxValue = Math.max(colourTemp.r, colourTemp.g, colourTemp.b, .001);
+      colourTemp.multiplyScalar(.9 / maxValue);
+      colourTemp.r += .17;
+      colourTemp.g += .18;
+      colourTemp.b += .22;
+      chartSegments.setColorAt(index, colourTemp);
+    }
+    finish(chartSegments);
+    const x = (math.peak - 380) / 320;
+    chartCursor.visible = chartPoint.visible = x >= 0 && x <= 1;
+    chartCursor.position.x = x;
+    chartPoint.position.set(x, .04 + .92 * (.5 + .5 * strength), .02);
+    chartDirty = true;
+  }
+
+  function drawChart() {
+    if (!chartDirty || !chartTarget || narrow()) return;
+    if (getComputedStyle($('spectrum')).display === 'none') return;
+    const width = chartSize.x;
+    const height = chartSize.y;
+    const before = renderer.info.render.calls;
+    renderer.setRenderTarget(chartTarget);
+    renderer.setClearColor(0x000000, 0);
+    renderer.clear();
+    renderer.render(chartScene, chartCamera);
+    renderer.readRenderTargetPixels(chartTarget, 0, 0, width, height, chartPixels);
+    const stride = width * 4;
+    for (let row = 0; row < height; row++) {
+      const offset = (height - 1 - row) * stride;
+      chartImage.data.set(chartPixels.subarray(offset, offset + stride), row * stride);
+    }
+    chartContext.putImageData(chartImage, 0, 0);
+    renderer.setRenderTarget(null);
+    renderer.setClearColor(BG, 1);
+    chartDrawCalls = renderer.info.render.calls - before;
+    chartDirty = false;
+  }
+
+  function computePhysics() {
+    const index = state.filmIndex;
+    const ratio = Math.sin(state.tilt * RAD) / Math.max(1, index);
+    math.cosine = Math.sqrt(Math.max(0, 1 - ratio * ratio));
+    math.normalPath = 2 * index * state.filmThickness;
+    math.path = math.normalPath * math.cosine;
+
+    let bestScore = Infinity;
+    let bestOrder = 0;
+    for (let order = 0; order <= 14; order++) {
+      const wavelength = math.normalPath / (order + .5);
+      const outside = wavelength < 380 ? 380 - wavelength :
+        wavelength > 740 ? wavelength - 740 : 0;
+      const score = outside * 8 + Math.abs(wavelength - 550);
+      if (score < bestScore) {
+        bestScore = score;
+        bestOrder = order;
+      }
+    }
+
+    math.order = bestOrder;
+    math.normalPeak = math.normalPath / (bestOrder + .5);
+    math.peak = math.path / (bestOrder + .5);
+    math.exponent = state.waxThickness / Math.max(.1, state.attenuationDistance);
+    math.wax.set(
+      Math.pow(1, math.exponent),
+      Math.pow(.82, math.exponent),
+      Math.pow(.55, math.exponent)
+    );
+
+    const shift = Math.round(math.peak - math.normalPeak);
+    text('mSheen', fmt(state.sheen));
+    text('mRough', fmt(state.roughness));
+    text('mIndex', fmt(index));
+    text('mThickness', fmt(state.filmThickness, 0));
+    text('mPeak', fmt(math.peak, 0));
+    text('mTilt', fmt(state.tilt, 0));
+    text('mShift', shift < 0 ? '−' + Math.abs(shift) : shift);
+    text('mWax', [math.wax.x, math.wax.y, math.wax.z].map(value => fmt(value, 3)).join(', '));
+    text('mExponent', fmt(math.exponent, 3));
+    text('pathValue', fmt(math.path, 1) + ' nm');
+    text('cosValue', fmt(math.cosine, 4));
+    text('orders', [1, 2, 3].map(order => Math.round(math.normalPath / (order + .5))).join(' / '));
+
+    uniform.amount.value = state.sheen;
+    uniform.softness.value = state.roughness;
+    uniform.indexFilm.value = index;
+    uniform.thicknessFilm.value = state.filmThickness;
+    uniform.filmStrength.value = state.iridescence;
+    uniform.probeTilt.value = state.tilt * RAD;
+    uniform.probeView.value = state.viewAngle;
+    uniform.opticalDepth.value = math.exponent;
+    uniform.transmitted.value = state.transmission;
+
+    filmColour(math.path);
+    rebuildRays();
+    rebuildChart();
+  }
+
+  function selectMaterials() {
+    const cloth = state.sheenType;
+    const filmChoice = state.filmType;
+    const soft = state.softType;
+
+    cushionMaterial.uniforms.textileKind.value = cloth === 2 ? 2 : 0;
+    satinMaterial.uniforms.textileKind.value = cloth === 2 ? 2 : 1;
+    fibreMaterial.uniforms.fibreTint.value.set(
+      cloth === 0 ? 0xc293f3 : cloth === 1 ? 0x78c9e8 : 0xe3a0aa
+    );
+    fuzz.visible = cloth !== 1;
+    seamMaterial.color.set(cloth === 2 ? 0xc28d90 : 0x9e6bbb);
+    cushion.scale.setScalar(cloth === 1 ? .88 : 1);
+    satinBall.scale.setScalar(cloth === 1 ? 1.20 : .95);
+
+    bubble.scale.setScalar(filmChoice === 0 ? 1 : .82);
+    bubbleRim.scale.copy(bubble.scale);
+    oil.scale.setScalar(filmChoice === 1 ? 1.18 : .92);
+    beetle.scale.setScalar(filmChoice === 2 ? 1.2 : .93);
+    bubble.position.y = filmChoice === 0 ? -.385 : -.47;
+    bubbleRim.position.copy(bubble.position);
+    upperMaterials[2].uniforms.filmKind.value = filmChoice;
+    upperMaterials[2].transparent = filmChoice === 0;
+    upperMaterials[2].depthWrite = filmChoice !== 0;
+    upperMaterials[2].needsUpdate = true;
+
+    wax.scale.setScalar(soft === 0 ? 1 : .80);
+    jade.scale.setScalar(soft === 1 ? 1.23 : .91);
+    milk.scale.setScalar(soft === 2 ? 1.18 : .91);
+    warmLamp.color.set(soft === 0 ? 0xffad51 : soft === 1 ? palette.mint : palette.ice);
+    waxReflection.material.color.copy(warmLamp.color);
+
+    for (let index = 0; index < 3; index++) {
+      const choice = [cloth, filmChoice, soft][index];
+      const object = highlighted[index][choice];
+      const selector = selectorRings[index];
+      selector.position.x = object.position.x;
+      selector.position.z = object.position.z;
+      const size = [
+        [1.08, .68, 1.1],
+        [.9, 1.11, .59],
+        [.77, .61, .66]
+      ][index][choice];
+      selector.scale.setScalar(size);
+      text(['nameA','nameB','nameC'][index], materialNames[index][choice]);
+    }
+
+    for (let index = 0; index < 3; index++) {
+      samples[index].scale.setScalar(index === state.use ? 1.035 : .956);
+    }
+    focusRing.position.x = crownX[state.use];
+    comparisonOrbit.position.x = crownX[state.use];
+    text('selectionName', ['Velvet','Satin','Thin film'][state.use]);
+  }
+
+  function bindRange(id, suffix = '', decimals = 2) {
+    const input = $(id);
+    const output = $(id + 'Out');
+
+    function update() {
+      const value = Number(input.value);
+      state[id] = value;
+      output.textContent = fmt(value, decimals) + suffix;
+      const fraction = (value - Number(input.min)) /
+        Math.max(.0001, Number(input.max) - Number(input.min));
+      input.style.setProperty('--progress', (fraction * 100) + '%');
+    }
+
+    input.addEventListener('input', () => {
+      update();
+      computePhysics();
+    });
+    update();
+  }
+
+  function bindSegment(id) {
+    const container = $(id);
+    container.addEventListener('click', event => {
+      const button = event.target.closest('button[data-v]');
+      if (!button) return;
+      state[id] = Number(button.dataset.v);
+      for (const child of container.children) {
+        const selected = child === button;
+        child.classList.toggle('on', selected);
+        child.setAttribute('aria-pressed', String(selected));
+      }
+      selectMaterials();
+      computePhysics();
+    });
+  }
+
+  bindRange('sheen');
+  bindRange('roughness');
+  bindRange('iridescence');
+  bindRange('filmIndex');
+  bindRange('filmThickness', ' nm', 0);
+  bindRange('transmission');
+  bindRange('waxThickness');
+  bindRange('attenuationDistance');
+  bindRange('viewAngle');
+  bindRange('orbit');
+  bindRange('tilt', '°', 0);
+  bindSegment('sheenType');
+  bindSegment('filmType');
+  bindSegment('softType');
+  bindSegment('use');
+
+  selectMaterials();
+  computePhysics();
+
+  let stageX = 0;
+  let stageY = 0;
+  let previousDistance = 0;
+  let wasNarrow = narrow();
+  const initialDirection = new THREE.Vector3(.105, .245, 1).normalize();
+  const fitDirection = new THREE.Vector3();
+
+  function collapse(value) {
+    panel.classList.toggle('collapsed', value);
+    $('panelToggle').setAttribute('aria-expanded', String(!value));
+  }
+
+  collapse(narrow() || innerWidth < 940);
+
+  function fitView() {
+    const width = Math.max(1, innerWidth);
+    const height = Math.max(1, innerHeight);
+    const mobile = narrow();
+
+    if (mobile !== wasNarrow) {
+      collapse(mobile || width < 940);
+      wasNarrow = mobile;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.5 : 2));
+    renderer.setSize(width, height);
+
+    const hudBounds = document.querySelector('.hud').getBoundingClientRect();
+    const drawerBounds = panel.getBoundingClientRect();
+    const open = !panel.classList.contains('collapsed');
+    let left;
+    let right;
+    let top;
+    let bottom;
+
+    if (mobile) {
+      left = 8;
+      right = width - 8;
+      top = hudBounds.bottom + 11;
+      bottom = drawerBounds.top - 12;
+      if (bottom - top < 95) {
+        top = Math.max(0, bottom - 95);
+      }
+    } else {
+      left = Math.min(hudBounds.right + 14, width * .33);
+      right = open ? drawerBounds.left - 12 : width - 30;
+      top = height > 620 ? 122 : 28;
+      bottom = height - (height > 620 ? 94 : 35);
+
+      if (right - left < 300) {
+        left = Math.min(left, width * .30);
+      }
+      if (!open) {
+        right = Math.min(right, width * .91);
+      }
+    }
+
+    const freeWidth = Math.max(100, right - left);
+    const freeHeight = Math.max(85, bottom - top);
+    stageX = (left + right) * .5;
+    stageY = (top + bottom) * .5;
+
+    const effectiveWidth = mobile ? 7.92 : 7.93;
+    const effectiveHeight = mobile ? 5.7 : 5.9;
+    const pixelsPerWorldUnit = Math.min(
+      freeWidth / effectiveWidth,
+      freeHeight / effectiveHeight
+    );
+    const focalPixels = height / (2 * Math.tan(camera.fov * RAD * .5));
+    const fitDistance = focalPixels / Math.max(1, pixelsPerWorldUnit) + .38;
+    const liveDistance = camera.position.distanceTo(controls.target);
+    const zoomRatio = previousDistance > 0 ?
+      clamp(liveDistance / previousDistance, .78, 1.55) : 1;
+
+    if (previousDistance > 0) {
+      fitDirection.copy(camera.position).sub(controls.target).normalize();
+    } else {
+      fitDirection.copy(initialDirection);
+    }
+
+    previousDistance = fitDistance;
+    controls.minDistance = fitDistance * .76;
+    controls.maxDistance = fitDistance * 1.72;
+    camera.position.copy(controls.target).addScaledVector(fitDirection, fitDistance * zoomRatio);
+    camera.aspect = width / height;
+    camera.near = .05;
+    camera.far = Math.max(180, fitDistance * 3);
+    camera.clearViewOffset();
+    camera.setViewOffset(
+      width, height,
+      width * .5 - stageX,
+      height * .5 - stageY,
+      width, height
+    );
+    camera.updateProjectionMatrix();
+    controls.update();
+
+    $('heading').style.left = stageX + 'px';
+    const projectedWidth = Math.min(freeWidth, 7.05 * pixelsPerWorldUnit);
+    const labels = $('stationNames');
+    labels.style.width = projectedWidth + 'px';
+    labels.style.left = (stageX - projectedWidth * .5) + 'px';
+    labels.style.top = Math.min(height - 77, stageY + 2.78 * pixelsPerWorldUnit) + 'px';
+    $('selection').style.left = stageX + 'px';
+    $('selection').style.top = Math.max(105, stageY - 2.82 * pixelsPerWorldUnit) + 'px';
+
+    const enoughWidth = freeWidth > 380 && !mobile;
+    $('stationNames').style.visibility = enoughWidth ? 'visible' : 'hidden';
+    $('selection').style.visibility = enoughWidth && freeHeight > 440 ? 'visible' : 'hidden';
+    $('heading').style.visibility = enoughWidth ? 'visible' : 'hidden';
+
+    resizeChart();
+    rebuildChart();
+  }
+
+  $('panelToggle').addEventListener('click', () => {
+    collapse(!panel.classList.contains('collapsed'));
+    fitView();
+  });
+
+  window.addEventListener('resize', fitView, {passive:true});
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', fitView, {passive:true});
+  }
+
+  fitView();
+
+  function animateGuide(time) {
+    const selected = state.use;
+    const speed = state.orbit;
+    const view = state.viewAngle;
+    const phase = time * speed * .35;
+    const inclination = .20 + view * 1.12;
+    const selectedX = crownX[selected];
+    const orbitRotation = .18 + speed * .35 + phase * .28;
+    comparisonOrbit.rotation.set(inclination, orbitRotation, -.22);
+    opticalOrbit.material.opacity = .32 + speed * .42;
+
+    for (let index = 0; index < 4; index++) {
+      const angle = index * TAU / 4 + Math.PI * .25 + phase * .22;
+      place(focusPins, index,
+        selectedX + .829 * Math.cos(angle),
+        .829 * Math.sin(angle),
+        .055, 1, 1, 1, 0, 0, angle
+      );
+    }
+    finish(focusPins);
+
+    for (let station = 0; station < 3; station++) {
+      const centre = crownX[station];
+      const emphasis = station === selected ? 1 : .60;
+      const localTilt = inclination + station * .13;
+      const ca = Math.cos(localTilt);
+      const sa = Math.sin(localTilt);
+      const cy = Math.cos(orbitRotation);
+      const sy = Math.sin(orbitRotation);
+      const loopPhase = phase * (1 + station * .13) + station * 2.15;
+      const radius = .803 + .03 * speed;
+
+      for (let index = 0; index < guideCount; index++) {
+        const instance = station * guideCount + index;
+        const fraction = index / guideCount;
+        const angle = TAU * fraction + loopPhase;
+        const jitter = guideSeed[instance];
+        const wave = .5 + .5 * Math.cos(angle * 3 - loopPhase * 1.4);
+        const amplitude = .15 + .85 * Math.pow(wave, 2.4);
+        const r = radius + .004 * jitter;
+        const px = r * Math.cos(angle);
+        const py = r * Math.sin(angle) * ca;
+        const pz = r * Math.sin(angle) * sa;
+        const size = (.005 + amplitude * .014) * emphasis * (1 + jitter * .17);
+        place(guideDots, instance,
+          centre + px * cy + pz * sy,
+          py,
+          -px * sy + pz * cy,
+          size
+        );
+        if (station === 2) {
+          paint(guideDots, instance, math.colour, (.38 + amplitude) * emphasis);
+        } else {
+          paint(guideDots, instance, guideColours[station], (.36 + amplitude) * emphasis);
+        }
+      }
+    }
+    finish(guideDots);
+  }
+
+  function animateRays(time) {
+    for (let path = 0; path < 6; path++) {
+      const offset = path * 6;
+      const ax = rayPoints[offset];
+      const ay = rayPoints[offset + 1];
+      const az = rayPoints[offset + 2];
+      const dx = rayPoints[offset + 3] - ax;
+      const dy = rayPoints[offset + 4] - ay;
+      const dz = rayPoints[offset + 5] - az;
+      const speed = path === 2 || path === 3 ? 1 / state.filmIndex : 1;
+
+      for (let index = 0; index < raySteps; index++) {
+        const instance = path * raySteps + index;
+        const fraction = (index / raySteps + time * .38 * speed) % 1;
+        const train = (fraction * 2 - time * .84 * speed + 10000) % 1;
+        const taper = .16 + .84 * Math.pow(train, 2.7);
+        const envelope = Math.sin(Math.PI * fraction);
+        const attenuation = path < 4 ? 1 :
+          state.transmission * Math.pow(.82, math.exponent * fraction);
+        const size = (.005 + .017 * taper) * (.5 + .5 * envelope) * attenuation;
+        place(rays, instance,
+          ax + dx * fraction,
+          ay + dy * fraction,
+          az + dz * fraction,
+          Math.max(.00001, size)
+        );
+        if (path === 0) paint(rays, instance, 0xe8f5ff, taper * .92);
+        else if (path < 4) paint(rays, instance, math.colour, taper * 1.2);
+        else paint(rays, instance, 0xffbe61, taper * attenuation);
+      }
+    }
+    finish(rays);
+  }
+
+  let simulationTime = 0;
+  let previousTime = performance.now();
+  let lastTelemetry = previousTime;
+  let telemetryFrames = 0;
+  let telemetryDuration = 0;
+  let contextLost = false;
+
+  function step(dt) {
+    const ambientRate = motionPreference.matches ? .035 : 1;
+    simulationTime += dt * ambientRate;
+  }
+
+  window.__sandbox = {frames:0, ready:true};
+
+  function render(now) {
+    if (contextLost) return;
+    const rawDelta = Math.max(0, (now - previousTime) / 1000);
+    previousTime = now;
+    let remaining = Math.min(.05, rawDelta);
+    while (remaining > .000001) {
+      const substep = Math.min(remaining, 1 / 120);
+      step(substep);
+      remaining -= substep;
+    }
+
+    uniform.timeSoft.value = simulationTime;
+    uniform.lampPhase.value = state.orbit * .26 * Math.sin(simulationTime * .34)
+      + (state.orbit - .5) * .42;
+
+    warmLamp.intensity = (1.2 + 3.2 * state.transmission)
+      * (1 + .028 * Math.sin(simulationTime * 3.75));
+    coolLamp.intensity = 1.65 + 1.4 * state.iridescence;
+    flameGlow.material.opacity = .25 + .27 * state.transmission;
+    waxReflection.material.opacity = .12 + .32 * state.transmission;
+    waxBody.scale.z = .79 + .21 * state.waxThickness / 1.5;
+    waxBody.scale.z = clamp(waxBody.scale.z, .8, 1.24);
+
+    animateGuide(simulationTime);
+    animateRays(simulationTime);
+
+    controls.update();
+    background.position.copy(camera.position);
+    renderer.info.reset();
+    drawChart();
+    renderer.render(scene, camera);
+
+    window.__sandbox.frames++;
+    telemetryFrames++;
+    telemetryDuration += rawDelta * 1000;
+
+    if (now - lastTelemetry >= 250) {
+      const milliseconds = telemetryDuration / Math.max(1, telemetryFrames);
+      text('ms', fmt(milliseconds, 1));
+      text('fps', Math.round(1000 / Math.max(.001, milliseconds)));
+      text('drawCount', renderer.info.render.calls);
+      telemetryFrames = 0;
+      telemetryDuration = 0;
+      lastTelemetry = now;
+    }
+  }
+
+  surface.addEventListener('webglcontextlost', event => {
+    event.preventDefault();
+    contextLost = true;
+    window.__sandbox.ready = false;
+    unavailable('The WebGL context was lost. Reload the page to restart the sandbox.');
+  });
+
+  surface.addEventListener('webglcontextrestored', () => {
+    location.reload();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    previousTime = performance.now();
+    lastTelemetry = previousTime;
+    telemetryDuration = 0;
+    telemetryFrames = 0;
+  });
+
+  renderer.setAnimationLoop(render);
+}
+
+start();
+</script>
+<!--
+SELF-CHECK
+House style: dark-glass studio palette, physical metals, machined bench,
+glass shelf, optical instruments, textile and thin-film shader surfaces.
+Nature realism: procedural woven nap, irregular cushion quilting and oil
+boundary, tapered optical traces; no flock or fluid-volume simulation.
+DPR clamped to 2 desktop and 1.5 mobile.
+Prefers-reduced-motion slows ambient motion without disabling controls.
+Responsive framing implemented for 1280 desktop and 390 portrait layouts.
+No console or WebGL errors expected; runtime and frame rate not browser-tested.
+Single self-contained HTML file; pinned Three.js modules are the only imports.
+-->
 </body>
 </html>

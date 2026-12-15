@@ -1,302 +1,2521 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="description" content="How Surfaces Work — Lesson 11. In a clear colored glass, color gets deeper as the piece gets thicker. Transmission follows the Beer–Lambert law, an exponential, not a milky scatter." />
-  <title>How Surfaces Work · Lesson 11 · Color That Builds with Thickness</title>
-  <meta property="og:title" content="How Surfaces Work · Lesson 11 · Color That Builds with Thickness" />
-  <meta property="og:description" content="Doubling the thickness does not double the darkness in a straight line. Transmission falls as an exponential. A thin chip looks paler than a thick block." />
-  <meta property="og:type" content="website" />
-  <link rel="canonical" href="https://seethesystems.com/how-surfaces-work/demos/11-thickness.html" />
-  <meta property="og:url" content="https://seethesystems.com/how-surfaces-work/demos/11-thickness.html" />
-  <meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-11.png" />
-  <meta property="og:image:type" content="image/png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="How Surfaces Work, lesson 11: Thickness." />
-  <meta property="og:site_name" content="How Surfaces Work" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="How Surfaces Work · Lesson 11 · Color That Builds with Thickness" />
-  <meta name="twitter:description" content="Doubling the thickness does not double the darkness in a straight line. Transmission falls as an exponential. A thin chip looks paler than a thick block." />
-  <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-11.png" />
-  <meta name="twitter:image:alt" content="How Surfaces Work, lesson 11: Thickness." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23050505'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%235b7088'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="../assets/lesson.css" />
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f182b">
+<title>How Surfaces Work · Lesson 11 · Color That Builds with Thickness</title>
+<meta name="description" content="How Surfaces Work — Lesson 11. In a clear colored glass, color gets deeper as the piece gets thicker. Transmission follows the Beer–Lambert law, an exponential, not a milky scatter." />
+<meta property="og:title" content="How Surfaces Work · Lesson 11 · Color That Builds with Thickness" />
+<meta property="og:description" content="Doubling the thickness does not double the darkness in a straight line. Transmission falls as an exponential. A thin chip looks paler than a thick block." />
+<meta property="og:type" content="website" />
+<link rel="canonical" href="https://seethesystems.com/how-surfaces-work/demos/11-thickness.html" />
+<meta property="og:url" content="https://seethesystems.com/how-surfaces-work/demos/11-thickness.html" />
+<meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-11.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="How Surfaces Work, lesson 11: Thickness." />
+<meta property="og:site_name" content="How Surfaces Work" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="How Surfaces Work · Lesson 11 · Color That Builds with Thickness" />
+<meta name="twitter:description" content="Doubling the thickness does not double the darkness in a straight line. Transmission falls as an exponential. A thin chip looks paler than a thick block." />
+<meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-11.png" />
+<meta name="twitter:image:alt" content="How Surfaces Work, lesson 11: Thickness." />
+<style>
+  :root {
+    --bg0:#0f182b;
+    --bg1:#17243d;
+    --cyan:#38bdf8;
+    --ice:#7dd3fc;
+    --amber:#fde047;
+    --warm:#e09153;
+    --rose:#f472b6;
+    --lilac:#a78bfa;
+    --mint:#6ee7b7;
+    --ink:#e3edfb;
+    --dim:#8c9fba;
+    --line:#25365a;
+    --panel:rgba(16,26,46,.82);
   }
-  </script>
-<script src="../assets/webgl-restore.js"></script>
+
+  * { box-sizing:border-box }
+
+  html,body {
+    height:100%;
+    margin:0;
+    background:var(--bg0);
+    color:var(--ink);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+
+  #app {
+    position:fixed;
+    inset:0;
+    background:radial-gradient(ellipse at 48% 48%,#17243d,#0f182b 78%);
+  }
+
+  #app canvas {
+    display:block;
+    width:100%;
+    height:100%;
+    touch-action:none;
+    outline:none;
+  }
+
+  .vignette {
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background:
+      radial-gradient(120% 90% at 50% 44%,transparent 46%,rgba(9,15,29,.5) 100%),
+      radial-gradient(55% 45% at 50% 40%,rgba(70,120,200,.08),transparent 72%),
+      radial-gradient(60% 50% at 50% 100%,rgba(56,189,248,.07),transparent 70%);
+  }
+
+  .mono {
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-variant-numeric:tabular-nums;
+  }
+
+  .hud {
+    position:fixed;
+    top:16px;
+    left:16px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    pointer-events:none;
+    z-index:20;
+    max-width:calc(100vw - 32px);
+  }
+
+  .badge {
+    display:flex;
+    align-items:center;
+    gap:9px;
+    padding:9px 14px;
+    border-radius:11px;
+    background:linear-gradient(180deg,rgba(24,36,62,.93),rgba(14,22,40,.93));
+    border:1px solid var(--line);
+    box-shadow:0 10px 30px -12px #000,inset 0 1px 0 rgba(255,255,255,.06);
+    font-size:13px;
+    letter-spacing:.2px;
+    color:var(--dim);
+    width:max-content;
+    max-width:100%;
+    white-space:nowrap;
+  }
+
+  .badge b { color:#fff;font-weight:600 }
+  .badge b#drawCount,.badge b#instCount { color:var(--cyan) }
+
+  .dot {
+    flex:0 0 auto;
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--cyan);
+    box-shadow:0 0 10px 2px rgba(56,189,248,.7);
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity:.45;transform:scale(.85) }
+    50% { opacity:1;transform:scale(1.1) }
+  }
+
+  .metrics {
+    display:grid;
+    grid-template-columns:auto auto;
+    gap:5px 16px;
+    padding:11px 13px;
+    border-radius:11px;
+    width:max-content;
+    max-width:100%;
+    min-width:295px;
+    background:linear-gradient(180deg,rgba(24,36,62,.88),rgba(14,22,40,.88));
+    border:1px solid var(--line);
+    box-shadow:0 10px 30px -12px #000,inset 0 1px 0 rgba(255,255,255,.05);
+    font-size:12px;
+    color:var(--dim);
+    line-height:1.35;
+  }
+
+  .metrics b {
+    color:#fff;
+    font-weight:600;
+    text-align:right;
+    white-space:nowrap;
+  }
+
+  .metrics .band {
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+
+  .metrics .band::before {
+    content:"";
+    width:5px;
+    height:5px;
+    border-radius:50%;
+    background:var(--band);
+    box-shadow:0 0 6px var(--band);
+    flex:none;
+  }
+
+  #mThickness { color:var(--cyan) }
+  #mBlue { color:#8bbaff }
+  #mGreen { color:var(--mint) }
+  #mRed { color:#ff9c9c }
+  #mClear { color:var(--ice) }
+
+  .perf {
+    display:flex;
+    gap:7px;
+    font-size:11.5px;
+    color:var(--dim);
+    padding-left:4px;
+  }
+
+  .perf span { color:#b0c3de }
+
+  .legend {
+    display:flex;
+    gap:7px 12px;
+    font-size:11px;
+    color:var(--dim);
+    padding-left:4px;
+    flex-wrap:wrap;
+    max-width:326px;
+  }
+
+  .legend span { white-space:nowrap }
+
+  .legend i {
+    display:inline-block;
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    margin-right:5px;
+    vertical-align:1px;
+    background:var(--band);
+    box-shadow:0 0 7px color-mix(in srgb,var(--band) 45%,transparent);
+  }
+
+  .back {
+    pointer-events:auto;
+    align-self:flex-start;
+    margin-left:4px;
+    font-size:11.5px;
+    letter-spacing:.3px;
+    color:var(--dim);
+    text-decoration:none;
+    padding:5px 10px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:rgba(16,26,46,.6);
+    transition:.18s;
+  }
+
+  .back:hover {
+    color:#eaf7ff;
+    border-color:rgba(56,189,248,.5);
+    box-shadow:0 0 14px -4px rgba(56,189,248,.6);
+  }
+
+  .panel {
+    position:fixed;
+    right:16px;
+    top:16px;
+    width:322px;
+    max-width:calc(100vw - 32px);
+    z-index:30;
+    background:var(--panel);
+    backdrop-filter:blur(14px) saturate(1.2);
+    -webkit-backdrop-filter:blur(14px) saturate(1.2);
+    border:1px solid var(--line);
+    border-radius:14px;
+    overflow:hidden;
+    box-shadow:0 24px 60px -24px #000,inset 0 1px 0 rgba(255,255,255,.07);
+  }
+
+  .panel-head {
+    display:flex;
+    width:100%;
+    align-items:center;
+    justify-content:space-between;
+    padding:13px 15px;
+    background:none;
+    border:0;
+    border-bottom:1px solid var(--line);
+    color:#eef5ff;
+    font:inherit;
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:.7px;
+    text-transform:uppercase;
+    cursor:pointer;
+  }
+
+  .panel-head:hover { background:rgba(56,189,248,.06) }
+  .panel-head .chev { color:var(--cyan);transition:transform .25s;font-size:11px }
+  .panel.collapsed .panel-head .chev { transform:rotate(-90deg) }
+  .panel.collapsed .panel-head { border-bottom-color:transparent }
+
+  .panel-body {
+    display:grid;
+    gap:2px;
+    padding:6px 0 10px;
+    max-height:calc(100vh - 120px);
+    overflow:auto;
+    overscroll-behavior:contain;
+    scrollbar-color:#2a3d63 transparent;
+    scrollbar-width:thin;
+  }
+
+  .panel.collapsed .panel-body { display:none }
+  .panel-body::-webkit-scrollbar { width:8px }
+  .panel-body::-webkit-scrollbar-thumb { background:#2a3d63;border-radius:8px }
+
+  section {
+    padding:11px 15px 13px;
+    border-bottom:1px solid rgba(37,54,90,.6);
+  }
+
+  section:last-child { border-bottom:0 }
+
+  h3 {
+    margin:0 0 10px;
+    font-size:10.5px;
+    letter-spacing:1.1px;
+    text-transform:uppercase;
+    color:#8197b8;
+    font-weight:600;
+  }
+
+  .row {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    min-height:30px;
+  }
+
+  .row + .row { margin-top:7px }
+
+  .row label {
+    font-size:12.5px;
+    color:#c6d4e8;
+    display:flex;
+    justify-content:space-between;
+    width:100%;
+    gap:8px;
+    cursor:pointer;
+  }
+
+  .row label b {
+    color:var(--cyan);
+    font-weight:600;
+    font-size:11.5px;
+    padding-right:2px;
+    white-space:nowrap;
+  }
+
+  .row.slider { display:block }
+  .row.slider label { margin-bottom:2px }
+
+  input[type=range] {
+    -webkit-appearance:none;
+    appearance:none;
+    width:100%;
+    height:20px;
+    margin:0;
+    background:transparent;
+    cursor:pointer;
+  }
+
+  input[type=range]::-webkit-slider-runnable-track {
+    height:4px;
+    border-radius:3px;
+    background:linear-gradient(90deg,#24426b,#2f5688);
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance:none;
+    width:14px;
+    height:14px;
+    margin-top:-5px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#bfe9ff,#38bdf8 60%,#1d7fb0);
+    box-shadow:0 0 10px 1px rgba(56,189,248,.55);
+    border:0;
+  }
+
+  input[type=range]::-moz-range-track {
+    height:4px;
+    border-radius:3px;
+    background:#2f5688;
+  }
+
+  input[type=range]::-moz-range-thumb {
+    width:14px;
+    height:14px;
+    border:0;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#bfe9ff,#38bdf8 60%,#1d7fb0);
+    box-shadow:0 0 10px 1px rgba(56,189,248,.55);
+  }
+
+  .seg {
+    display:flex;
+    gap:4px;
+    padding:3px;
+    background:rgba(9,15,29,.6);
+    border:1px solid var(--line);
+    border-radius:9px;
+    width:100%;
+  }
+
+  .seg button {
+    flex:1;
+    padding:7px 5px;
+    border:0;
+    border-radius:6px;
+    background:transparent;
+    color:#8c9fba;
+    font:inherit;
+    font-size:11.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.18s;
+    letter-spacing:.1px;
+    white-space:nowrap;
+  }
+
+  .seg button:hover { color:#d6e8fa }
+
+  .seg button.on {
+    background:linear-gradient(180deg,rgba(56,189,248,.28),rgba(56,189,248,.13));
+    color:#eaf7ff;
+    box-shadow:inset 0 0 0 1px rgba(56,189,248,.45);
+  }
+
+  .toggle {
+    position:relative;
+    width:42px;
+    height:23px;
+    flex:0 0 auto;
+    border-radius:99px;
+    border:1px solid var(--line);
+    background:#101b31;
+    cursor:pointer;
+    transition:.22s;
+    padding:0;
+  }
+
+  .toggle i {
+    position:absolute;
+    top:2px;
+    left:2px;
+    width:17px;
+    height:17px;
+    border-radius:50%;
+    background:#51668c;
+    transition:.22s;
+  }
+
+  .toggle[aria-pressed=true] {
+    background:linear-gradient(180deg,rgba(56,189,248,.35),rgba(56,189,248,.16));
+    border-color:rgba(56,189,248,.55);
+    box-shadow:0 0 14px -2px rgba(56,189,248,.6);
+  }
+
+  .toggle[aria-pressed=true] i {
+    left:21px;
+    background:linear-gradient(180deg,#d6f1ff,#38bdf8);
+    box-shadow:0 0 10px 1px rgba(56,189,248,.8);
+  }
+
+  .btn {
+    width:100%;
+    padding:9px 12px;
+    border-radius:9px;
+    cursor:pointer;
+    font:inherit;
+    font-size:12px;
+    font-weight:600;
+    color:#eaf7ff;
+    border:1px solid rgba(56,189,248,.4);
+    background:linear-gradient(180deg,rgba(56,189,248,.22),rgba(56,189,248,.07));
+    transition:.18s;
+    letter-spacing:.3px;
+  }
+
+  .btn:hover {
+    background:linear-gradient(180deg,rgba(56,189,248,.34),rgba(56,189,248,.12));
+    box-shadow:0 0 18px -4px rgba(56,189,248,.7);
+  }
+
+  .btn:active { transform:translateY(1px) }
+
+  button:focus-visible,input:focus-visible,.back:focus-visible {
+    outline:2px solid var(--ice);
+    outline-offset:3px;
+  }
+
+  .hint {
+    margin:7px 0 0;
+    font-size:10.5px;
+    line-height:1.55;
+    color:#8a9fbd;
+  }
+
+  .ends {
+    display:flex;
+    justify-content:space-between;
+    font-size:10px;
+    color:#7186a8;
+    margin-top:-1px;
+  }
+
+  .formula {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin-top:9px;
+    padding:9px 10px;
+    border-radius:7px;
+    border:1px solid rgba(125,211,252,.13);
+    background:rgba(9,15,29,.27);
+    color:#9fb6d9;
+    font-size:11px;
+  }
+
+  .formula em {
+    color:#dcecff;
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:15px;
+  }
+
+  .formula sup { font-size:10px }
+  .formula b { color:var(--mint);font-weight:500 }
+
+  .samples {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:5px;
+    margin-top:10px;
+  }
+
+  .samples div {
+    flex:1;
+    min-width:0;
+    text-align:center;
+    font-size:10px;
+    color:var(--dim);
+  }
+
+  .samples i {
+    display:block;
+    height:10px;
+    border-radius:3px;
+    margin-bottom:5px;
+    border:1px solid rgba(255,255,255,.2);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
+  }
+
+  .footer {
+    position:fixed;
+    left:16px;
+    bottom:16px;
+    font-size:11px;
+    color:#7389a9;
+    z-index:10;
+    pointer-events:none;
+    max-width:58ch;
+    line-height:1.55;
+  }
+
+  #fallback {
+    position:fixed;
+    inset:0;
+    display:none;
+    place-items:center;
+    text-align:center;
+    padding:32px;
+    z-index:99;
+    background:radial-gradient(80% 60% at 50% 40%,#17233b,#0f182b);
+  }
+
+  #fallback.show { display:grid }
+  #fallback h1 { font-size:18px;margin:0 0 10px;color:#eef5ff;font-weight:600 }
+
+  #fallback p {
+    max-width:44ch;
+    color:#8c9fba;
+    font-size:13px;
+    line-height:1.65;
+    margin:0 auto;
+  }
+
+  @media (min-width:721px) and (max-width:1080px) {
+    .panel { width:282px;right:12px }
+    .hud { left:12px }
+    .metrics { min-width:260px;font-size:11px;gap:4px 10px }
+    .badge { font-size:11.5px;padding:8px 10px }
+    .legend { max-width:255px }
+    .seg button { font-size:10.5px;padding:7px 3px }
+    section { padding-left:12px;padding-right:12px }
+  }
+
+  @media (max-width:720px) {
+    .panel {
+      width:calc(100vw - 24px);
+      max-width:none;
+      right:12px;
+      top:auto;
+      bottom:max(12px,env(safe-area-inset-bottom));
+    }
+
+    .panel-body { max-height:38vh }
+    .panel-head { padding:12px 15px }
+    .hud { top:max(12px,env(safe-area-inset-top));left:12px;gap:5px }
+    .badge { font-size:11.5px;padding:7px 11px }
+    .metrics { min-width:272px;font-size:11px;gap:2px 12px;padding:7px 10px }
+    .legend,.footer { display:none }
+    .perf { font-size:10px;gap:5px }
+    .back { font-size:10.5px;padding:4px 8px;margin-left:0 }
+    section { padding:9px 14px 10px }
+    h3 { margin-bottom:7px }
+    .row + .row { margin-top:4px }
+    .hint { margin-top:5px }
+  }
+
+  @media (max-width:355px) {
+    .badge { font-size:10px;gap:6px }
+    .metrics { min-width:248px;font-size:10px }
+    .seg button { font-size:10px }
+  }
+
+  @media (max-height:540px) and (orientation:landscape) {
+    .hud { top:8px;left:8px;gap:4px }
+    .badge { font-size:10px;padding:5px 8px }
+    .metrics { min-width:225px;font-size:9.5px;gap:2px 8px;padding:5px 8px }
+    .legend,.footer { display:none }
+    .back { font-size:10px;padding:4px 6px }
+    .panel { width:254px;right:8px;top:8px;bottom:auto;max-width:45vw }
+    .panel-body { max-height:calc(100vh - 70px) }
+    .seg button { font-size:9.5px;padding:6px 2px }
+  }
+
+  @media (prefers-reduced-motion:reduce) {
+    .dot { animation:none }
+    * { transition:none!important }
+  }
+</style>
 </head>
 <body>
-  <canvas id="c"></canvas>
-  <div class="err" id="err" hidden></div>
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker-track">
-      <span>Thickness</span><span>Transmittance</span><span>Exponential</span><span>Clear glass</span><span>Path length</span><span>Chip</span><span>Block</span><span>Not wax</span>
-      <span>Thickness</span><span>Transmittance</span><span>Exponential</span><span>Clear glass</span><span>Path length</span><span>Chip</span><span>Block</span><span>Not wax</span>
-    </div>
+<div id="app"></div>
+<div class="vignette"></div>
+
+<div class="hud">
+  <div class="badge mono">
+    <span class="dot"></span>
+    <span><b>Thickness</b> · <b id="instCount">0</b> instanced · <b id="drawCount">–</b> draws</span>
   </div>
-  <div class="content">
-        <nav class="series-nav" aria-label="Lessons">
-      <a href="01-materials.html">Lesson 01 · Surfaces</a>
-      <a href="02-sheen.html">Lesson 02 · Soft</a>
-      <a href="03-index-mirror.html">Lesson 03 · Index</a>
-      <a href="04-wet.html">Lesson 04 · Wet</a>
-      <a href="05-sign.html">Lesson 05 · Signs</a>
-      <a href="06-spread.html">Lesson 06 · Spread</a>
-      <a href="07-matte.html">Lesson 07 · Matte</a>
-      <a href="08-budget.html">Lesson 08 · Budget</a>
-      <a href="09-gold.html">Lesson 09 · Gold</a>
-      <a href="10-glow.html">Lesson 10 · Glow</a>
-      <a href="11-thickness.html" aria-current="page">Lesson 11 · Thickness</a>
-      <a href="12-gloss.html">Lesson 12 · Gloss</a>
-      <a href="13-trace.html">Lesson 13 · Trace</a>
-      <a href="14-albedo.html">Lesson 14 · Albedo</a>
-      <a href="https://how-textures-work-production.up.railway.app/">How Textures Work</a>
-    </nav>
-    <header class="hero" id="top">
-      <div class="hero-copy">
-        <p class="hero-kicker">Lesson 11 · What sits on or under the surface</p>
-        <h1>Color that builds with <em>thickness</em></h1>
-        <p class="hero-sub">In a clear colored glass, the color gets deeper as the piece gets thicker, because the material absorbs a fraction of the light for every unit of path.</p>
-        <aside class="applied-callout" aria-labelledby="applied-callout-thickness">
-          <div class="applied-callout-card">
-            <img class="applied-callout-still" src="../applied/11-thickness-still.jpg" width="1280" height="720" alt="Three identical rubber ducks turned the same way. The first is in open air. The second is behind a tile of tinted glass whose side edge shows, and the third is behind a tile twice as deep, so each is darker than the one before." />
-            <div class="applied-callout-body">
-              <p class="applied-callout-label" id="applied-callout-thickness">See it applied</p>
-              <p class="applied-callout-desc">Three ducks, two tiles of glass. Make the glass thicker and watch the second tile let through the square of what the first one does.</p>
-              <a class="applied-callout-btn" href="../applied/11-thickness.html">Open the ducks <span aria-hidden="true">→</span></a>
-            </div>
-          </div>
-        </aside>
-        <div class="in-short">
-          <h2 class="in-short-label">In short</h2>
-          <p>Internal transmittance along a path d is T = exp(−α d). In terms of the extinction index, α = 4π k / λ.</p>
-          <p>Doubling the thickness does not double the darkness in a straight line. T at twice the thickness equals the square of T at the first thickness.</p>
-          <p>The green tint on this page is a worked numeric example, not a catalog glass. A published clear optical glass is shown beside it and barely tints at all.</p>
-        </div>
-        <div class="hero-meta">
-          <div>Time <span>15 min</span></div>
-          <div>You will learn <span>why a thick tile is deeper than a chip</span></div>
-          <div>Try first <span>double the thickness and read T</span></div>
-        </div>
-        <p class="scroll-cue"><a href="#s01">Enter the lab ↓</a></p>
-      </div>
-      <div class="hero-stage">
-        <div class="view" data-scene="hero" tabindex="0" aria-label="A clear tinted slab in front of a card. Drag to see the real material under the dot pattern."></div>
-      </div>
-      <div class="hero-diagram" aria-label="Lesson map">
-        <h2>What you will see</h2>
-        <div class="diagram-rows">
-          <div><b>Path</b><span>How far the light travels inside the glass.</span></div>
-          <div><b>T</b><span>The fraction that gets through. It starts at 1 when the path is zero.</span></div>
-          <div><b>Green band</b><span>The worked example absorbs red and blue more than green.</span></div>
-          <div><b>Doubling</b><span>T(2d) / T(d)² stays 1. That is the exponential.</span></div>
-          <div><b>Clear glass</b><span>A published extinction for a clear optical glass. Almost no tint.</span></div>
-          <div><b>Milky</b><span>Wax scatters. It is here as a contrast, not as this law.</span></div>
-        </div>
-      </div>
-    </header>
 
-    <section class="specimen" id="s01">
-      <div class="view-wrap">
-        <div class="view" data-scene="slab" tabindex="0" aria-label="Tinted clear slab in front of a card. Drag to turn."></div>
-      </div>
-      <aside class="placard">
-        <p class="specimen-num">Specimen 01 — The slab</p>
-        <h2 class="specimen-title">Deeper is not twice as dark</h2>
-        <div class="lesson">
-          <p>Change the thickness. The card behind the glass is the same white field. The tint follows the exponential for the worked example: green is transmitted more than red or blue.</p>
-          <p>The numbers are the law. The picture uses them. This k is labeled as an example because a public colored-glass extinction was not pinned for this page.</p>
-        </div>
-        <div class="try">
-          <strong>Try this</strong>
-          <p>Set the thickness, read T, then double it. The new green transmittance should be the square of the old one, not half the light in a straight line.</p>
-        </div>
-        <div class="ctrls">
-          <label class="ctrl">Thickness
-            <input id="thick" type="range" min="1" max="40" step="1" value="10" />
-            <output id="thick-out" for="thick">10 mm</output>
-          </label>
-        </div>
-        <div class="stats">
-          <div class="stat"><span>T blue</span><b id="tb">0.50</b></div>
-          <div class="stat"><span>T green</span><b id="tg">0.76</b></div>
-          <div class="stat"><span>T red</span><b id="tr">0.45</b></div>
-          <div class="stat"><span>T(2d) / T²</span><b id="double">1.000</b></div>
-        </div>
-        <p class="note" id="example-note">Worked numeric example. Not a measured glass.</p>
-      </aside>
-    </section>
+  <div class="metrics mono">
+    <span>Thickness (mm)</span>
+    <b id="mThickness">10</b>
 
-    <section class="specimen stack" id="s02">
-      <div class="views trio">
-        <div class="view-pane">
-          <div class="view-label">Thin chip</div>
-          <div class="view" data-scene="chip" tabindex="0" aria-label="Thin chip of the example glass"></div>
-        </div>
-        <div class="view-pane">
-          <div class="view-label">Thick block</div>
-          <div class="view" data-scene="block" tabindex="0" aria-label="Thick block of the example glass"></div>
-        </div>
-        <div class="view-pane">
-          <div class="view-label">Milky, not this law</div>
-          <div class="view" data-scene="wax" tabindex="0" aria-label="Milky wax, which is scatter rather than this exponential"></div>
-        </div>
-      </div>
-      <aside class="placard">
-        <div>
-          <p class="specimen-num">Specimen 02 — Chip, block, and a contrast</p>
-          <h2 class="specimen-title">Same glass, two paths. Then something else.</h2>
-          <div class="lesson">
-            <p>The chip uses the slider thickness. The block uses twice that path. Both are the clear example, so you can still see the card through them.</p>
-            <p id="clear-note">The clear optical glass comparison is in the note below.</p>
-          </div>
-        </div>
-        <div class="try">
-          <strong>Try this</strong>
-          <p>Look through the chip, then the block. The block is deeper, and the card is still readable. The milky sphere is not claiming this exponential. Light is scattering, not just being absorbed along a straight path.</p>
-        </div>
-        <p class="note" id="nbk7-note">Clear optical glass stays nearly clear at this thickness.</p>
-      </aside>
-    </section>
+    <span>Alpha green (per mm)</span>
+    <b id="mAlpha">—</b>
 
-    <section class="real-world" id="real-world" aria-labelledby="real-world-title">
-      <div>
-        <p class="kicker">After the lab</p>
-        <h2 id="real-world-title">Where you see this</h2>
-        <p class="lede">A chip in a sample book is not the pane, and the middle of a bottle is not the edge.</p>
-      </div>
-      <ol class="real-list">
-        <li>
-          <span class="n" aria-hidden="true">01</span>
-          <div>
-            <h3>A pane and a cathedral tile</h3>
-            <p class="job">Stained-glass artist</p>
-            <p>A stained-glass artist picks a glass by how deep the color goes at the actual thickness of the pane or the tile, not by a thin chip in a sample book alone.</p>
-          </div>
-        </li>
-        <li>
-          <span class="n" aria-hidden="true">02</span>
-          <div>
-            <h3>The thick middle of a bottle</h3>
-            <p class="job">Packaging photographer</p>
-            <p>A packaging photographer lighting a bottle of oil, wine, or dyed liquid has to watch the same deepening through the thick middle of the bottle. The shoulder, where the path is shorter, stays paler.</p>
-          </div>
-        </li>
-      </ol>
-    </section>
+    <span class="band" style="--band:#75aaff">Transmittance blue</span>
+    <b id="mBlue">—</b>
 
-    <section class="faq" id="common-mistakes" aria-labelledby="faq-title">
-      <div>
-        <p class="kicker">Check the idea</p>
-        <h2 id="faq-title">Common mistakes</h2>
-        <p class="lede">An exponential is not a straight darkening, and milky wax is not this glass.</p>
-      </div>
-      <div class="faq-list">
-        <article class="teach-card">
-          <h3>If I double the thickness, do I get half the light?</h3>
-          <p>Not as a rule. You get the square of the transmittance. If 10 mm passes 0.70, 20 mm passes about 0.49, which is 0.70 squared, not 0.35.</p>
-        </article>
-        <article class="teach-card">
-          <h3>Is the green tint a real catalog glass?</h3>
-          <p>No. It is a worked numeric example so the exponential is visible. The page says so. The clear comparison uses a published extinction, and that glass barely tints.</p>
-        </article>
-        <article class="teach-card">
-          <h3>Does wax follow the same single exponential?</h3>
-          <p>This page does not claim that. The milky sample scatters. The exponential identities belong to the clear glass path.</p>
-        </article>
-      </div>
-    </section>
+    <span class="band" style="--band:#6ee7b7">Transmittance green</span>
+    <b id="mGreen">—</b>
 
-    <section class="teachers" id="teachers">
-      <div>
-        <h2>For teachers</h2>
-        <p class="lede">Keep the example labeled, and keep the clear-glass extinction as the measured comparison.</p>
-      </div>
-      <div class="teach-grid">
-        <div class="teach-card">
-          <h3>Learning objectives</h3>
-          <ul>
-            <li>Compute T = exp(−4π k d / λ) for a stated k, λ, and d.</li>
-            <li>Check T(0) = 1 and T(2d) = T(d)².</li>
-            <li>Refuse to treat the milky contrast as the same law.</li>
-          </ul>
-        </div>
-        <div class="teach-card">
-          <h3>10-minute classroom activity</h3>
-          <p>Stack two sheets of colored acetate, or look through the edge of a tinted bottle. Then set 10 mm and 20 mm on the slab and write both transmittances. Ask whether the second is the square of the first.</p>
-        </div>
-        <div class="map-cols">
-          <div class="teach-card">
-            <h3>Art and design map</h3>
-            <p>Stained glass and bottle photography. Sample-book chips lie when the path in the finished piece is different.</p>
-          </div>
-          <div class="teach-card">
-            <h3>Materials science map</h3>
-            <p>Beer–Lambert absorption in a clear medium, distinct from scattering in wax or milk glass.</p>
-          </div>
-        </div>
-      </div>
-    </section>
+    <span class="band" style="--band:#ff8585">Transmittance red</span>
+    <b id="mRed">—</b>
 
-    <section class="sources" id="sources">
-      <div>
-        <p class="kicker">Sources</p>
-        <h2>Where the numbers come from</h2>
-        <p class="lede">The exponential is the standard relation. The colored k is an example. The clear k is published.</p>
-      </div>
-      <ol>
-        <li>Internal transmittance T = exp(−α d), with α = 4π k / λ. This is the standard relation between the extinction index and absorption along a path. Wavelength and thickness are used in the same unit inside the formula. The page states thickness in millimeters and converts before the call.</li>
-        <li>The green, red, and blue k values are a worked numeric example: at 550 nm, k = 1.2×10⁻⁶; at 650 nm, k = 7.0×10⁻⁶; at 450 nm, k = 6.0×10⁻⁶. They are not a measured product. A public colored-glass extinction was not pinned for this lesson.</li>
-        <li>The clear comparison uses a published extinction for SCHOTT N-BK7 tabulated on refractiveindex.info: k = 6.9658×10⁻⁹ at 0.546 µm. At 10 mm that glass is still nearly clear. The exponential checks apply only to the clear example path, not to the milky contrast.</li>
-      </ol>
-    </section>
+    <span>Colour name</span>
+    <b id="mColour">—</b>
 
-    <section class="specimen use-it compact-phone" id="use-it">
-      <div class="view-wrap">
-        <div class="view" data-scene="use" tabindex="0" aria-label="A white card behind a thin glass chip and a doubled pane. Compare the worked example, clear optical glass, and a milky finish."></div>
-      </div>
-      <aside class="placard">
-        <p class="specimen-num">Use it</p>
-        <h2 class="specimen-title">Will the thick pane be much deeper than the chip?</h2>
-        <div class="stats">
-          <div class="stat"><span>Transmittance T</span><b id="use-t">—</b></div>
-          <div class="stat"><span>Doubled path</span><b id="use-t2">—</b></div>
-        </div>
-        <div class="lesson">
-          <p>The chip is the sample book. The other pane is twice as thick. In clear colored glass the doubled path should be the square of the chip, not half the light.</p>
-        </div>
-        <div class="chips" role="group" aria-label="Glass">
-          <button type="button" class="chip" data-glass="example" aria-pressed="true">Example tint</button>
-          <button type="button" class="chip" data-glass="clear">Clear optical</button>
-          <button type="button" class="chip" data-glass="milky">Milky</button>
-        </div>
-        <div class="ctrls">
-          <label class="ctrl">Chip thickness
-            <input id="use-thick" type="range" min="1" max="20" step="1" value="10" />
-            <output id="use-thick-out" for="use-thick">10 mm</output>
-          </label>
-        </div>
-        <p class="takeaway">Doubling the thickness squares the transmittance. A thin chip lies about a longer path.</p>
-        <p class="note" id="use-source"></p>
-      </aside>
-    </section>
+    <span>N-BK7 transmittance</span>
+    <b id="mClear">—</b>
 
-        <footer>
-      <div>How Surfaces Work · Lesson 11 · Color That Builds with Thickness</div>
-      <div><a href="10-glow.html">Lesson 10</a> <a href="12-gloss.html">Lesson 12</a> <a href="#top">Back to top</a></div>
-    </footer>
+    <span>Absorbed fraction green</span>
+    <b id="mAbsorbed">—</b>
   </div>
-  <script type="module" src="./11-thickness.js"></script>
+
+  <div class="perf mono">
+    <span id="ms">—</span> ms · <span id="fps">—</span> fps
+  </div>
+
+  <div class="legend">
+    <span><i style="--band:#75aaff"></i>Blue band</span>
+    <span><i style="--band:#6ee7b7"></i>Green band</span>
+    <span><i style="--band:#ff8585"></i>Red band</span>
+    <span><i style="--band:#7dd3fc"></i>Clear glass</span>
+  </div>
+
+  <a class="back" href="../index.html">← Back to How Surfaces Work</a>
+</div>
+
+<aside class="panel" id="panel">
+  <button id="panelToggle" class="panel-head" aria-expanded="true" aria-controls="panelBody">
+    <span>Controls</span>
+    <span class="chev">▾</span>
+  </button>
+
+  <div class="panel-body" id="panelBody">
+    <section>
+      <h3>Glass thickness</h3>
+      <div class="row slider">
+        <label for="thickness">Thickness <b class="mono" id="thicknessValue">10 mm</b></label>
+        <input type="range" id="thickness" min="1" max="40" value="10" step="1">
+        <div class="ends mono"><span>1 mm</span><span>40 mm</span></div>
+      </div>
+      <div class="formula">
+        <em>T = e<sup>−αd</sup></em>
+        <span>Green through</span>
+        <b class="mono" id="greenPercent">—</b>
+      </div>
+      <p class="hint">A longer path through coloured glass removes more light. Double the thickness and the transmitted fraction squares.</p>
+    </section>
+
+    <section>
+      <h3>Glass</h3>
+      <div class="seg" id="glass" role="group" aria-label="Glass">
+        <button class="on" data-v="tint" aria-pressed="true">Example tint</button>
+        <button data-v="clear" aria-pressed="false">Clear optical</button>
+        <button data-v="milky" aria-pressed="false">Milky</button>
+      </div>
+      <p class="hint" id="materialNote">Worked green tint, not a measured glass. The clear reference is SCHOTT N-BK7 at 546 nm.</p>
+    </section>
+
+    <section>
+      <h3>Fine adjustment</h3>
+      <div class="row slider">
+        <label for="useThickness">Use thickness <b class="mono" id="useThicknessValue">10 mm</b></label>
+        <input type="range" id="useThickness" min="1" max="20" step="1" value="10">
+        <div class="ends mono"><span>1 mm</span><span>20 mm</span></div>
+      </div>
+      <p class="hint">Set the same measuring cell with the finer, short-range control.</p>
+    </section>
+
+    <section>
+      <h3>On the bench</h3>
+      <div class="row">
+        <label for="showSpectrum">Show spectrum chart</label>
+        <button class="toggle" id="showSpectrum" aria-label="Show spectrum chart" aria-pressed="true"><i></i></button>
+      </div>
+      <div class="row">
+        <label for="showWedge">Show stepped wedge</label>
+        <button class="toggle" id="showWedge" aria-label="Show stepped wedge" aria-pressed="true"><i></i></button>
+      </div>
+      <div class="samples mono" id="sampleStrip" aria-label="Stepped wedge transmittance swatches">
+        <div><i id="sw1"></i>1</div>
+        <div><i id="sw5"></i>5</div>
+        <div><i id="sw10"></i>10</div>
+        <div><i id="sw20"></i>20</div>
+        <div><i id="sw40"></i>40 mm</div>
+      </div>
+      <p class="hint" id="chartNote">Spectrum: blue 450 · green 550 · red 650 nm. The curve interpolates the three example bands.</p>
+    </section>
+  </div>
+</aside>
+
+<div class="footer" id="footer">Drag to orbit · scroll to zoom · thicken the glass · compare clear</div>
+
+<div id="fallback">
+  <div>
+    <h1>WebGL unavailable</h1>
+    <p id="fbmsg">This sandbox needs WebGL. Try enabling hardware acceleration or opening this file in a recent browser.</p>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+<script src="../assets/webgl-restore.js"></script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const $ = id => document.getElementById(id);
+const PI = Math.PI;
+const TAU = PI * 2;
+const BG = 0x0f182b;
+const CYAN = 0x38bdf8;
+const ICE = 0x7dd3fc;
+const AMBER = 0xfde047;
+const COPPER = 0xe09153;
+const ROSE = 0xf472b6;
+const LILAC = 0xa78bfa;
+const MINT = 0x6ee7b7;
+
+const IS_MOBILE =
+  /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+  Math.min(innerWidth,innerHeight) < 640;
+
+const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+let reducedMotion = motionQuery.matches;
+motionQuery.addEventListener('change',event => reducedMotion = event.matches);
+
+const clamp = THREE.MathUtils.clamp;
+const fmt = (value,digits=2) => Number(value).toFixed(digits);
+
+function setText(id,value) {
+  const element = $(id);
+  if (element && element.textContent !== String(value)) {
+    element.textContent = String(value);
+  }
+}
+
+function fallback(message) {
+  $('fallback').classList.add('show');
+  if (message) setText('fbmsg',message);
+}
+
+let renderer;
+
+try {
+  renderer = new THREE.WebGLRenderer({
+    antialias:true,
+    alpha:false,
+    powerPreference:'high-performance',
+    preserveDrawingBuffer:false
+  });
+} catch (error) {
+  fallback('A WebGL 2 context could not be created. Enable hardware acceleration and reload the page.');
+}
+
+if (renderer) start();
+
+function start() {
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  if (IS_MOBILE) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,1.5));
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setClearColor(BG,1);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.3;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.domElement.setAttribute('aria-label','Interactive optical bench with a stepped green glass wedge, adjustable cell, clear reference, spectrum and dial');
+  $('app').appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(BG,.013);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const room = new RoomEnvironment();
+  const environment = pmrem.fromScene(room,.035);
+  scene.environment = environment.texture;
+  scene.environmentIntensity = .79;
+  room.dispose();
+  pmrem.dispose();
+
+  const camera = new THREE.PerspectiveCamera(41,innerWidth/innerHeight,.045,180);
+  const target = new THREE.Vector3(0,.27,0);
+  const initialDirection = new THREE.Vector3(2.9,3.65,15).normalize();
+  camera.position.copy(target).addScaledVector(initialDirection,13.8);
+
+  const controls = new OrbitControls(camera,renderer.domElement);
+  controls.target.copy(target);
+  controls.enableDamping = true;
+  controls.dampingFactor = .075;
+  controls.enablePan = false;
+  controls.autoRotate = false;
+  controls.rotateSpeed = .66;
+  controls.zoomSpeed = .7;
+  controls.minPolarAngle = .29;
+  controls.maxPolarAngle = PI*.485;
+  controls.update();
+
+  const bench = new THREE.Group();
+  scene.add(bench);
+
+  const floorY = -2.18;
+  const glassBottom = -.33;
+  const stepUnit = .065;
+  const lightY = 2.78;
+  const detectorY = -.62;
+  const stepThickness = [1,5,10,20,40];
+  const stepX = [-2.43,-1.73,-1.03,-.33,.37];
+  const cellX = 1.40;
+  const clearX = 2.39;
+  const sampleZ = .04;
+
+  const state = {
+    thickness:10,
+    mode:'tint',
+    spectrum:true,
+    wedge:true
+  };
+
+  const tmpObject = new THREE.Object3D();
+  const tmpColour = new THREE.Color();
+  const tmpVector = new THREE.Vector3();
+  const up = new THREE.Vector3(0,1,0);
+  const boxUnit = new THREE.BoxGeometry(1,1,1);
+  const rodUnit = new THREE.CylinderGeometry(1,1,1,8,1);
+  const beadUnit = new THREE.IcosahedronGeometry(1,0);
+  let instanceCount = 0;
+
+  function group(parent,x=0,y=0,z=0) {
+    const object = new THREE.Group();
+    object.position.set(x,y,z);
+    parent.add(object);
+    return object;
+  }
+
+  function mesh(parent,geometry,material,x=0,y=0,z=0) {
+    const object = new THREE.Mesh(geometry,material);
+    object.position.set(x,y,z);
+    parent.add(object);
+    return object;
+  }
+
+  function metal(colour,roughness=.3,metalness=.93) {
+    return new THREE.MeshPhysicalMaterial({
+      color:colour,
+      roughness,
+      metalness,
+      clearcoat:.16,
+      clearcoatRoughness:.23,
+      envMapIntensity:1.05
+    });
+  }
+
+  const steel = metal(0xc5d0de,.28);
+  const satin = metal(0x9aa7ba,.36);
+  const titanium = metal(0x8e99a8,.32,.86);
+  const brass = metal(0xc9a24a,.265);
+  const copper = metal(COPPER,.32);
+  const dark = metal(0x2b3a55,.36,.74);
+  const caseMetal = metal(0x354862,.34,.77);
+  const paleSteel = metal(0xc1cddd,.22,.96);
+
+  function basic(colour,opacity=1) {
+    return new THREE.MeshBasicMaterial({
+      color:colour,
+      toneMapped:false,
+      transparent:opacity<1,
+      opacity,
+      depthWrite:opacity>=1,
+      fog:false
+    });
+  }
+
+  function additive(colour,opacity=.7) {
+    return new THREE.MeshBasicMaterial({
+      color:colour,
+      toneMapped:false,
+      transparent:true,
+      blending:THREE.AdditiveBlending,
+      depthWrite:false,
+      opacity,
+      fog:false
+    });
+  }
+
+  function glass(colour=0xbde9ff,opacity=.2) {
+    const material = new THREE.MeshPhysicalMaterial({
+      color:colour,
+      roughness:.095,
+      metalness:0,
+      ior:1.517,
+      opacity,
+      transparent:true,
+      clearcoat:1,
+      clearcoatRoughness:.055,
+      envMapIntensity:1.35,
+      specularIntensity:.94,
+      side:THREE.DoubleSide,
+      depthWrite:false
+    });
+    material.forceSinglePass = true;
+    return material;
+  }
+
+  function box(parent,x,y,z,width,height,depth,material,radius=.035) {
+    const geometry = radius>0
+      ? new RoundedBoxGeometry(
+          width,height,depth,IS_MOBILE?2:3,
+          Math.min(radius,width*.48,height*.48,depth*.48)
+        )
+      : new THREE.BoxGeometry(width,height,depth);
+
+    return mesh(parent,geometry,material,x,y,z);
+  }
+
+  function cylinder(parent,x,y,z,radius,height,material,segments=36) {
+    return mesh(
+      parent,
+      new THREE.CylinderGeometry(radius,radius,height,segments),
+      material,x,y,z
+    );
+  }
+
+  function ring(parent,x,y,z,radius,tube,material,horizontal=false) {
+    const object = mesh(
+      parent,
+      new THREE.TorusGeometry(radius,tube,8,IS_MOBILE?48:80),
+      material,x,y,z
+    );
+    if (horizontal) object.rotation.x = PI/2;
+    return object;
+  }
+
+  function lathe(parent,x,y,z,profile,material,segments=48) {
+    const points = profile.map(pair => new THREE.Vector2(pair[0],pair[1]));
+    return mesh(parent,new THREE.LatheGeometry(points,segments),material,x,y,z);
+  }
+
+  function instances(parent,geometry,material,count,dynamic=false) {
+    const object = new THREE.InstancedMesh(geometry,material,count);
+    object.frustumCulled = false;
+    if (dynamic) object.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    parent.add(object);
+    instanceCount += count;
+    return object;
+  }
+
+  function place(object,index,x,y,z,sx,sy=sx,sz=sx,rx=0,ry=0,rz=0) {
+    tmpObject.position.set(x,y,z);
+    tmpObject.rotation.set(rx,ry,rz);
+    tmpObject.scale.set(sx,sy,sz);
+    tmpObject.updateMatrix();
+    object.setMatrixAt(index,tmpObject.matrix);
+  }
+
+  function segment(object,index,ax,ay,az,bx,by,bz,radius) {
+    tmpVector.set(bx-ax,by-ay,bz-az);
+    const length = Math.max(1e-7,tmpVector.length());
+    tmpVector.divideScalar(length);
+    tmpObject.position.set((ax+bx)*.5,(ay+by)*.5,(az+bz)*.5);
+    tmpObject.quaternion.setFromUnitVectors(up,tmpVector);
+    tmpObject.scale.set(radius,length,radius);
+    tmpObject.updateMatrix();
+    object.setMatrixAt(index,tmpObject.matrix);
+  }
+
+  function colourAt(object,index,colour) {
+    object.setColorAt(index,tmpColour.set(colour));
+  }
+
+  function finish(object,colours=false) {
+    object.instanceMatrix.needsUpdate = true;
+    if (colours && object.instanceColor) object.instanceColor.needsUpdate = true;
+  }
+
+  function seed(index) {
+    const value = Math.sin(index*127.1+311.7)*43758.5453123;
+    return value-Math.floor(value);
+  }
+
+  const hemi = new THREE.HemisphereLight(0x8fb8ff,0x48516a,.81);
+  scene.add(hemi);
+
+  function directional(colour,intensity,x,y,z) {
+    const light = new THREE.DirectionalLight(colour,intensity);
+    light.position.set(x,y,z);
+    scene.add(light);
+    return light;
+  }
+
+  directional(0xffe3c0,2.1,4.5,7,6);
+  directional(0x9db8ff,.68,-5,3,5);
+  directional(CYAN,2.35,-6,2.5,-7);
+  directional(0xffb873,1.45,5,3,-5);
+
+  const coolPoint = new THREE.PointLight(CYAN,4.4,6,2);
+  coolPoint.position.set(-2.4,1.4,.25);
+  scene.add(coolPoint);
+
+  const warmPoint = new THREE.PointLight(0xffc377,3.5,5.5,2);
+  warmPoint.position.set(2.65,.8,1.5);
+  scene.add(warmPoint);
+
+  function radialTexture(size=256) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const context = canvas.getContext('2d');
+    const half = size*.5;
+    const gradient = context.createRadialGradient(half,half,0,half,half,half);
+    gradient.addColorStop(0,'#ffffff');
+    gradient.addColorStop(.22,'#d1d1d1');
+    gradient.addColorStop(.53,'#606060');
+    gradient.addColorStop(.84,'#101010');
+    gradient.addColorStop(1,'#000000');
+    context.fillStyle = gradient;
+    context.fillRect(0,0,size,size);
+    return new THREE.CanvasTexture(canvas);
+  }
+
+  const fade = radialTexture();
+
+  const floorMaterial = new THREE.MeshStandardMaterial({
+    color:0x17294a,
+    metalness:.32,
+    roughness:.43,
+    transparent:true,
+    opacity:.84,
+    alphaMap:fade,
+    depthWrite:false,
+    envMapIntensity:.46
+  });
+
+  const floor = mesh(
+    scene,new THREE.PlaneGeometry(33,33),floorMaterial,0,floorY,0
+  );
+  floor.rotation.x = -PI/2;
+  floor.renderOrder = -10;
+
+  const gridMaterial = new THREE.ShaderMaterial({
+    transparent:true,
+    depthWrite:false,
+    toneMapped:false,
+    uniforms:{
+      gridColour:{value:new THREE.Color(0x42648c)},
+      majorColour:{value:new THREE.Color(0x537ca5)}
+    },
+    vertexShader:`
+      varying vec2 coordinates;
+      void main(){
+        coordinates=position.xy;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }
+    `,
+    fragmentShader:`
+      varying vec2 coordinates;
+      uniform vec3 gridColour;
+      uniform vec3 majorColour;
+
+      float ruledGrid(vec2 p){
+        vec2 derivative=max(fwidth(p),vec2(.0001));
+        vec2 distanceToLine=abs(fract(p-.5)-.5)/derivative;
+        return 1.-min(min(distanceToLine.x,distanceToLine.y),1.);
+      }
+
+      void main(){
+        float radius=length(coordinates*vec2(.83,1.));
+        float fade=1.-smoothstep(2.,11.,radius);
+        float minor=ruledGrid(coordinates/.5);
+        float major=ruledGrid(coordinates/2.);
+        vec3 colour=mix(gridColour,majorColour,major);
+        gl_FragColor=vec4(colour,(minor*.15+major*.15)*fade);
+        #include <colorspace_fragment>
+      }
+    `
+  });
+
+  const grid = mesh(
+    scene,new THREE.PlaneGeometry(27,27),gridMaterial,0,floorY+.007,0
+  );
+  grid.rotation.x = -PI/2;
+  grid.renderOrder = -9;
+
+  function floorPatch(x,z,width,depth,colour,opacity,add=false) {
+    const material = new THREE.MeshBasicMaterial({
+      color:colour,
+      alphaMap:fade,
+      transparent:true,
+      opacity,
+      blending:add?THREE.AdditiveBlending:THREE.NormalBlending,
+      depthWrite:false,
+      toneMapped:false
+    });
+    const object = mesh(
+      scene,new THREE.PlaneGeometry(width,depth),material,x,floorY+.012,z
+    );
+    object.rotation.x = -PI/2;
+    object.renderOrder = add?-6:-7;
+    return object;
+  }
+
+  floorPatch(0,.05,9.4,4.9,0x0f182b,.94);
+  floorPatch(0,.1,7.7,3.3,0x0f182b,.93);
+  floorPatch(-1.85,.43,5.6,4.7,CYAN,.105,true);
+  floorPatch(1.8,.39,4.3,3.8,COPPER,.095,true);
+  floorPatch(-.45,1.35,5.2,2.1,MINT,.065,true);
+
+  const reflectionMaterial = new THREE.ShaderMaterial({
+    transparent:true,
+    depthWrite:false,
+    blending:THREE.AdditiveBlending,
+    uniforms:{
+      tint:{value:new THREE.Color(MINT)},
+      strength:{value:.2}
+    },
+    vertexShader:`
+      varying vec2 vUv;
+      void main(){
+        vUv=uv;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }
+    `,
+    fragmentShader:`
+      varying vec2 vUv;
+      uniform vec3 tint;
+      uniform float strength;
+      void main(){
+        vec2 p=vUv;
+        float distanceFromEdge=abs(p.x-.5);
+        float horizontal=1.-smoothstep(.29,.5,distanceFromEdge);
+        float vertical=pow(max(0.,1.-p.y),2.);
+        float streak=.6+.4*sin(p.x*29.+sin(p.y*4.)*.3);
+        gl_FragColor=vec4(tint,horizontal*vertical*streak*strength);
+        #include <colorspace_fragment>
+      }
+    `
+  });
+
+  const reflection = mesh(
+    scene,new THREE.PlaneGeometry(5.9,2.8),
+    reflectionMaterial,0,floorY+.015,2.26
+  );
+  reflection.rotation.x = PI/2;
+  reflectionMaterial.side = THREE.DoubleSide;
+  reflection.renderOrder = -5;
+
+  const frame = group(bench);
+  const wedge = group(bench);
+  const measuring = group(bench);
+  const chart = group(bench,-1.12,-1.265,1.017);
+  const dial = group(bench,1.75,-1.275,1.02);
+
+  const footProfile = [
+    [0,0],[.175,0],[.21,.025],[.215,.065],[.19,.096],
+    [.16,.105],[.16,.155],[.185,.175],[.185,.2],[0,.2]
+  ];
+
+  for (const x of [-2.62,2.62]) {
+    for (const z of [-.73,.73]) {
+      lathe(frame,x,floorY,z,footProfile,dark);
+      cylinder(frame,x,floorY+.213,z,.165,.07,brass);
+      cylinder(frame,x,floorY+.284,z,.135,.12,titanium);
+      ring(frame,x,floorY+.235,z,.162,.012,steel,true);
+      floorPatch(x,z,.93,.65,0x0f182b,.85);
+    }
+  }
+
+  box(frame,0,-1.875,0,6.21,.20,2.12,dark,.095);
+  box(frame,0,-1.773,0,6.28,.075,2.15,brass,.032);
+  box(frame,0,-1.707,0,6.35,.095,2.18,steel,.04);
+  box(frame,0,-1.262,0,6.24,.85,2.04,caseMetal,.115);
+  box(frame,0,-.835,0,6.36,.105,2.18,titanium,.045);
+  box(frame,0,-.768,0,6.30,.05,2.14,brass,.022);
+  box(frame,0,-.693,0,6.23,.11,2.10,dark,.04);
+
+  const brushed = new THREE.MeshPhysicalMaterial({
+    color:0x405571,
+    metalness:.8,
+    roughness:.39,
+    clearcoat:.18,
+    clearcoatRoughness:.3
+  });
+
+  brushed.onBeforeCompile = shader => {
+    shader.vertexShader = `
+      varying vec3 machiningPosition;
+    ` + shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      `#include <begin_vertex>
+       machiningPosition=position;`
+    );
+    shader.fragmentShader = `
+      varying vec3 machiningPosition;
+    ` + shader.fragmentShader.replace(
+      '#include <roughnessmap_fragment>',
+      `#include <roughnessmap_fragment>
+       float brushedLine=sin(machiningPosition.y*870.+sin(machiningPosition.x*3.)*.4);
+       roughnessFactor=clamp(roughnessFactor+brushedLine*.035,.19,.55);`
+    );
+  };
+
+  box(frame,0,-1.27,1.017,6.04,.755,.056,brushed,.032);
+  box(frame,0,-1.608,1.054,5.96,.016,.015,brass,.005);
+  box(frame,0,-.926,1.054,5.96,.014,.015,satin,.005);
+
+  const LED = basic(CYAN);
+  const amberLED = basic(AMBER);
+  const whiteLED = basic(0xf3fbff);
+  const railGlow = additive(ICE,.42);
+
+  box(frame,0,-1.834,1.069,5.66,.017,.019,railGlow,.006);
+  box(frame,0,-.721,1.067,5.9,.012,.01,basic(0x8fcce4),.003);
+
+  const postProfile = [
+    [0,0],[.208,0],[.22,.035],[.22,.105],[.189,.135],
+    [.16,.145],[.15,.195],[.119,.235],[.119,3.205],
+    [.147,3.235],[.153,3.33],[.195,3.365],[.195,3.44],[0,3.44]
+  ];
+
+  for (const x of [-2.92,2.92]) {
+    lathe(frame,x,-.636,-.73,postProfile,satin);
+    cylinder(frame,x,-.449,-.73,.173,.066,brass);
+    cylinder(frame,x,2.53,-.73,.166,.106,brass);
+    cylinder(frame,x,2.70,-.73,.184,.083,dark);
+    ring(frame,x,-.358,-.73,.124,.011,steel,true);
+    ring(frame,x,2.473,-.73,.128,.012,steel,true);
+    box(frame,x,-.535,-.28,.15,.18,.84,titanium,.04);
+    box(frame,x,2.753,-.19,.21,.176,1.36,steel,.055);
+    box(frame,x,2.835,-.185,.219,.032,1.35,brass,.013);
+  }
+
+  const knurlCount = IS_MOBILE?32:64;
+  const knurls = instances(frame,boxUnit,brass,knurlCount*4);
+  let knurlIndex = 0;
+
+  for (const x of [-2.92,2.92]) {
+    for (const y of [-.449,2.53]) {
+      for (let index=0;index<knurlCount;index++) {
+        const angle = TAU*index/knurlCount;
+        const radius = y<0?.173:.166;
+        place(
+          knurls,knurlIndex++,
+          x+Math.cos(angle)*radius,y,-.73+Math.sin(angle)*radius,
+          .011,.057,.012,0,-angle,.12
+        );
+      }
+    }
+  }
+  finish(knurls);
+
+  box(frame,0,2.955,-.04,6.30,.265,1.58,dark,.095);
+  box(frame,0,3.084,-.04,6.22,.085,1.51,titanium,.035);
+  box(frame,0,3.136,-.04,5.97,.043,1.39,satin,.02);
+  box(frame,0,2.823,-.04,6.25,.049,1.55,brass,.021);
+  box(frame,0,2.791,-.04,5.93,.037,1.31,paleSteel,.015);
+  box(frame,0,2.764,-.04,5.77,.033,1.19,whiteLED,.014);
+  box(frame,0,2.898,.757,5.97,.067,.025,titanium,.01);
+  box(frame,0,2.9,.775,5.42,.014,.009,basic(0xb6ebff),.004);
+
+  const sourceGlow = mesh(
+    frame,
+    new THREE.PlaneGeometry(6.35,1.7),
+    new THREE.MeshBasicMaterial({
+      color:ICE,alphaMap:fade,transparent:true,opacity:.19,
+      blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,
+      side:THREE.DoubleSide
+    }),
+    0,2.733,-.04
+  );
+  sourceGlow.rotation.x = PI/2;
+
+  const coolingFins = instances(frame,boxUnit,titanium,46);
+  for (let index=0;index<46;index++) {
+    place(coolingFins,index,-2.7+index*.12,3.17,-.065,.047,.028,1.18);
+  }
+  finish(coolingFins);
+
+  const boltLocations = [];
+  for (const x of [-2.925,-2.72,.86,2.77,2.925]) {
+    for (const y of [-1.555,-.986]) {
+      boltLocations.push([x,y,1.062,PI/2]);
+    }
+  }
+  for (const x of [-2.91,-2.57,-1.4,0,1.4,2.57,2.91]) {
+    for (const z of [-.84,.84]) {
+      boltLocations.push([x,-.626,z,0]);
+    }
+  }
+  for (const x of [-2.90,-2.52,2.52,2.90]) {
+    boltLocations.push([x,2.976,.761,PI/2]);
+  }
+
+  const boltHeads = instances(
+    frame,new THREE.CylinderGeometry(1,1,1,6),steel,boltLocations.length
+  );
+  const sockets = instances(
+    frame,new THREE.CylinderGeometry(1,1,1,6),dark,boltLocations.length
+  );
+
+  boltLocations.forEach((location,index) => {
+    const [x,y,z,rotation] = location;
+    place(boltHeads,index,x,y,z,.045,.027,.045,rotation,0,index*.61);
+    place(
+      sockets,index,x,y+(rotation?0:.015),z+(rotation?.015:0),
+      .019,.006,.019,rotation,0,index*.61
+    );
+  });
+  finish(boltHeads);
+  finish(sockets);
+
+  const ventCount = 19;
+  const vents = instances(frame,boxUnit,dark,ventCount*2);
+  for (let index=0;index<ventCount;index++) {
+    for (let side=0;side<2;side++) {
+      place(
+        vents,index*2+side,
+        (side?1:-1)*3.123,-1.255,-.74+index*.081,
+        .012,.37,.031,0,0,.13
+      );
+    }
+  }
+  finish(vents);
+
+  const wedgeBed = group(wedge);
+  box(wedgeBed,-1.03,-.561,.025,3.55,.113,1.52,steel,.035);
+  box(wedgeBed,-1.03,-.50,.025,3.49,.032,1.46,dark,.015);
+  box(wedgeBed,-1.03,-.455,-.63,3.5,.119,.084,brass,.022);
+  box(wedgeBed,-1.03,-.455,.645,3.5,.119,.084,brass,.022);
+
+  for (const x of [-2.772,.712]) {
+    box(wedgeBed,x,-.404,.01,.056,.186,1.33,titanium,.016);
+  }
+
+  const opticalTray = group(measuring);
+  box(opticalTray,1.891,-.557,.025,1.995,.12,1.53,steel,.035);
+  box(opticalTray,1.891,-.493,.025,1.95,.045,1.47,dark,.015);
+
+  const supportGlass = glass(0xc7e7ff,.25);
+  box(wedgeBed,-1.03,-.383,.012,3.446,.074,1.18,supportGlass,.022);
+  box(opticalTray,1.89,-.382,.012,1.89,.076,1.18,supportGlass,.022);
+
+  const clearCoefficient = 4*PI*6.9658e-9/(546e-6);
+  const coefficients = {
+    blue:4*PI*6e-6/(450e-6),
+    green:4*PI*1.2e-6/(550e-6),
+    red:4*PI*7e-6/(650e-6)
+  };
+  const scattering = .065;
+
+  function transport(thickness,mode) {
+    const distance = Math.max(0,thickness);
+    const clear = Math.exp(-clearCoefficient*distance);
+    const isClear = mode==='clear';
+    const scatter = mode==='milky'?scattering:0;
+    const blueAlpha = isClear?clearCoefficient:coefficients.blue;
+    const greenAlpha = isClear?clearCoefficient:coefficients.green;
+    const redAlpha = isClear?clearCoefficient:coefficients.red;
+    const blue = Math.exp(-(blueAlpha+scatter)*distance);
+    const green = Math.exp(-(greenAlpha+scatter)*distance);
+    const red = Math.exp(-(redAlpha+scatter)*distance);
+    const absorbed = scatter>0
+      ? greenAlpha/(greenAlpha+scatter)*(1-green)
+      : 1-green;
+
+    return {
+      blue,green,red,clear,absorbed,
+      alpha:greenAlpha,
+      scattered:Math.max(0,1-green-absorbed),
+      colour:new THREE.Color().setRGB(red,green,blue)
+    };
+  }
+
+  function colourName(result) {
+    if (state.mode==='clear') return 'Water clear';
+    if (state.mode==='milky') {
+      if (state.thickness<5) return 'Pale opal';
+      if (state.thickness<17) return 'Milky jade';
+      return 'Cloudy green';
+    }
+    if (state.thickness<=2) return 'Pale mint';
+    if (state.thickness<=6) return 'Sea glass';
+    if (state.thickness<=12) return 'Jade green';
+    if (state.thickness<=23) return 'Emerald';
+    if (result.green>.36) return 'Deep green';
+    return 'Forest green';
+  }
+
+  function smoothInterpolation(value) {
+    const t = clamp(value,0,1);
+    return t*t*(3-2*t);
+  }
+
+  function spectralAlpha(wavelength) {
+    if (state.mode==='clear') return clearCoefficient;
+    const left = wavelength<=550;
+    const weight = smoothInterpolation(
+      left?(wavelength-450)/100:(wavelength-550)/100
+    );
+    const low = left?coefficients.blue:coefficients.green;
+    const high = left?coefficients.green:coefficients.red;
+    return low+(high-low)*weight;
+  }
+
+  function spectralTransmission(wavelength) {
+    const loss = spectralAlpha(wavelength)+(state.mode==='milky'?scattering:0);
+    return Math.exp(-loss*state.thickness);
+  }
+
+  const opticalVertex = `
+    varying vec3 localPosition;
+    varying vec3 eyeDirection;
+    varying vec3 viewNormal;
+    varying vec3 worldPosition;
+    void main(){
+      localPosition=position;
+      vec4 mv=modelViewMatrix*vec4(position,1.);
+      eyeDirection=normalize(-mv.xyz);
+      viewNormal=normalize(normalMatrix*normal);
+      worldPosition=(modelMatrix*vec4(position,1.)).xyz;
+      gl_Position=projectionMatrix*mv;
+    }
+  `;
+
+  const opticalFragment = `
+    varying vec3 localPosition;
+    varying vec3 eyeDirection;
+    varying vec3 viewNormal;
+    varying vec3 worldPosition;
+    uniform vec3 transmitted;
+    uniform vec3 dimensions;
+    uniform float opticalDepth;
+    uniform float haze;
+    uniform float clearSample;
+    uniform float phase;
+    uniform float liquid;
+
+    float hash(vec2 p){
+      return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);
+    }
+
+    float smoothNoise(vec2 p){
+      vec2 i=floor(p);
+      vec2 f=fract(p);
+      f=f*f*(3.-2.*f);
+      return mix(
+        mix(hash(i),hash(i+vec2(1.,0.)),f.x),
+        mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),
+        f.y
+      );
+    }
+
+    void main(){
+      vec3 normal=normalize(viewNormal);
+      vec3 eye=normalize(eyeDirection);
+      float incident=abs(dot(eye,normal));
+      float fresnel=.038+.962*pow(1.-incident,4.);
+      vec3 p=localPosition/max(dimensions,vec3(.0001));
+      vec3 edge=.5-abs(p);
+      float edgeDistance=min(max(edge.x,edge.y),
+                         min(max(edge.y,edge.z),max(edge.x,edge.z)));
+      float bevel=1.-smoothstep(.002,.045,edgeDistance);
+      float vertical=clamp(p.y+.5,0.,1.);
+      float absorptionPath=.92+.18*(1.-vertical);
+      vec3 internal=pow(max(transmitted,vec3(.00001)),vec3(absorptionPath));
+      float fold=smoothNoise(worldPosition.xy*vec2(2.2,1.25)+phase*.011);
+      float striation=sin(worldPosition.x*19.+worldPosition.y*.7+
+                       sin(worldPosition.y*4.)*.12+phase*.04);
+      float crown=smoothstep(.4,.499,p.y);
+      float sheen=pow(max(0.,1.-abs(p.x+.24+p.y*.095)*7.),3.);
+      float secondSheen=pow(max(0.,1.-abs(p.x-.35+p.y*.08)*18.),2.);
+      vec3 ambient=vec3(.075,.142,.195);
+      vec3 lightThrough=internal*(.69+.12*vertical+.06*fold);
+      vec3 colour=mix(ambient,lightThrough,.86);
+      colour=mix(colour,vec3(.48,.68,.88),clearSample*.35);
+      colour+=vec3(.20,.35,.43)*fresnel;
+      colour+=vec3(.11,.18,.21)*bevel;
+      colour+=vec3(.13,.18,.2)*(sheen*.6+secondSheen*.4);
+      colour+=vec3(.02,.055,.042)*striation*.25;
+      colour+=vec3(.11,.20,.16)*crown*liquid;
+      colour=mix(colour,vec3(.52,.74,.67),haze*(.32+.38*fold));
+      float opacity=mix(.79,.24,clearSample);
+      opacity+=fresnel*.14+bevel*.09;
+      opacity+=haze*.12;
+      opacity*=.95+.05*min(1.,opticalDepth);
+      gl_FragColor=vec4(colour,clamp(opacity,.16,.98));
+      #include <colorspace_fragment>
+    }
+  `;
+
+  const opticalMaterials = [];
+
+  function makeOpticalSample(parent,x,width,depth,thickness,isLiquid=false) {
+    const sample = group(parent,x,glassBottom,sampleZ);
+    const coreUniforms = {
+      transmitted:{value:new THREE.Color(1,1,1)},
+      dimensions:{value:new THREE.Vector3(width,1,depth)},
+      opticalDepth:{value:thickness},
+      haze:{value:0},
+      clearSample:{value:0},
+      phase:{value:0},
+      liquid:{value:isLiquid?1:0}
+    };
+    const coreMaterial = new THREE.ShaderMaterial({
+      vertexShader:opticalVertex,
+      fragmentShader:opticalFragment,
+      uniforms:coreUniforms,
+      transparent:true,
+      depthWrite:false,
+      side:THREE.FrontSide,
+      toneMapped:false
+    });
+
+    opticalMaterials.push(coreMaterial);
+
+    const core = box(
+      sample,0,.5,0,width,1,depth,coreMaterial,.035
+    );
+    core.renderOrder = 3;
+
+    const skinMaterial = glass(0xc8edff,.16);
+    const skin = box(
+      sample,0,.5,0,width+.008,1.002,depth+.008,skinMaterial,.039
+    );
+    skin.renderOrder = 5;
+
+    const lipMaterial = additive(0xcdffec,.52);
+    const lip = box(
+      sample,0,1,depth*.5-.018,width-.045,.009,.016,lipMaterial,.004
+    );
+    lip.renderOrder = 7;
+
+    const glint = box(
+      sample,-width*.5+.013,.5,depth*.5-.009,
+      .008,1,.012,additive(0xd6fff1,.34),.003
+    );
+    glint.renderOrder = 7;
+
+    const swatchMaterial = basic(0xffffff);
+    const swatch = box(
+      parent,x,-.458,.017,width-.045,.026,1.05,swatchMaterial,.01
+    );
+
+    const frontSwatch = box(
+      parent,x,-.552,.794,width-.055,.105,.052,swatchMaterial,.017
+    );
+    frontSwatch.renderOrder = 2;
+
+    const swatchFrame = box(
+      parent,x,-.553,.761,width+.005,.155,.067,brass,.02
+    );
+
+    const bloomMaterial = new THREE.MeshBasicMaterial({
+      color:0xffffff,
+      alphaMap:fade,
+      transparent:true,
+      opacity:.33,
+      depthWrite:false,
+      blending:THREE.AdditiveBlending,
+      toneMapped:false
+    });
+
+    const bloom = mesh(
+      parent,new THREE.PlaneGeometry(width*1.6,.44),
+      bloomMaterial,x,-.55,.832
+    );
+    bloom.renderOrder = 8;
+
+    function update(d,mode) {
+      const result = transport(d,mode);
+      const height = Math.max(.001,d*stepUnit);
+      core.scale.y = height;
+      skin.scale.y = height;
+      core.position.y = height*.5;
+      skin.position.y = height*.5;
+      lip.position.y = height;
+      glint.scale.y = height;
+      glint.position.y = height*.5;
+      coreUniforms.transmitted.value.copy(result.colour);
+      coreUniforms.opticalDepth.value = d;
+      coreUniforms.clearSample.value = mode==='clear'?1:0;
+      coreUniforms.haze.value = mode==='milky'
+        ? 1-Math.exp(-scattering*d)
+        : 0;
+      skinMaterial.color.copy(result.colour).lerp(
+        tmpColour.set(0xe3f6ff),mode==='clear'?.9:.42
+      );
+      skinMaterial.opacity = mode==='clear'?.18:.13;
+      skinMaterial.roughness = mode==='milky'?.31:.085;
+      lipMaterial.color.copy(result.colour).lerp(tmpColour.set(0xffffff),.46);
+      swatchMaterial.color.copy(result.colour);
+      bloomMaterial.color.copy(result.colour);
+      bloomMaterial.opacity = .16+.23*result.green;
+      return result;
+    }
+
+    update(thickness,'tint');
+    return {sample,core,skin,lip,glint,swatch,swatchFrame,frontSwatch,update,coreUniforms};
+  }
+
+  const wedgeSamples = stepX.map((x,index) =>
+    makeOpticalSample(wedge,x,.692,1.10,stepThickness[index])
+  );
+
+  const measuredSample = makeOpticalSample(measuring,cellX,.805,1.10,10,true);
+  const referenceSample = makeOpticalSample(measuring,clearX,.77,1.10,10);
+
+  const cellWall = glass(0xc3eaff,.116);
+  const cellBase = glass(0xd6ecff,.23);
+
+  for (const x of [cellX-.433,cellX+.433]) {
+    box(measuring,x,.985,sampleZ,.032,2.655,1.17,cellWall,.011);
+    box(measuring,x,-.395,sampleZ,.054,.103,1.22,brass,.014);
+  }
+
+  box(measuring,cellX,.987,-.54,.895,2.65,.026,cellWall,.009);
+  box(measuring,cellX,-.345,sampleZ,.88,.043,1.16,cellBase,.017);
+
+  const meniscus = group(measuring,cellX,0,sampleZ);
+  const meniscusMaterial = glass(0xb2ffdd,.30);
+  const liquidTop = box(
+    meniscus,0,0,0,.802,.025,1.105,meniscusMaterial,.012
+  );
+  liquidTop.renderOrder = 6;
+
+  box(meniscus,0,.012,.547,.80,.014,.014,additive(MINT,.67),.005);
+  box(meniscus,0,.012,-.547,.80,.014,.014,additive(ICE,.3),.005);
+
+  const caliper = group(measuring,2.876,0,.48);
+  box(caliper,0,.98,0,.106,2.88,.125,satin,.025);
+  box(caliper,-.045,.98,.069,.017,2.79,.015,brass,.006);
+
+  const rulerTicks = instances(caliper,boxUnit,basic(0xcce3f5),41);
+  for (let index=0;index<=40;index++) {
+    const major = index%5===0;
+    place(
+      rulerTicks,index,-.008,glassBottom+index*stepUnit,.069,
+      major?.082:.043,major?.012:.006,.006
+    );
+  }
+  finish(rulerTicks);
+
+  const upperJaw = group(caliper);
+  box(upperJaw,0,0,0,.195,.15,.175,brass,.028);
+  box(upperJaw,-.225,-.018,.004,.43,.065,.108,steel,.018);
+  box(upperJaw,-.416,-.051,.004,.061,.084,.112,titanium,.012);
+
+  const clampWheel = cylinder(upperJaw,.005,0,.12,.075,.07,brass,32);
+  clampWheel.rotation.x = PI/2;
+  ring(upperJaw,.005,0,.157,.057,.008,steel);
+
+  box(caliper,-.211,glassBottom-.047,0,.477,.067,.13,steel,.014);
+  box(caliper,-.416,glassBottom-.028,0,.061,.058,.116,brass,.012);
+
+  const cellTicks = instances(measuring,boxUnit,basic(0xbce7f9,.8),21);
+  for (let index=0;index<=20;index++) {
+    place(
+      cellTicks,index,cellX-.345,glassBottom+index*stepUnit*2,.606,
+      index%5===0?.125:.063,.007,.007
+    );
+  }
+  finish(cellTicks);
+
+  const dialBody = cylinder(dial,0,0,.053,.491,.123,dark,80);
+  dialBody.rotation.x = PI/2;
+  const dialBrass = cylinder(dial,0,0,.128,.465,.066,brass,80);
+  dialBrass.rotation.x = PI/2;
+  const dialInset = cylinder(dial,0,0,.166,.423,.025,titanium,80);
+  dialInset.rotation.x = PI/2;
+  const dialFace = cylinder(dial,0,0,.185,.397,.018,basic(0x253952),80);
+  dialFace.rotation.x = PI/2;
+
+  ring(dial,0,0,.19,.442,.023,paleSteel);
+  ring(dial,0,0,.201,.398,.009,brass);
+  ring(dial,0,0,.20,.275,.004,basic(0x597795));
+
+  const dialTickCount = 81;
+  const dialTicks = instances(dial,boxUnit,basic(0xffffff),dialTickCount);
+
+  function dialAngle(value) {
+    return (135-value/40*270)*PI/180;
+  }
+
+  for (let index=0;index<dialTickCount;index++) {
+    const angle = dialAngle(index*.5);
+    const major = index%10===0;
+    const medium = index%2===0;
+    const length = major?.071:medium?.046:.025;
+    const radius = .374-length*.5;
+    place(
+      dialTicks,index,
+      Math.sin(angle)*radius,Math.cos(angle)*radius,.207,
+      major?.012:.006,length,.006,0,0,-angle
+    );
+    colourAt(dialTicks,index,major?0xffe1a0:0xaac8e0);
+  }
+  finish(dialTicks,true);
+
+  const dialKnurls = instances(dial,boxUnit,brass,72);
+  for (let index=0;index<72;index++) {
+    const angle = index/72*TAU;
+    place(
+      dialKnurls,index,.464*Math.sin(angle),.464*Math.cos(angle),.139,
+      .013,.022,.043,0,0,-angle
+    );
+  }
+  finish(dialKnurls);
+
+  const needle = group(dial,0,0,.222);
+  const needleShape = new THREE.Shape();
+  needleShape.moveTo(-.023,-.09);
+  needleShape.lineTo(-.012,.205);
+  needleShape.lineTo(0,.336);
+  needleShape.lineTo(.012,.205);
+  needleShape.lineTo(.023,-.09);
+  needleShape.closePath();
+
+  mesh(
+    needle,
+    new THREE.ExtrudeGeometry(needleShape,{
+      depth:.009,bevelEnabled:true,bevelSegments:2,
+      bevelThickness:.002,bevelSize:.002
+    }),
+    basic(0xffc274)
+  );
+
+  const spindle = cylinder(dial,0,0,.244,.05,.038,brass,32);
+  spindle.rotation.x = PI/2;
+  const spindleTop = cylinder(dial,0,0,.267,.024,.012,steel,24);
+  spindleTop.rotation.x = PI/2;
+
+  const dialLens = mesh(
+    dial,new THREE.SphereGeometry(.39,48,24,0,TAU,0,PI/2),
+    glass(0xd9f2ff,.125),0,0,.21
+  );
+  dialLens.rotation.x = PI/2;
+  dialLens.scale.y = .22;
+  dialLens.renderOrder = 8;
+
+  const statusHousing = cylinder(frame,2.55,-1.27,1.08,.14,.1,brass,36);
+  statusHousing.rotation.x = PI/2;
+  const statusInset = cylinder(frame,2.55,-1.27,1.14,.105,.04,dark,36);
+  statusInset.rotation.x = PI/2;
+  const statusLight = cylinder(frame,2.55,-1.27,1.17,.064,.026,LED,32);
+  statusLight.rotation.x = PI/2;
+  ring(frame,2.55,-1.27,1.184,.085,.009,steel);
+
+  const statusHalo = mesh(
+    frame,new THREE.PlaneGeometry(.55,.55),
+    new THREE.MeshBasicMaterial({
+      color:CYAN,alphaMap:fade,transparent:true,opacity:.53,
+      blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false
+    }),
+    2.55,-1.27,1.192
+  );
+
+  const chartWidth = 3.37;
+  const chartHeight = .66;
+  const plotWidth = 3.075;
+  const plotHeight = .455;
+  const plotBottom = -.194;
+
+  box(chart,0,0,.035,chartWidth+.125,chartHeight+.085,.095,brass,.044);
+  box(chart,0,0,.089,chartWidth+.075,chartHeight+.036,.042,steel,.035);
+  box(chart,0,0,.12,chartWidth,chartHeight,.053,basic(0x172b42),.034);
+
+  const chartGrid = instances(chart,boxUnit,basic(0x456281,.72),18);
+
+  for (let index=0;index<13;index++) {
+    place(
+      chartGrid,index,-plotWidth*.5+plotWidth*index/12,
+      plotBottom+plotHeight*.5,.151,.004,plotHeight,.003
+    );
+  }
+  for (let index=0;index<5;index++) {
+    place(
+      chartGrid,13+index,0,plotBottom+plotHeight*index/4,.151,
+      plotWidth,.004,.003
+    );
+  }
+  finish(chartGrid);
+
+  const spectralStripCount = IS_MOBILE?48:96;
+  const spectralStrip = instances(
+    chart,boxUnit,basic(0xffffff),spectralStripCount
+  );
+
+  function spectrumColour(wavelength,colour) {
+    const hue = clamp((700-wavelength)/300,0,1)*.748;
+    return colour.setHSL(hue,.89,.58,THREE.SRGBColorSpace);
+  }
+
+  for (let index=0;index<spectralStripCount;index++) {
+    const fraction = (index+.5)/spectralStripCount;
+    place(
+      spectralStrip,index,(fraction-.5)*plotWidth,-.251,.16,
+      plotWidth/spectralStripCount*1.025,.027,.009
+    );
+    spectralStrip.setColorAt(index,spectrumColour(400+fraction*300,tmpColour));
+  }
+  finish(spectralStrip,true);
+
+  const chartSegments = IS_MOBILE?80:144;
+  const curve = instances(
+    chart,rodUnit,additive(0xffffff,.93),chartSegments
+  );
+  const curveHalo = instances(
+    chart,rodUnit,additive(0x96eaff,.15),chartSegments
+  );
+  const curveFill = instances(
+    chart,boxUnit,additive(0xffffff,.13),chartSegments
+  );
+
+  const markerColours = [0x75aaff,MINT,0xff8585];
+  const markerBands = [450,550,650];
+
+  const markers = instances(
+    chart,new THREE.SphereGeometry(1,16,10),basic(0xffffff),3
+  );
+  const markerRings = instances(
+    chart,new THREE.TorusGeometry(1,.14,6,24),additive(0xffffff,.82),3
+  );
+  const guideLines = instances(chart,boxUnit,additive(0xffffff,.47),3);
+
+  const chartWindow = box(
+    chart,0,0,.185,3.328,.625,.015,glass(0xb7deff,.073),.007
+  );
+  chartWindow.renderOrder = 10;
+
+  function updateChart() {
+    for (let index=0;index<chartSegments;index++) {
+      const f0 = index/chartSegments;
+      const f1 = (index+1)/chartSegments;
+      const x0 = (f0-.5)*plotWidth;
+      const x1 = (f1-.5)*plotWidth;
+      const y0 = plotBottom+plotHeight*spectralTransmission(400+300*f0);
+      const y1 = plotBottom+plotHeight*spectralTransmission(400+300*f1);
+
+      segment(curve,index,x0,y0,.173,x1,y1,.173,.009);
+      segment(curveHalo,index,x0,y0,.169,x1,y1,.169,.025);
+      const height = Math.max(.001,(y0+y1)*.5-plotBottom);
+      place(
+        curveFill,index,(x0+x1)*.5,plotBottom+height*.5,.155,
+        x1-x0+.0005,height,.003
+      );
+      curveFill.setColorAt(
+        index,spectrumColour(400+300*(f0+f1)*.5,tmpColour)
+      );
+    }
+
+    finish(curve);
+    finish(curveHalo);
+    finish(curveFill,true);
+
+    markerBands.forEach((wavelength,index) => {
+      const x = ((wavelength-400)/300-.5)*plotWidth;
+      const height = Math.max(.00001,plotHeight*spectralTransmission(wavelength));
+      const y = plotBottom+height;
+      place(markers,index,x,y,.189,.033);
+      place(markerRings,index,x,y,.19,.045);
+      place(guideLines,index,x,plotBottom+height*.5,.162,.006,height,.004);
+      colourAt(markers,index,markerColours[index]);
+      colourAt(markerRings,index,markerColours[index]);
+      colourAt(guideLines,index,markerColours[index]);
+    });
+
+    finish(markers,true);
+    finish(markerRings,true);
+    finish(guideLines,true);
+  }
+
+  const raysPerStep = IS_MOBILE?15:30;
+  const raysPerCell = IS_MOBILE?15:24;
+  const trailLength = IS_MOBILE?7:13;
+
+  function makeRayBank(parent,centres,width,countPerSample,isWedge) {
+    const bank = group(parent);
+    const count = centres.length*countPerSample;
+
+    const incident = instances(bank,rodUnit,additive(0xe8f5ff,.092),count);
+    const interior = instances(bank,rodUnit,additive(0xffffff,.18),count);
+    const outgoing = instances(bank,rodUnit,additive(0xffffff,.6),count);
+    const glowDots = instances(bank,beadUnit,additive(0xffffff,.72),count*trailLength,true);
+    const launchDots = instances(bank,beadUnit,additive(0xd2f3ff,.67),count);
+    const catchDots = instances(bank,beadUnit,additive(0xffffff,.85),count);
+    const spots = instances(bank,boxUnit,additive(0xffffff,.34),count);
+
+    incident.renderOrder = 1;
+    interior.renderOrder = 4;
+    outgoing.renderOrder = 6;
+    glowDots.renderOrder = 7;
+    launchDots.renderOrder = 6;
+    catchDots.renderOrder = 7;
+    spots.renderOrder = 7;
+
+    const xPositions = new Float32Array(count);
+    const zPositions = new Float32Array(count);
+    const phases = new Float32Array(count);
+    const speeds = new Float32Array(count);
+    const topHeights = new Float32Array(count);
+    const red = new Float32Array(count);
+    const green = new Float32Array(count);
+    const blue = new Float32Array(count);
+    const offsets = new Float32Array(count*trailLength);
+    const columns = countPerSample===30?6:countPerSample===24?6:5;
+    const rows = Math.ceil(countPerSample/columns);
+
+    for (let index=0;index<count;index++) {
+      const sampleIndex = Math.floor(index/countPerSample);
+      const local = index%countPerSample;
+      const column = local%columns;
+      const row = Math.floor(local/columns);
+
+      xPositions[index] = centres[sampleIndex]+
+        ((column+.5)/columns-.5)*width+(seed(index+5)-.5)*.012;
+      zPositions[index] = sampleZ+
+        ((row+.5)/rows-.5)*.94+(seed(index+12)-.5)*.014;
+      phases[index] = seed(index+72);
+      speeds[index] = .22+.048*seed(index+143);
+      for (let trail=0;trail<trailLength;trail++) {
+        offsets[index*trailLength+trail] = (seed(index*79+trail)-.5)*.0033;
+      }
+    }
+
+    function updateGeometry() {
+      for (let index=0;index<count;index++) {
+        const sampleIndex = Math.floor(index/countPerSample);
+        const thickness = isWedge?stepThickness[sampleIndex]:state.thickness;
+        const mode = isWedge?state.mode:sampleIndex===1?'clear':state.mode;
+        const result = transport(thickness,mode);
+        const x = xPositions[index];
+        const z = zPositions[index];
+        const top = glassBottom+thickness*stepUnit;
+        topHeights[index] = top;
+        red[index] = result.red;
+        green[index] = result.green;
+        blue[index] = result.blue;
+
+        const radius = .0045+seed(index+210)*.002;
+        segment(incident,index,x,lightY-.032,z,x,top,z,radius);
+        segment(interior,index,x,top,z,x,glassBottom,z,radius*.93);
+        segment(outgoing,index,x,glassBottom,z,x,detectorY+.13,z,radius*1.25);
+        interior.setColorAt(index,result.colour);
+        outgoing.setColorAt(index,result.colour);
+        place(launchDots,index,x,lightY-.037,z,.011);
+        place(catchDots,index,x,detectorY+.15,z,.0125);
+        place(spots,index,x,detectorY+.146,z,.036,.006,.044);
+        catchDots.setColorAt(index,result.colour);
+        spots.setColorAt(index,result.colour);
+      }
+
+      finish(incident);
+      finish(interior,true);
+      finish(outgoing,true);
+      finish(launchDots);
+      finish(catchDots,true);
+      finish(spots,true);
+    }
+
+    const pathBottom = detectorY+.15;
+    const pathTop = lightY-.035;
+    const pathLength = pathTop-pathBottom;
+    const beadColour = new THREE.Color();
+
+    function animate(time) {
+      if (!parent.visible) return;
+
+      for (let index=0;index<count;index++) {
+        const phase = (phases[index]+time*speeds[index])%1;
+        const opticalLength = Math.max(.0001,topHeights[index]-glassBottom);
+        const x = xPositions[index];
+        const z = zPositions[index];
+
+        for (let trail=0;trail<trailLength;trail++) {
+          const instance = index*trailLength+trail;
+          const tail = trail/Math.max(1,trailLength-1);
+          const progress = (phase-trail*.015+1)%1;
+          const y = pathTop-progress*pathLength;
+          const attenuation = clamp((topHeights[index]-y)/opticalLength,0,1);
+          const envelope = .17+.83*(1-tail)*(1-tail);
+          const jitter = offsets[instance];
+          const radius = (.004+.008*envelope)*(1+.08*seed(index));
+
+          place(
+            glowDots,instance,x+jitter,y,z+jitter*.65,
+            radius,radius*(1.4+envelope*1.7),radius
+          );
+
+          beadColour.setRGB(
+            Math.pow(Math.max(red[index],1e-8),attenuation)*envelope,
+            Math.pow(Math.max(green[index],1e-8),attenuation)*envelope,
+            Math.pow(Math.max(blue[index],1e-8),attenuation)*envelope
+          );
+
+          glowDots.setColorAt(instance,beadColour);
+        }
+      }
+      finish(glowDots,true);
+    }
+
+    return {bank,updateGeometry,animate};
+  }
+
+  const wedgeRays = makeRayBank(wedge,stepX,.615,raysPerStep,true);
+  const cellRays = makeRayBank(measuring,[cellX,clearX],.69,raysPerCell,false);
+
+  const scatterCount = IS_MOBILE?48:105;
+  const scatterBank = group(measuring);
+  const scatterRays = instances(
+    scatterBank,rodUnit,additive(0xb8ffe9,.22),scatterCount,true
+  );
+  const scatterBeads = instances(
+    scatterBank,beadUnit,additive(0xe0fff2,.62),scatterCount,true
+  );
+  scatterRays.renderOrder = 7;
+  scatterBeads.renderOrder = 8;
+
+  function updateScattering(time) {
+    if (!scatterBank.visible) return;
+    const height = state.thickness*stepUnit;
+
+    for (let index=0;index<scatterCount;index++) {
+      const phase = (time*.27+seed(index+598))%1;
+      const angle = seed(index+65)*TAU;
+      const x = cellX+(seed(index+202)-.5)*.58;
+      const y = glassBottom+height*(.08+.84*seed(index+301));
+      const z = sampleZ+(seed(index+100)-.5)*.8;
+      const reach = .065+.24*seed(index+391);
+      const dx = Math.cos(angle)*reach;
+      const dz = Math.sin(angle)*reach;
+      const dy = (seed(index+754)-.6)*reach;
+
+      segment(
+        scatterRays,index,x,y,z,
+        x+dx*.8,y+dy*.8,z+dz*.8,.0033
+      );
+
+      const size = .009*(1-.65*phase);
+      place(
+        scatterBeads,index,x+dx*phase,y+dy*phase,z+dz*phase,size
+      );
+    }
+    finish(scatterRays);
+    finish(scatterBeads);
+  }
+
+  const scaleInlay = instances(
+    frame,boxUnit,basic(0x8da9c2),IS_MOBILE?61:121
+  );
+
+  for (let index=0;index<scaleInlay.count;index++) {
+    const fraction = index/Math.max(1,scaleInlay.count-1);
+    const major = index%(IS_MOBILE?5:10)===0;
+    place(
+      scaleInlay,index,(fraction-.5)*5.87,-.783,1.092,
+      major?.012:.006,major?.047:.025,.006
+    );
+  }
+  finish(scaleInlay);
+
+  const lampDiffuser = instances(
+    frame,boxUnit,additive(0xd7f4ff,.24),IS_MOBILE?40:80
+  );
+
+  for (let index=0;index<lampDiffuser.count;index++) {
+    const fraction = (index+.5)/lampDiffuser.count;
+    place(
+      lampDiffuser,index,(fraction-.5)*5.72,2.742,-.04,
+      .015,.009,1.15
+    );
+  }
+  finish(lampDiffuser);
+
+  function updateLesson() {
+    const d = state.thickness;
+    const active = transport(d,state.mode);
+
+    setText('thicknessValue',`${d} mm`);
+    setText('useThicknessValue',`${Math.min(d,20)} mm`);
+    $('thickness').value = String(d);
+    $('useThickness').value = String(Math.min(d,20));
+
+    setText('mThickness',String(d));
+    setText('mAlpha',fmt(active.alpha,6));
+    setText('mBlue',fmt(active.blue,4));
+    setText('mGreen',fmt(active.green,4));
+    setText('mRed',fmt(active.red,4));
+    setText('mColour',colourName(active));
+    setText('mClear',fmt(active.clear,5));
+    setText('mAbsorbed',fmt(active.absorbed,4));
+    setText('greenPercent',`${fmt(active.green*100,2)}%`);
+
+    $('mColour').style.color = state.mode==='clear'?'#7dd3fc':
+      state.mode==='milky'?'#bce8db':'#6ee7b7';
+
+    if (state.mode==='clear') {
+      setText(
+        'materialNote',
+        'SCHOTT N-BK7: k = 6.9658 × 10⁻⁹ at 546 nm. The measured single-band value is used as a neutral comparison, not a measured spectrum.'
+      );
+      setText('chartNote','The flat reference extends the 546 nm measurement across the display for comparison.');
+    } else if (state.mode==='milky') {
+      setText(
+        'materialNote',
+        `Scattering adds 0.065 per mm to beam extinction. ${fmt(active.scattered*100,1)}% of incident green is scattered out of the direct beam, not absorbed.`
+      );
+      setText('chartNote','Direct-beam spectrum with illustrative scattering added to the example tint.');
+    } else {
+      setText(
+        'materialNote',
+        'Worked green tint, not a measured glass. The clear reference is SCHOTT N-BK7 at 546 nm.'
+      );
+      setText('chartNote','Spectrum: blue 450 · green 550 · red 650 nm. The curve interpolates the three example bands.');
+    }
+
+    for (let index=0;index<wedgeSamples.length;index++) {
+      const thickness = stepThickness[index];
+      const result = wedgeSamples[index].update(thickness,state.mode);
+      $(`sw${thickness}`).style.backgroundColor = `#${result.colour.getHexString()}`;
+    }
+
+    measuredSample.update(d,state.mode);
+    referenceSample.update(d,'clear');
+    meniscus.position.y = glassBottom+d*stepUnit;
+    meniscusMaterial.color.copy(active.colour).lerp(tmpColour.set(0xd4ffff),.45);
+    upperJaw.position.y = glassBottom+d*stepUnit+.072;
+    needle.rotation.z = -dialAngle(d);
+
+    reflectionMaterial.uniforms.tint.value.copy(active.colour);
+    reflectionMaterial.uniforms.strength.value = .1+.1*active.green;
+    statusLight.material.color.set(state.mode==='milky'?AMBER:state.mode==='clear'?ICE:CYAN);
+    statusHalo.material.color.copy(statusLight.material.color);
+
+    scatterBank.visible = state.mode==='milky';
+    wedge.visible = state.wedge;
+    chart.visible = state.spectrum;
+    $('sampleStrip').hidden = !state.wedge;
+    $('sampleStrip').style.display = state.wedge?'flex':'none';
+    $('chartNote').hidden = !state.spectrum;
+
+    wedgeRays.updateGeometry();
+    cellRays.updateGeometry();
+    updateChart();
+    updateScattering(elapsed);
+    wedgeRays.animate(elapsed);
+    cellRays.animate(elapsed);
+  }
+
+  let elapsed = 0;
+
+  function bindRange(id) {
+    const element = $(id);
+    element.addEventListener('input',() => {
+      const value = Number(element.value);
+      if (!Number.isFinite(value)) return;
+      state.thickness = clamp(Math.round(value),1,40);
+      updateLesson();
+    });
+  }
+
+  bindRange('thickness');
+  bindRange('useThickness');
+
+  $('glass').addEventListener('click',event => {
+    const button = event.target.closest('button[data-v]');
+    if (!button) return;
+    const mode = button.dataset.v;
+    if (!['tint','clear','milky'].includes(mode)) return;
+
+    for (const item of $('glass').querySelectorAll('button')) {
+      const selected = item===button;
+      item.classList.toggle('on',selected);
+      item.setAttribute('aria-pressed',String(selected));
+    }
+
+    state.mode = mode;
+    updateLesson();
+    requestAnimationFrame(fitView);
+  });
+
+  function bindToggle(id,key) {
+    const button = $(id);
+    button.addEventListener('click',() => {
+      state[key] = !state[key];
+      button.setAttribute('aria-pressed',String(state[key]));
+      updateLesson();
+      requestAnimationFrame(fitView);
+    });
+  }
+
+  bindToggle('showSpectrum','spectrum');
+  bindToggle('showWedge','wedge');
+
+  const panel = $('panel');
+  const panelToggle = $('panelToggle');
+
+  function portraitLayout() {
+    return innerWidth<=720 && innerHeight>540;
+  }
+
+  let previousPortrait = portraitLayout();
+
+  function setCollapsed(collapsed) {
+    panel.classList.toggle('collapsed',collapsed);
+    panelToggle.setAttribute('aria-expanded',String(!collapsed));
+  }
+
+  setCollapsed(innerWidth<=720);
+
+  panelToggle.addEventListener('click',() => {
+    setCollapsed(!panel.classList.contains('collapsed'));
+    fitView();
+  });
+
+  const corners = [];
+  for (const x of [-3.22,3.22]) {
+    for (const y of [-2.18,3.21]) {
+      for (const z of [-1.14,1.36]) {
+        corners.push(new THREE.Vector3(x,y,z));
+      }
+    }
+  }
+
+  const projected = new THREE.Vector3();
+  const framingDirection = new THREE.Vector3();
+
+  function fitView() {
+    const width = Math.max(1,innerWidth);
+    const height = Math.max(1,innerHeight);
+    const portrait = portraitLayout();
+    const collapsed = panel.classList.contains('collapsed');
+
+    renderer.setSize(width,height);
+    camera.aspect = width/height;
+    camera.clearViewOffset();
+    camera.zoom = 1;
+    camera.updateProjectionMatrix();
+
+    const hudBounds = document.querySelector('.hud').getBoundingClientRect();
+    const drawerBounds = panel.getBoundingClientRect();
+
+    let left = 16;
+    let right = width-16;
+    let top = 26;
+    let bottom = height-38;
+
+    if (portrait) {
+      left = 10;
+      right = width-10;
+      top = hudBounds.bottom+12;
+      bottom = drawerBounds.top-12;
+      if (bottom-top<100) {
+        top = Math.min(hudBounds.bottom+5,height*.43);
+        bottom = Math.max(top+80,drawerBounds.top-6);
+      }
+    } else {
+      const hudWidth = hudBounds.right+11;
+      const drawerLeft = collapsed?width-19:drawerBounds.left-12;
+
+      if (drawerLeft-hudWidth>Math.min(400,width*.35)) {
+        left = hudWidth;
+        right = drawerLeft;
+        top = Math.max(24,height*.086);
+        bottom = height-Math.max(40,height*.086);
+      } else {
+        left = 15;
+        right = drawerLeft;
+        top = hudBounds.bottom+12;
+        bottom = height-23;
+
+        if (bottom-top<150) {
+          left = Math.min(hudWidth,width*.34);
+          right = Math.max(left+100,drawerLeft);
+          top = 14;
+          bottom = height-18;
+        }
+      }
+    }
+
+    const freeWidth = Math.max(80,right-left);
+    const freeHeight = Math.max(80,bottom-top);
+    const centreX = (left+right)*.5;
+    const centreY = (top+bottom)*.5;
+
+    framingDirection.copy(camera.position).sub(controls.target);
+    if (framingDirection.lengthSq()<1e-8) framingDirection.copy(initialDirection);
+    framingDirection.normalize();
+
+    let distance = 14;
+    camera.position.copy(controls.target).addScaledVector(framingDirection,distance);
+    camera.lookAt(controls.target);
+    camera.updateMatrixWorld(true);
+
+    let minimumX = Infinity;
+    let maximumX = -Infinity;
+    let minimumY = Infinity;
+    let maximumY = -Infinity;
+
+    for (const corner of corners) {
+      projected.copy(corner).project(camera);
+      minimumX = Math.min(minimumX,projected.x);
+      maximumX = Math.max(maximumX,projected.x);
+      minimumY = Math.min(minimumY,projected.y);
+      maximumY = Math.max(maximumY,projected.y);
+    }
+
+    const projectedWidth = Math.max(.001,(maximumX-minimumX)*width*.5);
+    const projectedHeight = Math.max(.001,(maximumY-minimumY)*height*.5);
+    const framingMargin = portrait?.965:.97;
+    const zoom = Math.max(
+      .01,
+      Math.min(freeWidth/projectedWidth,freeHeight/projectedHeight)*framingMargin
+    );
+
+    camera.zoom = zoom;
+    camera.updateProjectionMatrix();
+
+    const projectedCentreX = width*.5+(minimumX+maximumX)*width*.25*zoom;
+    const projectedCentreY = height*.5-(minimumY+maximumY)*height*.25*zoom;
+
+    camera.setViewOffset(
+      width,height,
+      projectedCentreX-centreX,
+      projectedCentreY-centreY,
+      width,height
+    );
+    camera.updateProjectionMatrix();
+
+    controls.minDistance = 8.35;
+    controls.maxDistance = 30;
+    controls.update();
+  }
+
+  let resizePending = false;
+
+  function scheduleResize() {
+    if (resizePending) return;
+    resizePending = true;
+
+    requestAnimationFrame(() => {
+      resizePending = false;
+      const portrait = portraitLayout();
+
+      if (portrait!==previousPortrait) {
+        setCollapsed(portrait);
+        previousPortrait = portrait;
+      }
+
+      renderer.setPixelRatio(Math.min(
+        window.devicePixelRatio || 1,
+        IS_MOBILE || innerWidth<640?1.5:2
+      ));
+
+      fitView();
+    });
+  }
+
+  window.addEventListener('resize',scheduleResize);
+
+  if (window.visualViewport) {
+    visualViewport.addEventListener('resize',scheduleResize);
+  }
+
+  let contextLost = false;
+
+  renderer.domElement.addEventListener('webglcontextlost',event => {
+    event.preventDefault();
+    contextLost = true;
+    fallback('The WebGL context was lost. Waiting for the graphics device to recover.');
+  });
+
+  renderer.domElement.addEventListener('webglcontextrestored',() => {
+    contextLost = false;
+    $('fallback').classList.remove('show');
+    updateLesson();
+    fitView();
+  });
+
+  setText('instCount',instanceCount.toLocaleString('en-US'));
+  updateLesson();
+  fitView();
+
+  const clock = new THREE.Clock();
+  let performanceStart = performance.now();
+  let sampledFrames = 0;
+  let animationAccumulator = 0;
+  let lastRayTime = -1;
+
+  window.__sandbox = {frames:0,ready:true};
+
+  function renderFrame() {
+    const dt = Math.min(.05,Math.max(0,clock.getDelta()));
+    if (contextLost) return;
+
+    const substeps = Math.max(1,Math.ceil(dt/(1/120)));
+    const substep = dt/substeps;
+
+    for (let step=0;step<substeps;step++) {
+      if (!reducedMotion) elapsed += substep;
+    }
+
+    animationAccumulator += dt;
+
+    if (!reducedMotion && animationAccumulator>=(IS_MOBILE?1/40:1/90)) {
+      animationAccumulator = 0;
+      if (elapsed!==lastRayTime) {
+        wedgeRays.animate(elapsed);
+        cellRays.animate(elapsed);
+        updateScattering(elapsed);
+        lastRayTime = elapsed;
+      }
+
+      for (const material of opticalMaterials) {
+        material.uniforms.phase.value = elapsed;
+      }
+
+      statusHalo.material.opacity = .49+.055*Math.sin(elapsed*1.65);
+      sourceGlow.material.opacity = .18+.008*Math.sin(elapsed*1.3);
+    }
+
+    if (reducedMotion && lastRayTime!==0) {
+      wedgeRays.animate(0);
+      cellRays.animate(0);
+      updateScattering(0);
+      statusHalo.material.opacity = .49;
+      lastRayTime = 0;
+    }
+
+    controls.update();
+    renderer.render(scene,camera);
+
+    window.__sandbox.frames++;
+    sampledFrames++;
+
+    const now = performance.now();
+    const interval = now-performanceStart;
+
+    if (interval>=260) {
+      const frameTime = interval/Math.max(1,sampledFrames);
+      setText('ms',fmt(frameTime,1));
+      setText('fps',String(Math.round(1000/Math.max(.001,frameTime))));
+      setText('drawCount',String(renderer.info.render.calls));
+      sampledFrames = 0;
+      performanceStart = now;
+    }
+  }
+
+  document.addEventListener('visibilitychange',() => {
+    clock.getDelta();
+    performanceStart = performance.now();
+    sampledFrames = 0;
+  });
+
+  renderer.setAnimationLoop(renderFrame);
+}
+</script>
 </body>
 </html>
+<!--
+SELF-CHECK
+House style: dark-glass studio, machined optical bench, steel, brass and glass.
+Nature realism: parallel optical paths and tapered animated light packets;
+scattering is explicitly distinguished from absorption.
+DPR clamped to 2 desktop and 1.5 mobile.
+Prefers-reduced-motion honored for ambient movement.
+Responsive framing calculated for 1280 desktop and 390 portrait mobile.
+Beer-Lambert values are computed from the specified extinction coefficients.
+Single self-contained HTML file; only pinned Three.js modules are imported.
+No console or WebGL errors expected from static review.
+Browser rendering, measured frame rate and visual framing were not runtime-tested.
+-->

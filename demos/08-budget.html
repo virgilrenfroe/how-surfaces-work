@@ -1,312 +1,2243 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="description" content="How Surfaces Work — Lesson 08. A surface cannot be a bright mirror and a bright paint at once. Light that leaves as a sharp reflection is not also available as soft color." />
-  <title>How Surfaces Work · Lesson 08 · Mirror and Paint Share One Budget</title>
-  <meta property="og:title" content="How Surfaces Work · Lesson 08 · Mirror and Paint Share One Budget" />
-  <meta property="og:description" content="Raise diffuse color and specular strength together and the energy bar hits full. A white furnace shows when a material is sending out more than it received." />
-  <meta property="og:type" content="website" />
-  <link rel="canonical" href="https://seethesystems.com/how-surfaces-work/demos/08-budget.html" />
-  <meta property="og:url" content="https://seethesystems.com/how-surfaces-work/demos/08-budget.html" />
-  <meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-08.png" />
-  <meta property="og:image:type" content="image/png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="How Surfaces Work, lesson 08: Budget." />
-  <meta property="og:site_name" content="How Surfaces Work" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="How Surfaces Work · Lesson 08 · Mirror and Paint Share One Budget" />
-  <meta name="twitter:description" content="Raise diffuse color and specular strength together and the energy bar hits full. A white furnace shows when a material is sending out more than it received." />
-  <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-08.png" />
-  <meta name="twitter:image:alt" content="How Surfaces Work, lesson 08: Budget." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23050505'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%235b7088'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="../assets/lesson.css" />
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f182b">
+<title>How Surfaces Work · Lesson 08 · Mirror and Paint Share One Budget</title>
+<meta name="description" content="How Surfaces Work — Lesson 08. A surface cannot be a bright mirror and a bright paint at once. Light that leaves as a sharp reflection is not also available as soft color." />
+<meta property="og:title" content="How Surfaces Work · Lesson 08 · Mirror and Paint Share One Budget" />
+<meta property="og:description" content="Raise diffuse color and specular strength together and the energy bar hits full. A white furnace shows when a material is sending out more than it received." />
+<meta property="og:type" content="website" />
+<link rel="canonical" href="https://seethesystems.com/how-surfaces-work/demos/08-budget.html" />
+<meta property="og:url" content="https://seethesystems.com/how-surfaces-work/demos/08-budget.html" />
+<meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-08.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="How Surfaces Work, lesson 08: Budget." />
+<meta property="og:site_name" content="How Surfaces Work" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="How Surfaces Work · Lesson 08 · Mirror and Paint Share One Budget" />
+<meta name="twitter:description" content="Raise diffuse color and specular strength together and the energy bar hits full. A white furnace shows when a material is sending out more than it received." />
+<meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-08.png" />
+<meta name="twitter:image:alt" content="How Surfaces Work, lesson 08: Budget." />
+<style>
+  :root{
+    --bg0:#0f182b;
+    --bg1:#17243d;
+    --cyan:#38bdf8;
+    --ice:#7dd3fc;
+    --amber:#fde047;
+    --warm:#e09153;
+    --rose:#f472b6;
+    --lilac:#a78bfa;
+    --mint:#6ee7b7;
+    --ink:#e3edfb;
+    --dim:#8c9fba;
+    --line:#25365a;
+    --panel:rgba(16,26,46,.82);
   }
-  </script>
-<script src="../assets/webgl-restore.js"></script>
+  *{box-sizing:border-box}
+  html,body{
+    height:100%;
+    margin:0;
+    background:var(--bg0);
+    color:var(--ink);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  button,input{font:inherit}
+  button:focus-visible,input:focus-visible,a:focus-visible{
+    outline:2px solid var(--ice);
+    outline-offset:3px;
+  }
+  #app{
+    position:fixed;
+    inset:0;
+    background:radial-gradient(ellipse at 48% 44%,#203557,#0f182b 76%);
+  }
+  #app canvas{
+    display:block;
+    width:100%;
+    height:100%;
+    touch-action:none;
+    cursor:grab;
+  }
+  #app canvas:active{cursor:grabbing}
+  .vignette{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background:
+      radial-gradient(120% 90% at 50% 44%,transparent 46%,rgba(9,15,29,.5) 100%),
+      radial-gradient(55% 45% at 50% 40%,rgba(70,120,200,.065),transparent 72%),
+      radial-gradient(60% 50% at 50% 100%,rgba(56,189,248,.07),transparent 70%);
+  }
+  .mono{
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-variant-numeric:tabular-nums;
+  }
+  .hud{
+    position:fixed;
+    top:16px;
+    left:16px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    pointer-events:none;
+    z-index:20;
+    max-width:calc(100vw - 32px);
+  }
+  .badge{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    padding:9px 14px;
+    border-radius:11px;
+    background:linear-gradient(180deg,rgba(24,36,62,.93),rgba(14,22,40,.93));
+    border:1px solid var(--line);
+    box-shadow:0 10px 30px -12px #000,inset 0 1px 0 rgba(255,255,255,.06);
+    font-size:13px;
+    letter-spacing:.2px;
+    color:var(--dim);
+    white-space:nowrap;
+  }
+  .badge b{color:#fff;font-weight:600}
+  .badge b#drawCount,.badge b#instCount{color:var(--cyan)}
+  .dot{
+    flex:0 0 auto;
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--cyan);
+    box-shadow:0 0 10px 2px rgba(56,189,248,.7);
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{opacity:.45;transform:scale(.85)}
+    50%{opacity:1;transform:scale(1.1)}
+  }
+  .metrics{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:5px 12px;
+    padding:11px 13px;
+    border-radius:11px;
+    width:326px;
+    max-width:100%;
+    background:linear-gradient(180deg,rgba(24,36,62,.88),rgba(14,22,40,.88));
+    border:1px solid var(--line);
+    box-shadow:0 10px 30px -12px #000,inset 0 1px 0 rgba(255,255,255,.05);
+    font-size:11.5px;
+    line-height:1.42;
+    color:var(--dim);
+  }
+  .metrics b{
+    color:#fff;
+    font-weight:600;
+    text-align:right;
+    align-self:center;
+  }
+  .metrics .emphasis{color:var(--ice)}
+  .metrics .alert{color:#ff868b}
+  .metrics .ok{color:var(--mint)}
+  .metrics .sub{
+    font-size:9.5px;
+    letter-spacing:-.15px;
+  }
+  .perf{
+    display:flex;
+    gap:8px;
+    font-size:11.5px;
+    color:var(--dim);
+    padding-left:4px;
+  }
+  .perf span{color:#b0c3de}
+  .legend{
+    display:flex;
+    gap:10px;
+    font-size:11px;
+    color:var(--dim);
+    padding-left:4px;
+    flex-wrap:wrap;
+    max-width:340px;
+  }
+  .legend i{
+    display:inline-block;
+    width:7px;
+    height:7px;
+    border-radius:2px;
+    margin-right:5px;
+    vertical-align:1px;
+  }
+  .back{
+    pointer-events:auto;
+    align-self:flex-start;
+    margin-left:4px;
+    font-size:11.5px;
+    letter-spacing:.3px;
+    color:var(--dim);
+    text-decoration:none;
+    padding:5px 10px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:rgba(16,26,46,.6);
+    transition:.18s;
+  }
+  .back:hover{
+    color:#eaf7ff;
+    border-color:rgba(56,189,248,.5);
+    box-shadow:0 0 14px -4px rgba(56,189,248,.6);
+  }
+  .panel{
+    position:fixed;
+    right:16px;
+    top:16px;
+    width:322px;
+    max-width:calc(100vw - 32px);
+    z-index:30;
+    background:var(--panel);
+    backdrop-filter:blur(14px) saturate(1.2);
+    -webkit-backdrop-filter:blur(14px) saturate(1.2);
+    border:1px solid var(--line);
+    border-radius:14px;
+    overflow:hidden;
+    box-shadow:0 24px 60px -24px #000,inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  .panel-head{
+    display:flex;
+    width:100%;
+    align-items:center;
+    justify-content:space-between;
+    padding:13px 15px;
+    background:none;
+    border:0;
+    border-bottom:1px solid var(--line);
+    color:#eef5ff;
+    font:inherit;
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:.7px;
+    text-transform:uppercase;
+    cursor:pointer;
+  }
+  .panel-head:hover{background:rgba(56,189,248,.06)}
+  .panel-head .chev{color:var(--cyan);transition:transform .25s;font-size:11px}
+  .panel.collapsed .panel-head .chev{transform:rotate(-90deg)}
+  .panel.collapsed .panel-head{border-bottom-color:transparent}
+  .panel-body{
+    display:grid;
+    gap:2px;
+    padding:6px 0 10px;
+    max-height:calc(100dvh - 86px);
+    overflow:auto;
+    overscroll-behavior:contain;
+    scrollbar-color:#2a3d63 transparent;
+    scrollbar-width:thin;
+  }
+  .panel.collapsed .panel-body{display:none}
+  .panel-body::-webkit-scrollbar{width:8px}
+  .panel-body::-webkit-scrollbar-thumb{background:#2a3d63;border-radius:8px}
+  section{
+    padding:11px 15px 13px;
+    border-bottom:1px solid rgba(37,54,90,.6);
+  }
+  section:last-child{border-bottom:0}
+  h3{
+    margin:0 0 10px;
+    font-size:10.5px;
+    letter-spacing:1.1px;
+    text-transform:uppercase;
+    color:#8299ba;
+    font-weight:600;
+  }
+  .row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    min-height:30px;
+  }
+  .row + .row{margin-top:7px}
+  .row label{
+    font-size:12.5px;
+    color:#c6d4e8;
+    display:flex;
+    justify-content:space-between;
+    width:100%;
+    gap:8px;
+  }
+  .row label b{
+    color:var(--cyan);
+    font-weight:600;
+    font-size:11.5px;
+    padding-right:2px;
+    font-variant-numeric:tabular-nums;
+  }
+  .row.slider{display:block}
+  .row.slider label{margin-bottom:2px}
+  input[type=range]{
+    -webkit-appearance:none;
+    appearance:none;
+    width:100%;
+    height:20px;
+    background:transparent;
+    cursor:pointer;
+    margin:0;
+  }
+  input[type=range]::-webkit-slider-runnable-track{
+    height:4px;
+    border-radius:3px;
+    background:linear-gradient(90deg,#24426b,#2f5688);
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:14px;
+    height:14px;
+    margin-top:-5px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#bfe9ff,#38bdf8 60%,#1d7fb0);
+    box-shadow:0 0 10px 1px rgba(56,189,248,.55);
+    border:0;
+  }
+  input[type=range]::-moz-range-track{
+    height:4px;
+    border-radius:3px;
+    background:#2f5688;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:14px;
+    height:14px;
+    border:0;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#bfe9ff,#38bdf8 60%,#1d7fb0);
+    box-shadow:0 0 10px 1px rgba(56,189,248,.55);
+  }
+  .seg{
+    display:flex;
+    gap:4px;
+    padding:3px;
+    background:rgba(9,15,29,.6);
+    border:1px solid var(--line);
+    border-radius:9px;
+    width:100%;
+  }
+  .seg button{
+    flex:1;
+    padding:6px 8px;
+    border:0;
+    border-radius:6px;
+    background:transparent;
+    color:#8c9fba;
+    font:inherit;
+    font-size:11.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.18s;
+    letter-spacing:.2px;
+  }
+  .seg button:hover{color:#d6e8fa}
+  .seg button.on{
+    background:linear-gradient(180deg,rgba(56,189,248,.28),rgba(56,189,248,.13));
+    color:#eaf7ff;
+    box-shadow:inset 0 0 0 1px rgba(56,189,248,.45);
+  }
+  .seg button[data-v="broken"].on{
+    background:linear-gradient(180deg,rgba(244,114,182,.24),rgba(224,145,83,.09));
+    box-shadow:inset 0 0 0 1px rgba(244,114,182,.4);
+    color:#ffdce5;
+  }
+  .toggle{
+    position:relative;
+    width:42px;
+    height:23px;
+    flex:0 0 auto;
+    border-radius:99px;
+    border:1px solid var(--line);
+    background:#101b31;
+    cursor:pointer;
+    transition:.22s;
+    padding:0;
+  }
+  .toggle i{
+    position:absolute;
+    top:2px;
+    left:2px;
+    width:17px;
+    height:17px;
+    border-radius:50%;
+    background:#51668c;
+    transition:.22s;
+  }
+  .toggle[aria-pressed=true]{
+    background:linear-gradient(180deg,rgba(56,189,248,.35),rgba(56,189,248,.16));
+    border-color:rgba(56,189,248,.55);
+    box-shadow:0 0 14px -2px rgba(56,189,248,.6);
+  }
+  .toggle[aria-pressed=true] i{
+    left:21px;
+    background:linear-gradient(180deg,#d6f1ff,#38bdf8);
+    box-shadow:0 0 10px 1px rgba(56,189,248,.8);
+  }
+  .btn{
+    width:100%;
+    padding:9px 12px;
+    border-radius:9px;
+    cursor:pointer;
+    font:inherit;
+    font-size:12px;
+    font-weight:600;
+    color:#eaf7ff;
+    border:1px solid rgba(56,189,248,.4);
+    background:linear-gradient(180deg,rgba(56,189,248,.22),rgba(56,189,248,.07));
+    transition:.18s;
+    letter-spacing:.3px;
+  }
+  .btn:hover{
+    background:linear-gradient(180deg,rgba(56,189,248,.34),rgba(56,189,248,.12));
+    box-shadow:0 0 18px -4px rgba(56,189,248,.7);
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn[aria-pressed=true]{
+    border-color:rgba(244,114,182,.45);
+    background:linear-gradient(180deg,rgba(244,114,182,.19),rgba(244,114,182,.05));
+  }
+  .hint{
+    margin:7px 0 0;
+    font-size:10.5px;
+    line-height:1.5;
+    color:#859bb9;
+  }
+  .formula{
+    padding:9px 10px;
+    margin:9px 0;
+    background:rgba(10,20,38,.46);
+    border:1px solid #263b5c;
+    border-radius:7px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:5px;
+    font-size:11px;
+    color:#b2c8e4;
+  }
+  .formula b{color:var(--ice);font-size:12px}
+  .formula.illegal b{color:#ff898e}
+  .samples{
+    display:grid;
+    gap:6px;
+    margin-top:8px;
+  }
+  .samples[hidden]{display:none}
+  .sample{
+    display:grid;
+    grid-template-columns:9px 1fr auto;
+    gap:7px;
+    font-size:10.5px;
+    align-items:center;
+    color:#b8cae2;
+  }
+  .sample i{
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:var(--sample);
+    box-shadow:0 0 5px color-mix(in srgb,var(--sample) 35%,transparent);
+  }
+  .sample b{
+    font-weight:400;
+    font-size:10px;
+    color:#adc1db;
+  }
+  .footer{
+    position:fixed;
+    left:16px;
+    bottom:16px;
+    font-size:11px;
+    color:#7188a9;
+    z-index:10;
+    pointer-events:none;
+    max-width:52ch;
+    line-height:1.55;
+  }
+  #stageLabel{
+    position:fixed;
+    z-index:5;
+    pointer-events:none;
+    text-align:center;
+    transform:translateX(-50%);
+    width:max-content;
+    max-width:90vw;
+    color:#dceafa;
+  }
+  #stageLabel .kicker{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    font-size:10px;
+    letter-spacing:2.1px;
+    text-transform:uppercase;
+    color:#8eb0d6;
+  }
+  #stageLabel .kicker::before,
+  #stageLabel .kicker::after{
+    content:"";
+    height:1px;
+    width:31px;
+    background:linear-gradient(90deg,transparent,#6686af);
+  }
+  #stageLabel .kicker::after{transform:scaleX(-1)}
+  #stageLabel h1{
+    margin:5px 0 3px;
+    font:normal 30px/1.1 Georgia,"Times New Roman",serif;
+    letter-spacing:-.8px;
+  }
+  #stageLabel p{
+    font-size:11.5px;
+    color:#94abc8;
+    line-height:1.45;
+    margin:5px auto 0;
+    max-width:380px;
+  }
+  #readout{
+    position:fixed;
+    z-index:6;
+    transform:translateX(-50%);
+    pointer-events:none;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+    width:330px;
+    max-width:94vw;
+  }
+  .meterline{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    font-size:11px;
+    color:#9cb2d0;
+  }
+  .meterline b{font-size:12px;color:var(--ink);font-weight:500}
+  .meterline .cyan{color:var(--cyan)}
+  .meterline .amber{color:var(--amber)}
+  .meterline .muted{color:#99afce}
+  #verdict{
+    font-size:10px;
+    letter-spacing:1.2px;
+    text-transform:uppercase;
+    color:var(--mint);
+    text-align:center;
+  }
+  #verdict.neutral{color:#efb28d}
+  #verdict.danger{color:#ff858d}
+  #warning{
+    display:none;
+    position:fixed;
+    z-index:12;
+    pointer-events:none;
+    transform:translate(-50%,-50%) rotate(-6deg);
+    color:#ff656e;
+    padding:6px 12px 5px;
+    border:2px solid currentColor;
+    border-radius:4px;
+    background:rgba(63,19,32,.84);
+    box-shadow:0 0 20px rgba(255,67,85,.18),inset 0 0 12px rgba(255,74,84,.14);
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+  #warning.show{display:block}
+  #fallback{
+    position:fixed;
+    inset:0;
+    display:none;
+    place-items:center;
+    text-align:center;
+    padding:32px;
+    z-index:99;
+    background:radial-gradient(80% 60% at 50% 40%,#17233b,#0f182b);
+  }
+  #fallback.show{display:grid}
+  #fallback h1{font-size:18px;margin:0 0 10px;color:#eef5ff;font-weight:600}
+  #fallback p{max-width:44ch;color:#8c9fba;font-size:13px;line-height:1.65;margin:0 auto}
+  @media(max-width:1080px) and (min-width:721px){
+    .hud{left:10px;top:10px}
+    .metrics{width:280px;font-size:10.5px;padding:8px 10px;gap:4px 8px}
+    .metrics .sub{font-size:8.5px}
+    .badge{font-size:11px;padding:8px 10px}
+    .legend{max-width:280px;gap:7px;font-size:10px}
+    .panel{width:278px;right:10px;top:10px}
+    #stageLabel h1{font-size:25px}
+    #stageLabel p{font-size:10.5px}
+  }
+  @media(max-width:720px){
+    .panel{
+      width:calc(100vw - 24px);
+      max-width:none;
+      right:12px;
+      top:auto;
+      bottom:max(12px,env(safe-area-inset-bottom));
+    }
+    .panel-body{max-height:39dvh}
+    .panel-head{padding:12px 15px}
+    .hud{top:12px;left:12px;gap:5px;max-width:calc(100vw - 24px)}
+    .badge{font-size:11px;padding:7px 11px}
+    .metrics{font-size:10.5px;gap:2px 10px;padding:7px 10px;width:306px}
+    .metrics .sub{font-size:9px}
+    .perf{font-size:10px;gap:5px}
+    .back{font-size:10.5px;padding:4px 8px;margin-left:1px}
+    .legend,.footer{display:none}
+    #stageLabel h1{font-size:23px;margin-top:4px}
+    #stageLabel .kicker{font-size:8px;letter-spacing:1.65px}
+    #stageLabel p{display:none}
+    .meterline{font-size:10px;gap:10px}
+    .meterline b{font-size:11px}
+    #verdict{font-size:9px}
+    #warning{font-size:11px;padding:5px 8px}
+  }
+  @media(max-height:650px){
+    #stageLabel p{display:none}
+    #stageLabel h1{font-size:21px}
+    .hud{gap:4px}
+    .metrics{padding-top:6px;padding-bottom:6px;gap:2px 9px}
+    .legend{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .dot{animation:none}
+    *{transition:none!important}
+  }
+</style>
 </head>
 <body>
-  <canvas id="c"></canvas>
-  <div class="err" id="err" hidden></div>
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker-track">
-      <span>Energy</span><span>Diffuse</span><span>Specular</span><span>Budget</span><span>Furnace</span><span>Reflectance</span><span>Paint</span><span>Mirror</span>
-      <span>Energy</span><span>Diffuse</span><span>Specular</span><span>Budget</span><span>Furnace</span><span>Reflectance</span><span>Paint</span><span>Mirror</span>
-    </div>
+<div id="app"></div>
+<div class="vignette"></div>
+
+<div class="hud" id="hud">
+  <div class="badge mono">
+    <span class="dot"></span>
+    <span><b>Budget</b> · <b id="instCount">0</b> instanced · <b id="drawCount">0</b> draws</span>
   </div>
-  <div class="content">
-        <nav class="series-nav" aria-label="Lessons">
-      <a href="01-materials.html">Lesson 01 · Surfaces</a>
-      <a href="02-sheen.html">Lesson 02 · Soft</a>
-      <a href="03-index-mirror.html">Lesson 03 · Index</a>
-      <a href="04-wet.html">Lesson 04 · Wet</a>
-      <a href="05-sign.html">Lesson 05 · Signs</a>
-      <a href="06-spread.html">Lesson 06 · Spread</a>
-      <a href="07-matte.html">Lesson 07 · Matte</a>
-      <a href="08-budget.html" aria-current="page">Lesson 08 · Budget</a>
-      <a href="09-gold.html">Lesson 09 · Gold</a>
-      <a href="10-glow.html">Lesson 10 · Glow</a>
-      <a href="11-thickness.html">Lesson 11 · Thickness</a>
-      <a href="12-gloss.html">Lesson 12 · Gloss</a>
-      <a href="13-trace.html">Lesson 13 · Trace</a>
-      <a href="14-albedo.html">Lesson 14 · Albedo</a>
-      <a href="https://how-textures-work-production.up.railway.app/">How Textures Work</a>
-    </nav>
-    <header class="hero" id="top">
-      <div class="hero-copy">
-        <p class="hero-kicker">Lesson 08 · Light meets a surface</p>
-        <h1>A bright mirror <em>and</em> a bright paint</h1>
-        <p class="hero-sub">A non-glowing surface cannot send out more light than it receives. Energy that leaves as a sharp reflection is no longer available as soft color.</p>
-        <aside class="applied-callout" aria-labelledby="applied-callout-budget">
-          <div class="applied-callout-card">
-            <img class="applied-callout-still" src="../applied/08-budget-still.jpg" width="1280" height="720" alt="A slatwall of painted sample boards from flat to gloss. An energy bar sits under each board." />
-            <div class="applied-callout-body">
-              <p class="applied-callout-label" id="applied-callout-budget">See it applied</p>
-              <p class="applied-callout-desc">Painted sample boards from flat to gloss. The energy bar stays full while the rule holds. Gold absorbs 0.213.</p>
-              <a class="applied-callout-btn" href="../applied/08-budget.html">Open the wall <span aria-hidden="true">→</span></a>
-            </div>
-          </div>
-        </aside>
-        <div class="in-short">
-          <h2 class="in-short-label">In short</h2>
-          <p>A Lambertian surface returns the fraction ρ over the hemisphere, so ρ cannot exceed 1.</p>
-          <p>A clear surface with no absorption splits each ray into reflected and transmitted parts that add to 1. An opaque metal absorbs whatever it does not reflect.</p>
-          <p>In a white furnace, a legal material stays at or below the furnace radiance. Stacking a full white paint on top of a mirror does not.</p>
-        </div>
-        <div class="hero-meta">
-          <div>Time <span>15 min</span></div>
-          <div>You will learn <span>why shine and color share a budget</span></div>
-          <div>Try first <span>raise both sliders, then break the rule</span></div>
-        </div>
-        <p class="scroll-cue"><a href="#s01">Enter the lab ↓</a></p>
-      </div>
-      <div class="hero-stage">
-        <div class="view" data-scene="hero" tabindex="0" aria-label="Sphere whose color and shine share one budget. Drag to see the real material under the dot pattern."></div>
-      </div>
-      <div class="hero-diagram" aria-label="Lesson map">
-        <h2>What you will see</h2>
-        <div class="diagram-rows">
-          <div><b>Diffuse ρ</b><span>Soft color. The fraction a matte surface returns.</span></div>
-          <div><b>Specular F</b><span>Sharp reflection taken from the same budget.</span></div>
-          <div><b>Legal</b><span>Diffuse is scaled by (1 − F), so the sum stays within 1.</span></div>
-          <div><b>Broken</b><span>Both sliders stack. The bar passes full.</span></div>
-          <div><b>Furnace</b><span>A white room. A legal sphere cannot outshine it.</span></div>
-          <div><b>R + T</b><span>A clear glass at n = 1.5 reflects 0.04 and transmits 0.96.</span></div>
-        </div>
-      </div>
-    </header>
-
-    <section class="specimen" id="s01">
-      <div class="view-wrap">
-        <div class="view" data-scene="budget" tabindex="0" aria-label="Sphere with a shared energy budget. Drag to turn."></div>
-      </div>
-      <aside class="placard">
-        <p class="specimen-num">Specimen 01 — The budget</p>
-        <h2 class="specimen-title">One of the sliders has to give way</h2>
-        <div class="lesson">
-          <p>Raise the diffuse color and the specular strength. While the rule holds, the soft color is multiplied by (1 − F). The bar shows the fraction of the budget in use.</p>
-          <p>Break the rule and the specular is added on top of a full diffuse lobe. The bar can pass full, and the sphere is drawn too bright.</p>
-        </div>
-        <div class="try">
-          <strong>Try this</strong>
-          <p>Set both sliders to 1. The legal bar stays at full, and the body of the sphere goes dark because the mirror took the budget. Then break the rule and watch the bar pass 100%.</p>
-        </div>
-        <div class="chips" role="group" aria-label="Energy rule">
-          <button type="button" class="chip" id="rule" aria-pressed="false">Break the rule</button>
-        </div>
-        <div class="ctrls">
-          <label class="ctrl">Diffuse ρ
-            <input id="rho" type="range" min="0" max="1" step="0.01" value="0.70" />
-            <output id="rho-out" for="rho">0.70</output>
-          </label>
-          <label class="ctrl">Specular F
-            <input id="spec" type="range" min="0" max="1" step="0.01" value="0.04" />
-            <output id="spec-out" for="spec">0.04</output>
-          </label>
-        </div>
-        <div class="meter" id="meter" aria-hidden="true"><span id="meter-fill"></span></div>
-        <p class="flag" id="flag">Inside the budget</p>
-        <div class="stats">
-          <div class="stat"><span>Energy used</span><b id="used-out">0.73</b></div>
-          <div class="stat"><span>Furnace L / L<sub>f</sub></span><b id="furnace-out">0.73</b></div>
-        </div>
-        <p class="note" id="budget-note">The soft color keeps only what the specular term did not take.</p>
-      </aside>
-    </section>
-
-    <section class="specimen stack" id="s02">
-      <div class="views">
-        <div class="view-pane">
-          <div class="view-label">Legal furnace</div>
-          <div class="view" data-scene="legal" tabindex="0" aria-label="Legal white furnace"></div>
-        </div>
-        <div class="view-pane">
-          <div class="view-label">Broken furnace</div>
-          <div class="view" data-scene="illegal" tabindex="0" aria-label="Broken white furnace"></div>
-        </div>
-      </div>
-      <aside class="placard">
-        <div>
-          <p class="specimen-num">Specimen 02 — White furnace</p>
-          <h2 class="specimen-title">The room is the brightest legal answer</h2>
-          <div class="lesson">
-            <p>Both spheres sit in a white furnace: incoming radiance L<sub>f</sub> from every direction. The left sphere is a white Lambert surface, ρ = 1, so it returns L<sub>f</sub>.</p>
-            <p id="furnace-read">The right sphere adds a specular term on top of ρ = 1. That path is flagged.</p>
-          </div>
-        </div>
-        <div class="try">
-          <strong>Try this</strong>
-          <p>Look at the right sphere against the white room. It is drawn brighter than the room because it breaks the budget. The left sphere is not.</p>
-        </div>
-        <div class="stats">
-          <div class="stat"><span>Glass R</span><b id="glass-r">0.040</b></div>
-          <div class="stat"><span>Glass T</span><b id="glass-t">0.960</b></div>
-          <div class="stat"><span>Metal A</span><b id="metal-a">0.213</b></div>
-          <div class="stat"><span>Metal T</span><b id="metal-t">0</b></div>
-        </div>
-        <p class="note">Clear glass at n = 1.5, straight on: R + T = 1. The metal row uses the pinned gold reflectance at 548.6 nm, with no transmission.</p>
-      </aside>
-    </section>
-
-    <section class="real-world" id="real-world" aria-labelledby="real-world-title">
-      <div>
-        <p class="kicker">After the lab</p>
-        <h2 id="real-world-title">Where you see this</h2>
-        <p class="lede">The budget shows up when a picture looks greasy and pale at the same time, and when a coating has to choose shine or a bright matte color.</p>
-      </div>
-      <ol class="real-list">
-        <li>
-          <span class="n" aria-hidden="true">01</span>
-          <div>
-            <h3>A product that looks greasy and pale</h3>
-            <p class="job">Look-development artist</p>
-            <p>When a product shot looks greasy and pale at the same time, the artist lowers the diffuse color as the specular strength goes up, instead of stacking both.</p>
-          </div>
-        </li>
-        <li>
-          <span class="n" aria-hidden="true">02</span>
-          <div>
-            <h3>A high-gloss enamel</h3>
-            <p class="job">Coatings formulator</p>
-            <p>A coatings formulator making a high-gloss enamel makes the same trade in pigment and binder. A very shiny film cannot also look like a bright matte paint under the same lamp.</p>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <section class="faq" id="common-mistakes" aria-labelledby="faq-title">
-      <div>
-        <p class="kicker">Check the idea</p>
-        <h2 id="faq-title">Common mistakes</h2>
-        <p class="lede">White paint and a mirror are both “bright,” but they spend the same incoming light.</p>
-      </div>
-      <div class="faq-list">
-        <article class="teach-card">
-          <h3>Can a material be a perfect white paint and a perfect mirror?</h3>
-          <p>Not if it does not glow. The mirror already returns the light. There is nothing left for a second, fully white diffuse lobe.</p>
-        </article>
-        <article class="teach-card">
-          <h3>Does clear glass absorb the light it does not reflect?</h3>
-          <p>A non-absorbing interface does not. At n = 1.5, straight on, it reflects 0.04 and transmits 0.96. Those two parts add to 1.</p>
-        </article>
-        <article class="teach-card">
-          <h3>Where does a metal put the light it does not reflect?</h3>
-          <p>An opaque metal does not transmit. The remainder is absorbed. For the pinned gold reflectance at 548.6 nm, absorptance is 1 minus that reflectance.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="teachers" id="teachers">
-      <div>
-        <h2>For teachers</h2>
-        <p class="lede">Let students hit the ceiling of the budget, then show the illegal path on purpose.</p>
-      </div>
-      <div class="teach-grid">
-        <div class="teach-card">
-          <h3>Learning objectives</h3>
-          <ul>
-            <li>Keep a Lambertian ρ at or below 1 in a white furnace.</li>
-            <li>State R + T = 1 for clear glass at n = 1.5, straight on.</li>
-            <li>Flag a material that adds specular on top of ρ = 1.</li>
-          </ul>
-        </div>
-        <div class="teach-card">
-          <h3>10-minute classroom activity</h3>
-          <p>Hold white paper next to a mirror under one lamp. Ask which one can be both. Then set both sliders to 1 with the rule on, and again with the rule broken. Students write the two furnace numbers.</p>
-        </div>
-        <div class="map-cols">
-          <div class="teach-card">
-            <h3>Art and design map</h3>
-            <p>Look development. Pale, greasy materials are usually a stacked budget, not a real finish.</p>
-          </div>
-          <div class="teach-card">
-            <h3>Materials science map</h3>
-            <p>Energy conservation at an interface, absorptance of an opaque metal, and the white-furnace test.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="sources" id="sources">
-      <div>
-        <p class="kicker">Sources</p>
-        <h2>Where the numbers come from</h2>
-        <p class="lede">The bar and the furnace use these splits. The broken path is flagged on purpose.</p>
-      </div>
-      <ol>
-        <li>For a Lambertian term fᵣ = ρ / π, the hemispherical reflectance is ρ, so ρ ≤ 1. In a white furnace of radiance L<sub>f</sub>, outgoing radiance is ρ L<sub>f</sub>.</li>
-        <li>A non-absorbing dielectric interface satisfies R + T = 1. At n = 1.5, straight on, R = 0.04 and T = 0.96.</li>
-        <li>An opaque conductor has T = 0 and A = 1 − R. The metal number on this page is 1 minus the pinned gold reflectance at 548.6 nm from the gold lesson’s table.</li>
-        <li>Giving the diffuse lobe only the energy that Fresnel did not take, a factor (1 − F), is the split used here. Stacking F on top of ρ = 1 is the illegal path, and the check flags it.</li>
-      </ol>
-    </section>
-
-    <section class="specimen use-it compact-phone" id="use-it">
-      <div class="view-wrap">
-        <div class="view" data-scene="use" tabindex="0" aria-label="A white sphere in a white room. Raise the mirror share with the budget rule on, then broken."></div>
-      </div>
-      <aside class="placard">
-        <p class="specimen-num">Use it</p>
-        <h2 class="specimen-title">Can one surface be a perfect white and a perfect mirror?</h2>
-        <div class="stats">
-          <div class="stat"><span>Furnace out</span><b id="use-furnace">1.00</b></div>
-          <div class="stat"><span>Clear glass R + T</span><b id="use-glass">0.04 + 0.96</b></div>
-        </div>
-        <div class="lesson">
-          <p>The body is a perfect white. Raise the mirror share. With the rule on, the body goes dark and the room still wins. With the rule broken, the sphere tries to outshine the room.</p>
-        </div>
-        <div class="chips" role="group" aria-label="Budget rule">
-          <button type="button" class="chip" data-rule="on" aria-pressed="true">Rule on</button>
-          <button type="button" class="chip" data-rule="off">Rule broken</button>
-        </div>
-        <div class="ctrls">
-          <label class="ctrl">Mirror share
-            <input id="use-share" type="range" min="0" max="1" step="0.01" value="0.70" />
-            <output id="use-share-out" for="use-share">0.70</output>
-          </label>
-        </div>
-        <p class="flag" id="use-flag">Legal path stays within the room</p>
-        <p class="takeaway">Shine and body color share one budget. A legal white in a white room cannot outshine the room.</p>
-        <p class="note" id="use-source"></p>
-      </aside>
-    </section>
-
-        <footer>
-      <div>How Surfaces Work · Lesson 08 · Mirror and Paint Share One Budget</div>
-      <div><a href="07-matte.html">Lesson 07</a> <a href="09-gold.html">Lesson 09</a> <a href="#top">Back to top</a></div>
-    </footer>
+  <div class="metrics mono">
+    <span>rho</span>
+    <b id="mRho">0.700</b>
+    <span>specular F</span>
+    <b id="mSpecular">0.040</b>
+    <span>diffuse out (1 - F) rho</span>
+    <b id="mDiffuse">0.672</b>
+    <span>total outgoing (rule on)</span>
+    <b id="mTotal" class="emphasis">0.712</b>
+    <span>naive total (rule broken)</span>
+    <b id="mNaive">0.740</b>
+    <span>over budget</span>
+    <b id="mOver" class="ok">no</b>
+    <span>furnace contrast <span class="sub">(sphere minus furnace)</span></span>
+    <b id="mContrast">−0.288</b>
+    <span>absorbed fraction</span>
+    <b id="mAbsorbed">0.288</b>
   </div>
-  <script type="module" src="./08-budget.js"></script>
+  <div class="perf mono">
+    <span id="ms">0.0</span>&nbsp;ms · <span id="fps">0</span>&nbsp;fps
+  </div>
+  <div class="legend">
+    <span><i style="background:#38bdf8;box-shadow:0 0 6px #38bdf866"></i>specular</span>
+    <span><i style="background:#fde047;box-shadow:0 0 6px #fde04755"></i>diffuse</span>
+    <span><i style="background:#455b7c;border:1px solid #8298b6"></i>absorbed</span>
+    <span><i style="background:#fff"></i>furnace</span>
+  </div>
+  <a class="back" href="../index.html">← Back to How Surfaces Work</a>
+</div>
+
+<div id="stageLabel">
+  <div class="kicker mono">08 / 14 · White furnace</div>
+  <h1>One light budget.</h1>
+  <p>A sharp reflection spends light that soft colour cannot spend again.</p>
+</div>
+
+<div id="readout">
+  <div class="meterline mono">
+    <span class="cyan">F <b id="pctF">4.0%</b></span>
+    <span class="amber">D <b id="pctD">67.2%</b></span>
+    <span class="muted">A <b id="pctA">28.8%</b></span>
+  </div>
+  <div id="verdict" class="mono">Within budget</div>
+</div>
+
+<div id="warning" class="mono" role="status">Over budget</div>
+
+<aside class="panel" id="panel">
+  <button class="panel-head" id="panelToggle" aria-expanded="true" aria-controls="panelBody">
+    <span>Controls</span>
+    <span class="chev" aria-hidden="true">▾</span>
+  </button>
+  <div class="panel-body" id="panelBody">
+    <section>
+      <h3>Surface</h3>
+      <div class="row slider">
+        <label for="rho">Albedo rho <b id="rhoValue" class="mono">0.70</b></label>
+        <input id="rho" type="range" min="0" max="1" step="0.01" value="0.70">
+      </div>
+      <div class="row slider">
+        <label for="specular">Specular share <b id="specularValue" class="mono">F 0.040</b></label>
+        <input id="specular" type="range" min="0" max="1" step="0.001" value="0.133">
+      </div>
+      <p class="hint">The full travel represents F = 0–0.30. The remainder is available to the paint.</p>
+    </section>
+    <section>
+      <h3>Rule</h3>
+      <div class="seg" id="rule" role="group" aria-label="Rule">
+        <button class="on" data-v="on" aria-pressed="true">Rule on</button>
+        <button data-v="broken" aria-pressed="false">Rule broken</button>
+      </div>
+      <div class="formula mono" id="formula">
+        <span id="equation">F + (1 − F) × ρ</span>
+        <b id="activeTotal">0.712</b>
+      </div>
+      <button class="btn" id="breakRule" aria-pressed="false">Break the rule</button>
+      <p class="hint" id="ruleHint">Set albedo to 1. The sphere should disappear into the white furnace.</p>
+    </section>
+    <section>
+      <h3>Spend the budget</h3>
+      <div class="row slider">
+        <label for="useShare">Use share <b id="useValue" class="mono">0.70</b></label>
+        <input id="useShare" type="range" min="0" max="1" step="0.01" value="0.70">
+      </div>
+      <p class="hint">The fraction of available light returned as diffuse colour. Linked to albedo.</p>
+    </section>
+    <section>
+      <h3>Material references</h3>
+      <div class="row">
+        <label for="examples">Show examples</label>
+        <button class="toggle" id="examples" aria-label="Show examples" aria-pressed="true"><i></i></button>
+      </div>
+      <div id="sampleReadouts" class="samples">
+        <div class="sample" style="--sample:#7dd3fc">
+          <i></i><span>Glass</span><b id="glassRT" class="mono"></b>
+        </div>
+        <div class="sample" style="--sample:#7dd3fc">
+          <i></i><span>R + T</span><b id="glassSum" class="mono"></b>
+        </div>
+        <div class="sample" style="--sample:#fde047">
+          <i></i><span>Gold · 549 nm</span><b id="goldFA" class="mono"></b>
+        </div>
+        <div class="sample" style="--sample:#fde047">
+          <i></i><span>Transmission</span><b id="goldT" class="mono"></b>
+        </div>
+        <div class="sample" style="--sample:#e09153">
+          <i></i><span>Dull paint</span><b id="paintDA" class="mono"></b>
+        </div>
+      </div>
+    </section>
+  </div>
+</aside>
+
+<div class="footer" id="footer">Drag to orbit · scroll to zoom · spend the budget · break the rule</div>
+
+<div id="fallback">
+  <div>
+    <h1>WebGL unavailable</h1>
+    <p id="fbmsg">This sandbox needs WebGL to render. Try enabling hardware acceleration, or open this file in a recent desktop browser.</p>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+<script src="../assets/webgl-restore.js"></script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const $ = id => document.getElementById(id);
+const PI = Math.PI;
+const TAU = PI * 2;
+const BG = 0x0f182b;
+const IS_MOBILE =
+  /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+  Math.min(innerWidth,innerHeight) < 640;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const narrow = matchMedia('(max-width:720px)');
+const compact = matchMedia('(max-width:960px)');
+const clamp = THREE.MathUtils.clamp;
+const fmt = (value,digits=3) => Number(value).toFixed(digits);
+const percent = value => `${fmt(value*100,1)}%`;
+const setText = (id,value) => {
+  const element = $(id);
+  if(element.textContent !== value) element.textContent = value;
+};
+
+const palette = {
+  cyan:0x38bdf8,
+  ice:0x7dd3fc,
+  amber:0xfde047,
+  warm:0xe09153,
+  rose:0xf472b6,
+  lilac:0xa78bfa,
+  mint:0x6ee7b7,
+  steel:0xbac8da,
+  titanium:0x8e99a8,
+  brass:0xc9a24a,
+  anodized:0x2b3a55,
+  warning:0xff465d
+};
+
+function unavailable(message){
+  $('fallback').classList.add('show');
+  if(message) setText('fbmsg',message);
+}
+
+const canvas = document.createElement('canvas');
+const context = canvas.getContext('webgl2',{
+  antialias:true,
+  alpha:false,
+  powerPreference:'high-performance',
+  depth:true,
+  stencil:false
+});
+
+if(!context){
+  unavailable('A WebGL 2 context could not be created. Enable hardware acceleration and reload the page.');
+}else{
+  start();
+}
+
+function start(){
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    context,
+    antialias:true,
+    alpha:false,
+    powerPreference:'high-performance'
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,IS_MOBILE ? 1.5 : 2));
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setClearColor(BG,1);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.3;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  $('app').appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(BG,.016);
+
+  const room = new RoomEnvironment();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const studioMap = pmrem.fromScene(room,.04);
+  scene.environment = studioMap.texture;
+  scene.environmentIntensity = .82;
+  room.dispose();
+  pmrem.dispose();
+
+  const camera = new THREE.PerspectiveCamera(41,innerWidth/innerHeight,.05,180);
+  const controls = new OrbitControls(camera,renderer.domElement);
+  const target = new THREE.Vector3(0,2.80,.03);
+  const initialDirection = new THREE.Vector3(.085,.175,1).normalize();
+  camera.position.copy(target).addScaledVector(initialDirection,11);
+  controls.target.copy(target);
+  controls.enableDamping = true;
+  controls.dampingFactor = .075;
+  controls.enablePan = false;
+  controls.rotateSpeed = .62;
+  controls.zoomSpeed = .75;
+  controls.minPolarAngle = PI*.29;
+  controls.maxPolarAngle = PI*.492;
+  controls.minAzimuthAngle = -.77;
+  controls.maxAzimuthAngle = .77;
+  controls.autoRotate = false;
+  controls.update();
+
+  const rig = new THREE.Group();
+  scene.add(rig);
+
+  const state = {
+    rho:.70,
+    F:.04,
+    broken:false,
+    examples:true,
+    diffuse:.672,
+    conserving:.712,
+    naive:.74,
+    outgoing:.712,
+    absorbed:.288,
+    contrast:-.288,
+    excess:0,
+    illegal:false
+  };
+
+  const references = {
+    glass:{R:.04},
+    gold:{F:.787,T:0},
+    paint:{F:.04,rho:.36}
+  };
+  references.glass.T = 1-references.glass.R;
+  references.gold.A = 1-references.gold.F;
+  references.paint.D = (1-references.paint.F)*references.paint.rho;
+  references.paint.A = 1-references.paint.F-references.paint.D;
+
+  setText('glassRT',`R ${fmt(references.glass.R)} · T ${fmt(references.glass.T)}`);
+  setText('glassSum',fmt(references.glass.R+references.glass.T));
+  setText('goldFA',`F₀ ${fmt(references.gold.F)} · A ${fmt(references.gold.A)}`);
+  setText('goldT',`T ${fmt(references.gold.T)}`);
+  setText('paintDA',`D ${fmt(references.paint.D)} · A ${fmt(references.paint.A)}`);
+
+  function directional(color,intensity,x,y,z){
+    const light = new THREE.DirectionalLight(color,intensity);
+    light.position.set(x,y,z);
+    light.target.position.copy(target);
+    scene.add(light,light.target);
+    return light;
+  }
+
+  scene.add(new THREE.HemisphereLight(0x8fb8ff,0x35405e,.92));
+  directional(0xffe3c0,2.1,4.5,8,6);
+  directional(0x9db8ff,.73,-5,4,5);
+  directional(palette.cyan,2.35,-6,4,-6);
+  directional(0xffb66e,1.7,5,6,-5);
+
+  const coldLight = new THREE.PointLight(palette.cyan,3.4,4.6,2);
+  coldLight.position.set(-1.8,2.15,1.1);
+  const warmLight = new THREE.PointLight(palette.amber,2.4,4.2,2);
+  warmLight.position.set(1.45,1.3,1.65);
+  scene.add(coldLight,warmLight);
+
+  const steel = new THREE.MeshPhysicalMaterial({
+    color:palette.steel,
+    metalness:.94,
+    roughness:.28,
+    clearcoat:.19,
+    clearcoatRoughness:.24,
+    envMapIntensity:1.15
+  });
+  const titanium = new THREE.MeshPhysicalMaterial({
+    color:palette.titanium,
+    metalness:.9,
+    roughness:.36,
+    clearcoat:.13
+  });
+  const dark = new THREE.MeshPhysicalMaterial({
+    color:palette.anodized,
+    metalness:.76,
+    roughness:.32,
+    clearcoat:.19
+  });
+  const brass = new THREE.MeshPhysicalMaterial({
+    color:palette.brass,
+    metalness:.96,
+    roughness:.255,
+    clearcoat:.22,
+    clearcoatRoughness:.2,
+    envMapIntensity:1.23
+  });
+  const copper = new THREE.MeshPhysicalMaterial({
+    color:palette.warm,
+    metalness:.9,
+    roughness:.31,
+    clearcoat:.2
+  });
+  const enamel = new THREE.MeshPhysicalMaterial({
+    color:0x344969,
+    metalness:.32,
+    roughness:.33,
+    clearcoat:.67,
+    clearcoatRoughness:.19
+  });
+  const glass = new THREE.MeshPhysicalMaterial({
+    color:0xb5eaff,
+    roughness:.09,
+    metalness:0,
+    transparent:true,
+    opacity:.2,
+    clearcoat:1,
+    clearcoatRoughness:.12,
+    depthWrite:false,
+    side:THREE.DoubleSide,
+    envMapIntensity:1.45
+  });
+
+  function basic(color,opacity=1,add=false){
+    return new THREE.MeshBasicMaterial({
+      color,
+      transparent:opacity<1 || add,
+      opacity,
+      toneMapped:false,
+      blending:add ? THREE.AdditiveBlending : THREE.NormalBlending,
+      depthWrite:!add && opacity===1,
+      fog:false
+    });
+  }
+
+  const iceLine = basic(palette.ice,.9,true);
+  const cyanLine = basic(palette.cyan,.9,true);
+  const amberLine = basic(palette.amber,.91,true);
+  const warmLine = basic(palette.warm,.8,true);
+  const recess = new THREE.MeshStandardMaterial({
+    color:0x334563,
+    metalness:.44,
+    roughness:.53
+  });
+  const whiteLine = basic(0xe4f5ff,.83,true);
+
+  function mesh(parent,geometry,material,x=0,y=0,z=0){
+    const object = new THREE.Mesh(geometry,material);
+    object.position.set(x,y,z);
+    parent.add(object);
+    return object;
+  }
+  function group(parent,x=0,y=0,z=0){
+    const object = new THREE.Group();
+    object.position.set(x,y,z);
+    parent.add(object);
+    return object;
+  }
+  function rounded(parent,width,height,depth,radius,material,x=0,y=0,z=0){
+    return mesh(parent,new RoundedBoxGeometry(width,height,depth,3,radius),material,x,y,z);
+  }
+  function cylinder(parent,radius,height,material,x=0,y=0,z=0,segments=64){
+    return mesh(
+      parent,
+      new THREE.CylinderGeometry(radius,radius,height,segments),
+      material,x,y,z
+    );
+  }
+  function ring(parent,radius,tube,material,x=0,y=0,z=0,flat=false){
+    const object = mesh(
+      parent,
+      new THREE.TorusGeometry(radius,tube,10,IS_MOBILE ? 96 : 160),
+      material,x,y,z
+    );
+    if(flat) object.rotation.x = PI/2;
+    return object;
+  }
+  function lathe(parent,profile,material,x=0,y=0,z=0,segments=96){
+    const points = profile.map(point=>new THREE.Vector2(point[0],point[1]));
+    return mesh(parent,new THREE.LatheGeometry(points,segments),material,x,y,z);
+  }
+  function annulus(parent,inner,outer,depth,material,x=0,y=0,z=0){
+    const bevel = Math.min(.033,depth*.22,(outer-inner)*.23);
+    const half = depth*.5;
+    const profile = [
+      [inner+bevel,-half],
+      [outer-bevel,-half],
+      [outer,-half+bevel],
+      [outer,half-bevel],
+      [outer-bevel,half],
+      [inner+bevel,half],
+      [inner,half-bevel],
+      [inner,-half+bevel],
+      [inner+bevel,-half]
+    ];
+    const object = lathe(parent,profile,material,x,y,z,144);
+    object.rotation.x = PI/2;
+    return object;
+  }
+
+  let instTotal = 0;
+  const temporary = new THREE.Object3D();
+  const instanceColor = new THREE.Color();
+  const unitBox = new THREE.BoxGeometry(1,1,1);
+  const unitCylinder = new THREE.CylinderGeometry(1,1,1,8);
+  const unitSphere = new THREE.IcosahedronGeometry(1,0);
+
+  function instances(parent,geometry,material,count,dynamic=false){
+    const object = new THREE.InstancedMesh(geometry,material,count);
+    object.frustumCulled = false;
+    if(dynamic) object.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    parent.add(object);
+    instTotal += count;
+    setText('instCount',instTotal.toLocaleString('en-US'));
+    return object;
+  }
+  function place(object,index,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0){
+    temporary.position.set(x,y,z);
+    temporary.rotation.set(rx,ry,rz);
+    temporary.scale.set(sx,sy,sz);
+    temporary.updateMatrix();
+    object.setMatrixAt(index,temporary.matrix);
+  }
+  function tint(object,index,color,gain=1){
+    instanceColor.set(color).multiplyScalar(gain);
+    object.setColorAt(index,instanceColor);
+  }
+  function finish(object,colors=false){
+    object.instanceMatrix.needsUpdate = true;
+    if(colors && object.instanceColor) object.instanceColor.needsUpdate = true;
+  }
+
+  const sharedVertex = `
+    varying vec2 vUv;
+    varying vec3 vLocal;
+    void main(){
+      vUv = uv;
+      vLocal = position;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);
+    }
+  `;
+
+  const backdrop = mesh(
+    scene,
+    new THREE.PlaneGeometry(2,2),
+    new THREE.ShaderMaterial({
+      depthTest:false,
+      depthWrite:false,
+      fog:false,
+      uniforms:{
+        uCenter:{value:new THREE.Vector2(.5,.5)},
+        uAspect:{value:1}
+      },
+      vertexShader:`
+        varying vec2 vUv;
+        void main(){
+          vUv=uv;
+          gl_Position=vec4(position.xy,1.0,1.0);
+        }
+      `,
+      fragmentShader:`
+        varying vec2 vUv;
+        uniform vec2 uCenter;
+        uniform float uAspect;
+        float hash(vec2 p){
+          return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));
+        }
+        void main(){
+          vec2 p=vUv-uCenter;
+          p.x*=uAspect;
+          float pool=exp(-dot(p,p)*4.5);
+          vec3 base=vec3(.05882,.09412,.16863);
+          vec3 lift=vec3(.0902,.1412,.2392);
+          vec3 col=mix(base,lift,pool);
+          col+=vec3(.013,.022,.038)*exp(-dot(p,p)*14.0);
+          col+=(hash(gl_FragCoord.xy)-.5)*.003;
+          gl_FragColor=vec4(col,1.);
+        }
+      `
+    })
+  );
+  backdrop.frustumCulled = false;
+  backdrop.renderOrder = -1000;
+
+  function radialTexture(stops){
+    const surface = document.createElement('canvas');
+    surface.width = surface.height = 256;
+    const painter = surface.getContext('2d');
+    const gradient = painter.createRadialGradient(128,128,0,128,128,128);
+    for(const stop of stops) gradient.addColorStop(stop[0],stop[1]);
+    painter.fillStyle=gradient;
+    painter.fillRect(0,0,256,256);
+    const texture = new THREE.CanvasTexture(surface);
+    texture.colorSpace = THREE.NoColorSpace;
+    return texture;
+  }
+
+  const fadeTexture = radialTexture([
+    [0,'#fff'],[.24,'#e0e0e0'],[.58,'#686868'],[1,'#000']
+  ]);
+  const floorMaterial = new THREE.MeshStandardMaterial({
+    color:0x17243d,
+    metalness:.32,
+    roughness:.43,
+    alphaMap:fadeTexture,
+    transparent:true,
+    opacity:.91,
+    depthWrite:false,
+    envMapIntensity:.42
+  });
+  const floor = mesh(scene,new THREE.PlaneGeometry(30,30),floorMaterial,0,-.025,0);
+  floor.rotation.x = -PI/2;
+  floor.renderOrder = -60;
+
+  const grid = mesh(
+    scene,
+    new THREE.PlaneGeometry(28,28),
+    new THREE.ShaderMaterial({
+      transparent:true,
+      depthWrite:false,
+      blending:THREE.AdditiveBlending,
+      uniforms:{uTint:{value:new THREE.Color(0x527da9)}},
+      vertexShader:sharedVertex,
+      fragmentShader:`
+        varying vec3 vLocal;
+        uniform vec3 uTint;
+        float ruled(vec2 pos){
+          vec2 width=max(fwidth(pos),vec2(.00001));
+          vec2 d=abs(fract(pos-.5)-.5)/width;
+          return 1.-min(min(d.x,d.y),1.);
+        }
+        void main(){
+          vec2 p=vLocal.xy;
+          float r=length(p);
+          float fade=1.-smoothstep(2.,12.,r);
+          float small=ruled(p/.5)*.095;
+          float large=ruled(p/2.)*.23;
+          float radial=abs(fract(r/1.-.5)-.5)/max(fwidth(r),.0001);
+          float arcs=(1.-smoothstep(.25,1.1,radial))*.11;
+          float alpha=fade*(small+large+arcs);
+          gl_FragColor=vec4(uTint,alpha);
+          #include <colorspace_fragment>
+        }
+      `
+    }),
+    0,-.016,0
+  );
+  grid.rotation.x = -PI/2;
+  grid.renderOrder = -50;
+
+  function pool(x,z,width,depth,color,opacity,additive=true){
+    const material = new THREE.MeshBasicMaterial({
+      color,
+      map:radialTexture([
+        [0,'#ffffff'],[.32,'#919191'],[.68,'#242424'],[1,'#000000']
+      ]),
+      transparent:true,
+      opacity,
+      alphaMap:fadeTexture,
+      blending:additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+      depthWrite:false,
+      toneMapped:false,
+      fog:false
+    });
+    const object = mesh(scene,new THREE.PlaneGeometry(width,depth),material,x,-.008,z);
+    object.rotation.x=-PI/2;
+    object.renderOrder=-40;
+    return object;
+  }
+
+  pool(0,.1,7.5,4.4,0x101b30,.94,false);
+  pool(-1.42,.55,4.2,5.1,palette.cyan,.16);
+  pool(1.35,.75,4.1,4.8,palette.warm,.14);
+  pool(0,1.55,5.4,4.8,0xb8d8ff,.07);
+
+  const base = group(rig);
+  const footPositions = [
+    [-1.81,-.75],[1.81,-.75],[-1.81,.86],[1.81,.86]
+  ];
+
+  for(const [x,z] of footPositions){
+    lathe(base,[
+      [0,.005],[.206,.005],[.235,.032],[.235,.102],
+      [.219,.124],[.184,.137],[.184,.19],[0,.19]
+    ],dark,x,0,z,40);
+    cylinder(base,.205,.044,brass,x,.145,z,40);
+    ring(base,.211,.009,titanium,x,.066,z,true);
+    pool(x,z,.96,.77,0x111d31,.77,false);
+  }
+
+  rounded(base,4.72,.19,2.41,.085,dark,0,.242,.02);
+  rounded(base,4.77,.065,2.43,.029,brass,0,.343,.02);
+  rounded(base,4.83,.405,2.49,.105,enamel,0,.556,.02);
+  rounded(base,4.76,.085,2.42,.038,steel,0,.782,.02);
+  rounded(base,4.53,.044,2.23,.02,dark,0,.84,.02);
+  rounded(base,4.36,.018,2.06,.008,titanium,0,.866,.02);
+
+  const plateBolts = instances(base,unitCylinder,steel,12);
+  const plateSockets = instances(base,unitCylinder,dark,12);
+  let boltIndex = 0;
+
+  for(const side of [-1,1]){
+    for(let index=0;index<6;index++){
+      const x = -2.04+index*.816;
+      const z = side*.956+.02;
+      place(plateBolts,boltIndex,x,.884,z,.052,.021,.052,0,PI/8,0);
+      place(plateSockets,boltIndex,x,.897,z,.023,.009,.023,0,PI/8,0);
+      boltIndex++;
+    }
+  }
+  finish(plateBolts);
+  finish(plateSockets);
+
+  const sideVentCount = IS_MOBILE ? 15 : 26;
+  const sideVents = instances(base,unitBox,titanium,sideVentCount*2);
+  for(let index=0;index<sideVentCount;index++){
+    const z = -.87+1.74*index/Math.max(1,sideVentCount-1);
+    place(sideVents,index,-2.417,.55,z,.013,.195,.019,.15,0,0);
+    place(sideVents,index+sideVentCount,2.417,.55,z,.013,.195,.019,-.15,0,0);
+  }
+  finish(sideVents);
+
+  const centerY = 3.38;
+  const furnaceRadius = 1.98;
+  const furnace = group(rig,0,centerY,-.13);
+
+  for(const sign of [-1,1]){
+    const support = group(base,sign*1.53,.87,-.38);
+    rounded(support,.425,.23,.8,.057,dark,0,.107,0);
+    rounded(support,.35,.064,.7,.024,brass,0,.22,0);
+    rounded(support,.24,1.045,.47,.065,titanium,0,.695,-.026);
+    rounded(support,.132,.84,.483,.038,dark,0,.695,-.026);
+    rounded(support,.04,.65,.018,.009,brass,0,.69,.219);
+    const axle = cylinder(support,.188,.48,steel,0,1.156,-.026,48);
+    axle.rotation.x=PI/2;
+    const hub = cylinder(support,.129,.051,brass,0,1.156,.24,40);
+    hub.rotation.x=PI/2;
+    const cap = cylinder(support,.072,.058,dark,0,1.156,.274,8);
+    cap.rotation.x=PI/2;
+  }
+
+  const shellGeometry = new THREE.SphereGeometry(
+    2.109,IS_MOBILE ? 64 : 112,IS_MOBILE ? 36 : 64,
+    PI,PI,0,PI
+  );
+  const shell = mesh(furnace,shellGeometry,titanium,0,0,-.065);
+  shell.material = titanium.clone();
+  shell.material.side = THREE.DoubleSide;
+
+  const furnaceUniforms = {
+    uRadiance:{value:1},
+    uRadius:{value:furnaceRadius},
+    uGrid:{value:1}
+  };
+
+  const chamberMaterial = new THREE.ShaderMaterial({
+    side:THREE.BackSide,
+    uniforms:furnaceUniforms,
+    vertexShader:sharedVertex,
+    fragmentShader:`
+      varying vec3 vLocal;
+      uniform float uRadiance;
+      uniform float uRadius;
+      uniform float uGrid;
+      float line(float x){
+        float d=abs(fract(x-.5)-.5);
+        return 1.-smoothstep(.0,max(fwidth(x)*1.1,.00001),d);
+      }
+      vec3 displayLight(float radiance){
+        float value=clamp(.838*pow(max(radiance,0.),.72),0.,1.);
+        return vec3(value*.976,value*.991,value);
+      }
+      void main(){
+        vec3 n=normalize(vLocal);
+        float r=length(vLocal.xy)/max(uRadius,.001);
+        float lon=atan(n.y,n.x);
+        float lat=acos(clamp(-n.z,-1.,1.));
+        float radial=line(lat*11./1.5707963);
+        float longitudinal=line(lon*36./6.2831853);
+        float edge=smoothstep(.64,.94,r);
+        float graduations=max(radial,longitudinal)*edge;
+        vec3 white=displayLight(uRadiance);
+        white+=vec3(.057,.052,.043)*graduations*uGrid;
+        white+=vec3(.028,.03,.032)*smoothstep(.87,1.,r);
+        gl_FragColor=vec4(white,1.);
+      }
+    `
+  });
+
+  const chamber = mesh(
+    furnace,
+    new THREE.SphereGeometry(
+      furnaceRadius,IS_MOBILE ? 72 : 128,IS_MOBILE ? 40 : 72,
+      PI,PI,0,PI
+    ),
+    chamberMaterial
+  );
+
+  annulus(furnace,1.957,2.174,.37,dark,0,0,-.064);
+  annulus(furnace,2.086,2.203,.21,titanium,0,0,.045);
+  annulus(furnace,1.979,2.095,.135,steel,0,0,.125);
+  annulus(furnace,1.947,1.991,.091,brass,0,0,.155);
+  ring(furnace,2.183,.019,steel,0,0,.157);
+  ring(furnace,2.117,.013,brass,0,0,.171);
+  ring(furnace,2.038,.009,dark,0,0,.198);
+  ring(furnace,1.954,.013,whiteLine,0,0,.196);
+  ring(furnace,1.933,.008,iceLine,0,0,.171);
+  ring(furnace,2.196,.008,cyanLine,0,0,-.029);
+
+  const dialCount = IS_MOBILE ? 144 : 288;
+  const dialTicks = instances(furnace,unitBox,dark,dialCount);
+  for(let index=0;index<dialCount;index++){
+    const angle=TAU*index/dialCount;
+    const major=index%(dialCount/24)===0;
+    const medium=index%(dialCount/48)===0;
+    const length=major ? .076 : medium ? .048 : .026;
+    const radius=2.076-length*.5;
+    place(
+      dialTicks,index,
+      Math.cos(angle)*radius,Math.sin(angle)*radius,.198,
+      major ? .013 : .006,length,.009,
+      0,0,angle-PI/2
+    );
+  }
+  finish(dialTicks);
+
+  const knurlCount = IS_MOBILE ? 144 : 360;
+  const knurl = instances(furnace,unitBox,titanium,knurlCount);
+  for(let index=0;index<knurlCount;index++){
+    const angle=TAU*index/knurlCount;
+    place(
+      knurl,index,
+      Math.cos(angle)*2.199,Math.sin(angle)*2.199,.014,
+      .012,.021,.115,0,.13,angle-PI/2
+    );
+  }
+  finish(knurl);
+
+  const frameBolts = instances(furnace,unitCylinder,brass,24);
+  const frameSockets = instances(furnace,unitCylinder,dark,24);
+  const frameSlots = instances(furnace,unitBox,steel,24);
+  for(let index=0;index<24;index++){
+    const angle=(index+.5)*TAU/24;
+    const x=Math.cos(angle)*2.145;
+    const y=Math.sin(angle)*2.145;
+    place(frameBolts,index,x,y,.165,.038,.032,.038,PI/2,0,angle);
+    place(frameSockets,index,x,y,.184,.019,.009,.019,PI/2,0,angle);
+    place(frameSlots,index,x,y,.19,.024,.004,.003,0,0,angle+.4);
+  }
+  finish(frameBolts);
+  finish(frameSockets);
+  finish(frameSlots);
+
+  for(const sign of [-1,1]){
+    const bracket=group(furnace,sign*2.165,0,-.078);
+    rounded(bracket,.185,.58,.46,.069,dark);
+    rounded(bracket,.197,.39,.48,.067,steel);
+    const pivot=cylinder(bracket,.155,.215,brass,sign*.095,0,0,48);
+    pivot.rotation.z=PI/2;
+    const pivotEnd=cylinder(bracket,.118,.045,dark,sign*.214,0,0,48);
+    pivotEnd.rotation.z=PI/2;
+    const pivotDetail=cylinder(bracket,.065,.05,titanium,sign*.235,0,0,8);
+    pivotDetail.rotation.z=PI/2;
+  }
+
+  const glowGeometry = new THREE.PlaneGeometry(5.8,5.8);
+  const halo = mesh(
+    furnace,
+    glowGeometry,
+    new THREE.ShaderMaterial({
+      transparent:true,
+      depthWrite:false,
+      blending:THREE.AdditiveBlending,
+      uniforms:{uPower:{value:1}},
+      vertexShader:sharedVertex,
+      fragmentShader:`
+        varying vec2 vUv;
+        uniform float uPower;
+        void main(){
+          float r=length((vUv-.5)*5.8);
+          float outer=max(r-2.14,0.);
+          float bloom=exp(-outer*7.5)*smoothstep(2.08,2.23,r);
+          float wide=exp(-outer*4.)*smoothstep(2.04,2.26,r);
+          vec3 col=vec3(.30,.62,.93)*bloom*.21+vec3(.15,.3,.59)*wide*.14;
+          gl_FragColor=vec4(col,uPower*(1.-smoothstep(2.72,2.89,r)));
+        }
+      `
+    }),
+    0,0,-.28
+  );
+  halo.renderOrder=-3;
+
+  const plinth = group(rig,0,.87,.04);
+  lathe(plinth,[
+    [0,0],[.565,0],[.61,.032],[.61,.096],
+    [.585,.124],[.49,.143],[.475,.17],[0,.17]
+  ],titanium);
+  cylinder(plinth,.479,.055,brass,0,.184,0);
+  lathe(plinth,[
+    [0,.21],[.452,.21],[.46,.245],[.435,.279],
+    [.34,.32],[.255,.45],[.211,.62],[.195,.92],
+    [.209,1.055],[.25,1.11],[.32,1.167],[.344,1.19],
+    [.344,1.237],[0,1.237]
+  ],dark);
+  ring(plinth,.443,.014,steel,0,.267,0,true);
+  ring(plinth,.218,.012,brass,0,.645,0,true);
+  ring(plinth,.218,.011,brass,0,1.065,0,true);
+  cylinder(plinth,.225,.419,glass,0,.855,0);
+  cylinder(plinth,.103,.51,steel,0,.834,0);
+  lathe(plinth,[
+    [0,1.225],[.34,1.225],[.382,1.244],[.382,1.289],
+    [.35,1.316],[.291,1.326],[.23,1.34],[0,1.34]
+  ],brass);
+  ring(plinth,.353,.009,iceLine,0,1.302,0,true);
+
+  const stemRidges = instances(plinth,unitBox,steel,64);
+  for(let index=0;index<64;index++){
+    const angle=TAU*index/64;
+    place(
+      stemRidges,index,
+      Math.sin(angle)*.458,.245,Math.cos(angle)*.458,
+      .012,.063,.012,0,angle,0
+    );
+  }
+  finish(stemRidges);
+
+  const sphereUniforms = {
+    uOutgoing:{value:state.outgoing},
+    uFurnace:{value:1}
+  };
+  const testMaterial = new THREE.ShaderMaterial({
+    uniforms:sphereUniforms,
+    vertexShader:`
+      varying vec3 vNormalView;
+      varying vec3 vView;
+      void main(){
+        vec4 mv=modelViewMatrix*vec4(position,1.);
+        vNormalView=normalMatrix*normal;
+        vView=-mv.xyz;
+        gl_Position=projectionMatrix*mv;
+      }
+    `,
+    fragmentShader:`
+      varying vec3 vNormalView;
+      varying vec3 vView;
+      uniform float uOutgoing;
+      uniform float uFurnace;
+      vec3 displayLight(float radiance){
+        float value=clamp(.838*pow(max(radiance,0.),.72),0.,1.);
+        return vec3(value*.976,value*.991,value);
+      }
+      void main(){
+        vec3 sampleColor=displayLight(uOutgoing);
+        float difference=uOutgoing-uFurnace;
+        float facing=clamp(dot(normalize(vNormalView),normalize(vView)),0.,1.);
+        float silhouette=pow(1.-facing,2.8);
+        float edge=clamp(abs(difference)*1.9,0.,1.);
+        sampleColor+=vec3(.025,.034,.042)*silhouette*edge;
+        gl_FragColor=vec4(sampleColor,1.);
+      }
+    `
+  });
+  const testSphere = mesh(
+    rig,
+    new THREE.SphereGeometry(1.165,IS_MOBILE ? 72 : 128,IS_MOBILE ? 48 : 80),
+    testMaterial,0,centerY,.035
+  );
+
+  const exampleRack = group(rig,0,.874,.925);
+  const sampleMaterials = [
+    new THREE.MeshPhysicalMaterial({
+      color:0xa9e2fa,
+      roughness:.075,
+      metalness:.015,
+      transparent:true,
+      opacity:.36,
+      clearcoat:1,
+      clearcoatRoughness:.04,
+      reflectivity:.83,
+      iridescence:.19,
+      iridescenceIOR:1.31,
+      envMapIntensity:1.8,
+      depthWrite:false,
+      side:THREE.DoubleSide
+    }),
+    new THREE.MeshPhysicalMaterial({
+      color:0xe7b447,
+      metalness:1,
+      roughness:.18,
+      clearcoat:.14,
+      envMapIntensity:1.31
+    }),
+    new THREE.MeshPhysicalMaterial({
+      color:0xb96843,
+      roughness:.77,
+      metalness:0,
+      clearcoat:.055,
+      sheen:.22,
+      sheenColor:new THREE.Color(0xe9a985),
+      sheenRoughness:.72
+    })
+  ];
+
+  const sampleColors = [palette.ice,palette.amber,palette.warm];
+  const samplePositions = [-1.24,0,1.24];
+
+  for(let index=0;index<3;index++){
+    const sample = group(exampleRack,samplePositions[index],0,0);
+    lathe(sample,[
+      [0,0],[.305,0],[.33,.017],[.33,.055],[.309,.076],
+      [.277,.085],[.252,.126],[.252,.157],[.23,.18],[0,.18]
+    ],dark,0,0,0,56);
+    cylinder(sample,.312,.031,steel,0,.073,0,56);
+    ring(sample,.258,.014,brass,0,.137,0,true);
+    ring(sample,.307,.007,basic(sampleColors[index],.8,true),0,.092,0,true);
+    const ball = mesh(
+      sample,
+      new THREE.SphereGeometry(.255,48,32),
+      sampleMaterials[index],0,.392,0
+    );
+    if(index===0){
+      const glassCore = mesh(
+        sample,
+        new THREE.SphereGeometry(.248,48,32),
+        new THREE.ShaderMaterial({
+          transparent:true,
+          depthWrite:false,
+          vertexShader:`
+            varying vec3 vN;
+            varying vec3 vV;
+            void main(){
+              vec4 mv=modelViewMatrix*vec4(position,1.);
+              vN=normalize(normalMatrix*normal);
+              vV=-mv.xyz;
+              gl_Position=projectionMatrix*mv;
+            }
+          `,
+          fragmentShader:`
+            varying vec3 vN;
+            varying vec3 vV;
+            void main(){
+              vec3 n=normalize(vN);
+              float angle=clamp(dot(n,normalize(vV)),0.,1.);
+              float f=.04+.96*pow(1.-angle,5.);
+              float caustic=pow(max(dot(n,normalize(vec3(.48,-.6,.75))),0.),18.);
+              vec3 col=mix(vec3(.18,.39,.56),vec3(.77,.94,1.),f);
+              col+=caustic*vec3(.4,.55,.65);
+              gl_FragColor=vec4(col,.24+f*.65);
+            }
+          `
+        }),
+        0,.392,0
+      );
+      glassCore.renderOrder=2;
+      ball.renderOrder=3;
+    }
+  }
+
+  const rackTicks = instances(exampleRack,unitBox,titanium,3*36);
+  for(let sample=0;sample<3;sample++){
+    for(let index=0;index<36;index++){
+      const angle=TAU*index/36;
+      place(
+        rackTicks,sample*36+index,
+        samplePositions[sample]+Math.sin(angle)*.321,
+        .046,
+        Math.cos(angle)*.321,
+        .009,.031,.013,0,angle,0
+      );
+    }
+  }
+  finish(rackTicks);
+
+  const meter = group(base,0,.551,1.278);
+  rounded(meter,4.315,.329,.097,.04,dark,0,0,0);
+  rounded(meter,4.19,.258,.051,.022,brass,0,0,.046);
+  rounded(meter,4.135,.222,.037,.016,recess,0,0,.074);
+  rounded(meter,3.93,.144,.019,.008,dark,0,.007,.098);
+
+  const barWidth = 3.84;
+  const barHeight = .111;
+  const meterUniforms = {
+    uF:{value:state.F},
+    uDiffuse:{value:state.diffuse},
+    uExcess:{value:0},
+    uTime:{value:0},
+    uReduced:{value:REDUCED ? 1 : 0}
+  };
+
+  const meterMaterial = new THREE.ShaderMaterial({
+    uniforms:meterUniforms,
+    vertexShader:sharedVertex,
+    fragmentShader:`
+      varying vec2 vUv;
+      uniform float uF;
+      uniform float uDiffuse;
+      uniform float uExcess;
+      uniform float uTime;
+      uniform float uReduced;
+      void main(){
+        float x=vUv.x;
+        float y=vUv.y;
+        float aa=max(fwidth(x),.00001);
+        vec3 spec=vec3(.2196,.7412,.9725);
+        vec3 diff=vec3(.9922,.8784,.2784);
+        vec3 dark=vec3(.2157,.302,.4392);
+        vec3 col=mix(spec,diff,smoothstep(uF-aa,uF+aa,x));
+        col=mix(col,dark,smoothstep(uF+uDiffuse-aa,uF+uDiffuse+aa,x));
+        float vertical=.81+.19*sin(3.14159265*y);
+        col*=vertical;
+        col+=vec3(.095)*smoothstep(.75,1.,y);
+        float cell=abs(fract(x*100.)-.5);
+        float groove=smoothstep(.37,.5,cell);
+        col*=1.-groove*.17;
+        float boundary=1.-smoothstep(0.,2.*aa,abs(x-uF));
+        if(uF>0. && uF<1.) col+=vec3(.1)*boundary;
+        if(uExcess>.000001){
+          float covered=smoothstep(1.-uExcess-aa,1.-uExcess+aa,x);
+          float flicker=mix(.84+.16*sin(uTime*21.),1.,uReduced);
+          float stripes=.75+.25*step(.5,fract(x*75.+y*.64-uTime*.6*(1.-uReduced)));
+          col=mix(col,vec3(1.,.24,.32)*flicker*stripes,covered*.91);
+        }
+        gl_FragColor=vec4(col,1.);
+      }
+    `
+  });
+  mesh(meter,new THREE.PlaneGeometry(barWidth,barHeight),meterMaterial,0,.007,.112);
+
+  const barTicks = instances(meter,unitBox,steel,101);
+  for(let index=0;index<=100;index++){
+    const major=index%10===0;
+    const medium=index%5===0;
+    const height=major ? .041 : medium ? .027 : .014;
+    place(
+      barTicks,index,-barWidth*.5+index*barWidth/100,
+      -.064-height*.5,.111,
+      major ? .009 : .004,height,.006
+    );
+  }
+  finish(barTicks);
+
+  const meterGlass = rounded(meter,3.98,.177,.012,.005,glass,0,.002,.122);
+  meterGlass.material=glass.clone();
+  meterGlass.material.opacity=.105;
+  meterGlass.renderOrder=5;
+
+  const errorMaterial=basic(palette.warning,.92,true);
+  const excessStrip = mesh(
+    meter,new THREE.PlaneGeometry(1,.026),
+    errorMaterial,0,.09,.133
+  );
+  excessStrip.visible=false;
+
+  for(const sign of [-1,1]){
+    const screw=cylinder(meter,.045,.023,steel,sign*2.095,0,.078,12);
+    screw.rotation.x=PI/2;
+    const slot=rounded(meter,.05,.009,.007,.003,dark,sign*2.095,0,.094);
+    slot.rotation.z=sign*.46;
+  }
+
+  const reflectedMeter = mesh(
+    scene,
+    new THREE.PlaneGeometry(4.1,2.8),
+    new THREE.ShaderMaterial({
+      uniforms:meterUniforms,
+      transparent:true,
+      depthWrite:false,
+      blending:THREE.AdditiveBlending,
+      vertexShader:sharedVertex,
+      fragmentShader:`
+        varying vec2 vUv;
+        uniform float uF;
+        uniform float uDiffuse;
+        uniform float uExcess;
+        void main(){
+          float x=vUv.x;
+          float d=1.-vUv.y;
+          vec3 cyan=vec3(.22,.74,.97);
+          vec3 amber=vec3(.99,.88,.28);
+          float spread=.025+.12*d;
+          vec3 col=mix(cyan,amber,smoothstep(uF-spread,uF+spread,x));
+          col*=1.-smoothstep(uF+uDiffuse-spread,uF+uDiffuse+spread,x);
+          col+=vec3(.85,.1,.16)*uExcess*smoothstep(.70,1.,x);
+          float edge=smoothstep(0.,.09,x)*(1.-smoothstep(.91,1.,x));
+          float fade=exp(-4.2*d)*edge;
+          gl_FragColor=vec4(col,.18*fade);
+        }
+      `
+    }),
+    0,-.004,2.68
+  );
+  reflectedMeter.rotation.x=-PI/2;
+  reflectedMeter.renderOrder=-25;
+
+  const fluxCount = IS_MOBILE ? 480 : 1248;
+  const fluxMaterial = basic(0xffffff,.88,true);
+  const flux = instances(furnace,unitSphere,fluxMaterial,fluxCount,true);
+  const fluxLanes = IS_MOBILE ? 4 : 6;
+  const laneLength = fluxCount/fluxLanes;
+  const fluxData = new Float32Array(fluxCount*3);
+
+  for(let index=0;index<fluxCount;index++){
+    const lane=Math.floor(index/laneLength);
+    const offset=index-lane*laneLength;
+    fluxData[index*3]=(offset+.11*Math.sin(index*17.71))/laneLength;
+    fluxData[index*3+1]=lane;
+    fluxData[index*3+2]=.77+.23*Math.sin(index*2.717+lane*.45);
+  }
+
+  const witnessCount = IS_MOBILE ? 240 : 720;
+  const witness = instances(
+    furnace,
+    unitSphere,
+    basic(0xffffff,.81,true),
+    witnessCount
+  );
+
+  for(let index=0;index<witnessCount;index++){
+    const angle=TAU*index/witnessCount;
+    const radius=2.224;
+    const major=index%(witnessCount/24)===0;
+    const size=major ? .016 : .008;
+    place(
+      witness,index,
+      Math.cos(angle)*radius,Math.sin(angle)*radius,.01,
+      size,size,size
+    );
+    tint(witness,index,major ? palette.ice : palette.cyan,major ? 1.23 : .5);
+  }
+  finish(witness,true);
+
+  const railCount = IS_MOBILE ? 100 : 300;
+  const rail = instances(meter,unitSphere,basic(0xffffff,.76,true),railCount);
+  function updateRail(){
+    for(let index=0;index<railCount;index++){
+      const fraction=(index+.5)/railCount;
+      const spec=fraction<state.F;
+      const returned=fraction<state.outgoing;
+      const excess=state.illegal && fraction>1-state.excess;
+      const color=excess ? palette.warning :
+        spec ? palette.cyan :
+        returned ? palette.amber : 0x587296;
+      const size=returned ? .008 : .005;
+      place(
+        rail,index,
+        (fraction-.5)*barWidth,.076,.132,
+        size,size,size
+      );
+      tint(rail,index,color,returned ? 1.03 : .43);
+    }
+    finish(rail,true);
+  }
+
+  const sweepCount=IS_MOBILE ? 144 : 408;
+  const sweeps=instances(
+    furnace,unitSphere,basic(0xffffff,.68,true),sweepCount,true
+  );
+  const sweepPaths=IS_MOBILE ? 4 : 6;
+  const sweepLength=sweepCount/sweepPaths;
+
+  function updateFlux(time){
+    const outgoing=state.outgoing;
+    const normalizer=Math.max(1,outgoing);
+    const specEnd=state.F/normalizer;
+    const diffuseEnd=outgoing/normalizer;
+
+    for(let index=0;index<fluxCount;index++){
+      const phase=fluxData[index*3];
+      const lane=fluxData[index*3+1];
+      const variation=fluxData[index*3+2];
+      const fraction=(phase+time*(.014+.0018*lane))%1;
+      const angle=TAU*fraction-PI/2;
+      const wave=Math.sin(angle*5+lane*1.23-time*.72);
+      const radius=2.244+lane*.016+.0048*wave;
+      const depth=-.105+lane*.021+.013*Math.sin(angle*3+lane);
+      const cyclic=(phase*7+time*.24+lane*.31)%1;
+      const tail=.33+.67*cyclic*cyclic;
+      const brightness=variation*(.49+.51*tail);
+      const size=(.0068+.0043*tail)*(.8+.23*variation);
+      const active=fraction<diffuseEnd;
+      const color=state.illegal && fraction>1-state.excess/normalizer
+        ? palette.warning
+        : fraction<specEnd ? palette.cyan
+        : active ? palette.amber : 0x617da6;
+      place(
+        flux,index,
+        Math.cos(angle)*radius,Math.sin(angle)*radius,depth,
+        size,size,size
+      );
+      tint(flux,index,color,brightness*(active ? 1.45 : .48));
+    }
+    finish(flux,true);
+
+    for(let index=0;index<sweepCount;index++){
+      const path=Math.floor(index/sweepLength);
+      const t=(index%sweepLength)/Math.max(1,sweepLength-1);
+      const direction=path%2===0 ? 1 : -1;
+      const travel=time*(.13+.009*path)*direction;
+      const angle=travel+path*TAU/sweepPaths-t*.46*direction;
+      const radius=2.238+.018*path+.006*Math.sin(3*angle+path);
+      const taper=(1-t)*(1-t);
+      const size=.004+.013*taper;
+      const fraction=((angle/TAU)%1+1)%1;
+      const color=fraction<specEnd ? palette.cyan :
+        fraction<diffuseEnd ? palette.amber : palette.ice;
+      place(
+        sweeps,index,
+        Math.cos(angle)*radius,Math.sin(angle)*radius,.094+.008*path,
+        size,size,size
+      );
+      tint(sweeps,index,color,(.16+1.44*taper)*(fraction<diffuseEnd ? 1 : .3));
+    }
+    finish(sweeps,true);
+  }
+
+  function solve(){
+    state.rho=clamp(state.rho,0,1);
+    state.F=clamp(state.F,0,.30);
+    state.diffuse=(1-state.F)*state.rho;
+    state.conserving=state.F+state.diffuse;
+    state.naive=state.F+state.rho;
+    state.outgoing=state.broken ? state.naive : state.conserving;
+    state.contrast=state.outgoing-1;
+    if(Math.abs(state.contrast)<1e-12) state.contrast=0;
+    state.absorbed=Math.max(0,1-state.outgoing);
+    state.excess=Math.max(0,state.contrast);
+    state.illegal=state.excess>1e-9;
+
+    const displayedDiffuse=state.broken ? state.rho : state.diffuse;
+
+    sphereUniforms.uOutgoing.value=state.outgoing;
+    meterUniforms.uF.value=state.F;
+    meterUniforms.uDiffuse.value=displayedDiffuse;
+    meterUniforms.uExcess.value=state.excess;
+
+    excessStrip.visible=state.illegal;
+    excessStrip.scale.x=Math.max(.00001,barWidth*state.excess);
+    excessStrip.position.x=barWidth*.5-excessStrip.scale.x*.5;
+
+    setText('mRho',fmt(state.rho));
+    setText('mSpecular',fmt(state.F));
+    setText('mDiffuse',fmt(state.diffuse));
+    setText('mTotal',fmt(state.conserving));
+    setText('mNaive',fmt(state.naive));
+    setText('mOver',state.illegal ? 'yes' : 'no');
+    setText('mContrast',(state.contrast>0 ? '+' : '')+fmt(state.contrast));
+    setText('mAbsorbed',fmt(state.absorbed));
+    setText('rhoValue',fmt(state.rho,2));
+    setText('useValue',fmt(state.rho,2));
+    setText('specularValue',`F ${fmt(state.F)}`);
+    setText('pctF',percent(state.F));
+    setText('pctD',percent(displayedDiffuse));
+    setText('pctA',percent(state.absorbed));
+    setText('equation',state.broken ? 'F + ρ' : 'F + (1 − F) × ρ');
+    setText('activeTotal',fmt(state.outgoing));
+
+    $('mOver').className=state.illegal ? 'alert' : 'ok';
+    $('mContrast').className=state.illegal ? 'alert' : '';
+    $('mTotal').className=state.broken ? '' : 'emphasis';
+    $('mNaive').className=state.broken
+      ? state.illegal ? 'alert' : 'emphasis'
+      : '';
+    $('formula').classList.toggle('illegal',state.illegal);
+    $('warning').classList.toggle('show',state.illegal);
+    $('breakRule').setAttribute('aria-pressed',String(state.broken));
+
+    for(const button of $('rule').querySelectorAll('button')){
+      const selected=button.dataset.v===(state.broken ? 'broken' : 'on');
+      button.classList.toggle('on',selected);
+      button.setAttribute('aria-pressed',String(selected));
+    }
+
+    let verdict='';
+    let hint='';
+    $('verdict').className='mono';
+
+    if(state.illegal){
+      verdict=`Over by ${percent(state.excess)} · light created`;
+      hint='The reflection was added twice. The sphere returns more light than the furnace supplies.';
+      $('verdict').classList.add('danger');
+      setText('warning',`Over budget +${percent(state.excess)}`);
+    }else if(state.broken){
+      verdict='Rule broken · no excess yet';
+      hint='The paint keeps its full share. Increase albedo until the sum exceeds one.';
+      $('verdict').classList.add('neutral');
+    }else if(state.contrast===0){
+      verdict='Exact match · sphere disappears';
+      hint='Nothing is absorbed. Reflection and diffuse colour together return exactly one.';
+    }else{
+      verdict=`Within budget · ${percent(state.absorbed)} absorbed`;
+      hint='Set albedo to 1. The sphere should disappear into the white furnace.';
+    }
+
+    setText('verdict',verdict);
+    setText('ruleHint',hint);
+    $('specular').setAttribute('aria-valuetext',`F ${fmt(state.F)}`);
+    $('rho').setAttribute('aria-valuetext',fmt(state.rho,2));
+    $('useShare').setAttribute('aria-valuetext',fmt(state.rho,2));
+
+    updateRail();
+    updateFlux(simTime);
+  }
+
+  let simTime=0;
+  let lastFitDistance=0;
+  let stageCenterX=innerWidth*.5;
+  let stageCenterY=innerHeight*.5;
+  const fitDirection=new THREE.Vector3();
+  const projected=new THREE.Vector3();
+  const localProbe=new THREE.Vector3();
+  const panel=$('panel');
+  const stageLabel=$('stageLabel');
+  const readout=$('readout');
+  const warning=$('warning');
+  const hud=$('hud');
+
+  function setPanel(collapsed){
+    panel.classList.toggle('collapsed',collapsed);
+    $('panelToggle').setAttribute('aria-expanded',String(!collapsed));
+    fitView();
+  }
+
+  function onAlbedo(event){
+    const value=clamp(Number(event.currentTarget.value),0,1);
+    state.rho=value;
+    $('rho').value=String(value);
+    $('useShare').value=String(value);
+    solve();
+  }
+
+  $('rho').addEventListener('input',onAlbedo);
+  $('useShare').addEventListener('input',onAlbedo);
+  $('specular').addEventListener('input',event=>{
+    const fraction=clamp(Number(event.currentTarget.value),0,1);
+    state.F=Math.round(fraction*300)/1000;
+    solve();
+  });
+
+  $('rule').addEventListener('click',event=>{
+    const button=event.target.closest('button[data-v]');
+    if(!button) return;
+    state.broken=button.dataset.v==='broken';
+    solve();
+  });
+
+  $('breakRule').addEventListener('click',()=>{
+    state.broken=!state.broken;
+    solve();
+  });
+
+  $('examples').addEventListener('click',()=>{
+    state.examples=!state.examples;
+    exampleRack.visible=state.examples;
+    $('examples').setAttribute('aria-pressed',String(state.examples));
+    $('sampleReadouts').hidden=!state.examples;
+    fitView();
+  });
+
+  $('panelToggle').addEventListener('click',()=>{
+    setPanel(!panel.classList.contains('collapsed'));
+  });
+
+  panel.classList.toggle('collapsed',compact.matches);
+  $('panelToggle').setAttribute('aria-expanded',String(!compact.matches));
+
+  function fitView(){
+    const width=Math.max(1,innerWidth);
+    const height=Math.max(1,innerHeight);
+    const portrait=narrow.matches;
+    const open=!panel.classList.contains('collapsed');
+    const hudRect=hud.getBoundingClientRect();
+    const panelRect=panel.getBoundingClientRect();
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,IS_MOBILE ? 1.5 : 2));
+    renderer.setSize(width,height);
+
+    let left=0;
+    let right=width;
+    let top=0;
+    let bottom=height;
+    let titleSpace=0;
+    let readoutSpace=0;
+
+    if(portrait){
+      left=13;
+      right=width-13;
+      top=hudRect.bottom+10;
+      bottom=panelRect.top-10;
+      titleSpace=open ? 0 : 55;
+      readoutSpace=open ? 0 : 47;
+      stageLabel.style.display=open ? 'none' : 'block';
+      readout.style.display=open ? 'none' : 'flex';
+      if(bottom-top<112){
+        top=Math.max(0,bottom-112);
+      }
+    }else{
+      const leftReserve=hudRect.right+13;
+      const rightReserve=open ? panelRect.left-13 : width-23;
+      const available=rightReserve-leftReserve;
+      if(available>245){
+        left=leftReserve;
+        right=rightReserve;
+      }else{
+        left=10;
+        right=open ? panelRect.left-10 : width-10;
+        top=hudRect.bottom+8;
+      }
+      if(!open && width>980){
+        left=Math.min(left,width*.245);
+        right=width*.94;
+      }
+      bottom=height-23;
+      titleSpace=height>650 ? 94 : 60;
+      readoutSpace=height>600 ? 61 : 42;
+      stageLabel.style.display='block';
+      readout.style.display='flex';
+      if(bottom-top<310 || right-left<245){
+        titleSpace=0;
+        readoutSpace=0;
+        stageLabel.style.display='none';
+        readout.style.display='none';
+      }
+    }
+
+    const availableWidth=Math.max(85,right-left);
+    const availableHeight=Math.max(85,bottom-top-titleSpace-readoutSpace);
+    const stageTop=top+titleSpace;
+    const stageBottom=bottom-readoutSpace;
+    stageCenterX=(left+right)*.5;
+    stageCenterY=(stageTop+stageBottom)*.5;
+
+    if(!portrait && width>=1150 && open){
+      stageCenterX-=Math.min(18,availableWidth*.035);
+    }
+
+    const usableWidth=availableWidth*(portrait ? .975 : .945);
+    const usableHeight=availableHeight*(portrait ? .97 : .95);
+    const tanHalf=Math.tan(THREE.MathUtils.degToRad(camera.fov*.5));
+    const unitsPerPixel=Math.max(5.48/usableWidth,6.10/usableHeight);
+    const baseDistance=height*unitsPerPixel/(2*tanHalf)+.62;
+    const previousDistance=camera.position.distanceTo(controls.target);
+    const zoomRatio=lastFitDistance>0
+      ? clamp(previousDistance/lastFitDistance,.68,1.9)
+      : 1;
+    lastFitDistance=baseDistance;
+
+    fitDirection.copy(camera.position).sub(controls.target);
+    if(fitDirection.lengthSq()<.00001) fitDirection.copy(initialDirection);
+    fitDirection.normalize();
+
+    camera.aspect=width/height;
+    camera.zoom=1;
+    camera.clearViewOffset();
+    camera.setViewOffset(
+      width,height,
+      width*.5-stageCenterX,
+      height*.5-stageCenterY,
+      width,height
+    );
+    camera.position.copy(target).addScaledVector(fitDirection,baseDistance*zoomRatio);
+    controls.target.copy(target);
+    controls.minDistance=Math.max(5.1,baseDistance*.68);
+    controls.maxDistance=Math.max(controls.minDistance+1,baseDistance*2.25);
+    camera.updateProjectionMatrix();
+    controls.update();
+    camera.updateMatrixWorld();
+
+    backdrop.material.uniforms.uCenter.value.set(
+      stageCenterX/width,
+      1-stageCenterY/height
+    );
+    backdrop.material.uniforms.uAspect.value=width/height;
+
+    stageLabel.style.left=`${stageCenterX}px`;
+    stageLabel.style.width=`${Math.max(150,availableWidth-8)}px`;
+    stageLabel.style.top=`${Math.max(8,top+(portrait ? 4 : 15))}px`;
+    readout.style.left=`${stageCenterX}px`;
+    readout.style.top=`${Math.min(height-41,stageBottom+9)}px`;
+    updateWarningPosition();
+  }
+
+  function updateWarningPosition(){
+    if(!state.illegal) return;
+    localProbe.set(.48,4.12,.69);
+    projected.copy(localProbe).project(camera);
+    const x=(projected.x*.5+.5)*innerWidth;
+    const y=(.5-projected.y*.5)*innerHeight;
+    const horizontalMargin=Math.min(110,innerWidth*.35);
+    const safeX=clamp(x,horizontalMargin,innerWidth-horizontalMargin);
+    const safeY=clamp(y,24,innerHeight-24);
+    warning.style.left=`${safeX}px`;
+    warning.style.top=`${safeY}px`;
+  }
+
+  let wasCompact=compact.matches;
+  addEventListener('resize',()=>{
+    if(compact.matches!==wasCompact){
+      wasCompact=compact.matches;
+      panel.classList.toggle('collapsed',wasCompact);
+      $('panelToggle').setAttribute('aria-expanded',String(!wasCompact));
+      lastFitDistance=0;
+    }
+    fitView();
+  });
+
+  renderer.domElement.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();
+    renderer.setAnimationLoop(null);
+    unavailable('The WebGL context was lost. Reload the page to restart the sandbox.');
+  });
+
+  renderer.domElement.addEventListener('webglcontextrestored',()=>{
+    location.reload();
+  });
+
+  solve();
+  fitView();
+
+  const clock=new THREE.Clock();
+  let accumulatedMs=0;
+  let accumulatedFrames=0;
+  let reportTime=performance.now();
+  let previousTime=reportTime;
+  let visualTime=0;
+
+  window.__sandbox = { frames: 0, ready: true };
+
+  function advance(dt){
+    if(!REDUCED) visualTime+=dt;
+    simTime=visualTime;
+  }
+
+  function frame(){
+    const now=performance.now();
+    const frameMs=Math.max(.001,now-previousTime);
+    previousTime=now;
+    const dt=Math.min(.05,Math.max(0,clock.getDelta()));
+    const steps=Math.max(1,Math.ceil(dt/(1/120)));
+    const step=dt/steps;
+
+    for(let index=0;index<steps;index++) advance(step);
+
+    if(!REDUCED){
+      updateFlux(simTime);
+      halo.material.uniforms.uPower.value=.96+.04*Math.sin(simTime*.87);
+    }
+
+    meterUniforms.uTime.value=simTime;
+    if(state.illegal){
+      errorMaterial.opacity=REDUCED
+        ? .96
+        : .78+.13*Math.sin(simTime*19)+.08*Math.sin(simTime*31);
+    }
+
+    controls.update();
+    camera.updateMatrixWorld();
+    updateWarningPosition();
+    renderer.render(scene,camera);
+    window.__sandbox.frames++;
+
+    accumulatedMs+=frameMs;
+    accumulatedFrames++;
+
+    if(now-reportTime>=250){
+      const average=accumulatedMs/Math.max(1,accumulatedFrames);
+      setText('ms',fmt(average,1));
+      setText('fps',String(Math.round(1000/Math.max(.001,average))));
+      setText('drawCount',String(renderer.info.render.calls));
+      accumulatedFrames=0;
+      accumulatedMs=0;
+      reportTime=now;
+    }
+  }
+
+  document.addEventListener('visibilitychange',()=>{
+    previousTime=performance.now();
+    clock.getDelta();
+    accumulatedMs=0;
+    accumulatedFrames=0;
+    reportTime=previousTime;
+  });
+
+  renderer.setAnimationLoop(frame);
+}
+</script>
 </body>
 </html>
+<!-- SELF-CHECK
+House style: dark-glass studio, steel, brass, glass and calibrated white furnace.
+Nature realism: no natural swarm; instrument tracers follow tapered circular paths.
+DPR: capped at 2 desktop and 1.5 mobile.
+Reduced motion: ambient tracer movement and warning flicker suppressed.
+Responsive: computed stage framing for 1280 and 390 widths, collapsible mobile drawer.
+Physics: conserving and naive totals, signed contrast, absorption and reference materials computed live.
+Console/WebGL: no errors expected from static review; runtime and frame rate not browser-verified.
+Single self-contained HTML file; only pinned Three.js modules fetched externally.
+-->
