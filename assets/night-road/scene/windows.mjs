@@ -38,17 +38,23 @@ function curtainTexture() {
   canvas.width = 128;
   canvas.height = 256;
   const g = canvas.getContext('2d');
+  // A shallow warm room: darker ceiling, a soft back wall, no full-pane wash.
   const wash = g.createLinearGradient(0, 0, 0, 256);
-  wash.addColorStop(0, '#2a1208');
-  wash.addColorStop(0.45, '#c46a32');
-  wash.addColorStop(1, '#ffd2a0');
+  wash.addColorStop(0, '#1a100c');
+  wash.addColorStop(0.22, '#3a2418');
+  wash.addColorStop(0.7, '#5a3a22');
+  wash.addColorStop(1, '#2a1a12');
   g.fillStyle = wash;
   g.fillRect(0, 0, 128, 256);
-  g.fillStyle = 'rgba(40, 16, 8, 0.55)';
-  g.fillRect(0, 0, 22, 256);
-  g.fillRect(106, 0, 22, 256);
-  g.fillStyle = 'rgba(20, 8, 4, 0.35)';
-  for (let y = 18; y < 256; y += 28) g.fillRect(22, y, 84, 3);
+  const lamp = g.createRadialGradient(64, 36, 4, 64, 48, 90);
+  lamp.addColorStop(0, 'rgba(255, 214, 150, 0.7)');
+  lamp.addColorStop(0.45, 'rgba(200, 120, 60, 0.18)');
+  lamp.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  g.fillStyle = lamp;
+  g.fillRect(0, 0, 128, 256);
+  g.fillStyle = 'rgba(8, 4, 2, 0.72)';
+  g.fillRect(0, 0, 18, 256);
+  g.fillRect(110, 0, 18, 256);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
@@ -124,7 +130,7 @@ export function addFacadeWindows(block, buildings) {
         color: 0x1a0c06,
         emissive: 0xffc48a,
         emissiveMap: curtainTexture(),
-        emissiveIntensity: 1.35,
+        emissiveIntensity: 0.72,
         roughness: 1,
       }),
       lit.length,

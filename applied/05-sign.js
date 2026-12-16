@@ -115,10 +115,13 @@ scene.fog = new THREE.FogExp2(0x0a0f18, 0.028);
 scene.environmentIntensity = 1.6;
 scene.backgroundIntensity = 0.05;
 scene.backgroundRotation = new THREE.Euler(0, 2.6, 0);
-scene.add(new THREE.HemisphereLight(0x8aa4c8, 0x1a140e, 0.55));
-const fill = new THREE.DirectionalLight(0xd5e4f5, 0.7);
+scene.add(new THREE.HemisphereLight(0x8aa4c8, 0x1a140e, 0.82));
+const fill = new THREE.DirectionalLight(0xd5e4f5, 0.55);
 fill.position.set(-8, 4.5, 9);
 scene.add(fill);
+const bounce = new THREE.DirectionalLight(0x6d7c94, 0.28);
+bounce.position.set(6, 3.2, -4);
+scene.add(bounce);
 
 const far = new THREE.Mesh(
   new THREE.PlaneGeometry(400, 400),
@@ -166,7 +169,7 @@ moon.shadow.normalBias = 0.02;
 scene.add(moon, moon.target);
 
 const lamps = [0, 1].map(() => {
-  const spot = new THREE.SpotLight(0xfff1dc, 520, 36, 0.46, 0.42, 1.4);
+  const spot = new THREE.SpotLight(0xfff1dc, 220, 36, 0.42, 0.5, 1.4);
   spot.castShadow = false;
   scene.add(spot, spot.target);
   return spot;
@@ -213,7 +216,7 @@ const beamMat = new THREE.ShaderMaterial({
   vertexShader: `varying float vT; varying vec3 vN; varying vec3 vV;
     void main(){ vT = 1.0 - (position.y/12.0 + 0.5); vec4 mv = modelViewMatrix*vec4(position,1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,
   fragmentShader: `uniform vec3 uCol; varying float vT; varying vec3 vN; varying vec3 vV;
-    void main(){ float rim = pow(abs(dot(normalize(vN),normalize(vV))),1.2); float a = 0.22*rim*(1.0-vT); gl_FragColor = vec4(uCol*a, 1.0); }`,
+    void main(){ float rim = pow(abs(dot(normalize(vN),normalize(vV))),1.2); float a = 0.12*rim*(1.0-vT); gl_FragColor = vec4(uCol*a, 1.0); }`,
 });
 const beamGeo = new THREE.ConeGeometry(1.15, 16, 18, 1, true);
 beamGeo.rotateX(-Math.PI / 2);
@@ -239,7 +242,7 @@ function poolTexture() {
       img.data[i] = 255;
       img.data[i + 1] = 236;
       img.data[i + 2] = 196;
-      img.data[i + 3] = Math.max(0, Math.min(255, fall * 230));
+      img.data[i + 3] = Math.max(0, Math.min(255, fall * 160));
     }
   }
   g.putImageData(img, 0, 0);
@@ -252,9 +255,9 @@ const poolMat = new THREE.MeshBasicMaterial({
   transparent: true,
   depthWrite: false,
   blending: THREE.AdditiveBlending,
-  opacity: 0.9,
+  opacity: 0.22,
 });
-const poolGeo = new THREE.PlaneGeometry(1.35, 9);
+const poolGeo = new THREE.PlaneGeometry(1.05, 6.5);
 poolGeo.translate(0, 4.5, 0);
 const pools = [0, 1].map(() => {
   const mesh = new THREE.Mesh(poolGeo, poolMat);
@@ -302,13 +305,15 @@ function frameCamera(width, height) {
   const rest = yawMatrix(0, 0, 0, state.deg);
   const focus = apply4(rest, asPoint([CAR_LOCAL[0], 0.55, CAR_LOCAL[2]]));
   if (aspect < 0.85) {
-    camera.fov = 50;
-    camera.position.set(focus[0] - 3.1, 1.7, focus[2] + 7.8);
-    camera.lookAt(focus[0] - 0.15, 0.5, focus[2] - 0.8);
+    camera.fov = 48;
+    camera.position.set(focus[0] - 3.5, 1.8, focus[2] + 8.6);
+    camera.lookAt(focus[0] + 0.85, 0.62, focus[2] + 1.6);
+    camera.clearViewOffset();
   } else {
     camera.fov = 33;
     camera.position.set(focus[0] - 7.8, 2.15, focus[2] + 9.8);
-    camera.lookAt(focus[0] + 4.6, 0.28, focus[2] + 0.5);
+    camera.lookAt(focus[0] + 4.6, 0.55, focus[2] + 0.5);
+    camera.clearViewOffset();
   }
   camera.aspect = aspect;
   camera.updateProjectionMatrix();
