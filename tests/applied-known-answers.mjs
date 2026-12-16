@@ -816,7 +816,7 @@ check('thickness page: a thin catch-light on the side edge at the front corner o
   'rim');
 const thickVisible = thickHtml.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]*>/g, ' ');
 const thickCallout = read('demos/11-thickness.html').match(/applied-callout-desc">[^<]*/)?.[0] || '';
-check('thickness page names no colour in its copy', !/\b(?:coral|orange|steel|chrome|green|red|blue|yellow|amber|gold|tint(?:ed)? (?:green|red|blue))\b/i.test(thickVisible) && !/\b(?:coral|orange|steel|chrome|green|red|blue|yellow|amber|gold)\b/i.test(thickCallout) && thickCallout.length > 20, 'colour');
+check('thickness page names no colour in its copy', !/\b(?:coral|orange|steel|chrome|green|red|blue|yellow|amber|gold|tint(?:ed)? (?:green|red|blue))\b/i.test(thickVisible) && !/\b(?:coral|orange|steel|chrome|green|red|blue|yellow|amber|gold)\b/i.test(thickCallout) && (thickCallout === '' || thickCallout.length > 20), 'colour');
 check('thickness page gives a learner try-this and no developer wording',
   /Try this/.test(thickHtml) && /Set d to 10 mm and read T at 550 nm\. Now set 20 mm\. Is the new T half the old one, or something else\?/.test(thickHtml)
   && !/probe|debug|console|TODO|test|mutation|CI\b/i.test(thickVisible),
@@ -836,8 +836,8 @@ check('thickness page credits the duck and the room light, and says the tint and
   && fs.existsSync(path.join(ROOT, 'assets/applied/duck-toy.glb')) && fs.existsSync(path.join(ROOT, 'assets/applied/studio_small_09_1k.hdr')),
   'credit');
 check('thickness licenses are listed', /Rubber Duck Toy/.test(read('assets/applied/LICENSES.md')) && /plat251/i.test(read('assets/applied/LICENSES.md')) && /\| 11 \|/.test(read('assets/applied/LICENSES.md')), 'licenses');
-check('thickness lesson page shows the applied callout with its still',
-  /applied-callout-thickness/.test(read('demos/11-thickness.html')) && read('demos/11-thickness.html').includes('href="../applied/11-thickness.html"')
+check('thickness lesson page no longer links to the applied page, and its still is kept',
+  !/<aside class="applied-callout|<a class="sts-chip|href="\.\.\/applied\/11-thickness\.html"/.test(read('demos/11-thickness.html'))
   && fs.existsSync(path.join(ROOT, 'applied/11-thickness-still.jpg')),
   'callout');
 check('thickness page restores the view and loads webgl-restore.js', thickHtml.includes('src="../assets/webgl-restore.js"') && thickSrc.includes('createStage('), 'restore');
@@ -948,9 +948,8 @@ check(
   'restore',
 );
 check(
-  'gloss lesson page shows the applied callout with its still',
-  /applied-callout-gloss/.test(read('demos/12-gloss.html'))
-    && read('demos/12-gloss.html').includes('href="../applied/12-gloss.html"')
+  'gloss lesson page no longer links to the applied page, and its still is kept',
+  !/<aside class="applied-callout|<a class="sts-chip|href="\.\.\/applied\/12-gloss\.html"/.test(read('demos/12-gloss.html'))
     && fs.existsSync(path.join(ROOT, 'applied/12-gloss-still.jpg')),
   'callout',
 );
