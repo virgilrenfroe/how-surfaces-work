@@ -1,52 +1,655 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="description" content="How Surfaces Work — Lesson 04. A rough surface looks darker when a thin film of water covers it, because some light is trapped and absorbed." />
-  <title>How Surfaces Work · Lesson 04 · Why a Surface Looks Darker When It Is Wet</title>
-  <meta property="og:title" content="How Surfaces Work · Lesson 04 · Why a Surface Looks Darker When It Is Wet" />
-  <meta property="og:description" content="A water film traps light that would have escaped, so a rough surface looks darker and glossier. A polished plate changes much less." />
-  <meta property="og:type" content="website" />
-  <link rel="canonical" href="https://seethesystems.com/how-surfaces-work/demos/04-wet.html" />
-  <meta property="og:url" content="https://seethesystems.com/how-surfaces-work/demos/04-wet.html" />
-  <meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-04.png" />
-  <meta property="og:image:type" content="image/png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="How Surfaces Work, lesson 04: Wet." />
-  <meta property="og:site_name" content="How Surfaces Work" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="How Surfaces Work · Lesson 04 · Why a Surface Looks Darker When It Is Wet" />
-  <meta name="twitter:description" content="A water film traps light that would have escaped, so a rough surface looks darker and glossier. A polished plate changes much less." />
-  <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-04.png" />
-  <meta name="twitter:image:alt" content="How Surfaces Work, lesson 04: Wet." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23050505'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%235b7088'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="../assets/lesson.css" />
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f182b">
+<title>How Surfaces Work · Lesson 04 · Why a Surface Looks Darker When It Is Wet</title>
+<meta name="description" content="How Surfaces Work — Lesson 04. A rough surface looks darker when a thin film of water covers it, because some light is trapped and absorbed." />
+<meta property="og:title" content="How Surfaces Work · Lesson 04 · Why a Surface Looks Darker When It Is Wet" />
+<meta property="og:description" content="A water film traps light that would have escaped, so a rough surface looks darker and glossier. A polished plate changes much less." />
+<meta property="og:type" content="website" />
+<link rel="canonical" href="https://seethesystems.com/how-surfaces-work/demos/04-wet.html" />
+<meta property="og:url" content="https://seethesystems.com/how-surfaces-work/demos/04-wet.html" />
+<meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-04.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="How Surfaces Work, lesson 04: Wet." />
+<meta property="og:site_name" content="How Surfaces Work" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="How Surfaces Work · Lesson 04 · Why a Surface Looks Darker When It Is Wet" />
+<meta name="twitter:description" content="A water film traps light that would have escaped, so a rough surface looks darker and glossier. A polished plate changes much less." />
+<meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-04.png" />
+<meta name="twitter:image:alt" content="How Surfaces Work, lesson 04: Wet." />
+<style>
+:root{
+  --bg0:#0f182b;
+  --bg1:#17243d;
+  --cyan:#38bdf8;
+  --ice:#7dd3fc;
+  --amber:#fde047;
+  --warm:#e09153;
+  --rose:#f472b6;
+  --lilac:#a78bfa;
+  --mint:#6ee7b7;
+  --ink:#e3edfb;
+  --dim:#8c9fba;
+  --line:#25365a;
+  --panel:rgba(16,26,46,.84);
+}
+*{box-sizing:border-box}
+html,body{
+  width:100%;
+  height:100%;
+  margin:0;
+  overflow:hidden;
+  background:var(--bg0);
+  color:var(--ink);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button,input{font:inherit}
+button{touch-action:manipulation}
+button:focus-visible,input:focus-visible,a:focus-visible{
+  outline:2px solid var(--ice);
+  outline-offset:3px;
+}
+#app{
+  position:fixed;
+  inset:0;
+  background:radial-gradient(ellipse at 48% 46%,#1c304c,#0f182b 72%);
+}
+#app canvas{
+  display:block;
+  width:100%;
+  height:100%;
+  touch-action:none;
+  cursor:grab;
+}
+#app canvas:active{cursor:grabbing}
+.vignette{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(120% 90% at 50% 44%,transparent 46%,rgba(9,15,29,.5) 100%),
+    radial-gradient(55% 45% at 50% 40%,rgba(70,120,200,.07),transparent 72%),
+    radial-gradient(60% 50% at 50% 100%,rgba(56,189,248,.06),transparent 70%);
+}
+.mono{
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  font-variant-numeric:tabular-nums;
+}
+.hud{
+  position:fixed;
+  top:16px;
+  left:16px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:8px;
+  pointer-events:none;
+  z-index:20;
+  max-width:calc(100vw - 32px);
+}
+.badge{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:9px 14px;
+  border-radius:11px;
+  background:linear-gradient(180deg,rgba(24,36,62,.93),rgba(14,22,40,.93));
+  border:1px solid var(--line);
+  box-shadow:0 10px 30px -12px #000,inset 0 1px 0 rgba(255,255,255,.06);
+  font-size:13px;
+  letter-spacing:.2px;
+  color:var(--dim);
+  white-space:nowrap;
+}
+.badge b{color:#fff;font-weight:600}
+.badge b#drawCount,.badge b#instCount{color:var(--cyan)}
+.dot{
+  flex:0 0 auto;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--cyan);
+  box-shadow:0 0 10px 2px rgba(56,189,248,.7);
+  animation:pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%,100%{opacity:.45;transform:scale(.85)}
+  50%{opacity:1;transform:scale(1.1)}
+}
+.metrics{
+  display:grid;
+  grid-template-columns:auto auto;
+  gap:5px 15px;
+  padding:11px 13px;
+  border-radius:11px;
+  width:max-content;
+  max-width:100%;
+  background:linear-gradient(180deg,rgba(24,36,62,.88),rgba(14,22,40,.88));
+  border:1px solid var(--line);
+  box-shadow:0 10px 30px -12px #000,inset 0 1px 0 rgba(255,255,255,.05);
+  font-size:11.5px;
+  line-height:1.25;
+  color:var(--dim);
+}
+.metrics b{
+  color:#fff;
+  font-weight:600;
+  text-align:right;
+}
+.metrics #dryValue{color:var(--amber)}
+.metrics #wetValue,.metrics #bodyValue{color:var(--ice)}
+.metrics #trapValue{color:#c4b5fd}
+.metrics #dropValue{color:var(--mint)}
+.perf{
+  display:flex;
+  gap:7px;
+  font-size:11.5px;
+  color:var(--dim);
+  padding-left:4px;
+}
+.perf span{color:#b0c3de}
+.legend{
+  display:flex;
+  column-gap:13px;
+  row-gap:6px;
+  font-size:11px;
+  color:var(--dim);
+  padding-left:4px;
+  flex-wrap:wrap;
+  max-width:292px;
+}
+.legend i{
+  display:inline-block;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  margin-right:5px;
+  vertical-align:1px;
+  box-shadow:0 0 8px currentColor;
+}
+.back{
+  pointer-events:auto;
+  align-self:flex-start;
+  margin-left:4px;
+  font-size:11.5px;
+  letter-spacing:.3px;
+  color:var(--dim);
+  text-decoration:none;
+  padding:5px 10px;
+  border-radius:8px;
+  border:1px solid var(--line);
+  background:rgba(16,26,46,.6);
+  transition:.18s;
+}
+.back:hover{
+  color:#eaf7ff;
+  border-color:rgba(56,189,248,.5);
+  box-shadow:0 0 14px -4px rgba(56,189,248,.6);
+}
+.panel{
+  position:fixed;
+  right:16px;
+  top:16px;
+  width:322px;
+  max-width:calc(100vw - 32px);
+  z-index:30;
+  background:var(--panel);
+  backdrop-filter:blur(14px) saturate(1.2);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);
+  border:1px solid var(--line);
+  border-radius:14px;
+  overflow:hidden;
+  box-shadow:0 24px 60px -24px #000,inset 0 1px 0 rgba(255,255,255,.07);
+}
+.panel-head{
+  display:flex;
+  width:100%;
+  align-items:center;
+  justify-content:space-between;
+  padding:13px 15px;
+  background:none;
+  border:0;
+  border-bottom:1px solid var(--line);
+  color:#eef5ff;
+  font:inherit;
+  font-size:12.5px;
+  font-weight:600;
+  letter-spacing:.7px;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+.panel-head:hover{background:rgba(56,189,248,.06)}
+.panel-head .chev{
+  color:var(--cyan);
+  transition:transform .25s;
+  font-size:11px;
+}
+.panel.collapsed .panel-head .chev{transform:rotate(-90deg)}
+.panel.collapsed .panel-head{border-bottom-color:transparent}
+.panel-body{
+  display:grid;
+  gap:2px;
+  padding:6px 0 10px;
+  max-height:calc(100dvh - 88px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-color:#2a3d63 transparent;
+  scrollbar-width:thin;
+}
+.panel.collapsed .panel-body{display:none}
+.panel-body::-webkit-scrollbar{width:7px}
+.panel-body::-webkit-scrollbar-thumb{background:#2a3d63;border-radius:8px}
+section{
+  padding:11px 15px 13px;
+  border-bottom:1px solid rgba(37,54,90,.65);
+}
+section:last-child{border-bottom:0}
+h3{
+  margin:0 0 10px;
+  font-size:10.5px;
+  letter-spacing:1.1px;
+  text-transform:uppercase;
+  color:#91a6c6;
+  font-weight:600;
+}
+.row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-height:30px;
+}
+.row + .row{margin-top:7px}
+.row label{
+  font-size:12.5px;
+  color:#c6d4e8;
+  display:flex;
+  justify-content:space-between;
+  width:100%;
+  gap:8px;
+}
+.row label b{
+  color:var(--cyan);
+  font-weight:600;
+  font-size:11.5px;
+  padding-right:2px;
+}
+.row.slider{display:block}
+.row.slider label{margin-bottom:2px}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  height:20px;
+  margin:0;
+  background:transparent;
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:4px;
+  border-radius:3px;
+  background:linear-gradient(90deg,#38bdf8 0%,#287bb0 var(--progress,50%),#24426b var(--progress,50%),#2f5688);
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:14px;
+  height:14px;
+  margin-top:-5px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#bfe9ff,#38bdf8 60%,#1d7fb0);
+  box-shadow:0 0 10px 1px rgba(56,189,248,.55);
+  border:0;
+}
+input[type=range]::-moz-range-track{
+  height:4px;
+  border-radius:3px;
+  background:#2f5688;
+}
+input[type=range]::-moz-range-progress{
+  height:4px;
+  border-radius:3px;
+  background:#38bdf8;
+}
+input[type=range]::-moz-range-thumb{
+  width:14px;
+  height:14px;
+  border:0;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#bfe9ff,#38bdf8 60%,#1d7fb0);
+  box-shadow:0 0 10px 1px rgba(56,189,248,.55);
+}
+.seg{
+  display:flex;
+  gap:4px;
+  padding:3px;
+  background:rgba(9,15,29,.6);
+  border:1px solid var(--line);
+  border-radius:9px;
+  width:100%;
+}
+.seg button{
+  flex:1;
+  padding:7px 4px;
+  border:0;
+  border-radius:6px;
+  background:transparent;
+  color:#8c9fba;
+  font:inherit;
+  font-size:11.5px;
+  line-height:1.35;
+  font-weight:600;
+  cursor:pointer;
+  transition:.18s;
+  letter-spacing:.1px;
+}
+.seg button:hover{color:#d6e8fa}
+.seg button.on{
+  background:linear-gradient(180deg,rgba(56,189,248,.28),rgba(56,189,248,.13));
+  color:#eaf7ff;
+  box-shadow:inset 0 0 0 1px rgba(56,189,248,.45);
+}
+.toggle{
+  position:relative;
+  width:42px;
+  height:23px;
+  flex:0 0 auto;
+  border-radius:99px;
+  border:1px solid var(--line);
+  background:#101b31;
+  cursor:pointer;
+  transition:.22s;
+  padding:0;
+}
+.toggle i{
+  position:absolute;
+  top:2px;
+  left:2px;
+  width:17px;
+  height:17px;
+  border-radius:50%;
+  background:#51668c;
+  transition:.22s;
+}
+.toggle[aria-pressed=true]{
+  background:linear-gradient(180deg,rgba(56,189,248,.35),rgba(56,189,248,.16));
+  border-color:rgba(56,189,248,.55);
+  box-shadow:0 0 14px -2px rgba(56,189,248,.6);
+}
+.toggle[aria-pressed=true] i{
+  left:21px;
+  background:linear-gradient(180deg,#d6f1ff,#38bdf8);
+  box-shadow:0 0 10px 1px rgba(56,189,248,.8);
+}
+.btn{
+  width:100%;
+  padding:9px 12px;
+  border-radius:9px;
+  cursor:pointer;
+  font:inherit;
+  font-size:12px;
+  font-weight:600;
+  color:#eaf7ff;
+  border:1px solid rgba(56,189,248,.4);
+  background:linear-gradient(180deg,rgba(56,189,248,.22),rgba(56,189,248,.07));
+  transition:.18s;
+  letter-spacing:.3px;
+}
+.btn:hover{
+  background:linear-gradient(180deg,rgba(56,189,248,.34),rgba(56,189,248,.12));
+  box-shadow:0 0 18px -4px rgba(56,189,248,.7);
+}
+.btn:active{transform:translateY(1px)}
+.hint{
+  margin:7px 0 0;
+  font-size:10.5px;
+  line-height:1.5;
+  color:#8a9fbd;
+}
+.chart-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:6px;
+  margin-bottom:9px;
+}
+.chart-head h3{margin:0}
+.chart-head small{
+  color:#8297b5;
+  font-size:10px;
+}
+.chart-row{margin:0 0 11px}
+.chart-row:last-child{margin-bottom:0}
+.chart-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:6px;
+  margin-bottom:5px;
+  font-size:11.5px;
+  color:#cfdded;
+}
+.chart-title .mono{font-size:10.5px;color:#c6d4e8}
+.chart-title em{
+  color:#8499b7;
+  font-style:normal;
+  font-size:10px;
+}
+.track{
+  position:relative;
+  height:5px;
+  border-radius:2px;
+  overflow:hidden;
+  background:
+    repeating-linear-gradient(90deg,transparent 0,transparent calc(14.2857% - 1px),#34496b calc(14.2857% - 1px),#34496b 14.2857%),
+    #1d304d;
+}
+.track + .track{margin-top:3px}
+.bar{
+  display:block;
+  height:100%;
+  border-radius:2px;
+  background:var(--amber);
+  transition:width .13s ease-out;
+}
+.bar.wet{background:var(--cyan)}
+.bar.measured{
+  background:repeating-linear-gradient(120deg,#e3edfb 0,#e3edfb 3px,#9daec4 3px,#9daec4 5px);
+}
+.bar.measured.wet{
+  background:repeating-linear-gradient(120deg,#a3b9d4 0,#a3b9d4 3px,#6581a4 3px,#6581a4 5px);
+}
+.model-marker{
+  position:absolute;
+  top:0;
+  width:2px;
+  height:100%;
+  border-radius:1px;
+  background:var(--cyan);
+  box-shadow:0 0 4px #38bdf8;
+}
+[hidden]{display:none!important}
+.caption{
+  position:fixed;
+  left:var(--stage-x,48vw);
+  bottom:28px;
+  width:min(470px,42vw);
+  transform:translateX(-50%);
+  text-align:center;
+  pointer-events:none;
+  z-index:8;
+}
+.caption .eyebrow{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+  color:#8ea8c9;
+  font-size:9.5px;
+  letter-spacing:2.2px;
+  text-transform:uppercase;
+}
+.caption .eyebrow::before,.caption .eyebrow::after{
+  content:"";
+  width:32px;
+  height:1px;
+  background:#385477;
+}
+.caption h1{
+  margin:5px 0 4px;
+  color:#e9f2ff;
+  font:normal 34px/1.1 Georgia,"Times New Roman",serif;
+  letter-spacing:-1px;
+}
+.caption p{
+  margin:0 auto;
+  max-width:400px;
+  font:normal 14px/1.5 Georgia,"Times New Roman",serif;
+  color:#a6bad3;
+}
+.caption strong{font-weight:normal;color:var(--ice)}
+.footer{
+  position:fixed;
+  left:16px;
+  bottom:16px;
+  font-size:11px;
+  color:#7890ae;
+  z-index:10;
+  pointer-events:none;
+  max-width:32ch;
+  line-height:1.55;
+}
+#fallback{
+  position:fixed;
+  inset:0;
+  display:none;
+  place-items:center;
+  text-align:center;
+  padding:32px;
+  z-index:99;
+  background:radial-gradient(80% 60% at 50% 40%,#17233b,#0d1424);
+}
+#fallback.show{display:grid}
+#fallback h1{
+  font-size:18px;
+  margin:0 0 10px;
+  color:#eef5ff;
+  font-weight:600;
+}
+#fallback p{
+  max-width:44ch;
+  color:#8c9fba;
+  font-size:13px;
+  line-height:1.65;
+  margin:0 auto;
+}
+@media(max-width:1100px){
+  .panel{width:290px}
+  .metrics{font-size:10.5px;gap:4px 9px}
+  .badge{font-size:11.5px}
+  .footer{max-width:23ch}
+  .caption{width:38vw}
+  .caption p{font-size:13px}
+}
+@media(max-width:880px){
+  .panel{width:268px}
+  .metrics{font-size:10px;padding:8px 10px}
+  .legend{max-width:230px}
+}
+@media(max-width:720px){
+  .panel{
+    width:calc(100vw - 24px);
+    max-width:none;
+    right:12px;
+    top:auto;
+    bottom:max(12px,env(safe-area-inset-bottom));
   }
-  </script>
-<script src="../assets/webgl-restore.js"></script>
+  .panel-body{max-height:42dvh}
+  .panel-head{padding:12px 15px}
+  .hud{top:12px;left:12px;gap:6px;max-width:calc(100vw - 24px)}
+  .badge{font-size:11.5px;padding:8px 11px}
+  .metrics{font-size:10.5px;gap:3px 12px;padding:7px 10px}
+  .perf{font-size:10px}
+  .back{font-size:10.5px;margin-left:0;padding:5px 9px}
+  .legend,.footer{display:none}
+  .caption{width:calc(100vw - 36px);bottom:82px}
+  .caption .eyebrow{font-size:9px;letter-spacing:1.6px}
+  .caption h1{font-size:28px}
+  .caption p{font-size:13px;max-width:330px}
+  body.drawer-open .caption{display:none}
+}
+@media(max-height:680px){
+  .caption{display:none}
+  .hud{gap:5px}
+  .metrics{gap:3px 10px}
+}
+@media(max-width:350px){
+  .metrics{font-size:9.5px;gap:3px 6px}
+  .badge{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .dot{animation:none}
+  *{transition:none!important}
+}
+</style>
 </head>
 <body>
-  <canvas id="c"></canvas>
-  <div class="err" id="err" hidden></div>
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker-track">
-      <span>Wet</span><span>Dry</span><span>Water film</span><span>Trapped light</span><span>Critical angle</span><span>Albedo</span><span>Sand</span><span>Stone</span>
-      <span>Wet</span><span>Dry</span><span>Water film</span><span>Trapped light</span><span>Critical angle</span><span>Albedo</span><span>Sand</span><span>Stone</span>
-    </div>
+<div id="app"></div>
+<div class="vignette"></div>
+
+<div class="hud">
+  <div class="badge mono">
+    <span class="dot"></span>
+    <span><b>Wet</b> · <b id="instCount">0</b> instanced · <b id="drawCount">0</b> draws</span>
   </div>
-  <div class="content">
-        <nav class="series-nav" aria-label="Lessons">
+  <div class="metrics mono">
+    <span>dry albedo</span><b id="dryValue">0.4500</b>
+    <span>wet albedo (model)</span><b id="wetValue">0.3010</b>
+    <span>body albedo now</span><b id="bodyValue">0.3010</b>
+    <span>albedo drop (absolute)</span><b id="dropValue">0.1490</b>
+    <span>trapped fraction p (Lekner)</span><b id="trapValue">0.4749</b>
+    <span>Angstrom p</span><b id="angstromValue">0.4375</b>
+    <span>liquid index</span><b id="liquidValue">1.33335</b>
+    <span>solid index</span><b id="solidValue">1.50</b>
+    <span>polished-plate albedo (unchanged)</span><b id="polishedValue">0.450</b>
+  </div>
+  <div class="perf mono">
+    <span id="ms">0.0</span> ms · <span id="fps">0</span> fps
+  </div>
+  <div class="legend">
+    <span><i style="background:#fde047;color:#fde047"></i>dry</span>
+    <span><i style="background:#38bdf8;color:#38bdf8"></i>wet model</span>
+    <span><i style="background:#e3edfb;color:#e3edfb"></i>measured pair</span>
+    <span><i style="background:#a78bfa;color:#a78bfa"></i>trapped rays</span>
+  </div>
+  <a class="back" href="../index.html">← Back to How Surfaces Work</a>
+<!-- sts-dock -->
+<div class="sts-dock" id="stsDock">
+  <p class="hero-kicker">Lesson 04 · A film on the surface</p>
+  <footer>
+    <a class="sts-step sts-prev" href="03-index-mirror.html">Lesson 03</a>
+    <button type="button" class="sts-toggle" id="stsToggle" aria-expanded="false" aria-controls="stsDrawer"><span class="sts-now">Lesson 04</span><span class="sts-of"> of 14</span><span class="sts-chev" aria-hidden="true"></span></button>
+    <a class="sts-step sts-next" href="05-sign.html">Lesson 05</a>
+  </footer>
+    <a class="sts-chip" href="../applied/04-wet.html">See it applied</a>
+  <div class="sts-drawer" id="stsDrawer" hidden>
+    <p class="sts-title">How Surfaces Work · Lesson 04 · Why a Surface Looks Darker When It Is Wet</p>
+    <aside class="applied-callout" aria-labelledby="applied-callout-wet">
+          <div class="applied-callout-card">
+            <img class="applied-callout-still" src="../applied/04-wet-still.jpg" width="1280" height="720" alt="A cobblestone square. Wet stones are dark. Dry stones are lighter. A steel line marks the drying front." />
+            <div class="applied-callout-body">
+              <p class="applied-callout-label" id="applied-callout-wet">See it applied</p>
+              <p class="applied-callout-desc">A cobblestone square goes dark and glary as a water film crosses it.</p>
+              <a class="applied-callout-btn" href="../applied/04-wet.html">Open the wet square <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+        </aside>
+    <nav class="series-nav" aria-label="Lessons">
       <a href="01-materials.html">Lesson 01 · Surfaces</a>
       <a href="02-sheen.html">Lesson 02 · Soft</a>
       <a href="03-index-mirror.html">Lesson 03 · Index</a>
@@ -61,281 +664,1831 @@
       <a href="12-gloss.html">Lesson 12 · Gloss</a>
       <a href="13-trace.html">Lesson 13 · Trace</a>
       <a href="14-albedo.html">Lesson 14 · Albedo</a>
-      <a href="https://how-textures-work-production.up.railway.app/">How Textures Work</a>
     </nav>
-    <header class="hero" id="top">
-      <div class="hero-copy">
-        <p class="hero-kicker">Lesson 04 · A film on the surface</p>
-        <h1>Why wet looks <em>darker</em></h1>
-        <p class="hero-sub">Many rough, light-absorbing surfaces look darker when a thin film of water covers them. The wet side is often glossier at the same time.</p>
-        <aside class="applied-callout" aria-labelledby="applied-callout-wet">
-          <div class="applied-callout-card">
-            <img class="applied-callout-still" src="../applied/04-wet-still.jpg" width="1280" height="720" alt="A cobblestone square. Wet stones are dark. Dry stones are lighter. A steel line marks the drying front." />
-            <div class="applied-callout-body">
-              <p class="applied-callout-label" id="applied-callout-wet">See it applied</p>
-              <p class="applied-callout-desc">A cobblestone square goes dark and glary as a water film crosses it.</p>
-              <a class="applied-callout-btn" href="../applied/04-wet.html">Open the wet square <span aria-hidden="true">→</span></a>
-            </div>
-          </div>
-        </aside>
-        <div class="in-short">
-          <h2 class="in-short-label">In short</h2>
-          <p>A rough surface scatters light into many directions. Under a water film, some of those directions cannot escape into the air.</p>
-          <p>That light turns back down, gets another chance to be absorbed, and the body of the surface looks darker.</p>
-          <p>A surface that was already smooth does not feed that trap, so its body color changes much less.</p>
-        </div>
-        <div class="hero-meta">
-          <div>Time <span>15 min</span></div>
-          <div>You will learn <span>why water darkens a rough surface</span></div>
-          <div>Try first <span>compare the two halves of the slab</span></div>
-        </div>
-        <p class="scroll-cue"><a href="#s01">Enter the lab ↓</a></p>
-      </div>
-      <div class="hero-stage">
-        <div class="view" data-scene="hero" tabindex="0" aria-label="A slab, dry on the left and wet on the right. Drag across it to see the real surfaces under the dot pattern."></div>
-      </div>
-      <div class="hero-diagram" aria-label="Lesson map">
-        <h2>What you will see</h2>
-        <div class="diagram-rows">
-          <div><b>Dry side</b><span>Rough, lighter in the body, almost no shine.</span></div>
-          <div><b>Wet side</b><span>Darker body, and a water-film gloss on top.</span></div>
-          <div><b>Trap</b><span>Light past the critical angle reflects back down inside the film.</span></div>
-          <div><b>Critical angle</b><span>For this water, about 48.6° from the normal.</span></div>
-          <div><b>Measured pairs</b><span>Sand and black mold, quoted from a 1925 field table.</span></div>
-          <div><b>Polished</b><span>The same water, without the same darkening.</span></div>
-        </div>
-      </div>
-    </header>
-
-    <section class="specimen" id="s01">
-      <div class="view-wrap">
-        <div class="view" data-scene="split" tabindex="0" aria-label="Split slab. Drag to turn it. Dry on the left, wet on the right."></div>
-      </div>
-      <aside class="placard">
-        <p class="specimen-num">Specimen 01 — Dry beside wet</p>
-        <h2 class="specimen-title">A little water is enough</h2>
-        <div class="lesson">
-          <p>The left half stays dry. The right half takes the wetness slider. Both sit under the same lamp.</p>
-          <p>The worked example uses a dry albedo you choose. The wet number is the Lekner and Dorf model, not a measured coupon. The sand and black-mold chips are real measured pairs, quoted separately from the model.</p>
-        </div>
-        <div class="try">
-          <strong>Try this</strong>
-          <p>Drag wetness from dry to soaked. The wet half should go darker in the body and pick up a gloss. Then tap Sand and read the measured pair beside the model.</p>
-        </div>
-        <div class="chips" role="group" aria-label="Surface choice">
-          <button type="button" class="chip" data-surface="example" aria-pressed="true">Worked example</button>
-          <button type="button" class="chip" data-surface="sand">Ångström sand</button>
-          <button type="button" class="chip" data-surface="mold">Black mold</button>
-        </div>
-        <div class="ctrls">
-          <label class="ctrl">Wetness
-            <input id="wetness" type="range" min="0" max="1" step="0.01" value="1" />
-            <output id="wetness-out" for="wetness">1.00</output>
-          </label>
-          <label class="ctrl">Example dry albedo
-            <input id="dry-albedo" type="range" min="0.08" max="0.7" step="0.01" value="0.45" />
-            <output id="dry-albedo-out" for="dry-albedo">0.45</output>
-          </label>
-          <label class="ctrl">Solid index
-            <input id="n-solid" type="range" min="1.5" max="2.5" step="0.1" value="1.5" />
-            <output id="n-solid-out" for="n-solid">1.5</output>
-          </label>
-        </div>
-        <div class="stats">
-          <div class="stat"><span>Dry albedo</span><b id="dry-out">0.450</b></div>
-          <div class="stat"><span>Picture, wet body</span><b id="wet-out">0.000</b></div>
-        </div>
-        <p class="note" id="model-note"></p>
-        <p class="note" id="measured-note"></p>
-      </aside>
-    </section>
-
-    <section class="specimen" id="s02">
-      <div class="figure-wrap">
-        <div>
-          <svg id="rays" viewBox="0 0 640 300" role="img" aria-label="Light leaving a rough surface into a water film. Past the critical angle it reflects back down.">
-            <rect width="640" height="300" fill="#100e0c" />
-            <rect x="0" y="168" width="640" height="70" fill="#1a3a44" />
-            <rect x="0" y="238" width="640" height="62" fill="#3a3228" />
-            <text x="24" y="36" fill="#e8dfd0" font-family="JetBrains Mono, monospace" font-size="12">AIR</text>
-            <text x="24" y="156" fill="#7ec8ff" font-family="JetBrains Mono, monospace" font-size="12">WATER FILM</text>
-            <text x="24" y="276" fill="#e8dfd0" font-family="JetBrains Mono, monospace" font-size="12">ROUGH SOLID</text>
-            <line x1="210" y1="238" x2="250" y2="168" stroke="#c8f542" stroke-width="2" />
-            <line x1="250" y1="168" x2="290" y2="40" stroke="#c8f542" stroke-width="2" />
-            <line x1="360" y1="238" x2="430" y2="168" stroke="#5b7088" stroke-width="2" />
-            <line x1="430" y1="168" x2="500" y2="238" stroke="#5b7088" stroke-width="2" />
-            <line x1="500" y1="238" x2="560" y2="200" stroke="#5b7088" stroke-width="2" stroke-dasharray="5 4" />
-            <text x="250" y="64" fill="#c8f542" font-family="JetBrains Mono, monospace" font-size="11">escapes</text>
-            <text x="444" y="150" fill="#5b7088" font-family="JetBrains Mono, monospace" font-size="11">trapped</text>
-          </svg>
-          <p class="figure-caption">Green leaves the film. Steel is past the critical angle and turns back down.</p>
-        </div>
-      </div>
-      <aside class="placard">
-        <p class="specimen-num">Specimen 02 — The trap</p>
-        <h2 class="specimen-title">Light that cannot get out</h2>
-        <div class="lesson">
-          <p>Inside the water, a ray that hits the water–air surface past the critical angle reflects completely. It goes back down into the rough solid and can be absorbed on a later pass.</p>
-          <p>This is total internal reflection in a thin film on the surface. It is not the same situation as a ray trapped inside a cut gem.</p>
-        </div>
-        <div class="stats">
-          <div class="stat"><span>Water n</span><b id="water-n">1.33335</b></div>
-          <div class="stat"><span>Air–water F0</span><b id="water-f0">0.02041</b></div>
-          <div class="stat"><span>Critical angle</span><b id="theta-c">48.61°</b></div>
-          <div class="stat"><span>Trapped fraction</span><b id="trap-p">0.475</b></div>
-        </div>
-        <p class="note" id="trap-note"></p>
-      </aside>
-    </section>
-
-    <section class="specimen stack" id="s03">
-      <div class="views">
-        <div class="view-pane">
-          <div class="view-label">Rough, wet</div>
-          <div class="view" data-scene="rough" tabindex="0" aria-label="Rough wet slab"></div>
-        </div>
-        <div class="view-pane">
-          <div class="view-label">Already polished</div>
-          <div class="view" data-scene="polish" tabindex="0" aria-label="Polished slab with the same water"></div>
-        </div>
-      </div>
-      <aside class="placard">
-        <div>
-          <p class="specimen-num">Specimen 03 — The control</p>
-          <h2 class="specimen-title">Smooth does not darken the same way</h2>
-          <div class="lesson">
-            <p>Both slabs wear the same water. The rough one uses the trapped-light albedo. The polished one keeps its dry body color and only gains the film’s gloss.</p>
-            <p id="control-read">A smooth reflection does not send light into the trapped cone, so the body is not required to darken.</p>
-          </div>
-        </div>
-        <div class="try">
-          <strong>Try this</strong>
-          <p>Look at the color of the material, not the bright streak. The rough wet slab is the darker body. The polished slab mostly changes in the shine.</p>
-        </div>
-      </aside>
-    </section>
-
-    <section class="real-world" id="real-world" aria-labelledby="real-world-title">
-      <div>
-        <p class="kicker">After the lab</p>
-        <h2 id="real-world-title">Where you see this</h2>
-        <p class="lede">The darkening is an everyday trick, and it is also a change a road engineer has to expect.</p>
-      </div>
-      <ol class="real-list">
-        <li>
-          <span class="n" aria-hidden="true">01</span>
-          <div>
-            <h3>Stone, produce, and tires</h3>
-            <p class="job">Product photographer</p>
-            <p>Wetting a stone, a vegetable, or a tire makes the color deeper on purpose. The same water adds gloss, so the photographer has to watch both changes, not only the darker body.</p>
-          </div>
-        </li>
-        <li>
-          <span class="n" aria-hidden="true">02</span>
-          <div>
-            <h3>Wet pavement</h3>
-            <p class="job">Highway-safety engineer</p>
-            <p>Wet asphalt and wet concrete look different in daylight, and they throw headlight differently at night. The darker body and the extra shine are the same water film students see on the slab.</p>
-          </div>
-        </li>
-        <li>
-          <span class="n" aria-hidden="true">03</span>
-          <div>
-            <h3>A painted wall in the rain</h3>
-            <p class="job">Architectural color designer</p>
-            <p>A matte, slightly rough paint often goes darker and shinier when rain wets it. A paint that was already glossy changes less in body color, which is the polished control in this lab.</p>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <section class="faq" id="common-mistakes" aria-labelledby="faq-title">
-      <div>
-        <p class="kicker">Check the idea</p>
-        <h2 id="faq-title">Common mistakes</h2>
-        <p class="lede">The darkening is not one universal percent, and it is not just “water is darker than stone.”</p>
-      </div>
-      <div class="faq-list">
-        <article class="teach-card">
-          <h3>Are wet surfaces always 30 percent darker?</h3>
-          <p>No. There is no single factor. Lekner and Dorf compare a model with measured dry and wet albedos for particular surfaces. Sand is one pair. Black mold is another. A different surface gets a different drop.</p>
-        </article>
-        <article class="teach-card">
-          <h3>Is the measured wet number the same as the model?</h3>
-          <p>Not exactly. The page prints Ångström’s measured pairs as measurements. The model line is computed. For sand, the model is darker than dry and is not forced to equal the measured 0.091.</p>
-        </article>
-        <article class="teach-card">
-          <h3>Why does a polished plate stay lighter?</h3>
-          <p>A smooth face reflects in one direction. That direction is not, in general, past the critical angle, so the film does not trap the light for another pass of absorption. You mostly see the added gloss.</p>
-        </article>
-        <article class="teach-card">
-          <h3>Is this the same as a gem trapping light?</h3>
-          <p>The reflection law is the same idea, but the place is different. Here the trap is a thin water film on a rough solid. It is not a ray bouncing inside a cut diamond.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="teachers" id="teachers">
-      <div>
-        <h2>For teachers</h2>
-        <p class="lede">Rough absorbing surfaces, a water film, and a polished control that should not darken by the same amount.</p>
-      </div>
-      <div class="teach-grid">
-        <div class="teach-card">
-          <h3>Learning objectives</h3>
-          <ul>
-            <li>Explain darkening as trapped light plus a change of index at the solid, not as a new paint.</li>
-            <li>Compute the air–water F0 and the critical angle for the pinned water index.</li>
-            <li>Quote a measured dry/wet pair without replacing it by the model.</li>
-            <li>Predict that an already polished surface changes less in body color.</li>
-          </ul>
-        </div>
-        <div class="teach-card">
-          <h3>10-minute classroom activity</h3>
-          <p>Wet one half of a dry brick, a paper towel, or a piece of sandpaper. Students write which half is darker in the body, and whether the wet half is also shinier. Then open the lab and match that observation. Finish by reading the sand pair out loud: 0.182 dry, 0.091 wet.</p>
-        </div>
-        <div class="map-cols">
-          <div class="teach-card">
-            <h3>Art and design map</h3>
-            <p>Styling a wet prop, a rainy street, or a fresh vegetable. Depth of color and extra gloss arrive together.</p>
-          </div>
-          <div class="teach-card">
-            <h3>Materials science map</h3>
-            <p>Total internal reflection at a liquid–air boundary, diffuse reflection from a rough solid, and albedo as a fraction of incoming light.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="sources" id="sources">
-      <div>
-        <p class="kicker">Sources</p>
-        <h2>Where the numbers come from</h2>
-        <p class="lede">Measured pairs stay measured. The model is labeled as a model. Example albedos are worked inputs.</p>
-      </div>
-      <ol>
-        <li>J. Lekner and M. C. Dorf, “Why some things are darker when wet,” Applied Optics 27, 1278–1280 (1988). The paper extends Ångström’s account: rough diffuse reflection lets light meet the liquid–air surface past the critical angle, so it can be absorbed on a later pass. A second, smaller effect is the drop in reflection when liquid replaces air at the solid. The page uses their equations for the trapped fraction, the wet absorption, and the wet albedo.</li>
-        <li>Measured pairs quoted by that paper from A. Ångström, “The Albedo of Various Surfaces of Ground,” Geografiska Annaler 7, 323 (1925), Table III: dry and wet sand 0.182 and 0.091; dry and wet black mold 0.141 and 0.084. The wet mold value is the average of 0.091, 0.081, and 0.081. These are the measurements. The model is printed beside them and is not substituted for them.</li>
-        <li>Water index: M. Daimon and A. Masumura, Applied Optics 46, 3811–3820 (2007), HPLC distilled water at 20.0 °C, evaluated at 589.3 nm. Air–water F0 uses ((n − 1) / (n + 1))². The critical angle is arcsin(1 / n).</li>
-        <li>For water near n = 4/3, Lekner and Dorf report a trapped fraction of about 0.475, against Ångström’s cone estimate of about 0.437. In the weak-absorption limit they report absorption ratios of about 1.07, 1.08, and 1.10 for solid indexes 1.5, 2, and 2.5. The solid index on the slider is that model assumption, not a measured index of one rock.</li>
-        <li>The worked-example dry albedo is an input for the formula. It is not a measured albedo of a product.</li>
-      </ol>
-    </section>
-
-    <section class="specimen use-it" id="use-it">
-      <aside class="placard">
-        <p class="specimen-num">Use it</p>
-        <h2 class="specimen-title">Why does a stone square go dark after rain?</h2>
-        <p>Drag a drying front across a cobblestone square. The wet stones go dark and throw a glare. The measured sand pair stays a measurement, beside the model.</p>
-        <p class="note"><a href="../applied/04-wet.html">Open the wet square</a></p>
-      </aside>
-    </section>
-
-        <footer>
-      <div>How Surfaces Work · Lesson 04 · Why a Surface Looks Darker When It Is Wet</div>
-      <div><a href="03-index-mirror.html">Lesson 03</a> <a href="05-sign.html">Lesson 05</a> <a href="#top">Back to top</a></div>
-    </footer>
   </div>
-  <script type="module" src="./04-wet.js"></script>
+</div>
+<style>
+.sts-dock{pointer-events:auto;display:flex;flex-direction:column;gap:6px;max-width:min(340px,calc(100vw - 32px));font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif}
+.sts-dock .hero-kicker{margin:2px 0 0 4px;font:600 10.5px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:#7dd3fc;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sts-dock footer{display:flex;align-items:stretch;gap:0;border-radius:11px;overflow:hidden;background:linear-gradient(180deg,rgba(24,36,62,.93),rgba(14,22,40,.93));border:1px solid #25365a;box-shadow:0 10px 30px -12px #000,inset 0 1px 0 rgba(255,255,255,.06);width:max-content;max-width:100%}
+.sts-dock footer a,.sts-dock footer button{appearance:none;border:0;background:transparent;color:#8c9fba;font:500 12px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;padding:9px 11px;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s}
+.sts-dock footer a:hover,.sts-dock footer button:hover,.sts-dock footer a:focus-visible,.sts-dock footer button:focus-visible{color:#fff;background:rgba(56,189,248,.12);outline:none}
+.sts-dock .sts-prev::before{content:"\2039\00a0"}
+.sts-dock .sts-next::after{content:"\00a0\203A"}
+.sts-dock .sts-toggle{border-left:1px solid #25365a!important;border-right:1px solid #25365a!important;color:#e3edfb}
+.sts-dock .sts-now{color:#38bdf8;font-weight:700}
+.sts-dock .sts-chev::after{content:"\25BE";display:inline-block;margin-left:6px;transition:transform .2s}
+.sts-dock .sts-toggle[aria-expanded="true"] .sts-chev::after{transform:rotate(180deg)}
+.sts-dock .sts-chip{align-self:flex-start;font:500 11.5px/1 ui-sans-serif,system-ui,sans-serif;color:#e3edfb;text-decoration:none;padding:6px 11px;border-radius:999px;border:1px solid rgba(56,189,248,.45);background:rgba(56,189,248,.1);margin-left:4px}
+.sts-dock .sts-chip::after{content:"\00a0\2192"}
+.sts-dock .sts-chip:hover{background:rgba(56,189,248,.22)}
+.sts-drawer{max-height:min(62vh,520px);overflow:auto;-webkit-overflow-scrolling:touch;padding:12px;border-radius:13px;background:rgba(12,20,37,.94);border:1px solid #25365a;box-shadow:0 24px 60px -20px #000,inset 0 1px 0 rgba(255,255,255,.05);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.sts-drawer[hidden]{display:none}
+.sts-title{margin:0 0 10px;font-size:12px;color:#8c9fba;line-height:1.4}
+.sts-drawer .series-nav{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:10px}
+.sts-drawer .series-nav a{display:block;padding:7px 9px;border-radius:8px;border:1px solid #1f2e4d;color:#a9bad3;text-decoration:none;font:500 11px/1.25 ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:rgba(20,32,56,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sts-drawer .series-nav a:hover{color:#fff;border-color:#38bdf8}
+.sts-drawer .series-nav a[aria-current="page"]{color:#0b1324;background:#38bdf8;border-color:#38bdf8;font-weight:700}
+.sts-drawer .applied-callout{margin:0}
+.sts-drawer .applied-callout-card{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:start;padding:8px;border-radius:10px;border:1px solid rgba(56,189,248,.35);background:linear-gradient(180deg,rgba(56,189,248,.09),rgba(56,189,248,.03))}
+.sts-drawer .applied-callout-still{width:96px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:block}
+.sts-drawer .applied-callout-label{margin:0 0 3px;font:700 10px/1.2 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:#7dd3fc}
+.sts-drawer .applied-callout-desc{margin:0 0 6px;font-size:12px;line-height:1.4;color:#c9d6ea}
+.sts-drawer .applied-callout-btn{font-size:12px;font-weight:600;color:#38bdf8;text-decoration:none}
+.sts-drawer .applied-callout-btn:hover{text-decoration:underline}
+@media (max-height:540px) and (orientation:landscape){.sts-dock .hero-kicker,.sts-dock .sts-chip{display:none}.sts-drawer{max-height:70vh}}
+@media (prefers-reduced-motion:reduce){.sts-dock *{transition:none!important}}
+@media (max-width:420px){.sts-dock footer a,.sts-dock footer button{padding:9px 8px;font-size:11.5px}.sts-dock .sts-of{display:none}}
+</style>
+<script>
+(function(){var t=document.getElementById('stsToggle'),d=document.getElementById('stsDrawer');if(!t||!d)return;
+function set(o){d.hidden=!o;if(o){var top=d.getBoundingClientRect().top;d.style.maxHeight=Math.max(160,innerHeight-top-16)+'px';}t.setAttribute('aria-expanded',o?'true':'false');}
+t.addEventListener('click',function(e){e.stopPropagation();set(d.hidden);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!d.hidden){set(false);t.focus();}});
+document.addEventListener('pointerdown',function(e){if(!d.hidden&&!document.getElementById('stsDock').contains(e.target))set(false);});
+['pointerdown','wheel','touchstart'].forEach(function(n){document.getElementById('stsDock').addEventListener(n,function(e){e.stopPropagation();},{passive:true});});})();
+</script>
+<!-- /sts-dock -->
+
+
+
+</div>
+
+<aside class="panel" id="panel">
+  <button class="panel-head" id="panelToggle" aria-expanded="true" aria-controls="panelBody">
+    <span>Controls</span><span class="chev">▾</span>
+  </button>
+  <div class="panel-body" id="panelBody">
+    <section>
+      <h3>Preset</h3>
+      <div class="seg" id="preset" role="group" aria-label="Preset">
+        <button class="on" data-v="worked" aria-pressed="true">Worked<br>example</button>
+        <button data-v="sand" aria-pressed="false">Angstrom<br>sand</button>
+        <button data-v="mold" aria-pressed="false">Black<br>mold</button>
+      </div>
+    </section>
+    <section>
+      <h3>Surface</h3>
+      <div class="row slider">
+        <label for="wetness">Wetness <b class="mono" id="wetnessOut">1.00</b></label>
+        <input type="range" id="wetness" min="0" max="1" step="0.01" value="1">
+      </div>
+      <div class="row slider">
+        <label for="dryAlbedo">Dry albedo <b class="mono" id="dryOut">0.450</b></label>
+        <input type="range" id="dryAlbedo" min="0.08" max="0.70" step="0.001" value="0.45">
+      </div>
+      <div class="row slider">
+        <label for="solidIndex">Solid index <b class="mono" id="solidOut">1.50</b></label>
+        <input type="range" id="solidIndex" min="1.50" max="2.50" step="0.01" value="1.50">
+      </div>
+      <p class="hint">Rough stone on the left · polished stone on the right. Both begin with the same body albedo.</p>
+    </section>
+    <section>
+      <h3>Microscope &amp; comparison</h3>
+      <div class="row">
+        <label id="raysLabel">Show trapped rays</label>
+        <button class="toggle" id="showRays" aria-labelledby="raysLabel" aria-pressed="true"><i></i></button>
+      </div>
+      <div class="row">
+        <label id="pairsLabel">Show measured pairs</label>
+        <button class="toggle" id="showPairs" aria-labelledby="pairsLabel" aria-pressed="true"><i></i></button>
+      </div>
+    </section>
+    <section>
+      <div class="chart-head">
+        <h3>Dry versus wet</h3>
+        <small class="mono">0 — 0.70</small>
+      </div>
+      <div class="chart-row">
+        <div class="chart-title">
+          <span>Model</span>
+          <span class="mono" id="modelPair">0.4500 → 0.3010</span>
+        </div>
+        <div class="track"><i class="bar" id="dryBar"></i></div>
+        <div class="track"><i class="bar wet" id="wetBar"></i></div>
+      </div>
+      <div id="measuredPairs">
+        <div class="chart-row">
+          <div class="chart-title">
+            <span>Sand <em>measured</em></span>
+            <span class="mono" id="sandPair">0.182 → 0.091</span>
+          </div>
+          <div class="track"><i class="bar measured" id="sandDryBar"></i></div>
+          <div class="track">
+            <i class="bar measured wet" id="sandWetBar"></i>
+            <i class="model-marker" id="sandMarker"></i>
+          </div>
+          <p class="hint">Model at this dry albedo: <span class="mono" id="sandModel">0.1167</span></p>
+        </div>
+        <div class="chart-row">
+          <div class="chart-title">
+            <span>Black mold <em>measured</em></span>
+            <span class="mono" id="moldPair">0.141 → 0.084</span>
+          </div>
+          <div class="track"><i class="bar measured" id="moldDryBar"></i></div>
+          <div class="track">
+            <i class="bar measured wet" id="moldWetBar"></i>
+            <i class="model-marker" id="moldMarker"></i>
+          </div>
+          <p class="hint">Model at this dry albedo: <span class="mono" id="moldModel">0.0933</span></p>
+        </div>
+      </div>
+      <p class="hint">The model describes a rough film, not a measurement of any one sample. Cyan ticks mark model predictions.</p>
+    </section>
+  </div>
+</aside>
+
+<div class="caption" id="caption">
+  <div class="eyebrow mono">How Surfaces Work · 04 / 14</div>
+  <h1>Wet</h1>
+  <p>A thin film of water makes a rough surface look darker. Some light is <strong>trapped and absorbed.</strong></p>
+</div>
+<div class="footer" id="footer">Drag to orbit · scroll to zoom · wet the surface · compare with polished</div>
+
+<div id="fallback">
+  <div>
+    <h1>WebGL unavailable</h1>
+    <p id="fbmsg">This sandbox needs WebGL to render. Enable hardware acceleration or open this file in a recent browser.</p>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports":{
+    "three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+<script src="../assets/webgl-restore.js"></script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const $ = id => document.getElementById(id);
+const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+  || Math.min(innerWidth,innerHeight)<640;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BG = 0x0f182b;
+const PI = Math.PI;
+const TAU = PI*2;
+const clamp = THREE.MathUtils.clamp;
+const mix = THREE.MathUtils.lerp;
+const fmt = (value,digits=2) => Number(value).toFixed(digits);
+
+function setText(id,value){
+  const element=$(id);
+  const text=String(value);
+  if(element.textContent!==text) element.textContent=text;
+}
+
+function fallback(message){
+  $('fallback').classList.add('show');
+  $('fbmsg').textContent=message;
+}
+
+let renderer;
+try{
+  renderer=new THREE.WebGLRenderer({
+    antialias:true,
+    alpha:false,
+    powerPreference:'high-performance'
+  });
+}catch(error){
+  fallback('WebGL could not start. Try enabling hardware acceleration or using a current browser.');
+}
+
+if(renderer){
+  start();
+}
+
+function start(){
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOBILE?1.5:2));
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setClearColor(BG,1);
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.3;
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled=!IS_MOBILE;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate=false;
+  renderer.shadowMap.needsUpdate=true;
+  $('app').appendChild(renderer.domElement);
+
+  const scene=new THREE.Scene();
+  scene.fog=new THREE.FogExp2(BG,.016);
+  const pmrem=new THREE.PMREMGenerator(renderer);
+  const room=new RoomEnvironment();
+  const environment=pmrem.fromScene(room,.04);
+  scene.environment=environment.texture;
+  scene.environmentIntensity=.78;
+  room.dispose();
+  pmrem.dispose();
+
+  const camera=new THREE.PerspectiveCamera(41,innerWidth/innerHeight,.05,260);
+  camera.position.set(1.35,7.9,12.1);
+  const controls=new OrbitControls(camera,renderer.domElement);
+  controls.enableDamping=true;
+  controls.dampingFactor=.075;
+  controls.enablePan=false;
+  controls.autoRotate=false;
+  controls.rotateSpeed=.65;
+  controls.zoomSpeed=.78;
+  controls.minPolarAngle=.32;
+  controls.maxPolarAngle=PI*.465;
+  controls.target.set(0,1.52,0);
+  controls.update();
+
+  const colors={
+    cyan:0x38bdf8,
+    ice:0x7dd3fc,
+    amber:0xfde047,
+    warm:0xe09153,
+    rose:0xf472b6,
+    lilac:0xa78bfa,
+    mint:0x6ee7b7
+  };
+
+  let seed=483109;
+  function random(){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    return seed/4294967296;
+  }
+
+  const vector=new THREE.Vector3();
+  const direction=new THREE.Vector3();
+  const up=new THREE.Vector3(0,1,0);
+  const dummy=new THREE.Object3D();
+  const tint=new THREE.Color();
+  let instanceTotal=0;
+
+  function group(parent=scene,x=0,y=0,z=0){
+    const object=new THREE.Group();
+    object.position.set(x,y,z);
+    parent.add(object);
+    return object;
+  }
+
+  function mesh(parent,geometry,material,x=0,y=0,z=0,shadow=false){
+    const object=new THREE.Mesh(geometry,material);
+    object.position.set(x,y,z);
+    object.castShadow=shadow;
+    object.receiveShadow=shadow;
+    parent.add(object);
+    return object;
+  }
+
+  function box(parent,w,h,d,r,material,x,y,z,shadow=false){
+    return mesh(parent,new RoundedBoxGeometry(w,h,d,3,r),material,x,y,z,shadow);
+  }
+
+  function cylinder(parent,top,bottom,height,material,x,y,z,sides=48){
+    return mesh(parent,new THREE.CylinderGeometry(top,bottom,height,sides),material,x,y,z);
+  }
+
+  function ring(parent,radius,tube,material,x,y,z,horizontal=true){
+    const object=mesh(parent,new THREE.TorusGeometry(radius,tube,8,64),material,x,y,z);
+    if(horizontal) object.rotation.x=PI/2;
+    return object;
+  }
+
+  function lathe(parent,profile,material,x,y,z,segments=64){
+    const points=profile.map(pair=>new THREE.Vector2(pair[0],pair[1]));
+    return mesh(parent,new THREE.LatheGeometry(points,segments),material,x,y,z);
+  }
+
+  function instances(parent,geometry,material,count,dynamic=false){
+    const object=new THREE.InstancedMesh(geometry,material,count);
+    object.frustumCulled=false;
+    if(dynamic) object.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    parent.add(object);
+    instanceTotal+=count;
+    setText('instCount',instanceTotal.toLocaleString('en-US'));
+    return object;
+  }
+
+  function place(object,index,x,y,z,sx=1,sy=sx,sz=sx,rx=0,ry=0,rz=0){
+    dummy.position.set(x,y,z);
+    dummy.rotation.set(rx,ry,rz);
+    dummy.scale.set(sx,sy,sz);
+    dummy.updateMatrix();
+    object.setMatrixAt(index,dummy.matrix);
+  }
+
+  function segment(object,index,ax,ay,az,bx,by,bz,radius){
+    direction.set(bx-ax,by-ay,bz-az);
+    const length=Math.max(1e-7,direction.length());
+    direction.multiplyScalar(1/length);
+    dummy.position.set((ax+bx)*.5,(ay+by)*.5,(az+bz)*.5);
+    dummy.quaternion.setFromUnitVectors(up,direction);
+    dummy.scale.set(radius,length,radius);
+    dummy.updateMatrix();
+    object.setMatrixAt(index,dummy.matrix);
+  }
+
+  function colorAt(object,index,color,gain=1){
+    object.setColorAt(index,tint.set(color).multiplyScalar(gain));
+  }
+
+  function upload(object){
+    object.instanceMatrix.needsUpdate=true;
+    if(object.instanceColor) object.instanceColor.needsUpdate=true;
+  }
+
+  function metal(color,roughness=.31,metalness=.92){
+    return new THREE.MeshPhysicalMaterial({
+      color,roughness,metalness,
+      clearcoat:.16,
+      clearcoatRoughness:.28,
+      envMapIntensity:1.08
+    });
+  }
+
+  function glass(color,opacity=.2){
+    return new THREE.MeshPhysicalMaterial({
+      color,
+      roughness:.095,
+      metalness:0,
+      transparent:true,
+      opacity,
+      clearcoat:1,
+      clearcoatRoughness:.08,
+      ior:1.46,
+      side:THREE.DoubleSide,
+      depthWrite:false
+    });
+  }
+
+  function luminous(color,opacity=1){
+    return new THREE.MeshBasicMaterial({
+      color,
+      opacity,
+      transparent:opacity<1,
+      toneMapped:false,
+      depthWrite:opacity>=1
+    });
+  }
+
+  function additive(color=0xffffff,opacity=.85){
+    return new THREE.MeshBasicMaterial({
+      color,
+      opacity,
+      transparent:true,
+      blending:THREE.AdditiveBlending,
+      depthWrite:false,
+      toneMapped:false
+    });
+  }
+
+  const steel=metal(0xb9c7d8,.29);
+  const titanium=metal(0x8e99a8,.36);
+  const nickel=metal(0xc5d0de,.24);
+  const brass=metal(0xc9a24a,.28,.9);
+  const copper=metal(0xe09153,.34,.83);
+  const anodized=metal(0x2b3a55,.39,.76);
+  const blueSteel=metal(0x435a75,.32,.84);
+  const ceramic=new THREE.MeshPhysicalMaterial({
+    color:0xc5d0de,
+    roughness:.33,
+    metalness:.04,
+    clearcoat:.35,
+    sheen:.15,
+    sheenColor:0xb0d9fb
+  });
+  const cyanLine=luminous(colors.cyan,.86);
+  const iceLine=additive(colors.ice,.68);
+  const warmLine=luminous(colors.amber,.8);
+  const violetLine=additive(colors.lilac,.9);
+  const clearGlass=glass(0xb1dcff,.19);
+
+  function light(type,color,intensity,x,y,z){
+    const lamp=new type(color,intensity);
+    lamp.position.set(x,y,z);
+    scene.add(lamp);
+    return lamp;
+  }
+
+  scene.add(new THREE.HemisphereLight(0x8fb8ff,0x594839,.82));
+  const key=light(THREE.DirectionalLight,0xffe3c0,2.1,4.5,8,5);
+  key.castShadow=!IS_MOBILE;
+  key.shadow.mapSize.set(1024,1024);
+  Object.assign(key.shadow.camera,{
+    left:-5,right:5,top:5,bottom:-5,near:.1,far:24
+  });
+  key.shadow.normalBias=.018;
+  key.shadow.bias=-.00025;
+  key.shadow.radius=3;
+  light(THREE.DirectionalLight,0x9db8ff,.64,-5,3,5);
+  light(THREE.DirectionalLight,colors.cyan,2.2,-5,3,-7);
+  light(THREE.DirectionalLight,0xffb765,1.45,4,4,-6);
+
+  const cyanLamp=new THREE.PointLight(colors.cyan,2.5,4.8,2);
+  cyanLamp.position.set(-1.4,2.6,-.8);
+  scene.add(cyanLamp);
+  const amberLamp=new THREE.PointLight(colors.warm,1.8,4,2);
+  amberLamp.position.set(2.6,2,.4);
+  scene.add(amberLamp);
+
+  function radialTexture(stops,size=256){
+    const canvas=document.createElement('canvas');
+    canvas.width=canvas.height=size;
+    const context=canvas.getContext('2d');
+    const gradient=context.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2);
+    for(const stop of stops) gradient.addColorStop(stop[0],stop[1]);
+    context.fillStyle=gradient;
+    context.fillRect(0,0,size,size);
+    const texture=new THREE.CanvasTexture(canvas);
+    texture.needsUpdate=true;
+    return texture;
+  }
+
+  const fade=radialTexture([[0,'#fff'],[.23,'#e7e7e7'],[.6,'#606060'],[1,'#000']]);
+  const soft=radialTexture([[0,'#fff'],[.4,'#979797'],[.78,'#282828'],[1,'#000']]);
+  const floorMaterial=new THREE.MeshStandardMaterial({
+    color:0x17254a,
+    roughness:.43,
+    metalness:.3,
+    alphaMap:fade,
+    transparent:true,
+    opacity:.8,
+    depthWrite:false,
+    envMapIntensity:.28
+  });
+  const floor=mesh(scene,new THREE.CircleGeometry(24,96),floorMaterial);
+  floor.rotation.x=-PI/2;
+  floor.receiveShadow=true;
+  floor.renderOrder=-10;
+
+  const gridMaterial=new THREE.ShaderMaterial({
+    transparent:true,
+    depthWrite:false,
+    uniforms:{uColor:{value:new THREE.Color(0x426a98)}},
+    vertexShader:`
+      varying vec3 vWorld;
+      void main(){
+        vec4 point=modelMatrix*vec4(position,1.0);
+        vWorld=point.xyz;
+        gl_Position=projectionMatrix*viewMatrix*point;
+      }
+    `,
+    fragmentShader:`
+      varying vec3 vWorld;
+      uniform vec3 uColor;
+      float lines(vec2 p){
+        vec2 width=max(fwidth(p),vec2(0.00001));
+        vec2 dist=abs(fract(p-0.5)-0.5)/width;
+        return 1.0-min(min(dist.x,dist.y),1.0);
+      }
+      void main(){
+        vec2 p=vWorld.xz;
+        float fade=1.0-smoothstep(2.1,12.5,length(p));
+        float grid=lines(p)*0.24+lines(p*0.25)*0.16;
+        float radial=length(p);
+        float rings=abs(fract(radial*0.25+0.5)-0.5);
+        float orbit=1.0-smoothstep(0.0,max(fwidth(radial)*0.32,0.001),rings);
+        gl_FragColor=vec4(uColor,(grid+orbit*0.13)*fade);
+        #include <colorspace_fragment>
+      }
+    `
+  });
+  const grid=mesh(scene,new THREE.PlaneGeometry(32,32),gridMaterial,0,.008,0);
+  grid.rotation.x=-PI/2;
+  grid.renderOrder=-8;
+
+  function floorPool(x,z,w,d,color,opacity,blend=THREE.AdditiveBlending){
+    const material=new THREE.MeshBasicMaterial({
+      color,
+      alphaMap:soft,
+      transparent:true,
+      opacity,
+      blending:blend,
+      depthWrite:false,
+      toneMapped:false
+    });
+    const pool=mesh(scene,new THREE.PlaneGeometry(w,d),material,x,.014,z);
+    pool.rotation.x=-PI/2;
+    pool.renderOrder=-5;
+    return pool;
+  }
+  floorPool(0,.08,10.4,7.8,0x2b3a55,.7,THREE.MultiplyBlending);
+  floorPool(-1.25,-.6,8,6,colors.cyan,.105);
+  floorPool(2,-.5,5.8,5,colors.warm,.065);
+  floorPool(0,2.3,7.2,2.1,0x7dd3fc,.045);
+
+  const bench=group();
+  const tray=group(bench);
+
+  box(tray,6.55,.25,4.48,.16,anodized,0,.32,0,true);
+  box(tray,6.74,.12,4.61,.15,titanium,0,.49,0,true);
+  box(tray,6.78,.17,4.64,.14,steel,0,.61,0,true);
+  box(tray,6.53,.09,4.38,.12,blueSteel,0,.72,0,true);
+  box(tray,6.36,.036,4.22,.09,anodized,0,.776,0);
+  box(tray,6.45,.045,.044,.016,brass,0,.49,2.29);
+  box(tray,6.46,.027,.032,.012,nickel,0,.63,2.314);
+  box(tray,4.85,.032,.029,.012,cyanLine,0,.345,2.24);
+
+  const feetPositions=[
+    [-2.83,-1.87],[2.83,-1.87],[-2.83,1.87],[2.83,1.87]
+  ];
+  for(const [x,z] of feetPositions){
+    cylinder(tray,.235,.255,.105,anodized,x,.065,z);
+    cylinder(tray,.228,.235,.075,brass,x,.15,z);
+    cylinder(tray,.189,.222,.075,titanium,x,.22,z);
+    ring(tray,.227,.012,nickel,x,.112,z);
+    floorPool(x,z,1.2,.85,0x2b3a55,.83,THREE.MultiplyBlending);
+  }
+
+  const boltPositions=[];
+  for(const x of [-3.12,3.12]){
+    for(const z of [-2.025,-1.08,.02,1.09,2.025]){
+      boltPositions.push([x,.805,z]);
+    }
+  }
+  for(const x of [-2.1,-1,0,1,2.1]){
+    boltPositions.push([x,.805,2.025],[x,.805,-2.025]);
+  }
+  const boltHeads=instances(tray,new THREE.CylinderGeometry(.061,.064,.036,12),nickel,boltPositions.length);
+  const boltSockets=instances(tray,new THREE.CylinderGeometry(.026,.026,.012,6),anodized,boltPositions.length);
+  const boltWashers=instances(tray,new THREE.CylinderGeometry(.079,.079,.012,24),brass,boltPositions.length);
+  boltPositions.forEach(([x,y,z],index)=>{
+    place(boltWashers,index,x,y-.012,z);
+    place(boltHeads,index,x,y+.009,z,1,1,1,0,index*.6,0);
+    place(boltSockets,index,x,y+.028,z,1,1,1,0,index*.74,0);
+  });
+  upload(boltHeads);
+  upload(boltSockets);
+  upload(boltWashers);
+
+  const scaleTicks=instances(tray,new THREE.BoxGeometry(1,1,1),titanium,121);
+  for(let index=0;index<121;index++){
+    const large=index%10===0;
+    const mid=index%5===0;
+    place(scaleTicks,index,-3+index*.05,.689,2.245,
+      large?.015:.008,.008,large?.095:mid?.068:.037);
+  }
+  upload(scaleTicks);
+
+  const bezelTicks=instances(tray,new THREE.BoxGeometry(1,1,1),brass,66);
+  for(let index=0;index<66;index++){
+    const side=index<33?-1:1;
+    const step=index%33;
+    place(bezelTicks,index,side*3.21,.705,-1.9+step*.118,
+      step%4===0?.099:.049,.012,.012);
+  }
+  upload(bezelTicks);
+
+  const noiseGLSL=`
+    float hash21(vec2 p){
+      vec3 p3=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
+      p3+=dot(p3,p3.yzx+33.33);
+      return fract((p3.x+p3.y)*p3.z);
+    }
+    float noise2(vec2 p){
+      vec2 cell=floor(p);
+      vec2 f=fract(p);
+      f=f*f*(3.0-2.0*f);
+      return mix(
+        mix(hash21(cell),hash21(cell+vec2(1,0)),f.x),
+        mix(hash21(cell+vec2(0,1)),hash21(cell+vec2(1,1)),f.x),
+        f.y
+      );
+    }
+    float strata(vec2 p){
+      mat2 m=mat2(.8,.6,-.6,.8);
+      float n=.52*noise2(p);
+      p=m*p*2.11+4.7;
+      n+=.27*noise2(p);
+      p=m*p*2.03+8.9;
+      n+=.14*noise2(p);
+      p=m*p*2.13+3.2;
+      return n+.07*noise2(p);
+    }
+  `;
+
+  const tileWidth=2.78;
+  const tileDepth=2.84;
+  const tileZ=.445;
+  const tileTop=1.069;
+  const tileCenters=[-1.485,1.485];
+  const stoneUniforms=[];
+  const films=[];
+  const filmEdges=[];
+
+  function stoneMaterial(polished){
+    const uniforms={
+      uBody:{value:.45},
+      uWet:{value:1},
+      uPolish:{value:polished?1:0},
+      uSample:{value:0},
+      uIndex:{value:1.5}
+    };
+    stoneUniforms.push(uniforms);
+    const material=new THREE.MeshPhysicalMaterial({
+      color:0xffffff,
+      roughness:polished?.24:.92,
+      metalness:0,
+      clearcoat:polished?.35:.025,
+      clearcoatRoughness:polished?.12:.65,
+      envMapIntensity:polished?.7:.35
+    });
+    material.onBeforeCompile=shader=>{
+      Object.assign(shader.uniforms,uniforms);
+      shader.vertexShader=`
+        varying vec3 vMineral;
+        ${shader.vertexShader}
+      `.replace('#include <begin_vertex>',`
+        #include <begin_vertex>
+        vMineral=position;
+      `);
+      shader.fragmentShader=`
+        varying vec3 vMineral;
+        uniform float uBody;
+        uniform float uWet;
+        uniform float uPolish;
+        uniform float uSample;
+        uniform float uIndex;
+        ${noiseGLSL}
+        ${shader.fragmentShader}
+      `.replace('#include <color_fragment>',`
+        #include <color_fragment>
+        vec2 mineralUV=vMineral.xz+vMineral.y*vec2(.31,.58);
+        vec2 warp=vec2(strata(mineralUV*2.7),strata(mineralUV*3.2+30.0));
+        float cloud=strata(mineralUV*3.5+warp*.82);
+        float grain=noise2(mineralUV*85.0+warp*1.2);
+        float sand=noise2(mineralUV*174.0);
+        float mineralPatch=strata(mineralUV*14.7);
+        float mica=smoothstep(.78,.94,grain)*smoothstep(.48,.8,sand);
+        float vein=abs(sin(mineralUV.y*5.1+mineralUV.x*3.8+warp.x*6.7+cloud*2.8));
+        float filament=(1.0-smoothstep(.013,.076,vein))*.12;
+        vec3 mineral=mix(vec3(1.08,.946,.792),vec3(.882,.951,1.035),cloud);
+        mineral=mix(mineral,vec3(1.19,.947,.636),step(.5,uSample)*(1.0-step(1.5,uSample)));
+        mineral=mix(mineral,vec3(.819,.984,.861),step(1.5,uSample));
+        float relief=(cloud-.5)*.39+(mineralPatch-.5)*.33+(grain-.5)*.38+(sand-.5)*.19;
+        relief*=mix(1.0,.52,uPolish);
+        float crystal=mica*mix(.25,.15,uPolish);
+        float density=.76+.06*(uIndex-1.5);
+        diffuseColor.rgb=mineral*uBody*density*max(.35,1.0+relief+crystal+filament);
+      `).replace('#include <roughnessmap_fragment>',`
+        #include <roughnessmap_fragment>
+        roughnessFactor=clamp(
+          mix(.94-.20*uWet,.245-.115*uWet,uPolish)
+          +(grain-.5)*mix(.15,.045,uPolish),.06,1.0
+        );
+      `);
+    };
+    material.customProgramCacheKey=()=>polished?'stone-polished-v3':'stone-rough-v3';
+    return material;
+  }
+
+  function terrainHash(x,z){
+    const value=Math.sin(x*127.1+z*311.7)*43758.5453;
+    return value-Math.floor(value);
+  }
+
+  function heightNoise(x,z){
+    const ix=Math.floor(x),iz=Math.floor(z);
+    let fx=x-ix,fz=z-iz;
+    fx=fx*fx*(3-2*fx);
+    fz=fz*fz*(3-2*fz);
+    return mix(
+      mix(terrainHash(ix,iz),terrainHash(ix+1,iz),fx),
+      mix(terrainHash(ix,iz+1),terrainHash(ix+1,iz+1),fx),
+      fz
+    );
+  }
+
+  function topGeometry(polished){
+    const resolution=polished?28:IS_MOBILE?88:145;
+    const geometry=new THREE.PlaneGeometry(tileWidth-.032,tileDepth-.032,resolution,resolution);
+    geometry.rotateX(-PI/2);
+    const position=geometry.attributes.position;
+    for(let index=0;index<position.count;index++){
+      const x=position.getX(index);
+      const z=position.getZ(index);
+      const edge=Math.min(tileWidth*.5-Math.abs(x),tileDepth*.5-Math.abs(z));
+      const envelope=clamp(edge*18,0,1);
+      const relief=(heightNoise(x*18,z*18)-.5)*.032
+        +(heightNoise(x*47,z*47)-.5)*.022
+        +(heightNoise(x*7,z*7)-.5)*.012;
+      position.setY(index,relief*envelope*(polished?.022:1));
+    }
+    geometry.computeVertexNormals();
+    return geometry;
+  }
+
+  function waterSkin(polished){
+    const material=glass(0xc1ecff,.14);
+    material.side=THREE.FrontSide;
+    material.roughness=polished?.037:.13;
+    material.clearcoatRoughness=polished?.035:.11;
+    material.ior=1.33335;
+    material.envMapIntensity=polished?1.28:.62;
+    const uniforms={
+      uClock:{value:0},
+      uAmount:{value:1},
+      uSmooth:{value:polished?1:0}
+    };
+    material.userData.uniforms=uniforms;
+    material.onBeforeCompile=shader=>{
+      Object.assign(shader.uniforms,uniforms);
+      shader.vertexShader=`
+        varying vec3 vSkin;
+        ${shader.vertexShader}
+      `.replace('#include <begin_vertex>',`
+        #include <begin_vertex>
+        vSkin=position;
+      `);
+      shader.fragmentShader=`
+        varying vec3 vSkin;
+        uniform float uClock;
+        uniform float uAmount;
+        uniform float uSmooth;
+        ${noiseGLSL}
+        ${shader.fragmentShader}
+      `.replace('#include <normal_fragment_maps>',`
+        #include <normal_fragment_maps>
+        vec2 q=vSkin.xz;
+        float ripple=noise2(q*3.3+vec2(uClock*.03,0.0));
+        float wave=sin(q.x*7.0+q.y*3.1+uClock*.19);
+        normal=normalize(normal+vec3(
+          (ripple-.5)*.041,
+          wave*.009,
+          (ripple-.5)*.032
+        )*uAmount);
+      `).replace('#include <opaque_fragment>',`
+        float grazing=pow(1.0-clamp(dot(normal,normalize(vViewPosition)),0.0,1.0),3.0);
+        vec2 coords=vSkin.xz;
+        float reflection=coords.x*.77+coords.y*.48+sin(coords.y*2.5)*.035;
+        float strip=1.0-smoothstep(.012,.19,abs(reflection-.49));
+        float strip2=1.0-smoothstep(.007,.052,abs(reflection-.77));
+        float edge=min(1.375-abs(coords.x),1.405-abs(coords.y));
+        float meniscus=1.0-smoothstep(.0,.041,edge);
+        outgoingLight+=vec3(.48,.71,.88)*(
+          grazing*.48+meniscus*.20+(strip*.34+strip2*.13)*mix(.25,1.0,uSmooth)
+        );
+        diffuseColor.a*=clamp(.58+grazing*1.15+meniscus*.5+strip*.5,0.0,1.0);
+        #include <opaque_fragment>
+      `);
+    };
+    material.customProgramCacheKey=()=>polished?'water-smooth-v3':'water-rough-v3';
+    return material;
+  }
+
+  const tileFrames=[];
+  for(let index=0;index<2;index++){
+    const x=tileCenters[index];
+    const polished=index===1;
+    const frame=group(tray,x,0,tileZ);
+    tileFrames.push(frame);
+    box(frame,2.936,.104,3,.085,titanium,0,.835,0,true);
+    box(frame,2.861,.063,2.924,.056,polished?nickel:brass,0,.901,0,true);
+    const sampleStone=stoneMaterial(polished);
+    box(frame,tileWidth,.163,tileDepth,.041,sampleStone,0,.975,0,true);
+    const tile=mesh(frame,topGeometry(polished),sampleStone,0,tileTop,0);
+    tile.receiveShadow=true;
+    const skin=mesh(frame,new THREE.PlaneGeometry(2.752,2.807,8,8),waterSkin(polished),0,1.1,0);
+    skin.geometry.rotateX(-PI/2);
+    skin.renderOrder=4;
+    films.push(skin);
+    const edgeGroup=group(frame);
+    filmEdges.push(edgeGroup);
+    const edging=glass(0x94d8ee,.31);
+    edging.side=THREE.FrontSide;
+    for(const side of [-1,1]){
+      box(edgeGroup,2.75,.036,.017,.007,edging,0,1.084,side*1.401);
+      box(edgeGroup,.017,.036,2.8,.007,edging,side*1.374,1.084,0);
+    }
+    edgeGroup.userData.edging=edging;
+    const tabMaterial=polished?steel:brass;
+    box(frame,.82,.047,.12,.023,tabMaterial,0,.845,1.55);
+    box(frame,.54,.016,.03,.007,polished?iceLine:warmLine,0,.871,1.55);
+  }
+
+  const grainCount=IS_MOBILE?405:1030;
+  const grains=instances(
+    tileFrames[0],
+    new THREE.IcosahedronGeometry(1,0),
+    new THREE.MeshStandardMaterial({color:0xffffff,roughness:.91,metalness:.025}),
+    grainCount
+  );
+  const grainBase=new Float32Array(grainCount*3);
+  for(let index=0;index<grainCount;index++){
+    const x=(random()-.5)*2.69;
+    const z=(random()-.5)*2.745;
+    const size=.004+random()**2*.015;
+    const h=(heightNoise(x*18,z*18)-.5)*.032
+      +(heightNoise(x*47,z*47)-.5)*.022
+      +(heightNoise(x*7,z*7)-.5)*.012;
+    place(grains,index,x,tileTop+h+.001,z,size*1.45,size*.56,size,
+      random()*2,random()*TAU,random()*.7);
+    const shade=.44+random()*.7;
+    grainBase[index*3]=shade*(.91+random()*.18);
+    grainBase[index*3+1]=shade*(.83+random()*.14);
+    grainBase[index*3+2]=shade*(.75+random()*.19);
+  }
+  upload(grains);
+
+  const dropletCount=IS_MOBILE?28:64;
+  const droplets=instances(
+    tray,
+    new THREE.SphereGeometry(1,10,7),
+    glass(0x9ddcff,.46),
+    dropletCount
+  );
+  const dropData=[];
+  for(let index=0;index<dropletCount;index++){
+    const side=index%2;
+    const angle=random()*TAU;
+    const edge=random()<.68;
+    const x=tileCenters[side]+(edge?Math.sign(Math.cos(angle))*1.30*(.92+random()*.08):(random()-.5)*2.55);
+    const z=tileZ+(edge?Math.sin(angle)*1.31:(random()-.5)*2.58);
+    const radius=.012+random()**2*.048;
+    dropData.push({x,z,radius,stretch:.8+random()*.5,angle});
+  }
+  droplets.renderOrder=5;
+
+  const scope=group(bench,-.65,2.325,-1.735);
+  scope.rotation.x=-.19;
+
+  for(const x of [-2.55,1.25]){
+    cylinder(bench,.18,.22,.115,brass,x,.865,-1.79);
+    cylinder(bench,.132,.156,.25,titanium,x,1.04,-1.79);
+    cylinder(bench,.094,.094,.73,steel,x,1.46,-1.79);
+    ring(bench,.142,.023,nickel,x,1.152,-1.79);
+    ring(bench,.128,.019,brass,x,1.67,-1.79);
+    box(bench,.29,.28,.33,.057,anodized,x,1.72,-1.79,true);
+  }
+
+  box(scope,4.78,2.33,.27,.16,anodized,0,0,-.09,true);
+  box(scope,4.72,2.27,.12,.135,steel,0,0,.066,true);
+  box(scope,4.59,2.14,.095,.105,brass,0,0,.126);
+  box(scope,4.539,2.089,.087,.094,blueSteel,0,0,.164);
+  box(scope,4.37,1.92,.051,.065,anodized,0,0,.218);
+  const scopeWell=box(scope,4.245,1.805,.032,.051,
+    new THREE.MeshPhysicalMaterial({
+      color:0x2b3a55,
+      metalness:.38,
+      roughness:.48,
+      clearcoat:.3,
+      envMapIntensity:.32
+    }),0,0,.254);
+
+  const scopeBolts=instances(scope,new THREE.CylinderGeometry(.048,.052,.024,12),nickel,8);
+  const scopeSlots=instances(scope,new THREE.BoxGeometry(.058,.009,.008),anodized,8);
+  const scopeFasteners=[
+    [-2.23,-.956],[2.23,-.956],[-2.23,.956],[2.23,.956],
+    [-2.23,0],[2.23,0],[0,-1.033],[0,1.033]
+  ];
+  scopeFasteners.forEach(([x,y],index)=>{
+    place(scopeBolts,index,x,y,.231,1,1,1,PI/2);
+    place(scopeSlots,index,x,y,.245,1,1,1,0,0,index*.74);
+  });
+  upload(scopeBolts);
+  upload(scopeSlots);
+
+  const scopeTicks=instances(scope,new THREE.BoxGeometry(1,1,1),nickel,82);
+  for(let index=0;index<82;index++){
+    const step=index%41;
+    const side=index<41?1:-1;
+    place(scopeTicks,index,-2+step*.1,side*.946,.247,
+      step%5===0?.012:.006,step%5===0?.058:.026,.012);
+  }
+  upload(scopeTicks);
+
+  const opticalGrid=instances(scope,new THREE.BoxGeometry(1,1,1),additive(0x7dd3fc,.11),24);
+  for(let index=0;index<24;index++){
+    if(index<17) place(opticalGrid,index,-2+index*.25,0,.279,.004,1.7,.003);
+    else place(opticalGrid,index,0,-.75+(index-17)*.25,.279,4.13,.004,.003);
+  }
+  upload(opticalGrid);
+
+  const opticalFilmMaterial=new THREE.ShaderMaterial({
+    transparent:true,
+    depthWrite:false,
+    uniforms:{
+      uWet:{value:1},
+      uTime:{value:0}
+    },
+    vertexShader:`
+      varying vec2 vUv;
+      void main(){
+        vUv=uv;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
+      }
+    `,
+    fragmentShader:`
+      uniform float uWet;
+      uniform float uTime;
+      varying vec2 vUv;
+      ${noiseGLSL}
+      void main(){
+        float grain=noise2(vec2(vUv.x*92.0,vUv.y*18.0));
+        float depth=1.0-vUv.y;
+        float glint=pow(vUv.y,12.0);
+        vec3 color=mix(vec3(.022,.12,.22),vec3(.07,.32,.49),depth);
+        color+=vec3(.16,.42,.61)*glint+grain*.012;
+        float wave=sin(vUv.x*31.0+uTime*.28)*.012;
+        gl_FragColor=vec4(color,uWet*(.35+depth*.2+wave));
+        #include <colorspace_fragment>
+      }
+    `
+  });
+  const opticalFilm=mesh(scope,new THREE.PlaneGeometry(4.12,.67),opticalFilmMaterial,0,-.035,.303);
+  opticalFilm.renderOrder=1;
+  const surfaceLine=box(scope,4.12,.015,.022,.006,cyanLine,0,.30,.352);
+  const surfaceHalo=box(scope,4.12,.052,.013,.006,additive(colors.cyan,.23),0,.30,.339);
+  const cutawayBase=box(scope,4.135,.354,.09,.026,
+    metal(0x65584d,.78,.12),0,-.68,.309);
+
+  const rockCount=IS_MOBILE?130:270;
+  const cutGrains=instances(
+    scope,
+    new THREE.IcosahedronGeometry(1,0),
+    new THREE.MeshStandardMaterial({color:0xffffff,roughness:.86,metalness:.07}),
+    rockCount
+  );
+  const rockBase=new Float32Array(rockCount*3);
+  for(let index=0;index<rockCount;index++){
+    const x=(random()-.5)*4.026;
+    const depth=random();
+    const y=-.438-depth*.345+.019*Math.sin(x*12)+random()*.024;
+    const radius=.035+random()*.048;
+    place(cutGrains,index,x,y,.356+random()*.035,
+      radius*(1+random()*.58),radius*(.8+random()*.65),radius*.54,
+      random(),random(),random()*TAU);
+    const tone=.5+random()*.68;
+    rockBase[index*3]=tone*1.13;
+    rockBase[index*3+1]=tone*.91;
+    rockBase[index*3+2]=tone*.66;
+  }
+  upload(cutGrains);
+
+  const topGrainCount=IS_MOBILE?42:69;
+  const upperGrains=instances(
+    scope,
+    new THREE.IcosahedronGeometry(1,1),
+    new THREE.MeshStandardMaterial({color:0xaf9673,roughness:.89}),
+    topGrainCount
+  );
+  for(let index=0;index<topGrainCount;index++){
+    const x=-2.015+4.03*index/Math.max(1,topGrainCount-1);
+    place(upperGrains,index,x,-.442+.025*Math.sin(x*13)+random()*.034,.395,
+      .054+random()*.042,.052+random()*.037,.046,
+      random()*.6,random()*.8,random()*PI);
+    colorAt(upperGrains,index,0xffffff,.67+random()*.45);
+  }
+  upload(upperGrains);
+
+  const scopeWindow=box(scope,4.19,1.765,.042,.038,glass(0xb8e6ff,.069),0,0,.481);
+  scopeWindow.renderOrder=8;
+  scopeWindow.material.side=THREE.FrontSide;
+  box(scope,4.14,.011,.014,.005,iceLine,0,.873,.505);
+
+  const pivotGeometry=new THREE.CylinderGeometry(.173,.173,.218,48);
+  for(const side of [-1,1]){
+    const pivot=mesh(scope,pivotGeometry,titanium,side*2.43,-.38,-.058);
+    pivot.rotation.z=PI/2;
+    const cap=cylinder(scope,.144,.144,.035,brass,side*2.55,-.38,-.058);
+    cap.rotation.z=PI/2;
+    const hub=cylinder(scope,.084,.084,.043,nickel,side*2.57,-.38,-.058,8);
+    hub.rotation.z=PI/2;
+  }
+
+  const bottle=group(bench,2.485,.785,-1.475);
+  cylinder(bottle,.58,.628,.098,anodized,0,.064,0);
+  cylinder(bottle,.56,.59,.046,brass,0,.137,0);
+  cylinder(bottle,.508,.54,.053,nickel,0,.183,0);
+  ring(bottle,.508,.026,brass,0,.208,0);
+  const bottleProfile=[
+    [0,.22],[.35,.22],[.408,.227],[.447,.255],[.469,.308],
+    [.475,.39],[.475,1.19],[.47,1.34],[.455,1.445],
+    [.412,1.54],[.328,1.612],[.255,1.65],[.224,1.71],
+    [.224,1.824],[.219,1.854],[.188,1.865]
+  ];
+  const bottleMaterial=glass(0xb7ddf4,.34);
+  bottleMaterial.roughness=.2;
+  bottleMaterial.clearcoatRoughness=.11;
+  bottleMaterial.side=THREE.FrontSide;
+  const shell=lathe(bottle,bottleProfile,bottleMaterial,0,0,0);
+  shell.renderOrder=5;
+  const waterMaterial=new THREE.MeshPhysicalMaterial({
+    color:0x389bc8,
+    roughness:.14,
+    metalness:.02,
+    clearcoat:1,
+    clearcoatRoughness:.09,
+    transparent:true,
+    opacity:.64,
+    depthWrite:false,
+    side:THREE.FrontSide,
+    envMapIntensity:.72
+  });
+  const reservoir=lathe(bottle,[
+    [0,.246],[.35,.246],[.412,.263],[.443,.314],[.447,.39],
+    [.447,1.203],[.441,1.216],[.426,1.221],[.405,1.209],[0,1.207]
+  ],waterMaterial,0,0,0);
+  reservoir.renderOrder=3;
+  const meniscus=ring(bottle,.436,.011,iceLine,0,1.21,0);
+  meniscus.renderOrder=6;
+
+  const dipTube=new THREE.MeshPhysicalMaterial({
+    color:0xd2e6f5,
+    roughness:.34,
+    transparent:true,
+    opacity:.6,
+    depthWrite:false
+  });
+  cylinder(bottle,.033,.033,1.42,dipTube,.012,1.032,.025,20);
+  ring(bottle,.471,.011,clearGlass,0,.392,0);
+  ring(bottle,.464,.012,clearGlass,0,1.347,0);
+
+  const bottleMarks=instances(bottle,new THREE.BoxGeometry(1,1,1),ceramic,19);
+  for(let index=0;index<19;index++){
+    const angle=-.47;
+    const radius=.476;
+    place(bottleMarks,index,Math.sin(angle)*radius,.445+index*.048,
+      Math.cos(angle)*radius,index%3===0?.121:.057,.009,.009,0,angle,0);
+  }
+  upload(bottleMarks);
+
+  cylinder(bottle,.274,.277,.079,brass,0,1.748,0);
+  cylinder(bottle,.291,.291,.224,blueSteel,0,1.889,0);
+  cylinder(bottle,.287,.295,.035,nickel,0,1.782,0);
+  cylinder(bottle,.287,.287,.041,nickel,0,2.001,0);
+  ring(bottle,.286,.012,brass,0,1.973,0);
+
+  const knurls=instances(bottle,new THREE.BoxGeometry(1,1,1),titanium,52);
+  for(let index=0;index<52;index++){
+    const angle=TAU*index/52;
+    place(knurls,index,Math.sin(angle)*.29,1.884,Math.cos(angle)*.29,
+      .013,.148,.018,0,angle,.08);
+  }
+  upload(knurls);
+
+  const nozzleBase=lathe(bottle,[
+    [0,2.018],[.206,2.018],[.206,2.073],[.17,2.127],
+    [.111,2.159],[.085,2.211],[.078,2.32],[0,2.32]
+  ],ceramic,0,0,0);
+  nozzleBase.castShadow=true;
+  const spoutCurve=new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0,2.25,0),
+    new THREE.Vector3(0,2.42,.015),
+    new THREE.Vector3(-.05,2.529,.045),
+    new THREE.Vector3(-.19,2.59,.106),
+    new THREE.Vector3(-.455,2.59,.25),
+    new THREE.Vector3(-.69,2.49,.438),
+    new THREE.Vector3(-.765,2.346,.545)
+  ]);
+  const spout=mesh(bottle,new THREE.TubeGeometry(spoutCurve,46,.054,16,false),ceramic);
+  spout.castShadow=true;
+  const spoutTip=spoutCurve.getPoint(1);
+  const tangent=spoutCurve.getTangent(1).normalize();
+  const nozzle=cylinder(bottle,.053,.068,.127,brass,spoutTip.x,spoutTip.y,spoutTip.z,32);
+  nozzle.quaternion.setFromUnitVectors(up,tangent);
+  const tip=spoutTip.clone().addScaledVector(tangent,.08);
+  const lip=cylinder(bottle,.043,.045,.055,nickel,tip.x,tip.y,tip.z,24);
+  lip.quaternion.setFromUnitVectors(up,tangent);
+  const pendant=mesh(bottle,new THREE.SphereGeometry(1,18,12),
+    glass(0x8ddfff,.73),tip.x,tip.y-.075,tip.z);
+  pendant.scale.set(.049,.078,.049);
+  pendant.renderOrder=7;
+
+  const liquidIndex=1.33335;
+  const liquidReflection=((liquidIndex-1)/(liquidIndex+1))**2;
+  const angstrom=1-1/(liquidIndex*liquidIndex);
+
+  function diffuseFresnel(indexRatio){
+    const ratio=Math.max(1.00000001,indexRatio);
+    const intervals=256;
+    let sum=0;
+    for(let index=0;index<=intervals;index++){
+      const cosine=index/intervals;
+      const sinSquared=Math.max(0,1-cosine*cosine);
+      const transmitted=Math.sqrt(Math.max(0,1-sinSquared/(ratio*ratio)));
+      const rs=(cosine-ratio*transmitted)/Math.max(1e-12,cosine+ratio*transmitted);
+      const rp=(ratio*cosine-transmitted)/Math.max(1e-12,ratio*cosine+transmitted);
+      const integrand=cosine*(rs*rs+rp*rp);
+      const weight=index===0||index===intervals?1:index%2===0?2:4;
+      sum+=weight*integrand;
+    }
+    return clamp(sum/(3*intervals),0,1);
+  }
+
+  const liquidDiffuse=diffuseFresnel(liquidIndex);
+  const lekner=1-(1-liquidDiffuse)/(liquidIndex*liquidIndex);
+  const criticalAngle=Math.asin(1/liquidIndex);
+
+  function indexContrast(index){
+    return diffuseFresnel(index)-diffuseFresnel(index/liquidIndex);
+  }
+
+  const referenceContrast=Math.max(1e-8,indexContrast(1.5));
+
+  const state={
+    wetness:1,
+    dry:.45,
+    solid:1.5,
+    rays:true,
+    pairs:true,
+    sample:'worked',
+    wet:.301,
+    body:.301,
+    absorption:.55,
+    singlePass:.55,
+    contrast:1
+  };
+
+  const samples={
+    worked:{dry:.45,kind:0},
+    sand:{dry:.182,wet:.091,kind:1},
+    mold:{dry:.141,wet:.084,kind:2}
+  };
+
+  /*
+    The supplied lesson specifies the absorption sum and the reference
+    predictions, but does not give the explicit single-pass interpolation
+    equation. This normalized Fresnel-contrast interpolation is calibrated
+    to those references; it is not an independent transcription of the
+    paper's interpolation.
+  */
+  function singlePassAbsorption(dry,contrast){
+    const dryAbsorption=1-dry;
+    const correction=.0677*contrast;
+    return clamp(dryAbsorption+dryAbsorption*dry*correction,0,1);
+  }
+
+  function roughAlbedo(dry,contrast){
+    const singlePass=singlePassAbsorption(dry,contrast);
+    const denominator=Math.max(1e-9,1-lekner*(1-singlePass));
+    const absorption=(1-liquidReflection)*singlePass/denominator;
+    return clamp(1-absorption,0,1);
+  }
+
+  const rayCount=IS_MOBILE?78:150;
+  const trailCount=IS_MOBILE?6:10;
+  const rayGroup=group(scope);
+  const rayLines=instances(
+    rayGroup,
+    new THREE.CylinderGeometry(1,1,1,5,1,true),
+    additive(0xffffff,.48),
+    rayCount,
+    true
+  );
+  const rayBeads=instances(
+    rayGroup,
+    new THREE.IcosahedronGeometry(1,0),
+    additive(0xffffff,.88),
+    rayCount*trailCount,
+    true
+  );
+  const interactionCount=IS_MOBILE?21:39;
+  const interactionBeads=instances(
+    rayGroup,
+    new THREE.IcosahedronGeometry(1,1),
+    additive(0xffffff,.78),
+    interactionCount,
+    true
+  );
+  rayLines.renderOrder=4;
+  rayBeads.renderOrder=5;
+  interactionBeads.renderOrder=5;
+
+  const rayPaths=[];
+  const pathSegments=[];
+  const segmentColors=[];
+  const hitPoints=[];
+  const maximumSegments=rayCount;
+
+  function makePath(points,types,weights,phase){
+    const path={
+      segments:[],
+      length:0,
+      phase,
+      speed:.39+random()*.16
+    };
+    for(let index=0;index<points.length-1;index++){
+      if(pathSegments.length>=maximumSegments) break;
+      const a=points[index];
+      const b=points[index+1];
+      const length=Math.max(1e-5,Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]));
+      const part={
+        a,b,length,
+        type:types[index],
+        weight:weights[index],
+        start:path.length,
+        index:pathSegments.length,
+        phase:random(),
+        radius:.0028+random()*.0028
+      };
+      path.length+=length;
+      path.segments.push(part);
+      pathSegments.push(part);
+      segmentColors.push(new THREE.Color());
+      if(index>0) hitPoints.push({point:a,type:types[index],weight:weights[index]});
+    }
+    if(path.segments.length) rayPaths.push(path);
+  }
+
+  function buildPaths(){
+    const bundles=IS_MOBILE?15:28;
+    for(let index=0;index<bundles;index++){
+      const fraction=(index+.5)/bundles;
+      const entry=-1.79+fraction*3.08+(random()-.5)*.064;
+      const thetaAir=.29+.16*Math.sin(index*.53)+random()*.04;
+      const thetaWater=Math.asin(clamp(Math.sin(thetaAir)/liquidIndex,-1,1));
+      const grainY=-.367+(random()-.5)*.051;
+      const scatter=entry+(.30-grainY)*Math.tan(thetaWater);
+      const z=.423+random()*.022;
+      const incoming=[entry-.54*Math.tan(thetaAir),.84,z];
+      const surface=[entry,.30,z];
+      const grain=[scatter,grainY,z];
+      const points=[incoming,surface,grain];
+      const types=['air','entry'];
+      const weights=[1,1-liquidReflection];
+      const trapped=index%2===0;
+      const sign=scatter>.08?-1:1;
+      const theta=trapped
+        ?criticalAngle+.063+random()*.15
+        :.12+random()*(criticalAngle-.24);
+      const xSurface=scatter+sign*(.30-grainY)*Math.tan(theta);
+      points.push([xSurface,.30,z]);
+      types.push(trapped?'trapped':'escape');
+      weights.push(1);
+      if(trapped){
+        const returnX=xSurface+sign*(.30-grainY)*Math.tan(theta);
+        const endX=clamp(returnX,-2.015,2.015);
+        const endY=.30-Math.abs((endX-xSurface)/Math.max(.01,Math.tan(theta)));
+        points.push([endX,endY,z]);
+        types.push('return');
+        weights.push(.88);
+        if(Math.abs(returnX)<1.93){
+          const nextAngle=.06+random()*.49;
+          const nextSurface=endX-sign*(.30-endY)*Math.tan(nextAngle);
+          points.push([nextSurface,.30,z]);
+          types.push('second');
+          weights.push(.69);
+          const outAngle=Math.asin(clamp(liquidIndex*Math.sin(nextAngle),-.999,.999));
+          points.push([clamp(nextSurface-sign*.48*Math.tan(outAngle),-2.03,2.03),.78,z]);
+          types.push('exit');
+          weights.push(.5);
+        }
+      }else{
+        const thetaOut=Math.asin(clamp(liquidIndex*Math.sin(theta),-.999,.999));
+        const exitX=clamp(xSurface+sign*.52*Math.tan(thetaOut),-2.03,2.03);
+        const exitY=.30+Math.min(.52,Math.abs(exitX-xSurface)/Math.max(.001,Math.tan(thetaOut)));
+        points.push([exitX,exitY,z]);
+        types.push('exit');
+        weights.push(.74);
+      }
+      makePath(points,types,weights,random());
+    }
+
+    while(pathSegments.length<maximumSegments){
+      const x=-1.72+random()*3.28;
+      const z=.43+random()*.012;
+      const sign=x>0?-1:1;
+      const theta=criticalAngle+.03+random()*.13;
+      const dx=.66*Math.tan(theta)*sign;
+      makePath(
+        [[x,-.36,z],[x+dx,.30,z],[x+2*dx,-.36,z]],
+        ['trapped','return'],[.46,.36],random()
+      );
+    }
+  }
+  buildPaths();
+
+  function rayColor(type){
+    if(type==='air') return colors.amber;
+    if(type==='entry') return colors.ice;
+    if(type==='trapped'||type==='return') return colors.lilac;
+    if(type==='second') return colors.rose;
+    if(type==='exit') return colors.mint;
+    return colors.cyan;
+  }
+
+  function rayGain(type){
+    const wet=state.wetness;
+    const survival=1-state.singlePass;
+    if(type==='air') return .55;
+    if(type==='entry') return .48+.22*wet;
+    if(type==='trapped'||type==='return'){
+      return wet*survival*1.68;
+    }
+    if(type==='second') return wet*survival*survival*1.48;
+    if(type==='exit') return survival*(1-.35*wet);
+    return survival*.95;
+  }
+
+  function updateRays(){
+    rayGroup.visible=state.rays;
+    for(let index=0;index<pathSegments.length;index++){
+      const part=pathSegments[index];
+      const a=part.a,b=part.b;
+      const gain=rayGain(part.type)*part.weight;
+      const color=rayColor(part.type);
+      segment(rayLines,index,a[0],a[1],a[2],b[0],b[1],b[2],part.radius);
+      colorAt(rayLines,index,color,gain);
+      segmentColors[index].set(color).multiplyScalar(gain);
+      for(let tail=0;tail<trailCount;tail++){
+        const fade=(1-tail/trailCount)**1.55;
+        const beadIndex=index*trailCount+tail;
+        tint.copy(segmentColors[index]).multiplyScalar(.15+fade*1.74);
+        rayBeads.setColorAt(beadIndex,tint);
+      }
+    }
+    for(let index=0;index<interactionCount;index++){
+      const hit=hitPoints[(index*7)%hitPoints.length];
+      const point=hit.point;
+      const gain=rayGain(hit.type)*hit.weight;
+      const size=.011+(index%5)*.002;
+      place(interactionBeads,index,point[0],point[1],point[2]+.005,size);
+      colorAt(interactionBeads,index,rayColor(hit.type),gain*1.73);
+    }
+    upload(rayLines);
+    upload(rayBeads);
+    upload(interactionBeads);
+  }
+
+  function animateRays(time){
+    if(!state.rays) return;
+    for(let index=0;index<pathSegments.length;index++){
+      const part=pathSegments[index];
+      const a=part.a,b=part.b;
+      const head=(time*(.33+.07*part.phase)+part.phase)%1;
+      const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2];
+      const inverse=1/Math.max(.0001,part.length);
+      const jitterScale=.0019*Math.sin(index*12.719);
+      for(let tail=0;tail<trailCount;tail++){
+        const progress=(head-tail/trailCount+1)%1;
+        const taper=1-tail/trailCount;
+        const radius=(.0047+.0069*taper)*(.81+part.phase*.32);
+        const jitter=jitterScale*Math.sin(progress*PI);
+        place(rayBeads,index*trailCount+tail,
+          a[0]+dx*progress-dy*inverse*jitter,
+          a[1]+dy*progress+dx*inverse*jitter,
+          a[2]+dz*progress+.003,
+          radius,radius,radius);
+      }
+    }
+    rayBeads.instanceMatrix.needsUpdate=true;
+  }
+
+  const comparisonLights=group(tray,0,0,0);
+  const meterCount=IS_MOBILE?70:140;
+  const meter=instances(
+    comparisonLights,
+    new THREE.BoxGeometry(1,1,1),
+    additive(0xffffff,.83),
+    meterCount,
+    true
+  );
+  meter.renderOrder=3;
+  const meterHalf=meterCount/2;
+  box(tray,5.69,.131,.035,.014,anodized,0,.578,2.323);
+
+  function updateMeter(){
+    for(let index=0;index<meterCount;index++){
+      const polished=index>=meterHalf;
+      const tick=index%meterHalf;
+      const fraction=(tick+.5)/meterHalf;
+      const x=(polished?1.48:-1.48)+(fraction-.5)*2.53;
+      const current=polished?state.dry:state.body;
+      const lit=fraction<=current/.7;
+      const retained=fraction<=state.dry/.7;
+      place(meter,index,x,.584,2.346,2.53/meterHalf*.62,
+        tick%5===0?.063:.042,.009);
+      const color=polished?colors.amber:colors.cyan;
+      colorAt(meter,index,lit?color:retained?colors.lilac:0x7dd3fc,lit?.85:retained?.19:.045);
+    }
+    upload(meter);
+  }
+
+  function updateSurface(){
+    const wetness=state.wetness;
+    const sample=samples[state.sample]||samples.worked;
+    for(let index=0;index<2;index++){
+      const uniform=stoneUniforms[index];
+      uniform.uBody.value=index===0?state.body:state.dry;
+      uniform.uWet.value=wetness;
+      uniform.uIndex.value=state.solid;
+      uniform.uSample.value=sample.kind;
+      const film=films[index];
+      film.visible=wetness>.001;
+      film.position.y=1.095+.009*wetness;
+      film.material.opacity=wetness*(index===0?.145:.25);
+      film.material.userData.uniforms.uAmount.value=wetness;
+      filmEdges[index].visible=wetness>.001;
+      filmEdges[index].userData.edging.opacity=.31*wetness;
+    }
+
+    const sampleWarm=sample.kind===1;
+    const sampleGreen=sample.kind===2;
+    for(let index=0;index<grainCount;index++){
+      const offset=index*3;
+      tint.setRGB(
+        grainBase[offset]*state.body*(sampleWarm?1.19:sampleGreen?.8:1),
+        grainBase[offset+1]*state.body*(sampleGreen?1.13:1),
+        grainBase[offset+2]*state.body*(sampleWarm?.77:1)
+      );
+      grains.setColorAt(index,tint);
+    }
+    grains.instanceColor.needsUpdate=true;
+
+    for(let index=0;index<rockCount;index++){
+      const offset=index*3;
+      const value=.18+state.body*.72;
+      tint.setRGB(
+        rockBase[offset]*value,
+        rockBase[offset+1]*value,
+        rockBase[offset+2]*value
+      );
+      cutGrains.setColorAt(index,tint);
+    }
+    cutGrains.instanceColor.needsUpdate=true;
+    upperGrains.material.color.setRGB(
+      .19+state.body*.67,
+      .14+state.body*.54,
+      .095+state.body*.42
+    );
+
+    const dropScale=Math.sqrt(Math.max(0,wetness));
+    droplets.visible=wetness>.015;
+    for(let index=0;index<dropData.length;index++){
+      const drop=dropData[index];
+      const size=drop.radius*dropScale*(1-.3*wetness);
+      place(droplets,index,drop.x,1.105,drop.z,
+        size*drop.stretch,size*.29,size,0,drop.angle,0);
+    }
+    upload(droplets);
+    droplets.material.opacity=.46*wetness;
+    pendant.visible=wetness>.005;
+    opticalFilmMaterial.uniforms.uWet.value=wetness;
+    opticalFilm.visible=wetness>.001;
+    surfaceLine.visible=wetness>.001;
+    surfaceHalo.visible=wetness>.001;
+    surfaceLine.material.opacity=.24+.62*wetness;
+    surfaceHalo.material.opacity=.23*wetness;
+    cyanLamp.intensity=1.1+1.4*wetness;
+    reservoir.scale.y=1-.11*wetness;
+    meniscus.position.y=1.21*reservoir.scale.y;
+    updateRays();
+    updateMeter();
+  }
+
+  function percent(value){
+    return `${clamp(value/.7*100,0,100).toFixed(3)}%`;
+  }
+
+  function updateMeasurements(){
+    $('measuredPairs').hidden=!state.pairs;
+    for(const name of ['sand','mold']){
+      const sample=samples[name];
+      setText(name+'Pair',`${fmt(sample.dry,3)} → ${fmt(sample.wet,3)}`);
+      $(name+'DryBar').style.width=percent(sample.dry);
+      $(name+'WetBar').style.width=percent(sample.wet);
+      const prediction=roughAlbedo(sample.dry,state.contrast);
+      $(name+'Marker').style.left=percent(prediction);
+      setText(name+'Model',fmt(prediction,4));
+    }
+  }
+
+  function updateModel(){
+    state.contrast=indexContrast(state.solid)/referenceContrast;
+    state.singlePass=singlePassAbsorption(state.dry,state.contrast);
+    state.wet=roughAlbedo(state.dry,state.contrast);
+    state.absorption=1-state.wet;
+    state.body=state.dry+(state.wet-state.dry)*state.wetness;
+    setText('dryValue',fmt(state.dry,4));
+    setText('wetValue',fmt(state.wet,4));
+    setText('bodyValue',fmt(state.body,4));
+    setText('dropValue',fmt(Math.max(0,state.dry-state.body),4));
+    setText('trapValue',fmt(lekner,4));
+    setText('angstromValue',fmt(angstrom,4));
+    setText('liquidValue',fmt(liquidIndex,5));
+    setText('solidValue',fmt(state.solid,2));
+    setText('polishedValue',fmt(state.dry,3));
+    setText('wetnessOut',fmt(state.wetness,2));
+    setText('dryOut',fmt(state.dry,3));
+    setText('solidOut',fmt(state.solid,2));
+    setText('modelPair',`${fmt(state.dry,4)} → ${fmt(state.wet,4)}`);
+    $('dryBar').style.width=percent(state.dry);
+    $('wetBar').style.width=percent(state.wet);
+    updateMeasurements();
+    updateSurface();
+  }
+
+  function rangePaint(element){
+    const low=Number(element.min);
+    const high=Number(element.max);
+    const value=Number(element.value);
+    const progress=clamp((value-low)/Math.max(.000001,high-low),0,1);
+    element.style.setProperty('--progress',`${progress*100}%`);
+  }
+
+  const rangeBindings=[
+    ['wetness','wetness'],
+    ['dryAlbedo','dry'],
+    ['solidIndex','solid']
+  ];
+
+  function syncInputs(){
+    for(const [id,key] of rangeBindings){
+      $(id).value=String(state[key]);
+      rangePaint($(id));
+    }
+    for(const button of $('preset').querySelectorAll('button')){
+      const active=button.dataset.v===state.sample;
+      button.classList.toggle('on',active);
+      button.setAttribute('aria-pressed',String(active));
+    }
+  }
+
+  for(const [id,key] of rangeBindings){
+    const element=$(id);
+    element.addEventListener('input',()=>{
+      const value=Number.parseFloat(element.value);
+      if(!Number.isFinite(value)) return;
+      state[key]=clamp(value,Number(element.min),Number(element.max));
+      rangePaint(element);
+      if(key==='dry'){
+        for(const button of $('preset').querySelectorAll('button')){
+          const sample=samples[button.dataset.v];
+          const active=Math.abs(sample.dry-state.dry)<.00001;
+          button.classList.toggle('on',active);
+          button.setAttribute('aria-pressed',String(active));
+          if(active) state.sample=button.dataset.v;
+        }
+      }
+      updateModel();
+    });
+  }
+
+  $('preset').addEventListener('click',event=>{
+    const button=event.target.closest('button[data-v]');
+    if(!button) return;
+    const sample=samples[button.dataset.v];
+    if(!sample) return;
+    state.sample=button.dataset.v;
+    state.dry=sample.dry;
+    state.solid=1.5;
+    state.wetness=1;
+    syncInputs();
+    updateModel();
+  });
+
+  function bindToggle(id,key,callback){
+    const button=$(id);
+    button.addEventListener('click',()=>{
+      state[key]=!state[key];
+      button.setAttribute('aria-pressed',String(state[key]));
+      callback();
+    });
+  }
+
+  bindToggle('showRays','rays',()=>{
+    updateRays();
+    cyanLamp.intensity=state.rays?1.1+1.4*state.wetness:.7;
+  });
+  bindToggle('showPairs','pairs',()=>{
+    updateMeasurements();
+    requestAnimationFrame(fitView);
+  });
+
+  const panel=$('panel');
+  const mobileQuery=matchMedia('(max-width:720px)');
+  let previousMobile=mobileQuery.matches;
+  let userZoom=1;
+  let fittedDistance=0;
+  let fitting=false;
+  const defaultTarget=new THREE.Vector3(0,1.56,.02);
+  const cameraDirection=new THREE.Vector3(1.34,6.72,11.7).normalize();
+  const viewAxis=new THREE.Vector3();
+  const boundsCorner=new THREE.Vector3();
+  const viewPoint=new THREE.Vector3();
+  const lookMatrix=new THREE.Matrix4();
+  const cameraRotation=new THREE.Quaternion();
+
+  function setDrawer(collapsed){
+    panel.classList.toggle('collapsed',collapsed);
+    $('panelToggle').setAttribute('aria-expanded',String(!collapsed));
+    document.body.classList.toggle('drawer-open',!collapsed);
+  }
+
+  setDrawer(previousMobile);
+
+  $('panelToggle').addEventListener('click',()=>{
+    setDrawer(!panel.classList.contains('collapsed'));
+    fitView();
+  });
+
+  const framingBounds=[
+    [-3.44,.02,-2.36],[3.44,.02,-2.36],
+    [-3.44,.02,2.36],[3.44,.02,2.36],
+    [-3.44,1.16,-2.36],[3.44,1.16,-2.36],
+    [-3.44,1.16,2.36],[3.44,1.16,2.36],
+    [-3.29,3.59,-2.17],[2.05,3.59,-2.17],
+    [-3.29,3.59,-1.05],[2.05,3.59,-1.05],
+    [1.57,3.47,-1.96],[3.13,3.47,-1.96],
+    [1.57,3.47,-.67],[3.13,3.47,-.67]
+  ];
+
+  function fitView(){
+    const width=Math.max(1,innerWidth);
+    const height=Math.max(1,innerHeight);
+    const mobile=mobileQuery.matches;
+    const collapsed=panel.classList.contains('collapsed');
+    const hudRect=document.querySelector('.hud').getBoundingClientRect();
+    const drawerRect=panel.getBoundingClientRect();
+    const captionRect=$('caption').getBoundingClientRect();
+    let left,right,top,bottom;
+
+    if(mobile){
+      left=14;
+      right=width-14;
+      top=hudRect.bottom+12;
+      bottom=drawerRect.top-12;
+      if(collapsed&&captionRect.height>0){
+        bottom=Math.min(bottom,captionRect.top-9);
+      }
+      if(bottom-top<100){
+        top=Math.min(top,height*.34);
+        bottom=Math.max(top+90,drawerRect.top-6);
+      }
+    }else{
+      left=hudRect.right+12;
+      right=collapsed?width-25:drawerRect.left-15;
+      top=height*.074;
+      bottom=captionRect.height>0?captionRect.top-14:height-42;
+      if(right-left<width*.29){
+        left=24;
+        top=hudRect.bottom+12;
+        bottom=height-48;
+        if(!collapsed) right=drawerRect.left-12;
+      }
+    }
+
+    const freeWidth=Math.max(90,right-left);
+    const freeHeight=Math.max(90,bottom-top);
+    const centerX=(left+right)*.5;
+    const centerY=(top+bottom)*.5;
+    document.documentElement.style.setProperty('--stage-x',`${centerX}px`);
+
+    if(fittedDistance>0){
+      userZoom=clamp(camera.position.distanceTo(controls.target)/fittedDistance,.72,1.8);
+      viewAxis.copy(camera.position).sub(controls.target).normalize();
+    }else{
+      viewAxis.copy(cameraDirection);
+    }
+
+    controls.target.copy(defaultTarget);
+    camera.aspect=width/height;
+    camera.clearViewOffset();
+    camera.zoom=1;
+    camera.updateProjectionMatrix();
+
+    lookMatrix.lookAt(viewAxis,new THREE.Vector3(),up);
+    cameraRotation.setFromRotationMatrix(lookMatrix).invert();
+    const focal=height/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov*.5)));
+    let distance=4;
+
+    for(const point of framingBounds){
+      boundsCorner.set(point[0],point[1],point[2]).sub(defaultTarget);
+      viewPoint.copy(boundsCorner).applyQuaternion(cameraRotation);
+      const horizontal=Math.abs(viewPoint.x)*focal/(freeWidth*.485);
+      const vertical=Math.abs(viewPoint.y)*focal/(freeHeight*.47);
+      distance=Math.max(distance,viewPoint.z+Math.max(horizontal,vertical));
+    }
+
+    fittedDistance=distance;
+    fitting=true;
+    camera.position.copy(controls.target).addScaledVector(viewAxis,distance*userZoom);
+    camera.setViewOffset(
+      width,height,
+      width*.5-centerX,
+      height*.5-centerY,
+      width,height
+    );
+    camera.updateProjectionMatrix();
+    controls.minDistance=distance*.72;
+    controls.maxDistance=distance*1.85;
+    controls.update();
+    fitting=false;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOBILE?1.5:2));
+    renderer.setSize(width,height);
+  }
+
+  controls.addEventListener('change',()=>{
+    if(!fitting&&fittedDistance>0){
+      userZoom=clamp(camera.position.distanceTo(controls.target)/fittedDistance,.72,1.85);
+    }
+  });
+
+  let resizeRequest=0;
+  window.addEventListener('resize',()=>{
+    if(mobileQuery.matches!==previousMobile){
+      previousMobile=mobileQuery.matches;
+      setDrawer(previousMobile);
+      userZoom=1;
+      fittedDistance=0;
+    }
+    cancelAnimationFrame(resizeRequest);
+    resizeRequest=requestAnimationFrame(fitView);
+  });
+
+  syncInputs();
+  updateModel();
+  animateRays(0);
+  fitView();
+
+  const clock=new THREE.Clock();
+  let elapsed=0;
+  let measuredTime=performance.now();
+  let measuredFrames=0;
+  let lost=false;
+
+  window.__sandbox={frames:0,ready:true};
+
+  renderer.domElement.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();
+    lost=true;
+    window.__sandbox.ready=false;
+    fallback('The WebGL context was lost. Reload the page to restart the sandbox.');
+  });
+
+  renderer.domElement.addEventListener('webglcontextrestored',()=>{
+    lost=false;
+    $('fallback').classList.remove('show');
+    renderer.shadowMap.needsUpdate=true;
+    window.__sandbox.ready=true;
+    clock.getDelta();
+    fitView();
+  });
+
+  function advance(dt){
+    elapsed+=dt*(REDUCED?.065:1);
+  }
+
+  function animateOptics(){
+    animateRays(elapsed);
+    opticalFilmMaterial.uniforms.uTime.value=elapsed;
+    for(const film of films){
+      film.material.userData.uniforms.uClock.value=elapsed;
+    }
+    const breathing=REDUCED?0:Math.sin(elapsed*1.38)*.008;
+    const scale=Math.sqrt(Math.max(0,state.wetness));
+    pendant.scale.set(.049*scale,.078*scale+breathing*scale,.049*scale);
+    pendant.position.y=tip.y-.061-.012*scale-breathing*.45;
+  }
+
+  function frame(){
+    if(lost) return;
+    let dt=Math.min(.05,Math.max(0,clock.getDelta()));
+    while(dt>1e-8){
+      const step=Math.min(dt,1/120);
+      advance(step);
+      dt-=step;
+    }
+    animateOptics();
+    controls.update();
+    renderer.render(scene,camera);
+    window.__sandbox.frames++;
+    measuredFrames++;
+    const now=performance.now();
+    const span=now-measuredTime;
+    if(span>=260){
+      const milliseconds=span/Math.max(1,measuredFrames);
+      setText('ms',fmt(milliseconds,1));
+      setText('fps',Math.round(1000/Math.max(.001,milliseconds)));
+      setText('drawCount',renderer.info.render.calls);
+      measuredTime=now;
+      measuredFrames=0;
+    }
+  }
+
+  document.addEventListener('visibilitychange',()=>{
+    clock.getDelta();
+    measuredTime=performance.now();
+    measuredFrames=0;
+  });
+
+  renderer.setAnimationLoop(frame);
+}
+</script>
 </body>
 </html>
+<!--
+SELF-CHECK
+House style: dark-glass studio, machined metals, glass, luminous optics and live HUD.
+Nature realism: irregular procedural stone relief, mineral grain and surface menisci.
+DPR: clamped to 2 desktop / 1.5 mobile.
+Reduced motion: slowed ambient optical transport; controls remain immediate.
+Responsive: computed camera framing for desktop and portrait, including 1280 and 390.
+Console/WebGL: no errors expected by inspection; browser execution and FPS unverified.
+Single self-contained HTML file; only pinned Three.js modules are external.
+Physics limitation: the omitted single-pass interpolation is approximated with a
+reference-calibrated Fresnel-contrast interpolation, not independently verified
+against the original Lekner and Dorf derivation.
+-->

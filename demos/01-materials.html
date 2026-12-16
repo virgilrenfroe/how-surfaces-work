@@ -1,921 +1,588 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="description" content="How Surfaces Work — a materials lab for art, design, and intro materials science. MatCap vs PBR, roughness, metalness, clearcoat, anisotropy." />
-  <title>How Surfaces Work · Lesson 01 · Materials</title>
-  <meta property="og:title" content="How Surfaces Work · Lesson 01 · Materials" />
-  <meta property="og:description" content="How Surfaces Work — Lesson 01 · Materials. See why chrome, satin, clay, and car paint look different under the same light." />
-  <meta property="og:type" content="website" />
-  <link rel="canonical" href="https://seethesystems.com/how-surfaces-work/demos/01-materials.html" />
-  <meta property="og:url" content="https://seethesystems.com/how-surfaces-work/demos/01-materials.html" />
-  <meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-01.png" />
-  <meta property="og:image:type" content="image/png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="How Surfaces Work, lesson 01: Materials." />
-  <meta property="og:site_name" content="How Surfaces Work" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="How Surfaces Work · Lesson 01 · Materials" />
-  <meta name="twitter:description" content="How Surfaces Work — Lesson 01 · Materials. See why chrome, satin, clay, and car paint look different under the same light." />
-  <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-01.png" />
-  <meta name="twitter:image:alt" content="How Surfaces Work, lesson 01: Materials." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="../assets/applied-callout.css" />
-  <style>
-    :root {
-      --ink: #050505;
-      --paper: #f4efe6;
-      --cream: #e8dfd0;
-      --mute: rgba(244, 239, 230, 0.58);
-      --dim: rgba(244, 239, 230, 0.28);
-      --accent: #5b7088;
-      --accent2: #c8f542;
-      --steel: #7ec8ff;
-      --line: rgba(244, 239, 230, 0.14);
-      --card: #101010;
-      --placard: #0e0e0e;
-      --mono: "JetBrains Mono", ui-monospace, monospace;
-      --display: "Space Grotesk", sans-serif;
-      --body: "Gabarito", sans-serif;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-    }
-    body {
-      margin: 0;
-      background: var(--ink);
-      color: var(--paper);
-      font-family: var(--body);
-      font-size: 16px;
-      line-height: 1.5;
-      overflow-x: hidden;
-    }
-    /* One shared full-page WebGL canvas (multiple-elements pattern) */
-    #c {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 1;
-      pointer-events: none;
-    }
-    .content {
-      overflow-x: clip;
-      position: relative;
-      z-index: 2;
-      pointer-events: none;
-    }
-    .content a, .content button, .content input, .content label,
-    .content .view, .content .chip, .content .ctrl {
-      pointer-events: auto;
-    }
-
-    /* —— Hero —— */
-    .hero {
-      min-height: 92vh;
-      padding: clamp(1.25rem, 4vw, 3rem);
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: clamp(1rem, 3vw, 2.5rem);
-      align-items: end;
-      position: relative;
-    }
-    .hero-kicker {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--accent2);
-      margin-bottom: 1rem;
-    }
-    .hero h1 {
-      font-family: var(--display);
-      font-weight: 500;
-      font-size: clamp(3.4rem, 11.5vw, 7.6rem);
-      line-height: 0.9;
-      letter-spacing: -0.045em;
-      margin: 0 0 1.25rem;
-      max-width: 11ch;
-    }
-    .hero h1 em {
-      font-style: normal;
-      color: var(--accent);
-    }
-    .hero-sub {
-      font-size: clamp(1.05rem, 2.2vw, 1.35rem);
-      max-width: 34ch;
-      color: var(--mute);
-      margin: 0 0 1.75rem;
-      font-weight: 500;
-    }
-    .hero-sub:has(+ .in-short) { margin-bottom: 1rem; }
-    .in-short {
-      margin: 0 0 1.35rem;
-      max-width: 42ch;
-      padding: 0.05rem 0 0.1rem 0.85rem;
-      border-left: 2px solid var(--accent);
-    }
-    .in-short-label {
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin: 0 0 0.5rem;
-      line-height: 1.3;
-    }
-    .in-short p {
-      margin: 0 0 0.45rem;
-      font-size: 15px;
-      line-height: 1.45;
-      color: var(--cream);
-    }
-    .in-short p:last-child { margin-bottom: 0; }
-    .hero-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem 1.2rem;
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--dim);
-    }
-    .hero-meta span { color: var(--paper); }
-    .hero-aside {
-      align-self: stretch;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 1.5rem;
-      padding-top: 0.5rem;
-    }
-    .hero-diagram {
-      border: 1px solid var(--line);
-      background: linear-gradient(160deg, #1c1712 0%, #0e0c0a 100%);
-      padding: 1.1rem 1.2rem;
-      position: relative;
-      overflow: hidden;
-    }
-    .hero-diagram::before {
-      content: "";
-      position: absolute;
-      top: -40%;
-      right: -20%;
-      width: 70%;
-      height: 90%;
-      background: radial-gradient(circle, rgba(255,90,31,0.22), transparent 65%);
-      pointer-events: none;
-    }
-    .hero-diagram h2 {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      margin: 0 0 0.85rem;
-      color: var(--accent);
-      position: relative;
-    }
-    .diagram-rows {
-      display: grid;
-      gap: 0.55rem;
-      position: relative;
-      font-size: 13px;
-      color: var(--cream);
-    }
-    .diagram-rows div {
-      display: grid;
-      grid-template-columns: 7.5rem 1fr;
-      gap: 0.6rem;
-      align-items: baseline;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 0.45rem;
-    }
-    .diagram-rows b {
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--steel);
-      font-weight: 400;
-    }
-    .scroll-cue {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--dim);
-    }
-    .scroll-cue a { color: var(--paper); text-decoration: none; border-bottom: 1px solid var(--accent); }
-
-    /* —— Specimens —— */
-    .specimen {
-      scroll-margin-top: 8px;
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.85fr);
-      gap: 0;
-      min-height: 78vh;
-      border-top: 1px solid var(--line);
-      position: relative;
-    }
-    .specimen.centerpiece {
-      grid-template-columns: 1fr;
-      min-height: 92vh;
-    }
-    .view-wrap {
-      position: relative;
-      min-height: 52vh;
-      background: transparent;
-    }
-    .view {
-      width: 100%;
-      height: 100%;
-      min-height: 52vh;
-      position: relative;
-      touch-action: none;
-    }
-    .centerpiece .views {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      min-height: 58vh;
-      border-bottom: 1px solid var(--line);
-    }
-    .centerpiece .view-pane {
-      position: relative;
-      border-right: 1px solid var(--line);
-      min-height: 58vh;
-    }
-    .centerpiece .view-pane:last-child { border-right: none; }
-    .view-label {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      z-index: 3;
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      padding: 6px 10px;
-      background: rgba(12,10,8,0.72);
-      border: 1px solid var(--line);
-      color: var(--accent2);
-      pointer-events: none;
-    }
-    .placard {
-      background: var(--placard);
-      border-left: 1px solid var(--line);
-      padding: clamp(1.25rem, 3vw, 2rem);
-      display: flex;
-      flex-direction: column;
-      gap: 1.1rem;
-      justify-content: center;
-    }
-    .centerpiece .placard {
-      border-left: none;
-      border-top: 1px solid var(--line);
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 1.5rem 2rem;
-      align-items: start;
-    }
-    .specimen-num {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin: 0;
-    }
-    .specimen-title {
-      font-family: var(--display);
-      font-weight: 500;
-      font-size: clamp(1.7rem, 3.6vw, 2.55rem);
-      letter-spacing: -0.035em;
-      line-height: 1.05;
-      margin: 0;
-    }
-    .lesson {
-      font-size: 14.5px;
-      color: var(--cream);
-      margin: 0;
-    }
-    .lesson p {
-      margin: 0 0 0.55rem;
-    }
-    .lesson p:last-child { margin-bottom: 0; }
-    .try {
-      border: 1px dashed rgba(200, 245, 66, 0.45);
-      background: rgba(200, 245, 66, 0.06);
-      padding: 0.85rem 1rem;
-    }
-    .try strong {
-      display: block;
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--accent2);
-      margin-bottom: 0.35rem;
-      font-weight: 700;
-    }
-    .try p { margin: 0; font-size: 14px; color: var(--paper); }
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-    }
-    .chip {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 0.45rem 0.7rem;
-      border: 1px solid var(--line);
-      background: transparent;
-      color: var(--paper);
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, color 0.15s;
-    }
-    .chip:hover, .chip[aria-pressed="true"] {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #0c0a08;
-    }
-    .ctrls {
-      display: grid;
-      gap: 0.65rem;
-    }
-    .ctrl {
-      display: grid;
-      grid-template-columns: 6.5rem 1fr 2.6rem;
-      gap: 0.55rem;
-      align-items: center;
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--mute);
-    }
-    .ctrl input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      height: 1.4rem;
-    }
-    .ctrl output { text-align: right; color: var(--paper); }
-
-    /* —— Teachers —— */
-
-    /* —— Where you see this (real-world jobs) —— */
-    .real-world {
-      border-top: 1px solid var(--line);
-      padding: clamp(2.25rem, 5.5vw, 4.5rem) clamp(1.25rem, 4vw, 3rem);
-      background: #0c0b09;
-      display: grid;
-      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-      gap: clamp(1.75rem, 4vw, 3.5rem);
-      align-items: start;
-    }
-    .use-together {
-      border-top: 1px solid var(--line);
-      padding: clamp(2.25rem, 5.5vw, 4.5rem) clamp(1.25rem, 4vw, 3rem);
-      background: #100e0c;
-      display: grid;
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
-      gap: clamp(1.25rem, 3vw, 2.5rem);
-      align-items: center;
-    }
-    .use-together h2 {
-      font-family: var(--display);
-      font-weight: 500;
-      font-size: clamp(2rem, 4.6vw, 3.1rem);
-      letter-spacing: -0.04em;
-      line-height: 1;
-      margin: 0 0 0.75rem;
-    }
-    .apply-card {
-      display: flex;
-      flex-direction: column;
-      gap: 0.45rem;
-      text-decoration: none;
-      color: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 1.25rem 1.35rem;
-      background: #141210;
-      pointer-events: auto;
-    }
-    .apply-card:hover { border-color: var(--accent); }
-    .apply-card strong {
-      font-family: var(--display);
-      font-weight: 500;
-      font-size: clamp(1.6rem, 3vw, 2.1rem);
-      letter-spacing: -0.03em;
-    }
-    .apply-card span { color: var(--mute); }
-    .apply-card .job { color: var(--accent2); }
-    .real-world h2 {
-      font-family: var(--display);
-      font-weight: 500;
-      font-size: clamp(2.1rem, 5.2vw, 3.5rem);
-      letter-spacing: -0.04em;
-      line-height: 1;
-      margin: 0 0 0.85rem;
-      max-width: 12ch;
-    }
-    .real-world .lede {
-      color: var(--mute);
-      max-width: 34ch;
-      margin: 0;
-      font-size: 15.5px;
-    }
-    .real-world-kicker {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin: 0 0 0.75rem;
-    }
-    .real-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: grid;
-      gap: 0;
-    }
-    .real-list > li {
-      display: grid;
-      grid-template-columns: 2.4rem minmax(0, 1fr);
-      gap: 0.85rem 1rem;
-      padding: 1.15rem 0 1.25rem;
-      border-top: 1px solid var(--line);
-    }
-    .real-list > li:last-child { border-bottom: 1px solid var(--line); }
-    .real-list .n {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      color: var(--accent);
-      padding-top: 0.2rem;
-    }
-    .real-list h3 {
-      font-family: var(--display);
-      font-weight: 500;
-      font-size: clamp(1.15rem, 2.4vw, 1.45rem);
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-      margin: 0 0 0.35rem;
-      color: var(--paper);
-    }
-    .real-list .job {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--steel);
-      margin: 0 0 0.55rem;
-    }
-    .real-list p {
-      margin: 0;
-      color: var(--cream);
-      font-size: 15px;
-      max-width: 58ch;
-    }
-
-    .faq {
-      border-top: 1px solid var(--line);
-      padding: clamp(2.25rem, 5.5vw, 4.5rem) clamp(1.25rem, 4vw, 3rem);
-      background: #0e0c0a;
-      display: grid;
-      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-      gap: clamp(1.75rem, 4vw, 3.5rem);
-      align-items: start;
-    }
-    .faq h2 {
-      font-family: var(--display);
-      font-weight: 500;
-      font-size: clamp(2.1rem, 5.2vw, 3.5rem);
-      letter-spacing: -0.04em;
-      line-height: 1;
-      margin: 0 0 0.85rem;
-      max-width: 12ch;
-    }
-    .faq .lede {
-      color: var(--mute);
-      max-width: 34ch;
-      margin: 0;
-      font-size: 15.5px;
-    }
-    .faq-kicker {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin: 0 0 0.75rem;
-    }
-    .faq-list {
-      display: grid;
-      gap: 0.75rem;
-    }
-    .faq .teach-card h3 {
-      font-family: var(--display);
-      font-size: clamp(1.05rem, 2vw, 1.28rem);
-      font-weight: 500;
-      letter-spacing: -0.02em;
-      text-transform: none;
-      color: var(--paper);
-      line-height: 1.25;
-      margin: 0 0 0.45rem;
-    }
-    .faq .teach-card p {
-      margin: 0;
-      font-size: 14.5px;
-      color: var(--cream);
-      max-width: 62ch;
-    }
-
-    .teachers {
-      border-top: 1px solid var(--line);
-      padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 4vw, 3rem);
-      background: #100e0b;
-      display: grid;
-      grid-template-columns: 0.9fr 1.1fr;
-      gap: clamp(1.5rem, 4vw, 3rem);
-    }
-    .teachers h2 {
-      font-family: var(--display);
-      font-weight: 500;
-      font-size: clamp(2.1rem, 5.2vw, 3.5rem);
-      letter-spacing: -0.04em;
-      line-height: 1;
-      margin: 0 0 0.75rem;
-    }
-    .teachers .lede {
-      color: var(--mute);
-      max-width: 36ch;
-      margin: 0;
-    }
-    .teach-grid {
-      display: grid;
-      gap: 1rem;
-    }
-    .teach-card {
-      border: 1px solid var(--line);
-      padding: 1.1rem 1.2rem;
-      background: var(--card);
-    }
-    .teach-card h3 {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--steel);
-      margin: 0 0 0.6rem;
-      font-weight: 700;
-    }
-    .teach-card ul {
-      margin: 0;
-      padding-left: 1.1rem;
-      color: var(--cream);
-      font-size: 14.5px;
-    }
-    .teach-card li { margin-bottom: 0.35rem; }
-    .teach-card p { margin: 0; font-size: 14.5px; color: var(--cream); }
-    .map-cols {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.75rem;
-    }
-    .map-cols .teach-card { margin: 0; }
-
-    footer {
-      border-top: 1px solid var(--line);
-      padding: 1.25rem clamp(1.25rem, 4vw, 3rem) 2rem;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem 1.5rem;
-      justify-content: space-between;
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--dim);
-    }
-    footer a { color: var(--paper); text-decoration: none; border-bottom: 1px solid var(--accent); }
-    .series-nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-      justify-content: flex-end;
-      max-width: min(92vw, 420px);
-      position: absolute;
-      top: clamp(1rem, 3vw, 1.75rem);
-      right: clamp(1rem, 3vw, 2rem);
-      z-index: 5;
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-    }
-    .series-nav a {
-      color: var(--paper);
-      text-decoration: none;
-      border-bottom: 1px solid var(--accent);
-      pointer-events: auto;
-    }
-
-    .err {
-      position: fixed;
-      left: 12px; right: 12px; bottom: 12px;
-      z-index: 20;
-      background: #3a1212;
-      color: #ffd6d6;
-      padding: 12px 14px;
-      border-radius: 8px;
-      display: none;
-      white-space: pre-wrap;
-      font-family: var(--mono);
-      font-size: 12px;
-      pointer-events: none;
-    }
-
-    @media (max-width: 860px) {
-      .hero {
-        grid-template-columns: 1fr;
-        min-height: auto;
-        padding-top: 2rem;
-        padding-bottom: 2rem;
-      }
-      .hero h1 { max-width: none; }
-      .specimen, .centerpiece .placard, .teachers, .map-cols, .real-world, .faq, .use-together {
-        grid-template-columns: 1fr;
-      }
-      .real-world, .faq { gap: 1.5rem; }
-      .real-list > li { grid-template-columns: 2rem minmax(0, 1fr); }
-
-      .placard { border-left: none; border-top: 1px solid var(--line); }
-      .centerpiece .views { grid-template-columns: 1fr; }
-      .centerpiece .view-pane { border-right: none; border-bottom: 1px solid var(--line); min-height: 42vh; }
-      .view, .view-wrap { min-height: 42vh; }
-      .specimen { min-height: auto; }
-    }
-
-    /* Series craft — Ruben-energy principles (not a copy) */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 50;
-      opacity: 0.045;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-      mix-blend-mode: overlay;
-    }
-    .hero-kicker::before {
-      content: "";
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      margin-right: 0.55rem;
-      border-radius: 50%;
-      background: var(--accent2);
-      box-shadow: 0 0 10px var(--accent2);
-      vertical-align: 1px;
-    }
-    .chip {
-      border-radius: 999px !important;
-      padding: 0.5rem 0.95rem !important;
-      letter-spacing: 0.08em !important;
-      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
-    }
-    .chip:hover {
-      transform: translateY(-1px);
-      border-color: var(--accent);
-    }
-    .chip:active { transform: translateY(0); }
-    .try {
-      border-radius: 14px;
-    }
-    .hero-diagram {
-      border-radius: 16px;
-    }
-    .teach-card {
-      border-radius: 14px;
-      transition: border-color 0.2s ease, transform 0.2s ease;
-    }
-    .teach-card:hover {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-    }
-    .series-nav a {
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      border-bottom: 1px solid var(--accent);
-      padding: 0.45rem 0.85rem;
-      transition: background 0.18s ease, color 0.18s ease;
-    }
-    .series-nav a:hover,
-    .series-nav a[aria-current="page"] {
-      background: var(--accent);
-      color: #0a0a0a;
-      border-color: var(--accent);
-    }
-    .view-label {
-      border-radius: 999px;
-    }
-    .ctrl input[type="range"] {
-      height: 1.25rem;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .chip, .teach-card, .series-nav a { transition: none !important; }
-    }
-
-
-    .ticker {
-      position: relative;
-      z-index: 6;
-      overflow: hidden;
-      border-bottom: 1px solid var(--line);
-      background: #000;
-      height: 28px;
-      display: flex;
-      align-items: center;
-      pointer-events: none;
-    }
-    .ticker-track {
-      display: flex;
-      width: max-content;
-      gap: 0;
-      animation: ticker-scroll 42s linear infinite;
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--accent2);
-      white-space: nowrap;
-    }
-    .ticker-track span { padding: 0 1.25rem; }
-    .ticker-track span::before {
-      content: "✦";
-      margin-right: 1.25rem;
-      color: var(--accent);
-      opacity: 0.7;
-    }
-    @keyframes ticker-scroll {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .ticker-track { animation: none; }
-    }
-    .hero {
-      padding-top: clamp(1rem, 3vw, 2rem);
-      align-items: stretch !important;
-      grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.25fr) !important;
-      grid-template-rows: auto auto;
-      min-height: 0 !important;
-      overflow: visible;
-    }
-    .hero-copy {
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding-bottom: 1rem;
-    }
-    .hero-copy .scroll-cue { margin-top: 1.75rem; }
-    .hero-stage {
-      position: relative;
-      min-height: min(76vh, 780px);
-      margin-right: clamp(-5rem, -6vw, -1.25rem);
-    }
-    .hero-stage .view[data-scene="hero"] {
-      position: absolute;
-      inset: 0;
-      width: auto;
-      height: auto;
-      touch-action: pan-y;
-      cursor: crosshair;
-    }
-    /* Glossary: a normal block in the flow, never over the hero */
-    .hero-gloss {
-      grid-column: 1 / -1;
-      position: relative;
-    }
-    .hero-gloss .diagram-rows {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      column-gap: 1.5rem;
-    }
-    .series-nav {
-      position: relative !important;
-      top: auto !important;
-      right: auto !important;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      max-width: none;
-      padding: 0.9rem clamp(1.25rem, 4vw, 3rem) 0;
-    }
-    .series-nav a { flex: 0 0 auto; white-space: nowrap; }
-    @media (max-width: 860px) {
-      .hero { grid-template-columns: 1fr !important; padding-top: 0.75rem; }
-      .hero-stage {
-        order: -1;
-        min-height: 46vh;
-        margin: 0 -1.25rem 0.5rem;
-      }
-      .hero-copy { padding-bottom: 0; }
-      .hero-gloss .diagram-rows { grid-template-columns: 1fr; }
-      .series-nav {
-        padding-top: 0.75rem;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        justify-content: flex-start;
-        overscroll-behavior-x: contain;
-        scrollbar-width: thin;
-        padding-bottom: 0.55rem;
-      }
-    }
-
-    .use-it { min-height: 0; }
-    .use-it .view, .use-it .view-wrap { min-height: 42vh; }
-    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
-    .stat {
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 0.7rem 0.8rem;
-      background: #141210;
-    }
-    .stat span {
-      display: block;
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--steel);
-      margin-bottom: 0.25rem;
-    }
-    .stat b {
-      font-family: var(--display);
-      font-weight: 500;
-      font-size: 1.2rem;
-      letter-spacing: -0.03em;
-      color: var(--paper);
-    }
-    .takeaway {
-      margin: 0;
-      font-family: var(--display);
-      font-weight: 500;
-      font-size: 1.2rem;
-      letter-spacing: -0.03em;
-      line-height: 1.25;
-    }
-    .note { font-size: 13.5px; color: var(--mute); margin: 0; }
-    .use-it .specimen-num { color: var(--accent2); }
-    @media (max-width: 700px) {
-      .use-it.compact-phone .view,
-      .use-it.compact-phone .view-wrap { min-height: 30vh; }
-    }
-  </style>
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f182b">
+<title>How Surfaces Work · Lesson 01 · Materials</title>
+<meta name="description" content="How Surfaces Work — a materials lab for art, design, and intro materials science. MatCap vs PBR, roughness, metalness, clearcoat, anisotropy." />
+<meta property="og:title" content="How Surfaces Work · Lesson 01 · Materials" />
+<meta property="og:description" content="How Surfaces Work — Lesson 01 · Materials. See why chrome, satin, clay, and car paint look different under the same light." />
+<meta property="og:type" content="website" />
+<link rel="canonical" href="https://seethesystems.com/how-surfaces-work/demos/01-materials.html" />
+<meta property="og:url" content="https://seethesystems.com/how-surfaces-work/demos/01-materials.html" />
+<meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-01.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="How Surfaces Work, lesson 01: Materials." />
+<meta property="og:site_name" content="How Surfaces Work" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="How Surfaces Work · Lesson 01 · Materials" />
+<meta name="twitter:description" content="How Surfaces Work — Lesson 01 · Materials. See why chrome, satin, clay, and car paint look different under the same light." />
+<meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-01.png" />
+<meta name="twitter:image:alt" content="How Surfaces Work, lesson 01: Materials." />
+<style>
+:root{
+  --bg0:#0f182b;
+  --bg1:#17243d;
+  --cyan:#38bdf8;
+  --ice:#7dd3fc;
+  --amber:#fde047;
+  --warm:#e09153;
+  --rose:#f472b6;
+  --lilac:#a78bfa;
+  --mint:#6ee7b7;
+  --ink:#e3edfb;
+  --dim:#8c9fba;
+  --line:#25365a;
+  --panel:rgba(16,26,46,.84);
+}
+*{box-sizing:border-box}
+html,body{
+  height:100%;
+  margin:0;
+  background:var(--bg0);
+  color:var(--ink);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+button,input{font:inherit}
+button{touch-action:manipulation}
+button:focus-visible,input:focus-visible,a:focus-visible{
+  outline:2px solid var(--ice);
+  outline-offset:3px;
+}
+#app{
+  position:fixed;
+  inset:0;
+  background:radial-gradient(ellipse at 48% 48%,#1a2c48,#0f182b 76%);
+}
+#app canvas{
+  display:block;
+  width:100%;
+  height:100%;
+  touch-action:none;
+  cursor:grab;
+}
+#app canvas:active{cursor:grabbing}
+.vignette{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(120% 90% at 50% 44%,transparent 46%,rgba(9,15,29,.50) 100%),
+    radial-gradient(55% 45% at 50% 40%,rgba(70,120,200,.075),transparent 72%),
+    radial-gradient(60% 50% at 50% 100%,rgba(56,189,248,.07),transparent 70%);
+}
+.mono{
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  font-variant-numeric:tabular-nums;
+}
+.hud{
+  position:fixed;
+  top:16px;
+  left:16px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:8px;
+  pointer-events:none;
+  z-index:20;
+  max-width:calc(100vw - 32px);
+}
+.badge{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:9px 14px;
+  border-radius:11px;
+  background:linear-gradient(180deg,rgba(24,36,62,.93),rgba(14,22,40,.93));
+  border:1px solid var(--line);
+  box-shadow:0 10px 30px -12px #000,inset 0 1px 0 rgba(255,255,255,.06);
+  font-size:13px;
+  white-space:nowrap;
+  letter-spacing:.2px;
+  color:var(--dim);
+}
+.badge b{color:#fff;font-weight:600}
+.badge b#drawCount,.badge b#instCount{color:var(--cyan)}
+.dot{
+  flex:0 0 auto;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--cyan);
+  box-shadow:0 0 10px 2px rgba(56,189,248,.7);
+  animation:pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%,100%{opacity:.48;transform:scale(.85)}
+  50%{opacity:1;transform:scale(1.1)}
+}
+.metrics{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:5px 16px;
+  padding:11px 13px;
+  border-radius:11px;
+  width:303px;
+  max-width:100%;
+  background:linear-gradient(180deg,rgba(24,36,62,.90),rgba(14,22,40,.88));
+  border:1px solid var(--line);
+  box-shadow:0 10px 30px -12px #000,inset 0 1px 0 rgba(255,255,255,.05);
+  font-size:12px;
+  line-height:1.28;
+  color:var(--dim);
+}
+.metrics b{
+  color:#fff;
+  font-weight:600;
+  text-align:right;
+  white-space:nowrap;
+}
+.metrics span:nth-of-type(6),
+.metrics b:nth-of-type(6){
+  padding-top:6px;
+  border-top:1px solid rgba(105,139,185,.18);
+}
+.metrics #mAlpha,.metrics #mD{color:var(--ice)}
+.metrics #mCoat,.metrics #mAniso{color:#fbe58c}
+.metrics #mDelta{color:#c8b8ff}
+.perf{
+  display:flex;
+  gap:6px;
+  font-size:11.5px;
+  color:var(--dim);
+  padding-left:4px;
+}
+.perf span{color:#b0c3de}
+.legend{
+  display:flex;
+  gap:12px;
+  font-size:11px;
+  color:#a9bbd5;
+  padding-left:4px;
+  flex-wrap:wrap;
+  max-width:340px;
+}
+.legend i{
+  display:inline-block;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  margin-right:5px;
+  vertical-align:1px;
+  background:var(--swatch);
+  box-shadow:0 0 8px color-mix(in srgb,var(--swatch) 45%,transparent);
+}
+.back{
+  pointer-events:auto;
+  align-self:flex-start;
+  margin-left:4px;
+  font-size:11.5px;
+  letter-spacing:.3px;
+  color:var(--dim);
+  text-decoration:none;
+  padding:5px 10px;
+  border-radius:8px;
+  border:1px solid var(--line);
+  background:rgba(16,26,46,.6);
+  transition:.18s;
+}
+.back:hover{
+  color:#eaf7ff;
+  border-color:rgba(56,189,248,.5);
+  box-shadow:0 0 14px -4px rgba(56,189,248,.6);
+}
+.panel{
+  position:fixed;
+  right:16px;
+  top:16px;
+  width:322px;
+  max-width:calc(100vw - 32px);
+  z-index:30;
+  background:var(--panel);
+  backdrop-filter:blur(14px) saturate(1.2);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);
+  border:1px solid var(--line);
+  border-radius:14px;
+  overflow:hidden;
+  box-shadow:0 24px 60px -24px #000,inset 0 1px 0 rgba(255,255,255,.07);
+}
+.panel-head{
+  display:flex;
+  width:100%;
+  align-items:center;
+  justify-content:space-between;
+  padding:13px 15px;
+  background:none;
+  border:0;
+  border-bottom:1px solid var(--line);
+  color:#eef5ff;
+  font:inherit;
+  font-size:12.5px;
+  font-weight:600;
+  letter-spacing:.7px;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+.panel-head:hover{background:rgba(56,189,248,.06)}
+.panel-head .chev{
+  color:var(--cyan);
+  transition:transform .25s;
+  font-size:11px;
+}
+.panel.collapsed .panel-head .chev{transform:rotate(-90deg)}
+.panel.collapsed .panel-head{border-bottom-color:transparent}
+.panel-body{
+  display:grid;
+  gap:2px;
+  padding:6px 0 10px;
+  max-height:calc(100vh - 84px);
+  max-height:calc(100dvh - 84px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#2a3d63 transparent;
+}
+.panel.collapsed .panel-body{display:none}
+.panel-body::-webkit-scrollbar{width:8px}
+.panel-body::-webkit-scrollbar-thumb{background:#2a3d63;border-radius:8px}
+section{
+  padding:11px 15px 13px;
+  border-bottom:1px solid rgba(37,54,90,.75);
+}
+section:last-child{border-bottom:0}
+h3{
+  margin:0 0 10px;
+  font-size:10.5px;
+  letter-spacing:1.1px;
+  text-transform:uppercase;
+  color:#91a8c9;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+h3::before{
+  display:block;
+  content:"";
+  width:5px;
+  height:5px;
+  border:1px solid var(--section-color,#91a8c9);
+  border-radius:50%;
+  box-shadow:0 0 6px var(--section-color,transparent);
+}
+.row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-height:30px;
+}
+.row+.row{margin-top:7px}
+.row label{
+  font-size:12.5px;
+  color:#c6d4e8;
+  display:flex;
+  justify-content:space-between;
+  width:100%;
+  gap:8px;
+}
+.row label b{
+  color:var(--cyan);
+  font-weight:600;
+  font-size:11.5px;
+  padding-right:2px;
+}
+.row.slider{display:block}
+.row.slider label{margin-bottom:2px}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  height:20px;
+  margin:0;
+  background:transparent;
+  cursor:pointer;
+  display:block;
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:4px;
+  border-radius:3px;
+  background:linear-gradient(90deg,#38bdf8 0%,#2f83b7 var(--progress,0%),#24426b var(--progress,0%),#2f5688);
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:14px;
+  height:14px;
+  margin-top:-5px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#bfe9ff,#38bdf8 60%,#1d7fb0);
+  box-shadow:0 0 10px 1px rgba(56,189,248,.55);
+  border:0;
+}
+input[type=range]::-moz-range-track{
+  height:4px;
+  border-radius:3px;
+  background:#2f5688;
+}
+input[type=range]::-moz-range-progress{
+  height:4px;
+  background:#38bdf8;
+  border-radius:3px;
+}
+input[type=range]::-moz-range-thumb{
+  width:14px;
+  height:14px;
+  border:0;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#bfe9ff,#38bdf8 60%,#1d7fb0);
+  box-shadow:0 0 10px 1px rgba(56,189,248,.55);
+}
+.seg{
+  display:flex;
+  gap:4px;
+  padding:3px;
+  background:rgba(9,15,29,.6);
+  border:1px solid var(--line);
+  border-radius:9px;
+  width:100%;
+}
+.seg button{
+  flex:1;
+  min-width:0;
+  padding:6px 5px;
+  border:0;
+  border-radius:6px;
+  background:transparent;
+  color:#8c9fba;
+  font:inherit;
+  font-size:11.5px;
+  line-height:1.32;
+  font-weight:600;
+  cursor:pointer;
+  transition:.18s;
+  letter-spacing:.12px;
+}
+.seg button:hover{color:#d6e8fa}
+.seg button.on{
+  background:linear-gradient(180deg,rgba(56,189,248,.28),rgba(56,189,248,.13));
+  color:#eaf7ff;
+  box-shadow:inset 0 0 0 1px rgba(56,189,248,.45);
+}
+#matcap button.on{
+  background:linear-gradient(180deg,rgba(167,139,250,.27),rgba(167,139,250,.12));
+  box-shadow:inset 0 0 0 1px rgba(167,139,250,.45);
+}
+#physical button.on{
+  background:linear-gradient(180deg,rgba(224,145,83,.28),rgba(224,145,83,.12));
+  box-shadow:inset 0 0 0 1px rgba(253,224,71,.36);
+}
+.toggle{
+  position:relative;
+  width:42px;
+  height:23px;
+  flex:0 0 auto;
+  border-radius:99px;
+  border:1px solid var(--line);
+  background:#101b31;
+  cursor:pointer;
+  transition:.22s;
+  padding:0;
+}
+.toggle i{
+  position:absolute;
+  top:2px;
+  left:2px;
+  width:17px;
+  height:17px;
+  border-radius:50%;
+  background:#51668c;
+  transition:.22s;
+}
+.toggle[aria-pressed=true]{
+  background:linear-gradient(180deg,rgba(56,189,248,.35),rgba(56,189,248,.16));
+  border-color:rgba(56,189,248,.55);
+  box-shadow:0 0 14px -2px rgba(56,189,248,.6);
+}
+.toggle[aria-pressed=true] i{
+  left:21px;
+  background:linear-gradient(180deg,#d6f1ff,#38bdf8);
+  box-shadow:0 0 10px 1px rgba(56,189,248,.8);
+}
+.btn{
+  width:100%;
+  padding:9px 12px;
+  border-radius:9px;
+  cursor:pointer;
+  font:inherit;
+  font-size:12px;
+  font-weight:600;
+  color:#eaf7ff;
+  border:1px solid rgba(56,189,248,.4);
+  background:linear-gradient(180deg,rgba(56,189,248,.22),rgba(56,189,248,.07));
+  transition:.18s;
+  letter-spacing:.3px;
+}
+.btn:hover{
+  background:linear-gradient(180deg,rgba(56,189,248,.34),rgba(56,189,248,.12));
+  box-shadow:0 0 18px -4px rgba(56,189,248,.7);
+}
+.btn:active{transform:translateY(1px)}
+.hint{
+  margin:7px 0 0;
+  font-size:10.5px;
+  line-height:1.5;
+  color:#8da4c5;
+}
+.hint b{font-weight:500;color:#cedcf0}
+.footer{
+  position:fixed;
+  left:16px;
+  bottom:16px;
+  font-size:11px;
+  color:#7c96ba;
+  z-index:10;
+  pointer-events:none;
+  line-height:1.55;
+  letter-spacing:.1px;
+}
+#fallback{
+  position:fixed;
+  inset:0;
+  display:none;
+  place-items:center;
+  text-align:center;
+  padding:32px;
+  z-index:99;
+  background:radial-gradient(80% 60% at 50% 40%,#17233b,#0d1424);
+}
+#fallback.show{display:grid}
+#fallback h1{
+  font-size:18px;
+  margin:0 0 10px;
+  color:#eef5ff;
+  font-weight:600;
+}
+#fallback p{
+  max-width:44ch;
+  color:#8c9fba;
+  font-size:13px;
+  line-height:1.65;
+  margin:0 auto;
+}
+@media(max-height:760px) and (min-width:721px){
+  section{padding:8px 13px 9px}
+  h3{margin-bottom:7px}
+  .row+.row{margin-top:5px}
+  .hint{margin-top:5px}
+}
+@media(max-width:1000px) and (min-width:721px){
+  .panel{width:285px;right:12px;top:12px}
+  .hud{left:12px;top:12px}
+  .metrics{width:261px;font-size:11px;gap:4px 10px}
+  .badge{font-size:11px;padding:8px 10px}
+  .legend{gap:8px;font-size:10px}
+  .seg button{font-size:10.5px}
+}
+@media(max-width:720px){
+  .panel{
+    width:calc(100vw - 24px);
+    max-width:none;
+    right:12px;
+    top:auto;
+    bottom:max(12px,env(safe-area-inset-bottom));
   }
-  </script>
-  <script src="../assets/webgl-restore.js"></script>
+  .panel.collapsed{
+    width:176px;
+    right:calc(50% - 88px);
+    border-radius:24px;
+  }
+  .panel-head{padding:12px 16px}
+  .panel-body{max-height:42vh;max-height:42dvh}
+  .hud{top:max(12px,env(safe-area-inset-top));left:12px;gap:6px}
+  .badge{font-size:11.5px;padding:8px 11px}
+  .metrics{
+    width:267px;
+    font-size:10.5px;
+    gap:3px 12px;
+    padding:7px 10px;
+  }
+  .metrics span:nth-of-type(6),
+  .metrics b:nth-of-type(6){padding-top:3px}
+  .perf{font-size:10px;gap:4px}
+  .back{font-size:10.5px;padding:5px 8px;margin-left:0}
+  .legend,.footer{display:none}
+  section{padding:10px 14px}
+}
+@media(max-width:720px) and (max-height:610px){
+  .metrics{font-size:9px;gap:2px 7px;width:229px}
+  .badge{font-size:10px;padding:6px 9px}
+  .hud{gap:4px}
+  .perf{display:none}
+  .panel-body{max-height:38dvh}
+}
+@media(prefers-reduced-motion:reduce){
+  .dot{animation:none}
+  *{transition:none!important}
+}
+</style>
 </head>
 <body>
-  <canvas id="c"></canvas>
-  <div class="err" id="err"></div>
+<div id="app"></div>
+<div class="vignette"></div>
 
-
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker-track">
-      
-      <span>DIFFUSE</span><span>SPECULAR</span><span>FRESNEL</span><span>ROUGHNESS</span>
-      <span>METALNESS</span><span>CLEARCOAT</span><span>ANISOTROPY</span><span>MATCAP</span>
-      <span>PBR</span><span>ALBEDO</span><span>NORMAL</span><span>IOR</span>
-
-      
-      <span>DIFFUSE</span><span>SPECULAR</span><span>FRESNEL</span><span>ROUGHNESS</span>
-      <span>METALNESS</span><span>CLEARCOAT</span><span>ANISOTROPY</span><span>MATCAP</span>
-      <span>PBR</span><span>ALBEDO</span><span>NORMAL</span><span>IOR</span>
-
-    </div>
+<div class="hud">
+  <div class="badge mono">
+    <span class="dot"></span>
+    <span><b>Materials</b> · <b id="instCount">0</b> instanced · <b id="drawCount">0</b> draws</span>
   </div>
-  <div class="content">
-        <nav class="series-nav" aria-label="Lessons">
+  <div class="metrics mono" aria-label="Live material measurements">
+    <span>Roughness</span><b id="mRough">0.05</b>
+    <span>Alpha = roughness²</span><b id="mAlpha">0.0025</b>
+    <span>Metalness</span><b id="mMetal">1.00</b>
+    <span title="Normal-incidence reflectance, red channel">F0 · red channel</span><b id="mF0">1.000</b>
+    <span title="GGX normal distribution at the surface normal">GGX D at normal</span><b id="mD">50930</b>
+    <span>Clearcoat</span><b id="mCoat">1.00</b>
+    <span>Anisotropy</span><b id="mAniso">0.85</b>
+    <span>Lamp angle</span><b id="mAngle">0.0°</b>
+    <span title="Change of camera-space lookup colour under lamp motion">MatCap Δ · lamp</span><b id="mDelta">0.000</b>
+  </div>
+  <div class="perf mono">
+    <span id="ms">0.0</span> ms · <span id="fps">0</span> fps
+  </div>
+  <div class="legend">
+    <span><i style="--swatch:#a78bfa"></i>MatCap</span>
+    <span><i style="--swatch:#38bdf8"></i>PBR</span>
+    <span><i style="--swatch:#fde047"></i>Physical</span>
+    <span><i style="--swatch:#ffffff"></i>Lamp</span>
+  </div>
+  <a class="back" href="../index.html">← Back to How Surfaces Work</a>
+<!-- sts-dock -->
+<div class="sts-dock" id="stsDock">
+  <p class="hero-kicker">Lesson 01 · Materials</p>
+  <footer>
+    <a class="sts-step sts-prev" href="14-albedo.html">Lesson 14</a>
+    <button type="button" class="sts-toggle" id="stsToggle" aria-expanded="false" aria-controls="stsDrawer"><span class="sts-now">Lesson 01</span><span class="sts-of"> of 14</span><span class="sts-chev" aria-hidden="true"></span></button>
+    <a class="sts-step sts-next" href="02-sheen.html">Lesson 02</a>
+  </footer>
+    <a class="sts-chip" href="../applied/01-materials.html">See it applied</a>
+  <div class="sts-drawer" id="stsDrawer" hidden>
+    <p class="sts-title">How Surfaces Work · Lesson 01</p>
+    <aside class="applied-callout" aria-labelledby="applied-callout-kettle">
+          <div class="applied-callout-card">
+            <img class="applied-callout-still" src="../applied/01-materials-still.jpg" width="1280" height="720" alt="A kettle in a gray booth. A lamp moves around it." />
+            <div class="applied-callout-body">
+              <p class="applied-callout-label" id="applied-callout-kettle">See it applied</p>
+              <p class="applied-callout-desc">One kettle under a moving lamp. Chrome, satin, clay, and car paint. A stored highlight stays put.</p>
+              <a class="applied-callout-btn" href="../applied/01-materials.html">Open the kettle <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+        </aside>
+    <nav class="series-nav" aria-label="Lessons">
       <a href="01-materials.html" aria-current="page">Lesson 01 · Surfaces</a>
       <a href="02-sheen.html">Lesson 02 · Soft</a>
       <a href="03-index-mirror.html">Lesson 03 · Index</a>
@@ -930,350 +597,1531 @@
       <a href="12-gloss.html">Lesson 12 · Gloss</a>
       <a href="13-trace.html">Lesson 13 · Trace</a>
       <a href="14-albedo.html">Lesson 14 · Albedo</a>
-      <a href="https://how-textures-work-production.up.railway.app/">How Textures Work</a>
     </nav>
-    <header class="hero" id="top">
-      <div class="hero-copy">
-        <p class="hero-kicker">Lesson 01 · Materials</p>
-        <h1>How <em>Surfaces</em> Work</h1>
-        <p class="hero-sub">A materials lab for art, design, and intro materials science. Same shape. Different light rules.</p>
-        <aside class="applied-callout" aria-labelledby="applied-callout-kettle">
-          <div class="applied-callout-card">
-            <img class="applied-callout-still" src="../applied/01-materials-still.jpg" width="1280" height="720" alt="A kettle in a gray booth. A lamp moves around it." />
-            <div class="applied-callout-body">
-              <p class="applied-callout-label" id="applied-callout-kettle">See it applied</p>
-              <p class="applied-callout-desc">One kettle under a moving lamp. Chrome, satin, clay, and car paint. A stored highlight stays put.</p>
-              <a class="applied-callout-btn" href="../applied/01-materials.html">Open the kettle <span aria-hidden="true">→</span></a>
-            </div>
-          </div>
-        </aside>
-        <div class="in-short">
-          <h2 class="in-short-label">In short</h2>
-          <p>A surface finish is how a material returns light to your eye.</p>
-          <p>Low roughness looks like chrome, higher roughness looks like satin, metalness tints metal reflections, and clearcoat adds a glossy layer on paint.</p>
-          <p>A MatCap fakes the light with one stored image. PBR computes the light from the scene.</p>
-        </div>
-        <div class="hero-meta">
-          <div>Time <span>20 min</span></div>
-          <div>You will learn <span>why chrome and satin look different</span></div>
-          <div>Try first <span>drag across the big chrome knot to see the real material</span></div>
-          <div>Core lesson <span>MatCap fakes · PBR computes</span></div>
-        </div>
-        <p class="scroll-cue"><a href="#s01">Enter the lab ↓</a></p>
-      </div>
-      <div class="hero-stage">
-        <div class="view" data-scene="hero" tabindex="0" aria-label="Large chrome knot. Drag across it to see the real material under the dot pattern."></div>
-      </div>
-      <div class="hero-diagram hero-gloss" aria-label="Lesson map">
-          <h2>What you will see</h2>
-          <div class="diagram-rows">
-            <div><b>Diffuse</b><span>Light scatters. Soft. No sharp mirror.</span></div>
-            <div><b>Specular</b><span>Mirror lobe. Highlight shape = finish.</span></div>
-            <div><b>Roughness</b><span>Micro-facets spread the highlight.</span></div>
-            <div><b>Metalness</b><span>Metals tint reflections. Dielectrics keep white Fresnel.</span></div>
-            <div><b>Clearcoat</b><span>Extra glossy layer over paint or lacquer.</span></div>
-            <div><b>Anisotropy</b><span>Brushed grooves stretch the highlight.</span></div>
-          </div>
-        </div>
-    </header>
-
-    <!-- SPECIMEN 01 MatCap -->
-    <section class="specimen" id="s01">
-      <div class="view-wrap">
-        <div class="view" data-scene="matcap" tabindex="0" aria-label="MatCap specimen: 3D view. Drag to turn."></div>
-      </div>
-      <aside class="placard">
-        <p class="specimen-num">Specimen 01 — MatCap</p>
-        <h2 class="specimen-title">Baked lighting in one image</h2>
-        <div class="lesson">
-          <p>A MatCap stores lighting in a circle image.</p>
-          <p>The shader looks up color from the surface direction.</p>
-          <p>It is cheap. It does not use real lights.</p>
-          <p>Move the light and the look stays the same.</p>
-        </div>
-        <div class="try">
-          <strong>Try this</strong>
-          <p>Switch Chrome → Satin → Clay. Drag to orbit. Notice the “light” sticks to the view, not to the room.</p>
-        </div>
-        <div class="chips" role="group" aria-label="MatCap presets">
-          <button type="button" class="chip" data-matcap="chrome" aria-pressed="true">Chrome</button>
-          <button type="button" class="chip" data-matcap="satin" aria-pressed="false">Satin</button>
-          <button type="button" class="chip" data-matcap="clay" aria-pressed="false">Clay</button>
-        </div>
-      </aside>
-    </section>
-
-    <!-- SPECIMEN 02 PBR -->
-    <section class="specimen" id="s02">
-      <div class="view-wrap">
-        <div class="view" data-scene="pbr" tabindex="0" aria-label="PBR specimen: 3D view. Drag to turn."></div>
-      </div>
-      <aside class="placard">
-        <p class="specimen-num">Specimen 02 — PBR Standard</p>
-        <h2 class="specimen-title">Computed light · room reflections</h2>
-        <div class="lesson">
-          <p>PBR estimates how micro-surfaces bounce light.</p>
-          <p>Roughness spreads the highlight.</p>
-          <p>Metalness switches metal vs dielectric rules.</p>
-          <p>The reflections come from a simple virtual room around the object.</p>
-        </div>
-        <div class="try">
-          <strong>Try this</strong>
-          <p>Drag roughness from 0 to 1. Watch the highlight spread. Then flip metalness and watch reflections tint.</p>
-        </div>
-        <div class="chips" role="group" aria-label="PBR presets">
-          <button type="button" class="chip" data-pbr="chrome" aria-pressed="true">Polished chrome</button>
-          <button type="button" class="chip" data-pbr="satin" aria-pressed="false">Satin metal</button>
-          <button type="button" class="chip" data-pbr="plastic" aria-pressed="false">Colored plastic</button>
-        </div>
-        <div class="ctrls">
-          <label class="ctrl">Roughness
-            <input id="pbr-rough" type="range" min="0" max="1" step="0.01" value="0.05" />
-            <output id="pbr-rough-out" for="pbr-rough">0.05</output>
-          </label>
-          <label class="ctrl">Metalness
-            <input id="pbr-metal" type="range" min="0" max="1" step="0.01" value="1" />
-            <output id="pbr-metal-out" for="pbr-metal">1.00</output>
-          </label>
-        </div>
-      </aside>
-    </section>
-
-    <!-- SPECIMEN 03 Physical -->
-    <section class="specimen" id="s03">
-      <div class="view-wrap">
-        <div class="view" data-scene="physical" tabindex="0" aria-label="Physical material specimen: 3D view. Drag to turn."></div>
-      </div>
-      <aside class="placard">
-        <p class="specimen-num">Specimen 03 — Physical</p>
-        <h2 class="specimen-title">Clearcoat · brushed metal</h2>
-        <div class="lesson">
-          <p>Clearcoat adds a thin glossy layer over the base paint.</p>
-          <p>Car paint and lacquer use this idea.</p>
-          <p>Anisotropy stretches the specular along brush grooves.</p>
-          <p>Same knot. Two finishes side by side in one view.</p>
-        </div>
-        <div class="try">
-          <strong>Try this</strong>
-          <p>Orbit the car-paint knot. Then raise clearcoat. Watch a second, sharper gloss sit on top of the color.</p>
-        </div>
-        <div class="chips" role="group" aria-label="Physical focus">
-          <button type="button" class="chip" data-phys="paint" aria-pressed="true">Car paint</button>
-          <button type="button" class="chip" data-phys="brush" aria-pressed="false">Brushed metal</button>
-        </div>
-        <div class="ctrls">
-          <label class="ctrl">Clearcoat
-            <input id="phys-coat" type="range" min="0" max="1" step="0.01" value="1" />
-            <output id="phys-coat-out" for="phys-coat">1.00</output>
-          </label>
-          <label class="ctrl">Anisotropy
-            <input id="phys-aniso" type="range" min="0" max="1" step="0.01" value="0.85" />
-            <output id="phys-aniso-out" for="phys-aniso">0.85</output>
-          </label>
-        </div>
-      </aside>
-    </section>
-
-    <!-- CENTERPIECE -->
-    <section class="specimen centerpiece" id="s04">
-      <div class="views">
-        <div class="view-pane">
-          <div class="view-label">MatCap · baked</div>
-          <div class="view" data-scene="compare-matcap" tabindex="0" aria-label="MatCap side of comparison"></div>
-        </div>
-        <div class="view-pane">
-          <div class="view-label">PBR · computed</div>
-          <div class="view" data-scene="compare-pbr" tabindex="0" aria-label="PBR side of comparison"></div>
-        </div>
-      </div>
-      <aside class="placard">
-        <div>
-          <p class="specimen-num">Specimen 04 — Centerpiece</p>
-          <h2 class="specimen-title">Same object. Two lighting contrasts.</h2>
-          <div class="lesson">
-            <p>Left: MatCap. Lighting is baked into the texture.</p>
-            <p>Right: PBR. Lighting is computed from the environment.</p>
-            <p>A key light orbits both scenes.</p>
-            <p>MatCap ignores the orbit. PBR tracks it.</p>
-          </div>
-        </div>
-        <div>
-          <div class="try">
-            <strong>Try this</strong>
-            <p>Watch for 10 seconds without touching. Then orbit one side. Ask: which finish would survive a real product shoot under moving lights?</p>
-          </div>
-          <div class="ctrls" style="margin-top:1rem">
-            <label class="ctrl">Orbit light
-              <input id="cmp-orbit" type="range" min="0" max="1" step="1" value="1" />
-              <output id="cmp-orbit-out" for="cmp-orbit">ON</output>
-            </label>
-          </div>
-        </div>
-      </aside>
-    </section>
-
-
-    <section class="real-world" id="real-world" aria-labelledby="real-world-title">
-      <div>
-        <p class="real-world-kicker">After the lab</p>
-        <h2 id="real-world-title">Where you see this</h2>
-        <p class="lede">These finishes are not only for demos. People in named jobs use the same ideas when they light chrome, satin, paint, and plastic for screens and stores.</p>
-      </div>
-      <ol class="real-list">
-        <li>
-          <span class="n" aria-hidden="true">01</span>
-          <div>
-            <h3>Film and game characters</h3>
-            <p class="job">Look-development artist</p>
-            <p>Look-development artists set how cloth, metal, and paint respond to light before final frames are made. They judge roughness, metalness, and clearcoat so a chrome buckle and a satin jacket stay believable when the light moves.</p>
-          </div>
-        </li>
-        <li>
-          <span class="n" aria-hidden="true">02</span>
-          <div>
-            <h3>Online stores and furniture catalogs</h3>
-            <p class="job">3D product visualization artist</p>
-            <p>Many product pages show digital models instead of studio photos, especially when one chair needs many fabric and finish variants. Visualization artists tune metalness and roughness so chrome legs look sharp and soft wood stays matte under store lighting.</p>
-          </div>
-        </li>
-        <li>
-          <span class="n" aria-hidden="true">03</span>
-          <div>
-            <h3>Car paint and trim in online builders</h3>
-            <p class="job">Automotive CGI artist</p>
-            <p>Online car builders show paint and trim as interactive 3D. Automotive CGI artists use clearcoat for lacquered paint and anisotropy for brushed metal so highlights stretch the way they do on a real panel.</p>
-          </div>
-        </li>
-        <li>
-          <span class="n" aria-hidden="true">04</span>
-          <div>
-            <h3>Product finishes before tooling</h3>
-            <p class="job">Colour and material (CMF) designer</p>
-            <p>CMF designers choose how a product will look and feel: gloss plastic, soft-touch paint, or metal. They review digital finish samples with the same ideas—roughness, metalness, and layered clear coats—before parts are made.</p>
-          </div>
-        </li>
-        <li>
-          <span class="n" aria-hidden="true">05</span>
-          <div>
-            <h3>Rooms and interiors for clients</h3>
-            <p class="job">Archviz artist</p>
-            <p>Architectural visualization artists place materials on walls, floors, and fixtures in room images. Correct roughness and metalness keep brushed steel railings and matte plaster from looking like plastic under soft daylight.</p>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <section class="faq" id="common-mistakes" aria-labelledby="faq-title">
-      <div>
-        <p class="faq-kicker">Check the idea</p>
-        <h2 id="faq-title">Common mistakes</h2>
-        <p class="lede">These are common mix-ups. Each answer uses the same ideas as the lab.</p>
-      </div>
-      <div class="faq-list">
-        <article class="teach-card">
-          <h3>Is MatCap the same as PBR?</h3>
-          <p>No. A MatCap fakes light with one stored image. PBR computes light from the scene. Move the lamp, and only the PBR finish changes.</p>
-        </article>
-        <article class="teach-card">
-          <h3>Does high roughness mean the object is dirty?</h3>
-          <p>No. Roughness is how much the tiny surface bumps spread the highlight. A clean matte eraser is rough. A polished spoon is smooth.</p>
-        </article>
-        <article class="teach-card">
-          <h3>Why do metals tint reflections?</h3>
-          <p>A metal reflects some colors and absorbs others. The highlight takes the metal color. Paint and plastic keep a white highlight.</p>
-        </article>
-        <article class="teach-card">
-          <h3>Does clearcoat replace the base color?</h3>
-          <p>No. Clearcoat is a thin glossy layer on top of the color, like lacquer on a car. The paint color stays. The extra layer adds a sharper gloss.</p>
-        </article>
-        <article class="teach-card">
-          <h3>Why does a MatCap ignore a moving light?</h3>
-          <p>The light in a MatCap is already stored in the image. It does not read the lamp in the room. PBR reads that lamp each time.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="teachers" id="teachers">
-      <div>
-        <h2>For teachers</h2>
-        <p class="lede">Short objectives, one classroom loop, and how the lab maps to studio practice and materials science.</p>
-      </div>
-      <div class="teach-grid">
-        <div class="teach-card">
-          <h3>Learning objectives</h3>
-          <ul>
-            <li>Name diffuse vs specular reflection on a real object.</li>
-            <li>Predict how roughness changes highlight size.</li>
-            <li>Explain why metals tint reflections and plastics do not.</li>
-            <li>Contrast MatCap (baked lookup) with PBR (computed lighting).</li>
-          </ul>
-        </div>
-        <div class="teach-card">
-          <h3>10-minute classroom activity</h3>
-          <p>1) Hold a phone, a matte eraser, and a metal spoon under one desk lamp. 2) Students sketch highlight shape on each. 3) Open Specimen 02 and match roughness/metalness. 4) Finish on Specimen 04: write one sentence on why MatCap fails under a moving light.</p>
-        </div>
-        <div class="map-cols">
-          <div class="teach-card">
-            <h3>Art &amp; design map</h3>
-            <p>Rendering look-dev, product design finishes, sculpture patina vs polish, concept art material callouts.</p>
-          </div>
-          <div class="teach-card">
-            <h3>Materials science map</h3>
-            <p>Surface roughness (Ra intuition), metals vs dielectrics, multilayer coatings (clearcoat ≈ lacquer), anisotropic machining marks.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="use-together" id="use-together">
-      <div>
-        <p class="real-world-kicker">Use it together</p>
-        <h2>Applied</h2>
-        <p class="lede">One night road puts the index, the wet film, and the signs in the same place. It is not another numbered lesson.</p>
-      </div>
-      <a class="apply-card" href="../applied/05-sign.html">
-        <span class="job">Applied</span>
-        <strong>Wet night road</strong>
-        <span>Headlights are points. Moonlight is a direction. Rain changes how much of that light the asphalt and the signs send back.</span>
-      </a>
-    </section>
-
-    <section class="specimen use-it compact-phone" id="use-it">
-      <div class="view-wrap">
-        <div class="view" data-scene="use" tabindex="0" aria-label="A kettle. Switch chrome, satin, clay, and car paint, and compare a stored highlight with one that follows the lamp."></div>
-      </div>
-      <aside class="placard">
-        <p class="specimen-num">Use it</p>
-        <h2 class="specimen-title">Can you trust a baked preview when the lamp moves?</h2>
-        <div class="stats">
-          <div class="stat"><span>Finish</span><b id="use-finish">Chrome</b></div>
-          <div class="stat"><span>Preview</span><b id="use-preview">Tracks the lamp</b></div>
-        </div>
-        <div class="lesson">
-          <p>Same kettle, one moving lamp. Choose the finish, then choose whether the preview is stored or follows the lamp.</p>
-        </div>
-        <div class="chips" role="group" aria-label="Finish">
-          <button type="button" class="chip" data-finish="chrome" aria-pressed="true">Chrome</button>
-          <button type="button" class="chip" data-finish="satin">Satin</button>
-          <button type="button" class="chip" data-finish="clay">Clay</button>
-          <button type="button" class="chip" data-finish="paint">Car paint</button>
-        </div>
-        <div class="chips" role="group" aria-label="Preview">
-          <button type="button" class="chip" data-preview="matcap">MatCap</button>
-          <button type="button" class="chip" data-preview="track" aria-pressed="true">Tracks the lamp</button>
-          <button type="button" class="chip" data-preview="coat">Add a coat</button>
-        </div>
-        <p class="takeaway">Roughness, metalness, and a coat survive a moving lamp. A MatCap ignores that lamp.</p>
-        <p class="note" id="use-source"></p>
-      </aside>
-    </section>
-
-        <footer>
-      <div>How Surfaces Work · Lesson 01 · Materials · <a href="02-sheen.html">Lesson 02</a> · <a href="03-index-mirror.html">Lesson 03</a> · <a href="04-wet.html">Lesson 04</a> · <a href="05-sign.html">Lesson 05</a> · <a href="06-spread.html">Lesson 06</a> · <a href="07-matte.html">Lesson 07</a> · <a href="08-budget.html">Lesson 08</a> · <a href="09-gold.html">Lesson 09</a> · <a href="10-glow.html">Lesson 10</a> · <a href="11-thickness.html">Lesson 11</a> · <a href="12-gloss.html">Lesson 12</a> · <a href="13-trace.html">Lesson 13</a> · <a href="14-albedo.html">Lesson 14</a> · <a href="https://how-textures-work-production.up.railway.app/">How Textures Work</a></div>
-      <div><a href="14-albedo.html">Lesson 14</a> <a href="02-sheen.html">Lesson 02</a> <a href="#top">Back to top</a></div>
-    </footer>
   </div>
+</div>
+<style>
+.sts-dock{pointer-events:auto;display:flex;flex-direction:column;gap:6px;max-width:min(340px,calc(100vw - 32px));font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif}
+.sts-dock .hero-kicker{margin:2px 0 0 4px;font:600 10.5px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:#7dd3fc;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sts-dock footer{display:flex;align-items:stretch;gap:0;border-radius:11px;overflow:hidden;background:linear-gradient(180deg,rgba(24,36,62,.93),rgba(14,22,40,.93));border:1px solid #25365a;box-shadow:0 10px 30px -12px #000,inset 0 1px 0 rgba(255,255,255,.06);width:max-content;max-width:100%}
+.sts-dock footer a,.sts-dock footer button{appearance:none;border:0;background:transparent;color:#8c9fba;font:500 12px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;padding:9px 11px;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s}
+.sts-dock footer a:hover,.sts-dock footer button:hover,.sts-dock footer a:focus-visible,.sts-dock footer button:focus-visible{color:#fff;background:rgba(56,189,248,.12);outline:none}
+.sts-dock .sts-prev::before{content:"\2039\00a0"}
+.sts-dock .sts-next::after{content:"\00a0\203A"}
+.sts-dock .sts-toggle{border-left:1px solid #25365a!important;border-right:1px solid #25365a!important;color:#e3edfb}
+.sts-dock .sts-now{color:#38bdf8;font-weight:700}
+.sts-dock .sts-chev::after{content:"\25BE";display:inline-block;margin-left:6px;transition:transform .2s}
+.sts-dock .sts-toggle[aria-expanded="true"] .sts-chev::after{transform:rotate(180deg)}
+.sts-dock .sts-chip{align-self:flex-start;font:500 11.5px/1 ui-sans-serif,system-ui,sans-serif;color:#e3edfb;text-decoration:none;padding:6px 11px;border-radius:999px;border:1px solid rgba(56,189,248,.45);background:rgba(56,189,248,.1);margin-left:4px}
+.sts-dock .sts-chip::after{content:"\00a0\2192"}
+.sts-dock .sts-chip:hover{background:rgba(56,189,248,.22)}
+.sts-drawer{max-height:min(62vh,520px);overflow:auto;-webkit-overflow-scrolling:touch;padding:12px;border-radius:13px;background:rgba(12,20,37,.94);border:1px solid #25365a;box-shadow:0 24px 60px -20px #000,inset 0 1px 0 rgba(255,255,255,.05);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.sts-drawer[hidden]{display:none}
+.sts-title{margin:0 0 10px;font-size:12px;color:#8c9fba;line-height:1.4}
+.sts-drawer .series-nav{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:10px}
+.sts-drawer .series-nav a{display:block;padding:7px 9px;border-radius:8px;border:1px solid #1f2e4d;color:#a9bad3;text-decoration:none;font:500 11px/1.25 ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:rgba(20,32,56,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sts-drawer .series-nav a:hover{color:#fff;border-color:#38bdf8}
+.sts-drawer .series-nav a[aria-current="page"]{color:#0b1324;background:#38bdf8;border-color:#38bdf8;font-weight:700}
+.sts-drawer .applied-callout{margin:0}
+.sts-drawer .applied-callout-card{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:start;padding:8px;border-radius:10px;border:1px solid rgba(56,189,248,.35);background:linear-gradient(180deg,rgba(56,189,248,.09),rgba(56,189,248,.03))}
+.sts-drawer .applied-callout-still{width:96px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:block}
+.sts-drawer .applied-callout-label{margin:0 0 3px;font:700 10px/1.2 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:#7dd3fc}
+.sts-drawer .applied-callout-desc{margin:0 0 6px;font-size:12px;line-height:1.4;color:#c9d6ea}
+.sts-drawer .applied-callout-btn{font-size:12px;font-weight:600;color:#38bdf8;text-decoration:none}
+.sts-drawer .applied-callout-btn:hover{text-decoration:underline}
+@media (max-height:540px) and (orientation:landscape){.sts-dock .hero-kicker,.sts-dock .sts-chip{display:none}.sts-drawer{max-height:70vh}}
+@media (prefers-reduced-motion:reduce){.sts-dock *{transition:none!important}}
+@media (max-width:420px){.sts-dock footer a,.sts-dock footer button{padding:9px 8px;font-size:11.5px}.sts-dock .sts-of{display:none}}
+</style>
+<script>
+(function(){var t=document.getElementById('stsToggle'),d=document.getElementById('stsDrawer');if(!t||!d)return;
+function set(o){d.hidden=!o;if(o){var top=d.getBoundingClientRect().top;d.style.maxHeight=Math.max(160,innerHeight-top-16)+'px';}t.setAttribute('aria-expanded',o?'true':'false');}
+t.addEventListener('click',function(e){e.stopPropagation();set(d.hidden);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!d.hidden){set(false);t.focus();}});
+document.addEventListener('pointerdown',function(e){if(!d.hidden&&!document.getElementById('stsDock').contains(e.target))set(false);});
+['pointerdown','wheel','touchstart'].forEach(function(n){document.getElementById('stsDock').addEventListener(n,function(e){e.stopPropagation();},{passive:true});});})();
+</script>
+<!-- /sts-dock -->
 
-  <script type="module" src="./01-materials.js"></script>
+
+
+</div>
+
+<aside class="panel" id="panel">
+  <button class="panel-head" id="panelToggle" aria-expanded="true" aria-controls="panelBody">
+    <span>Controls</span><span class="chev" aria-hidden="true">▾</span>
+  </button>
+  <div class="panel-body" id="panelBody">
+    <section style="--section-color:var(--lilac)">
+      <h3>MatCap</h3>
+      <div class="row">
+        <div class="seg" id="matcap" role="group" aria-label="MatCap">
+          <button data-v="chrome" class="on">Chrome</button>
+          <button data-v="satin">Satin</button>
+          <button data-v="clay">Clay</button>
+        </div>
+      </div>
+      <p class="hint">A painted reflection, indexed by the view normal.</p>
+    </section>
+
+    <section style="--section-color:var(--cyan)">
+      <h3>PBR</h3>
+      <div class="row">
+        <div class="seg" id="pbr" role="group" aria-label="PBR">
+          <button data-v="chrome" class="on">Polished chrome</button>
+          <button data-v="satin">Satin metal</button>
+          <button data-v="plastic">Coloured plastic</button>
+        </div>
+      </div>
+      <div class="row slider">
+        <label for="roughness">Roughness <b class="mono" id="roughnessVal">0.05</b></label>
+        <input type="range" id="roughness" min="0" max="1" step="0.01" value="0.05">
+      </div>
+      <div class="row slider">
+        <label for="metalness">Metalness <b class="mono" id="metalnessVal">1.00</b></label>
+        <input type="range" id="metalness" min="0" max="1" step="0.01" value="1">
+      </div>
+      <p class="hint" id="fresnelHint">F0 RGB <b class="mono" id="f0rgb">(1.00, 0.96, 0.91)</b></p>
+    </section>
+
+    <section style="--section-color:var(--amber)">
+      <h3>Physical</h3>
+      <div class="row">
+        <div class="seg" id="physical" role="group" aria-label="Physical">
+          <button data-v="paint" class="on">Car paint</button>
+          <button data-v="brushed">Brushed metal</button>
+        </div>
+      </div>
+      <div class="row slider">
+        <label for="clearcoat">Clearcoat <b class="mono" id="clearcoatVal">1.00</b></label>
+        <input type="range" id="clearcoat" min="0" max="1" step="0.01" value="1">
+      </div>
+      <div class="row slider">
+        <label for="anisotropy">Anisotropy <b class="mono" id="anisotropyVal">0.85</b></label>
+        <input type="range" id="anisotropy" min="0" max="1" step="0.01" value="0.85">
+      </div>
+      <div class="row">
+        <button class="btn" id="addCoat">Add a coat</button>
+      </div>
+      <p class="hint">Coat F0 <b class="mono" id="coatF0">0.040</b> · <b id="coatPercent">4.0%</b> at normal incidence.</p>
+    </section>
+
+    <section style="--section-color:#fff">
+      <h3>Lamp</h3>
+      <div class="row slider">
+        <label for="lampOrbit">Lamp orbit <b class="mono" id="lampOrbitVal">1.00</b></label>
+        <input type="range" id="lampOrbit" min="0" max="1" step="0.01" value="1">
+      </div>
+    </section>
+
+    <section style="--section-color:var(--ice)">
+      <h3>Compare</h3>
+      <div class="row">
+        <div class="seg" id="compare" role="group" aria-label="Compare">
+          <button data-v="matcap">MatCap</button>
+          <button data-v="tracks" class="on">Tracks the lamp</button>
+        </div>
+      </div>
+      <p class="hint" id="compareHint">The live reflection follows the brass lamp. The baked one stays put.</p>
+      <p class="hint">PBR probe Δ <b class="mono" id="pbrDelta">0.000</b> · normalized response</p>
+    </section>
+  </div>
+</aside>
+
+<div class="footer" id="footer">Drag to orbit · scroll to zoom · pick a rule set · move the lamp</div>
+
+<div id="fallback">
+  <div>
+    <h1>WebGL unavailable</h1>
+    <p id="fbmsg">This sandbox needs WebGL 2. Try enabling hardware acceleration, or open this file in a recent desktop browser.</p>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports":{
+    "three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+<script src="../assets/webgl-restore.js"></script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const $ = id => document.getElementById(id);
+const PI = Math.PI;
+const TAU = PI * 2;
+const clamp = THREE.MathUtils.clamp;
+const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+  || Math.min(innerWidth,innerHeight) < 640;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BG = 0x0f182b;
+const CYAN = 0x38bdf8;
+const ICE = 0x7dd3fc;
+const AMBER = 0xfde047;
+const COPPER = 0xe09153;
+const LILAC = 0xa78bfa;
+const MINT = 0x6ee7b7;
+const WHITE = 0xffffff;
+const PAL = [LILAC,CYAN,AMBER];
+
+function text(id,value){
+  const node = $(id);
+  const next = String(value);
+  if(node.textContent !== next) node.textContent = next;
+}
+
+function fallback(message){
+  $('fallback').classList.add('show');
+  if(message) text('fbmsg',message);
+}
+
+function start(){
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('webgl2',{
+    antialias:true,
+    alpha:false,
+    powerPreference:'high-performance'
+  });
+  if(!context){
+    fallback();
+    return;
+  }
+
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    context,
+    antialias:true,
+    alpha:false,
+    powerPreference:'high-performance'
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,IS_MOBILE ? 1.5 : 2));
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setClearColor(BG,1);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.3;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  $('app').appendChild(canvas);
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(BG,0.012);
+  const camera = new THREE.PerspectiveCamera(41,innerWidth/innerHeight,.05,260);
+  camera.position.set(.72,5.1,15.3);
+  const controls = new OrbitControls(camera,canvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = .075;
+  controls.enablePan = false;
+  controls.rotateSpeed = .67;
+  controls.zoomSpeed = .72;
+  controls.autoRotate = false;
+  controls.minPolarAngle = .47;
+  controls.maxPolarAngle = PI/2-.075;
+  controls.target.set(0,1.73,0);
+  controls.update();
+
+  const room = new RoomEnvironment();
+  const softbox = (x,y,z,w,h,color,intensity) => {
+    const card = new THREE.Mesh(
+      new THREE.PlaneGeometry(w,h),
+      new THREE.MeshBasicMaterial({
+        color:new THREE.Color(color).multiplyScalar(intensity),
+        side:THREE.DoubleSide
+      })
+    );
+    card.position.set(x,y,z);
+    card.lookAt(0,0,0);
+    room.add(card);
+  };
+  softbox(-3.8,2.6,2.7,1.3,4.5,0xc4e4ff,4.2);
+  softbox(3.7,2.2,-2.2,1.1,3.8,0xffdeac,3.4);
+  softbox(-.4,4.3,.7,4.2,1.05,0xffffff,4.8);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const environment = pmrem.fromScene(room,.035);
+  scene.environment = environment.texture;
+  scene.environmentIntensity = .76;
+  pmrem.dispose();
+  room.dispose();
+
+  function directional(color,intensity,x,y,z){
+    const light = new THREE.DirectionalLight(color,intensity);
+    light.position.set(x,y,z);
+    scene.add(light);
+    return light;
+  }
+  scene.add(new THREE.HemisphereLight(0x8fb8ff,0x433344,.72));
+  directional(0xffe3c0,2.1,4.5,7,6);
+  directional(0x9db8ff,.5,-5,3,5);
+  directional(CYAN,1.8,-6,2.5,-7);
+  directional(0xffb36b,1.35,5,4,-6);
+  const coolPoint = new THREE.PointLight(CYAN,3.3,5.6,2);
+  coolPoint.position.set(-1.4,.55,1.7);
+  scene.add(coolPoint);
+  const lampLight = new THREE.PointLight(0xffe2b9,45,15,2);
+  scene.add(lampLight);
+
+  const scratch = new THREE.Object3D();
+  const vector = new THREE.Vector3();
+  const up = new THREE.Vector3(0,1,0);
+  const tint = new THREE.Color();
+  const matrix = new THREE.Matrix4();
+  const stage = new THREE.Group();
+  scene.add(stage);
+  let instTotal = 0;
+
+  function instances(geometry,material,count,parent=stage,dynamic=false){
+    const mesh = new THREE.InstancedMesh(geometry,material,count);
+    mesh.frustumCulled = false;
+    if(dynamic) mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    parent.add(mesh);
+    instTotal += count;
+    text('instCount',instTotal);
+    return mesh;
+  }
+
+  function instance(mesh,index,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0){
+    scratch.position.set(x,y,z);
+    scratch.rotation.set(rx,ry,rz);
+    scratch.scale.set(sx,sy,sz);
+    scratch.updateMatrix();
+    mesh.setMatrixAt(index,scratch.matrix);
+  }
+
+  function segment(mesh,index,ax,ay,az,bx,by,bz,radius){
+    vector.set(bx-ax,by-ay,bz-az);
+    const length = Math.max(vector.length(),1e-7);
+    vector.divideScalar(length);
+    scratch.position.set((ax+bx)*.5,(ay+by)*.5,(az+bz)*.5);
+    scratch.quaternion.setFromUnitVectors(up,vector);
+    scratch.scale.set(radius,length,radius);
+    scratch.updateMatrix();
+    mesh.setMatrixAt(index,scratch.matrix);
+  }
+
+  function colorAt(mesh,index,color,strength=1){
+    tint.set(color).multiplyScalar(strength);
+    mesh.setColorAt(index,tint);
+  }
+
+  function finish(mesh,colors=true){
+    mesh.instanceMatrix.needsUpdate = true;
+    if(colors && mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }
+
+  function metal(color,roughness=.3,metalness=.93){
+    return new THREE.MeshStandardMaterial({
+      color,roughness,metalness,envMapIntensity:1.05
+    });
+  }
+  function glass(color=0x9fd8ff,opacity=.22){
+    return new THREE.MeshPhysicalMaterial({
+      color,opacity,transparent:true,
+      metalness:0,roughness:.115,
+      clearcoat:1,clearcoatRoughness:.12,
+      ior:1.5,depthWrite:false,
+      side:THREE.DoubleSide
+    });
+  }
+  function glow(color,opacity=1){
+    return new THREE.MeshBasicMaterial({
+      color,opacity,transparent:opacity<1,
+      toneMapped:false,depthWrite:opacity>=1
+    });
+  }
+  function additive(color,opacity=.85){
+    return new THREE.MeshBasicMaterial({
+      color,opacity,transparent:true,
+      blending:THREE.AdditiveBlending,
+      depthWrite:false,toneMapped:false
+    });
+  }
+
+  const steel = metal(0xb9c7d9,.26);
+  const titanium = metal(0x8e99a8,.35);
+  const dark = metal(0x2b3a55,.37,.78);
+  const anodized = metal(0x3a506e,.28,.86);
+  const brass = metal(0xc9a24a,.25,.96);
+  const bronze = metal(0xb78348,.32,.9);
+  const paleSteel = metal(0xc5d0de,.21,.97);
+  const smokedGlass = glass(0x78bfe5,.23);
+  const edgeGlass = glass(0xb3eaff,.37);
+  const warmWhite = glow(0xfff2d5);
+  const luminous = additive(WHITE,.79);
+
+  function mesh(geometry,material,parent=stage,x=0,y=0,z=0){
+    const object = new THREE.Mesh(geometry,material);
+    object.position.set(x,y,z);
+    parent.add(object);
+    return object;
+  }
+  function box(w,h,d,r,material,parent,x,y,z){
+    return mesh(new RoundedBoxGeometry(w,h,d,3,r),material,parent,x,y,z);
+  }
+  function cyl(rt,rb,h,material,parent,x,y,z,n=64){
+    return mesh(new THREE.CylinderGeometry(rt,rb,h,n),material,parent,x,y,z);
+  }
+  function ring(radius,tube,material,parent,x,y,z,n=96){
+    const object = mesh(
+      new THREE.TorusGeometry(radius,tube,8,n),
+      material,parent,x,y,z
+    );
+    object.rotation.x = PI/2;
+    return object;
+  }
+  function lathe(profile,material,parent,x,y,z,n=72){
+    const points = profile.map(pair=>new THREE.Vector2(pair[0],pair[1]));
+    return mesh(new THREE.LatheGeometry(points,n),material,parent,x,y,z);
+  }
+  function rod(a,b,radius,material,parent=stage){
+    vector.subVectors(b,a);
+    const length = Math.max(vector.length(),1e-6);
+    const object = cyl(radius,radius,length,material,parent,
+      (a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2,24
+    );
+    object.quaternion.setFromUnitVectors(up,vector.normalize());
+    return object;
+  }
+
+  function bakeHardware(parent){
+    const batches = new Map();
+    parent.updateMatrixWorld(true);
+    const inverse = parent.matrixWorld.clone().invert();
+    parent.traverse(object=>{
+      if(!object.isMesh || object.isInstancedMesh || object===parent) return;
+      if(object.material.transparent || object.userData.live) return;
+      if(!batches.has(object.material)) batches.set(object.material,[]);
+      batches.get(object.material).push(object);
+    });
+    for(const [material,parts] of batches){
+      if(parts.length<2) continue;
+      const geometries = [];
+      for(const part of parts){
+        const geometry = part.geometry.index
+          ? part.geometry.toNonIndexed()
+          : part.geometry.clone();
+        matrix.multiplyMatrices(inverse,part.matrixWorld);
+        geometry.applyMatrix4(matrix);
+        geometry.clearGroups();
+        geometries.push(geometry);
+      }
+      const combined = mergeGeometries(geometries,false);
+      if(combined){
+        for(const part of parts) part.removeFromParent();
+        mesh(combined,material,parent);
+      }
+      for(const geometry of geometries) geometry.dispose();
+    }
+  }
+
+  function radialTexture(stops,size=256){
+    const buffer = document.createElement('canvas');
+    buffer.width = buffer.height = size;
+    const pen = buffer.getContext('2d');
+    const half = size/2;
+    const gradient = pen.createRadialGradient(half,half,0,half,half,half);
+    for(const stop of stops) gradient.addColorStop(stop[0],stop[1]);
+    pen.fillStyle = gradient;
+    pen.fillRect(0,0,size,size);
+    return new THREE.CanvasTexture(buffer);
+  }
+
+  const fade = radialTexture([
+    [0,'#ffffff'],[.3,'#eeeeee'],[.65,'#777777'],[1,'#000000']
+  ]);
+  const glowMap = radialTexture([
+    [0,'rgba(255,255,255,1)'],
+    [.17,'rgba(255,255,255,.62)'],
+    [.48,'rgba(255,255,255,.15)'],
+    [1,'rgba(255,255,255,0)']
+  ]);
+  const shadowMap = radialTexture([
+    [0,'rgba(255,255,255,.95)'],
+    [.4,'rgba(255,255,255,.7)'],
+    [1,'rgba(255,255,255,0)']
+  ]);
+
+  const floorY = -.82;
+  const floor = mesh(
+    new THREE.CircleGeometry(28,96),
+    new THREE.MeshStandardMaterial({
+      color:0x17243d,roughness:.43,metalness:.31,
+      transparent:true,alphaMap:fade,depthWrite:false,
+      envMapIntensity:.48
+    }),scene,0,floorY,0
+  );
+  floor.rotation.x = -PI/2;
+  floor.renderOrder = -6;
+
+  const backdrop = mesh(
+    new THREE.PlaneGeometry(2,2),
+    new THREE.ShaderMaterial({
+      depthTest:false,depthWrite:false,
+      uniforms:{center:{value:new THREE.Vector2(.47,.53)}},
+      vertexShader:`
+        varying vec2 vUv;
+        void main(){
+          vUv=uv;
+          gl_Position=vec4(position.xy,0.99999,1.);
+        }`,
+      fragmentShader:`
+        varying vec2 vUv;
+        uniform vec2 center;
+        void main(){
+          vec2 p=(vUv-center)*vec2(1.1,1.35);
+          float halo=exp(-5.9*dot(p,p));
+          float faint=exp(-18.*abs(vUv.y-center.y+.12));
+          vec3 col=mix(vec3(.00478,.00913,.02416),
+                       vec3(.0144,.0315,.076),halo);
+          col+=vec3(.0013,.0026,.005)*faint;
+          gl_FragColor=vec4(col,1.);
+          #include <colorspace_fragment>
+        }`
+    }),scene
+  );
+  backdrop.frustumCulled = false;
+  backdrop.renderOrder = -20;
+
+  const grid = mesh(
+    new THREE.PlaneGeometry(44,44),
+    new THREE.ShaderMaterial({
+      transparent:true,depthWrite:false,
+      blending:THREE.AdditiveBlending,
+      vertexShader:`
+        varying vec2 vGround;
+        void main(){
+          vGround=position.xy;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        }`,
+      fragmentShader:`
+        varying vec2 vGround;
+        float gridLine(vec2 p){
+          vec2 width=max(fwidth(p),vec2(.0001));
+          vec2 d=abs(fract(p-.5)-.5)/width;
+          return 1.-min(min(d.x,d.y),1.);
+        }
+        void main(){
+          float radius=length(vGround);
+          float small=gridLine(vGround*1.25);
+          float large=gridLine(vGround*.25);
+          float fade=1.-smoothstep(3.,15.,radius);
+          float blend=(small*.105+large*.12)*fade;
+          gl_FragColor=vec4(.12,.36,.64,blend);
+        }`
+    }),scene,0,floorY+.008,0
+  );
+  grid.rotation.x = -PI/2;
+  grid.renderOrder = -5;
+
+  function pool(x,y,z,w,d,color,opacity,shadow=false,parent=scene){
+    const material = new THREE.MeshBasicMaterial({
+      color,map:shadow?shadowMap:glowMap,
+      opacity,transparent:true,depthWrite:false,
+      blending:shadow?THREE.NormalBlending:THREE.AdditiveBlending,
+      toneMapped:false
+    });
+    const plane = mesh(new THREE.PlaneGeometry(w,d),material,parent,x,y,z);
+    plane.rotation.x = -PI/2;
+    plane.renderOrder = shadow ? -3 : -2;
+    return plane;
+  }
+  pool(0,floorY+.015,0,13,5.5,0x17243d,.98,true);
+  pool(0,floorY+.02,-.1,12,4.8,CYAN,.10);
+  for(let index=0;index<3;index++){
+    const x = (index-1)*3.05;
+    pool(x,floorY+.024,.65,3.9,5.4,PAL[index],.16);
+    pool(x,floorY+.026,1.12,2.25,4.1,PAL[index],.095);
+    pool(x,floorY+.028,1.8,.5,3.9,ICE,.055);
+  }
+
+  const hardware = new THREE.Group();
+  stage.add(hardware);
+  const stationX = [-3.05,0,3.05];
+
+  box(9.65,.27,3.02,.13,dark,hardware,0,-.39,0);
+  box(9.52,.10,2.96,.048,titanium,hardware,0,-.218,0);
+  box(9.34,.07,2.85,.032,anodized,hardware,0,-.155,0);
+  box(9.78,.19,3.22,.09,smokedGlass,hardware,0,-.035,0);
+  box(9.66,.025,3.16,.011,edgeGlass,hardware,0,.064,0);
+
+  for(const side of [-1,1]){
+    box(9.36,.045,.065,.021,paleSteel,hardware,0,-.12,side*1.53);
+    box(9.16,.027,.028,.012,brass,hardware,0,-.31,side*1.505);
+    box(9.11,.035,.032,.013,glow(0x72c9f2,.62),hardware,0,.003,side*1.595);
+    for(const x of [-4.38,4.38]){
+      const z = side*1.13;
+      lathe([
+        [0,0],[.28,0],[.32,.032],[.32,.1],[.29,.14],
+        [.255,.15],[.255,.23],[.3,.245],[.3,.285],[0,.285]
+      ],dark,hardware,x,floorY,z,40);
+      ring(.286,.019,brass,hardware,x,-.68,z,48);
+      cyl(.25,.25,.07,steel,hardware,x,-.555,z,40);
+      ring(.212,.012,anodized,hardware,x,.085,z,40);
+      pool(x,floorY+.035,z,1.12,.83,0x142039,.95,true);
+    }
+  }
+
+  const boltCount = 3*12+8;
+  const boltHeads = instances(new THREE.CylinderGeometry(1,1,1,6),steel,boltCount);
+  const boltSockets = instances(new THREE.CylinderGeometry(1,1,1,6),dark,boltCount);
+  let boltIndex = 0;
+  function bolt(x,y,z,r){
+    instance(boltHeads,boltIndex,x,y,z,r,.035,r,0,PI/6,0);
+    instance(boltSockets,boltIndex,x,y+.019,z,r*.48,.008,r*.48,0,PI/6,0);
+    boltIndex++;
+  }
+
+  for(const x of [-4.56,4.56,-1.525,1.525]){
+    for(const z of [-1.29,1.29]) bolt(x,.085,z,.069);
+  }
+
+  const knurlsPer = IS_MOBILE ? 60 : 124;
+  const knurls = instances(new THREE.BoxGeometry(1,1,1),titanium,3*knurlsPer);
+  const tickCount = IS_MOBILE ? 80 : 160;
+  const dialTicks = instances(new THREE.BoxGeometry(1,1,1),luminous,3*tickCount);
+  const dialDots = instances(
+    new THREE.IcosahedronGeometry(1,0),additive(WHITE,.93),3*tickCount
+  );
+  const stationRings = [];
+  const probeOrigins = [];
+  const stationGroups = [];
+
+  for(let station=0;station<3;station++){
+    const x = stationX[station];
+    const accent = PAL[station];
+    const body = new THREE.Group();
+    body.position.x = x;
+    hardware.add(body);
+    stationGroups.push(body);
+
+    lathe([
+      [0,0],[1.27,0],[1.34,.035],[1.355,.07],[1.355,.13],
+      [1.33,.15],[1.31,.17],[1.31,.205],[1.27,.235],[0,.235]
+    ],dark,body,0,.073,0,96);
+    cyl(1.285,1.31,.05,steel,body,0,.327,0,96);
+    cyl(1.255,1.27,.046,anodized,body,0,.372,0,96);
+    cyl(1.14,1.16,.025,dark,body,0,.411,0,96);
+    cyl(1.09,1.09,.012,titanium,body,0,.43,0,96);
+    cyl(1.045,1.045,.015,anodized,body,0,.445,0,96);
+    ring(1.342,.014,brass,body,0,.205,0);
+    ring(1.257,.013,paleSteel,body,0,.394,0);
+    ring(1.098,.012,brass,body,0,.446,0);
+    ring(.95,.006,steel,body,0,.455,0);
+    ring(.89,.005,dark,body,0,.456,0);
+
+    const outerBand = ring(1.338,.021,glow(accent),body,0,.256,0);
+    const innerBand = ring(1.168,.012,additive(accent,.84),body,0,.411,0);
+    stationRings.push([outerBand,innerBand]);
+    pool(x,.462,.02,2.33,2.33,accent,.09,false,stage);
+    pool(x,.464,-.15,1.88,1.28,0x23334c,.9,true,stage);
+
+    for(let index=0;index<knurlsPer;index++){
+      const angle = index*TAU/knurlsPer;
+      const radius = 1.348;
+      instance(knurls,station*knurlsPer+index,
+        x+Math.sin(angle)*radius,.176,Math.cos(angle)*radius,
+        .024,.079,.021,0,angle,.15
+      );
+    }
+    for(let index=0;index<tickCount;index++){
+      const angle = index*TAU/tickCount;
+      const major = index%10===0;
+      const mid = index%5===0;
+      const radius = major ? 1.207 : 1.221;
+      const id = station*tickCount+index;
+      instance(dialTicks,id,
+        x+Math.sin(angle)*radius,.414,Math.cos(angle)*radius,
+        major?.019:.009,.009,major?.088:mid?.057:.029,0,angle,0
+      );
+      colorAt(dialTicks,id,accent,major?1.2:mid?.72:.38);
+      const size = major?.022:.011;
+      instance(dialDots,id,
+        x+Math.sin(angle)*1.336,.258,Math.cos(angle)*1.336,
+        size,size,size
+      );
+      colorAt(dialDots,id,accent,major?1.32:.52);
+    }
+    for(let index=0;index<12;index++){
+      const angle = (index+.5)*TAU/12;
+      bolt(x+Math.sin(angle)*1.286,.372,Math.cos(angle)*1.286,.033);
+    }
+
+    const rearZ = -.41;
+    cyl(.45,.51,.105,titanium,body,0,.514,rearZ);
+    cyl(.36,.415,.085,brass,body,0,.596,rearZ);
+    cyl(.285,.285,.79,smokedGlass,body,0,1.018,rearZ);
+    cyl(.080,.080,.79,paleSteel,body,0,1.018,rearZ);
+    ring(.294,.019,steel,body,0,.667,rearZ);
+    ring(.294,.019,steel,body,0,1.345,rearZ);
+    cyl(.37,.31,.09,titanium,body,0,1.40,rearZ);
+    cyl(.44,.405,.055,dark,body,0,1.474,rearZ);
+    ring(.426,.014,glow(accent,.86),body,0,1.49,rearZ);
+
+    for(const localX of [-.625,.625]){
+      cyl(.478,.50,.055,titanium,body,localX,.491,.365);
+      cyl(.455,.475,.048,dark,body,localX,.54,.365);
+      ring(.433,.011,brass,body,localX,.568,.365,64);
+      pool(x+localX,.571,.365,.95,.85,0x283b56,.97,true,stage);
+    }
+
+    const probeZ = 1.405;
+    cyl(.266,.282,.075,dark,body,0,.135,probeZ,48);
+    cyl(.231,.257,.045,brass,body,0,.194,probeZ,48);
+    cyl(.188,.203,.052,steel,body,0,.24,probeZ,48);
+    ring(.215,.013,glow(accent),body,0,.232,probeZ,48);
+    const probe = mesh(new THREE.SphereGeometry(.139,32,20),paleSteel,body,0,.365,probeZ);
+    probe.userData.live = true;
+    probeOrigins.push(new THREE.Vector3(x,.365,probeZ));
+  }
+  finish(boltHeads,false);
+  finish(boltSockets,false);
+  finish(knurls,false);
+  finish(dialTicks);
+  finish(dialDots);
+
+  const rear = -1.27;
+  for(const x of [-4.39,4.39]){
+    cyl(.228,.265,.15,dark,hardware,x,.149,rear);
+    cyl(.195,.222,.115,brass,hardware,x,.272,rear);
+    cyl(.113,.128,4.52,titanium,hardware,x,2.565,rear);
+    cyl(.065,.065,4.48,steel,hardware,x,2.56,rear+.105,24);
+    cyl(.172,.172,.15,brass,hardware,x,4.793,rear);
+    cyl(.145,.157,.095,paleSteel,hardware,x,4.91,rear);
+    for(const y of [.4,.53,4.54,4.66]){
+      ring(.129,.015,brass,hardware,x,y,rear,40);
+    }
+    for(const y of [1.12,2.04,2.96,3.88]){
+      ring(.119,.009,dark,hardware,x,y,rear,40);
+    }
+    const inward = x>0 ? -1 : 1;
+    rod(new THREE.Vector3(x,4.15,rear),
+        new THREE.Vector3(x+inward*.68,4.83,rear),
+        .054,steel,hardware);
+  }
+  box(8.98,.19,.25,.07,dark,hardware,0,4.84,rear);
+  box(8.85,.042,.035,.017,brass,hardware,0,4.884,rear+.127);
+  box(8.72,.03,.025,.012,paleSteel,hardware,0,4.785,rear+.13);
+  box(.29,.19,1.42,.06,titanium,hardware,0,4.84,-.63);
+  box(.075,.044,1.39,.018,brass,hardware,0,4.94,-.63);
+  cyl(.28,.30,.14,steel,hardware,0,4.92,0);
+  cyl(.217,.238,.185,dark,hardware,0,4.785,0);
+  ring(.225,.023,brass,hardware,0,4.76,0);
+  cyl(.152,.152,.18,brass,hardware,0,4.64,0);
+  ring(.15,.015,paleSteel,hardware,0,4.57,0);
+
+  const railTicksCount = IS_MOBILE ? 61 : 121;
+  const railTicks = instances(new THREE.BoxGeometry(1,1,1),luminous,railTicksCount);
+  for(let index=0;index<railTicksCount;index++){
+    const x = -4.18+8.36*index/(railTicksCount-1);
+    const major = index%10===0;
+    instance(railTicks,index,x,4.835,rear+.134,
+      major?.018:.009,major?.072:.033,.009
+    );
+    colorAt(railTicks,index,major?ICE:0x9aa7ba,major?.9:.45);
+  }
+  finish(railTicks);
+
+  const orbit = new THREE.Group();
+  stage.add(orbit);
+  const lampRadius = 2.92;
+  const orbitY = 4.525;
+  const orbitCount = IS_MOBILE ? 108 : 240;
+  const orbitTicks = instances(new THREE.BoxGeometry(1,1,1),additive(WHITE,.59),orbitCount);
+  for(let index=0;index<orbitCount;index++){
+    const angle = TAU*index/orbitCount;
+    const major = index%(IS_MOBILE?9:20)===0;
+    instance(orbitTicks,index,
+      Math.sin(angle)*lampRadius,orbitY,Math.cos(angle)*lampRadius,
+      major?.018:.01,.009,major?.095:.034,0,angle,0
+    );
+    colorAt(orbitTicks,index,major?0xffe4b5:0x8fb8df,major?.93:.42);
+  }
+  finish(orbitTicks);
+  ring(lampRadius,.006,additive(0x95b3d7,.20),stage,0,orbitY,0,160);
+  ring(lampRadius+.105,.004,additive(0xe6c286,.19),stage,0,orbitY,0,160);
+
+  const arm = new THREE.Group();
+  orbit.add(arm);
+  box(.19,.115,3.70,.045,brass,arm,0,4.56,1.135);
+  box(.108,.034,3.54,.014,paleSteel,arm,0,4.63,1.17);
+  box(.055,.024,3.36,.011,dark,arm,0,4.641,1.18);
+  cyl(.185,.185,.185,titanium,arm,0,4.55,0);
+  ring(.178,.015,brass,arm,0,4.627,0);
+  cyl(.22,.19,.29,dark,arm,0,4.52,-.69);
+  ring(.211,.018,brass,arm,0,4.603,-.69);
+  ring(.207,.015,steel,arm,0,4.435,-.69);
+  cyl(.113,.13,.26,steel,arm,0,4.45,lampRadius);
+  cyl(.19,.19,.111,brass,arm,0,4.54,lampRadius);
+  ring(.174,.018,paleSteel,arm,0,4.583,lampRadius);
+
+  const head = new THREE.Group();
+  head.position.set(0,4.38,lampRadius);
+  head.rotation.x = .45;
+  arm.add(head);
+  lathe([
+    [0,.05],[.125,.05],[.145,.023],[.145,-.075],[.18,-.11],
+    [.195,-.16],[.235,-.22],[.312,-.28],[.397,-.325],
+    [.439,-.35],[.45,-.385],[.45,-.414],[.43,-.435],
+    [.397,-.432],[.38,-.394],[.32,-.361],[.20,-.30],
+    [.11,-.23],[0,-.23]
+  ],brass,head,0,0,0,80);
+  cyl(.149,.154,.07,dark,head,0,-.044,0);
+  for(let index=0;index<5;index++){
+    ring(.158+.006*index,.011,bronze,head,0,-.062-index*.021,0,48);
+  }
+  ring(.434,.016,paleSteel,head,0,-.416,0);
+  ring(.391,.013,warmWhite,head,0,-.431,0);
+  cyl(.368,.368,.018,warmWhite,head,0,-.419,0,64);
+  const bulb = mesh(new THREE.SphereGeometry(.16,32,20),warmWhite,head,0,-.415,0);
+  bulb.scale.y = .58;
+
+  const lampHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+    map:glowMap,color:0xffdc9e,opacity:.46,
+    transparent:true,depthWrite:false,
+    blending:THREE.AdditiveBlending,toneMapped:false
+  }));
+  lampHalo.scale.set(1.65,1.65,1);
+  lampHalo.position.set(0,-.50,0);
+  head.add(lampHalo);
+
+  const trailCount = IS_MOBILE ? 64 : 144;
+  const trails = instances(
+    new THREE.IcosahedronGeometry(1,1),
+    additive(WHITE,.83),trailCount,orbit
+  );
+  for(let index=0;index<trailCount;index++){
+    const fraction = index/Math.max(trailCount-1,1);
+    const angle = -.105-fraction*1.32;
+    const radius = lampRadius+.006*Math.sin(index*2.41);
+    const size = .007+.022*(1-fraction)**1.5;
+    instance(trails,index,
+      Math.sin(angle)*radius,orbitY+.008*Math.sin(index*.73),
+      Math.cos(angle)*radius,size,size,size
+    );
+    colorAt(trails,index,index%7===0?WHITE:0xffdd9c,
+      .11+1.15*(1-fraction)**1.9
+    );
+  }
+  finish(trails);
+
+  bakeHardware(arm);
+  bakeHardware(hardware);
+
+  function createMatcap(kind){
+    const side = IS_MOBILE ? 384 : 640;
+    const buffer = document.createElement('canvas');
+    buffer.width = buffer.height = side;
+    const pen = buffer.getContext('2d');
+    const pixels = pen.createImageData(side,side);
+    const data = pixels.data;
+    const satin = kind==='satin';
+    const clay = kind==='clay';
+    const blur = satin?.17:.033;
+    const smooth = (a,b,x)=>{
+      const u = clamp((x-a)/Math.max(b-a,1e-6),0,1);
+      return u*u*(3-2*u);
+    };
+    const band = (value,center,width,softness)=>{
+      return 1-smooth(width,width+softness,Math.abs(value-center));
+    };
+    for(let py=0;py<side;py++){
+      for(let px=0;px<side;px++){
+        let nx = 2*(px+.5)/side-1;
+        let ny = 1-2*(py+.5)/side;
+        const radius = Math.hypot(nx,ny);
+        if(radius>.9999){
+          nx *= .9999/radius;
+          ny *= .9999/radius;
+        }
+        const nz = Math.sqrt(Math.max(0,1-nx*nx-ny*ny));
+        const rx = 2*nz*nx;
+        const ry = 2*nz*ny;
+        const rz = 2*nz*nz-1;
+        const edge = (1-nz)**3;
+        let red,green,blue;
+        if(clay){
+          const light = Math.max(0,-.46*nx+.72*ny+.51*nz);
+          const bounce = Math.max(0,-ny)*.16;
+          const diffuse = .30+.68*light+bounce;
+          const gloss = Math.max(0,-.25*nx+.43*ny+.863*nz)**28;
+          red = 220*diffuse+29*gloss+19*edge;
+          green = 135*diffuse+24*gloss+18*edge;
+          blue = 98*diffuse+23*gloss+30*edge;
+        }else{
+          const longitude = Math.atan2(rx,rz);
+          const sky = smooth(-.20-blur,.16+blur,ry);
+          const ceiling = smooth(.36,.92,ry);
+          const ground = smooth(.03,.87,-ry);
+          const panelA = band(longitude,-.86,.19,blur)
+            *band(ry,.31,.47,blur);
+          const panelB = band(longitude,1.13,.105,blur)
+            *band(ry,.31,.54,blur);
+          const panelC = band(longitude,.12,.79,blur)
+            *band(ry,.76,.105,blur);
+          const horizon = band(ry,-.19,.024,blur);
+          const lower = band(longitude,-.36,.55,blur)
+            *band(ry,-.67,.07,blur);
+          const side = band(Math.abs(longitude),2.35,.21,blur)
+            *band(ry,.12,.57,blur);
+          const ribbon = band(ry+.13*rx,.43,.018,blur*.75);
+          const illumination = 19+sky*55+ceiling*61+ground*48;
+          const white = panelA*158+panelB*167+panelC*119+side*91;
+          red = illumination*.97+white+horizon*62+lower*103+ribbon*45+edge*48;
+          green = illumination*1.03+white+horizon*79+lower*62+ribbon*59+edge*56;
+          blue = illumination*1.29+white+horizon*93+lower*62+ribbon*89+edge*89;
+          const purple = .5+.5*Math.sin(longitude*2+.7);
+          red += 18*purple;
+          blue += 29*purple;
+          if(satin){
+            const diffuse = .5+.5*Math.max(0,-.5*nx+.63*ny+.58*nz);
+            red = red*.60+diffuse*100;
+            green = green*.59+diffuse*94;
+            blue = blue*.60+diffuse*132;
+          }
+        }
+        const offset = (py*side+px)*4;
+        data[offset] = clamp(red,0,255);
+        data[offset+1] = clamp(green,0,255);
+        data[offset+2] = clamp(blue,0,255);
+        data[offset+3] = 255;
+      }
+    }
+    pen.putImageData(pixels,0,0);
+    const texture = new THREE.CanvasTexture(buffer);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
+    return {texture,data,side};
+  }
+
+  const capLibrary = {
+    chrome:createMatcap('chrome'),
+    satin:createMatcap('satin'),
+    clay:createMatcap('clay')
+  };
+  const capMaterial = new THREE.ShaderMaterial({
+    uniforms:{cap:{value:capLibrary.chrome.texture}},
+    vertexShader:`
+      varying vec3 viewNormal;
+      void main(){
+        viewNormal=normalMatrix*normal;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`
+      varying vec3 viewNormal;
+      uniform sampler2D cap;
+      void main(){
+        vec3 normalView=normalize(viewNormal);
+        vec2 lookup=normalView.xy*.5+.5;
+        vec3 baked=texture2D(cap,lookup).rgb;
+        gl_FragColor=vec4(baked,1.);
+        #include <colorspace_fragment>
+      }`
+  });
+
+  const standard = new THREE.MeshStandardMaterial({
+    color:new THREE.Color(1,.96,.91),
+    metalness:1,roughness:.05,envMapIntensity:1
+  });
+
+  function flakeMap(){
+    const side = 256;
+    const data = new Uint8Array(side*side*4);
+    let seed = 12813;
+    function random(){
+      seed = (1664525*seed+1013904223)>>>0;
+      return seed/4294967296;
+    }
+    for(let index=0;index<side*side;index++){
+      const grain = random();
+      const offset = index*4;
+      data[offset] = 210+Math.floor(grain*45);
+      data[offset+1] = 213+Math.floor(random()*42);
+      data[offset+2] = 217+Math.floor(random()*38);
+      data[offset+3] = 255;
+    }
+    const map = new THREE.DataTexture(data,side,side,THREE.RGBAFormat);
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+    map.repeat.set(3,3);
+    map.magFilter = THREE.LinearFilter;
+    map.minFilter = THREE.LinearMipmapLinearFilter;
+    map.generateMipmaps = true;
+    map.needsUpdate = true;
+    return map;
+  }
+  const flakes = flakeMap();
+  const physical = new THREE.MeshPhysicalMaterial({
+    color:0xc94b35,metalness:.65,roughness:.29,
+    clearcoat:1,clearcoatRoughness:.085,
+    anisotropy:.85,anisotropyRotation:.14,
+    roughnessMap:flakes,ior:1.5,envMapIntensity:1.12
+  });
+  const brushed = new THREE.MeshPhysicalMaterial({
+    color:0xc9a24a,metalness:1,roughness:.34,
+    clearcoat:1,clearcoatRoughness:.13,
+    anisotropy:.85,anisotropyRotation:0,
+    ior:1.5,envMapIntensity:1.13
+  });
+
+  const knotGeometry = new THREE.TorusKnotGeometry(
+    .654,.209,IS_MOBILE?144:224,IS_MOBILE?16:24,2,3
+  );
+  knotGeometry.computeBoundingBox();
+  knotGeometry.center();
+  const sphereGeometry = new THREE.SphereGeometry(.52,IS_MOBILE?48:72,IS_MOBILE?32:48);
+  const cubeGeometry = new RoundedBoxGeometry(.917,.917,.917,6,.165);
+  const heroes = [];
+
+  for(let index=0;index<3;index++){
+    const group = new THREE.Group();
+    group.position.x = stationX[index];
+    stage.add(group);
+    const material = [capMaterial,standard,physical][index];
+    const knot = mesh(knotGeometry,material,group,0,2.545,-.41);
+    knot.rotation.set(.09,-.22,.23);
+    const ball = mesh(sphereGeometry,material,group,-.625,1.094,.365);
+    const cube = mesh(cubeGeometry,material,group,.625,1.065,.365);
+    cube.rotation.y = -.36;
+    heroes.push({group,knot,ball,cube});
+  }
+
+  const disc = new THREE.Group();
+  disc.position.set(3.05,.467,0);
+  stage.add(disc);
+  const discSurface = cyl(1.033,1.033,.024,brushed,disc,0,0,0,112);
+  ring(1.021,.009,paleSteel,disc,0,.014,0);
+  const engravingCount = IS_MOBILE ? 36 : 76;
+  const engravings = instances(
+    new THREE.TorusGeometry(1,.0015,4,80),
+    metal(0xc5d0de,.43,.88),engravingCount,disc
+  );
+  for(let index=0;index<engravingCount;index++){
+    const radius = .085+.915*(index+.5)/engravingCount;
+    instance(engravings,index,0,.0128,0,radius,radius,radius,PI/2,0,0);
+    colorAt(engravings,index,index%5===0?0xd5b16c:0xb9c7d9,.78);
+  }
+  finish(engravings);
+
+  const state = {
+    matcap:'chrome',
+    pbr:'chrome',
+    physical:'paint',
+    compare:'tracks',
+    roughness:.05,
+    metalness:1,
+    clearcoat:1,
+    anisotropy:.85,
+    lampOrbit:1,
+    angle:.69,
+    coatTime:-1
+  };
+  const albedos = {
+    chrome:[1,.96,.91],
+    satin:[1,.78,.34],
+    plastic:[.045,.32,.79]
+  };
+  const presets = {
+    chrome:[.05,1],
+    satin:[.5,1],
+    plastic:[.32,0]
+  };
+  const filmIOR = 1.5;
+  const filmF0 = ((filmIOR-1)/(filmIOR+1))**2;
+  const F0 = new THREE.Vector3();
+  const lampPosition = new THREE.Vector3();
+  const lightDirection = new THREE.Vector3();
+  const probeNormal = new THREE.Vector3(0,1,0);
+  const lobeAxis = new THREE.Vector3();
+  const tangent = new THREE.Vector3();
+  const bitangent = new THREE.Vector3();
+  const sampleDirection = new THREE.Vector3();
+  const referenceAxis = new THREE.Vector3(1,0,0);
+  const otherAxis = new THREE.Vector3(0,0,1);
+  const referenceLamp = new THREE.Vector3();
+
+  function updateMaterial(){
+    const albedo = albedos[state.pbr];
+    const mix = state.metalness;
+    standard.color.setRGB(albedo[0],albedo[1],albedo[2]);
+    standard.roughness = state.roughness;
+    standard.metalness = mix;
+    F0.set(
+      .04+(albedo[0]-.04)*mix,
+      .04+(albedo[1]-.04)*mix,
+      .04+(albedo[2]-.04)*mix
+    );
+    capMaterial.uniforms.cap.value = capLibrary[state.matcap].texture;
+    const paint = state.physical==='paint';
+    physical.color.set(paint?0xcf4732:0xc9a24a);
+    physical.metalness = paint?.62:1;
+    physical.roughness = paint?.285:.38;
+    physical.clearcoat = state.clearcoat;
+    physical.clearcoatRoughness = paint?.085:.16;
+    physical.anisotropy = state.anisotropy;
+    physical.anisotropyRotation = paint?.22:0;
+    brushed.clearcoat = state.clearcoat;
+    brushed.anisotropy = state.anisotropy;
+    brushed.roughness = paint?.33:.27;
+    brushed.color.set(paint?0xc9a24a:0xb8c6d8);
+    const compareCap = state.compare==='matcap';
+    for(let index=0;index<3;index++){
+      const focus = compareCap ? index===0 : index!==0;
+      stationRings[index][0].material.opacity = focus?1:.4;
+      stationRings[index][0].material.transparent = true;
+      stationRings[index][1].material.opacity = focus?.98:.31;
+    }
+    text('compareHint',compareCap
+      ? 'The violet probe uses a fixed view-space lookup. Lamp motion contributes no light.'
+      : 'The live reflection follows the brass lamp. The baked one stays put.'
+    );
+    updateMetrics();
+  }
+
+  function capResponse(nx,ny){
+    const capture = capLibrary[state.matcap];
+    const px = clamp(Math.floor((nx*.5+.5)*capture.side),0,capture.side-1);
+    const py = clamp(Math.floor((.5-ny*.5)*capture.side),0,capture.side-1);
+    const offset = 4*(py*capture.side+px);
+    return (.2126*capture.data[offset]+.7152*capture.data[offset+1]
+      +.0722*capture.data[offset+2])/255;
+  }
+
+  function normalD(roughness){
+    const alpha = roughness*roughness;
+    return alpha>0 ? 1/(PI*alpha*alpha) : 0;
+  }
+  function formatD(roughness){
+    if(roughness===0) return 'δ · mirror';
+    const value = normalD(roughness);
+    if(value>=1000000) return value.toExponential(3);
+    if(value>=1000) return value.toFixed(0);
+    return value.toFixed(3);
+  }
+
+  function updateMetrics(){
+    text('mRough',state.roughness.toFixed(2));
+    text('mAlpha',(state.roughness**2).toFixed(4));
+    text('mMetal',state.metalness.toFixed(2));
+    text('mF0',F0.x.toFixed(3));
+    text('mD',formatD(state.roughness));
+    text('mCoat',state.clearcoat.toFixed(2));
+    text('mAniso',state.anisotropy.toFixed(2));
+    text('mAngle',((state.angle*180/PI)%360).toFixed(1)+'°');
+    const before = capResponse(-.23,.42);
+    const after = capResponse(-.23,.42);
+    text('mDelta',Math.abs(after-before).toFixed(3));
+    text('f0rgb',`(${F0.x.toFixed(2)}, ${F0.y.toFixed(2)}, ${F0.z.toFixed(2)})`);
+    text('coatF0',filmF0.toFixed(3));
+    text('coatPercent',(100*filmF0).toFixed(1)+'%');
+  }
+
+  const raysPer = IS_MOBILE ? 180 : 416;
+  const rayTotal = raysPer*3;
+  const rayGeometry = new THREE.CylinderGeometry(.42,1,1,4,1,true);
+  const rays = instances(rayGeometry,additive(WHITE,.58),rayTotal,stage,true);
+  const tipCount = IS_MOBILE ? 48 : 112;
+  const tips = instances(
+    new THREE.IcosahedronGeometry(1,0),
+    additive(WHITE,.87),tipCount*3,stage,true
+  );
+
+  const sampleU = new Float32Array(raysPer);
+  const sampleCos = new Float32Array(raysPer);
+  const sampleSin = new Float32Array(raysPer);
+  const sampleNoise = new Float32Array(raysPer);
+  const golden = PI*(3-Math.sqrt(5));
+  for(let index=0;index<raysPer;index++){
+    const phase = index*golden;
+    sampleU[index] = (index+.5)/raysPer;
+    sampleCos[index] = Math.cos(phase);
+    sampleSin[index] = Math.sin(phase);
+    sampleNoise[index] = .94+.06*Math.sin(index*67.31);
+  }
+
+  function updateProbe(station){
+    const origin = probeOrigins[station];
+    const isCap = station===0;
+    const isStandard = station===1;
+    const focus = state.compare==='matcap'?isCap:!isCap;
+    const rough = isCap
+      ? (state.matcap==='chrome'?.16:state.matcap==='satin'?.48:.83)
+      : isStandard?state.roughness:physical.roughness;
+    const alpha = Math.max(.00001,rough*rough);
+    let alphaX = alpha;
+    let alphaY = alpha;
+    if(station===2){
+      alphaX = alpha+(1-alpha)*state.anisotropy**2;
+      alphaY = alpha;
+    }
+    if(isCap){
+      lobeAxis.set(-.34,.91,.24).normalize();
+      lobeAxis.applyQuaternion(camera.quaternion);
+      lobeAxis.y = Math.max(.36,lobeAxis.y);
+      lobeAxis.normalize();
+    }else{
+      lightDirection.subVectors(lampPosition,origin).normalize();
+      lobeAxis.copy(lightDirection).negate().reflect(probeNormal).normalize();
+    }
+    tangent.crossVectors(
+      Math.abs(lobeAxis.x)>.9 ? otherAxis : referenceAxis,lobeAxis
+    ).normalize();
+    bitangent.crossVectors(lobeAxis,tangent).normalize();
+
+    const strength = focus?1:.48;
+    let tipIndex = 0;
+    for(let index=0;index<raysPer;index++){
+      const u = sampleU[index];
+      const slope = Math.sqrt(u/Math.max(1-u,.00001));
+      const isCoat = station===2 && index%4===0 && state.clearcoat>0;
+      const coatAlpha = physical.clearcoatRoughness**2;
+      const ax = isCoat ? coatAlpha : alphaX;
+      const ay = isCoat ? coatAlpha : alphaY;
+      const dx = slope*ax*sampleCos[index];
+      const dy = slope*ay*sampleSin[index];
+      sampleDirection.copy(lobeAxis)
+        .addScaledVector(tangent,dx)
+        .addScaledVector(bitangent,dy)
+        .normalize();
+      if(sampleDirection.y<0){
+        sampleDirection.y = -sampleDirection.y;
+      }
+      const projection = Math.max(0,sampleDirection.dot(lobeAxis));
+      const normalizedD = 1/Math.max(1,(1+slope*slope)**2);
+      const distribution = Math.pow(normalizedD,.22);
+      const reflected = isStandard
+        ? .36+.64*F0.x
+        : isCoat ? .44+.56*state.clearcoat : .87;
+      const envelope = isCap && state.matcap==='clay'
+        ? .34+.51*projection : .23+.77*distribution;
+      const length = (.24+.52*envelope)*sampleNoise[index]
+        *(.73+.27*reflected)*(focus?1:.83);
+      const start = .14;
+      const end = start+length;
+      const radius = (.0023+.0037*distribution)
+        *(IS_MOBILE?1.28:1)*(focus?1:.87);
+      const id = station*raysPer+index;
+      segment(rays,id,
+        origin.x+sampleDirection.x*start,
+        origin.y+sampleDirection.y*start,
+        origin.z+sampleDirection.z*start,
+        origin.x+sampleDirection.x*end,
+        origin.y+sampleDirection.y*end,
+        origin.z+sampleDirection.z*end,
+        radius
+      );
+      const weight = (.18+.79*distribution)*reflected*strength;
+      colorAt(rays,id,isCoat?WHITE:PAL[station],
+        weight*(isCoat?state.clearcoat:1)
+      );
+      if(tipIndex<tipCount && index>=Math.floor(tipIndex*raysPer/tipCount)){
+        const size = .006+.008*distribution;
+        const tipID = station*tipCount+tipIndex;
+        instance(tips,tipID,
+          origin.x+sampleDirection.x*end,
+          origin.y+sampleDirection.y*end,
+          origin.z+sampleDirection.z*end,size,size,size
+        );
+        colorAt(tips,tipID,isCoat?WHITE:PAL[station],weight*1.35);
+        tipIndex++;
+      }
+    }
+  }
+
+  function responseAt(position){
+    const origin = probeOrigins[1];
+    const lx = position.x-origin.x;
+    const ly = position.y-origin.y;
+    const lz = position.z-origin.z;
+    const distance2 = Math.max(.0001,lx*lx+ly*ly+lz*lz);
+    const inverse = 1/Math.sqrt(distance2);
+    const cosine = Math.max(0,ly*inverse);
+    const hx = lx*inverse;
+    const hy = ly*inverse+.8;
+    const hz = lz*inverse+.6;
+    const hNorm = 1/Math.max(.0001,Math.hypot(hx,hy,hz));
+    const nh = clamp(hy*hNorm,0,1);
+    const vh = clamp((.8*hy+.6*hz)*hNorm,0,1);
+    const alpha = Math.max(.002,state.roughness**2);
+    const a2 = alpha*alpha;
+    const term = nh*nh*(a2-1)+1;
+    const D = a2/Math.max(1e-12,PI*term*term);
+    const k = (state.roughness+1)**2/8;
+    const smithL = cosine/Math.max(1e-6,cosine*(1-k)+k);
+    const smithV = .8/(.8*(1-k)+k);
+    const fresnel = F0.x+(1-F0.x)*(1-vh)**5;
+    const specular = D*smithL*smithV*fresnel/Math.max(.0001,4*cosine*.8);
+    const diffuse = (1-state.metalness)*(1-fresnel)*standard.color.r/PI;
+    return (diffuse+specular)*cosine*lampLight.intensity/distance2;
+  }
+
+  function positionLamp(){
+    orbit.rotation.y = state.angle;
+    orbit.updateMatrixWorld(true);
+    lampPosition.set(0,-.55,0);
+    head.localToWorld(lampPosition);
+    lampLight.position.copy(lampPosition);
+  }
+  positionLamp();
+  referenceLamp.copy(lampPosition);
+
+  function updateComparison(){
+    const now = responseAt(lampPosition);
+    const reference = responseAt(referenceLamp);
+    const difference = Math.abs(now-reference)/Math.max(1e-10,now+reference);
+    text('pbrDelta',difference.toFixed(3));
+  }
+
+  function showRange(id,value){
+    const input = $(id);
+    const safe = clamp(Number(value)||0,0,1);
+    input.value = String(safe);
+    input.style.setProperty('--progress',`${safe*100}%`);
+    text(id+'Val',safe.toFixed(2));
+  }
+  function setRange(id,value){
+    state[id] = clamp(Number(value)||0,0,1);
+    showRange(id,state[id]);
+  }
+  for(const id of ['roughness','metalness','clearcoat','anisotropy','lampOrbit']){
+    const input = $(id);
+    showRange(id,state[id]);
+    input.addEventListener('input',()=>{
+      if(id==='clearcoat') state.coatTime = -1;
+      setRange(id,input.valueAsNumber);
+      updateMaterial();
+    });
+  }
+
+  function bindSegment(id,callback){
+    const host = $(id);
+    const buttons = Array.from(host.querySelectorAll('button[data-v]'));
+    function select(button){
+      for(const item of buttons){
+        const active = item===button;
+        item.classList.toggle('on',active);
+        item.setAttribute('aria-pressed',String(active));
+      }
+      callback(button.dataset.v);
+      updateMaterial();
+    }
+    for(const button of buttons){
+      button.setAttribute('aria-pressed',String(button.classList.contains('on')));
+    }
+    host.addEventListener('click',event=>{
+      const button = event.target.closest('button[data-v]');
+      if(button && host.contains(button)) select(button);
+    });
+  }
+
+  bindSegment('matcap',value=>{
+    state.matcap = value;
+  });
+  bindSegment('pbr',value=>{
+    state.pbr = value;
+    setRange('roughness',presets[value][0]);
+    setRange('metalness',presets[value][1]);
+  });
+  bindSegment('physical',value=>{
+    state.physical = value;
+    state.coatTime = -1;
+    setRange('clearcoat',value==='paint'?1:.18);
+    setRange('anisotropy',value==='paint'?.85:.96);
+  });
+  bindSegment('compare',value=>{
+    state.compare = value;
+  });
+  $('addCoat').addEventListener('click',()=>{
+    state.coatTime = 0;
+    setRange('clearcoat',0);
+    updateMaterial();
+  });
+
+  const panel = $('panel');
+  const toggle = $('panelToggle');
+  let narrow = innerWidth<=720;
+  function setCollapsed(collapsed){
+    panel.classList.toggle('collapsed',collapsed);
+    toggle.setAttribute('aria-expanded',String(!collapsed));
+  }
+  setCollapsed(narrow);
+  toggle.addEventListener('click',()=>{
+    setCollapsed(!panel.classList.contains('collapsed'));
+    fitView();
+  });
+
+  const initialDirection = new THREE.Vector3(.036,.237,1).normalize();
+  const cameraDirection = new THREE.Vector3();
+  let fittedDistance = 0;
+  let firstFit = true;
+
+  function fitView(){
+    const width = Math.max(1,innerWidth);
+    const height = Math.max(1,innerHeight);
+    const portrait = width<=720;
+    if(portrait!==narrow){
+      narrow = portrait;
+      setCollapsed(narrow);
+    }
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,IS_MOBILE?1.5:2));
+    renderer.setSize(width,height);
+    camera.aspect = width/height;
+    camera.clearViewOffset();
+    camera.zoom = 1;
+
+    const hudRect = document.querySelector('.hud').getBoundingClientRect();
+    const panelRect = panel.getBoundingClientRect();
+    const closed = panel.classList.contains('collapsed');
+    let left,right,top,bottom;
+    if(portrait){
+      left = 10;
+      right = width-10;
+      top = Math.min(hudRect.bottom+13,height*.47);
+      bottom = panelRect.top-11;
+      if(bottom-top<115){
+        top = Math.max(8,bottom-115);
+      }
+    }else{
+      const leftEdge = hudRect.right+14;
+      const rightEdge = closed?width-24:panelRect.left-14;
+      left = leftEdge;
+      right = rightEdge;
+      top = 40;
+      bottom = height-46;
+      if(right-left<430){
+        left = 18;
+        top = hudRect.bottom+8;
+        right = closed?width-18:panelRect.left-12;
+        bottom = height-24;
+      }
+    }
+    const availableWidth = Math.max(100,right-left);
+    const availableHeight = Math.max(95,bottom-top);
+    const centerX = (left+right)*.5;
+    const centerY = (top+bottom)*.5;
+    const halfFov = THREE.MathUtils.degToRad(camera.fov*.5);
+    const focal = height/(2*Math.tan(halfFov));
+    const halfWidth = 5.07;
+    const halfHeight = 3.19;
+    const depthAllowance = portrait?1.85:1.69;
+    const widthDistance = 2*halfWidth*focal/availableWidth+depthAllowance;
+    const heightDistance = 2*halfHeight*focal/availableHeight+1.32;
+    const distance = Math.max(widthDistance,heightDistance,8.4);
+    const priorRatio = fittedDistance>0
+      ? clamp(camera.position.distanceTo(controls.target)/fittedDistance,.85,1.55)
+      : 1;
+
+    if(firstFit){
+      cameraDirection.copy(initialDirection);
+      if(portrait) cameraDirection.set(.028,.29,1).normalize();
+    }else{
+      cameraDirection.subVectors(camera.position,controls.target).normalize();
+    }
+    fittedDistance = distance;
+    controls.target.set(0,2.02,0);
+    camera.position.copy(controls.target).addScaledVector(cameraDirection,distance*priorRatio);
+    controls.minDistance = distance*.76;
+    controls.maxDistance = distance*2.15;
+    camera.setViewOffset(width,height,width/2-centerX,height/2-centerY,width,height);
+    camera.updateProjectionMatrix();
+    controls.update();
+    backdrop.material.uniforms.center.value.set(centerX/width,1-centerY/height);
+    firstFit = false;
+  }
+
+  window.addEventListener('resize',fitView,{passive:true});
+  fitView();
+  updateMaterial();
+
+  let previousTime = performance.now();
+  let performanceStart = previousTime;
+  let performanceFrames = 0;
+  let lastMetricTime = 0;
+  let contextLost = false;
+  const ambientSpeed = REDUCED?.12:1;
+
+  window.__sandbox = {frames:0,ready:true};
+
+  function advance(dt){
+    state.angle = (state.angle+dt*.64*state.lampOrbit*ambientSpeed)%TAU;
+    if(state.coatTime>=0){
+      state.coatTime += dt;
+      const progress = Math.min(1,state.coatTime/1.75);
+      const eased = progress*progress*(3-2*progress);
+      setRange('clearcoat',Math.round(eased*100)/100);
+      physical.clearcoat = state.clearcoat;
+      brushed.clearcoat = state.clearcoat;
+      if(progress>=1) state.coatTime = -1;
+    }
+  }
+
+  function renderFrame(now){
+    if(contextLost) return;
+    const frameSeconds = clamp((now-previousTime)*.001,0,.05);
+    previousTime = now;
+    const substeps = Math.max(1,Math.ceil(frameSeconds/(1/120)));
+    const dt = frameSeconds/substeps;
+    for(let step=0;step<substeps;step++) advance(dt);
+
+    controls.update();
+    positionLamp();
+    updateProbe(0);
+    updateProbe(1);
+    updateProbe(2);
+    finish(rays);
+    finish(tips);
+
+    if(now-lastMetricTime>=65){
+      updateMetrics();
+      updateComparison();
+      lastMetricTime = now;
+    }
+
+    renderer.render(scene,camera);
+    window.__sandbox.frames++;
+    performanceFrames++;
+    const interval = now-performanceStart;
+    if(interval>=260){
+      const ms = interval/Math.max(1,performanceFrames);
+      text('ms',ms.toFixed(1));
+      text('fps',Math.round(1000/Math.max(ms,.001)));
+      text('drawCount',renderer.info.render.calls);
+      performanceStart = now;
+      performanceFrames = 0;
+    }
+  }
+
+  canvas.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();
+    contextLost = true;
+    window.__sandbox.ready = false;
+    renderer.setAnimationLoop(null);
+    fallback('The WebGL context was lost. Reload the page to restart the sandbox.');
+  });
+  canvas.addEventListener('webglcontextrestored',()=>{
+    location.reload();
+  });
+  document.addEventListener('visibilitychange',()=>{
+    previousTime = performance.now();
+    performanceStart = previousTime;
+    performanceFrames = 0;
+  });
+
+  renderer.setAnimationLoop(renderFrame);
+}
+
+start();
+</script>
 </body>
 </html>
+<!-- SELF-CHECK
+House style: dark-glass studio, machined steel, brass, glass and restrained luminous accents.
+Nature realism: no natural flock or fluid; diagnostic rays use sampled GGX slopes and tapered orbit traces.
+DPR: clamped to 2 desktop and 1.5 mobile.
+Reduced motion: ambient lamp speed slowed; direct controls remain available.
+Responsive: camera fitting accounts for HUD and drawer at 1280 and 390, with mobile drawer collapsed.
+Console/WebGL: reviewed for expected error-free operation; runtime and frame rate not independently tested.
+Single self-contained HTML file; only pinned Three.js and its official addons loaded externally.
+-->

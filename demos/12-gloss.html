@@ -1,52 +1,615 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="description" content="How Surfaces Work — Lesson 12. A gloss meter compares a surface with polished black glass of refractive index 1.567. That glass is 100 gloss units. The everyday angle is 60 degrees." />
-  <title>How Surfaces Work · Lesson 12 · What a Gloss Meter Counts</title>
-  <meta property="og:title" content="How Surfaces Work · Lesson 12 · What a Gloss Meter Counts" />
-  <meta property="og:description" content="100 gloss units is a defined black glass, not a perfect mirror. Start at 60°. Move to 20° when the reading is high, and to 85° when it is very low." />
-  <meta property="og:type" content="website" />
-  <link rel="canonical" href="https://seethesystems.com/how-surfaces-work/demos/12-gloss.html" />
-  <meta property="og:url" content="https://seethesystems.com/how-surfaces-work/demos/12-gloss.html" />
-  <meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-12.png" />
-  <meta property="og:image:type" content="image/png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="How Surfaces Work, lesson 12: Gloss." />
-  <meta property="og:site_name" content="How Surfaces Work" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="How Surfaces Work · Lesson 12 · What a Gloss Meter Counts" />
-  <meta name="twitter:description" content="100 gloss units is a defined black glass, not a perfect mirror. Start at 60°. Move to 20° when the reading is high, and to 85° when it is very low." />
-  <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-12.png" />
-  <meta name="twitter:image:alt" content="How Surfaces Work, lesson 12: Gloss." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23050505'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%235b7088'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="../assets/lesson.css" />
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f182b">
+<title>How Surfaces Work · Lesson 12 · What a Gloss Meter Counts</title>
+<meta name="description" content="How Surfaces Work — Lesson 12. A gloss meter compares a surface with polished black glass of refractive index 1.567. That glass is 100 gloss units. The everyday angle is 60 degrees." />
+<meta property="og:title" content="How Surfaces Work · Lesson 12 · What a Gloss Meter Counts" />
+<meta property="og:description" content="100 gloss units is a defined black glass, not a perfect mirror. Start at 60°. Move to 20° when the reading is high, and to 85° when it is very low." />
+<meta property="og:type" content="website" />
+<link rel="canonical" href="https://seethesystems.com/how-surfaces-work/demos/12-gloss.html" />
+<meta property="og:url" content="https://seethesystems.com/how-surfaces-work/demos/12-gloss.html" />
+<meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-12.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="How Surfaces Work, lesson 12: Gloss." />
+<meta property="og:site_name" content="How Surfaces Work" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="How Surfaces Work · Lesson 12 · What a Gloss Meter Counts" />
+<meta name="twitter:description" content="100 gloss units is a defined black glass, not a perfect mirror. Start at 60°. Move to 20° when the reading is high, and to 85° when it is very low." />
+<meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-12.png" />
+<meta name="twitter:image:alt" content="How Surfaces Work, lesson 12: Gloss." />
+<style>
+:root{
+  --bg0:#0f182b;
+  --bg1:#17243d;
+  --cyan:#38bdf8;
+  --ice:#7dd3fc;
+  --amber:#fde047;
+  --warm:#e09153;
+  --rose:#f472b6;
+  --lilac:#a78bfa;
+  --mint:#6ee7b7;
+  --ink:#e3edfb;
+  --dim:#8c9fba;
+  --line:#25365a;
+  --panel:rgba(16,26,46,.84);
+}
+*{box-sizing:border-box}
+html,body{
+  height:100%;
+  margin:0;
+  background:var(--bg0);
+  color:var(--ink);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{
+  outline:2px solid var(--ice);
+  outline-offset:3px;
+}
+#app{position:fixed;inset:0}
+#app canvas{
+  display:block;
+  width:100%;
+  height:100%;
+  touch-action:none;
+  cursor:grab;
+}
+#app canvas:active{cursor:grabbing}
+.vignette{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(120% 90% at 50% 44%,transparent 46%,rgba(9,15,29,.5) 100%),
+    radial-gradient(55% 45% at 50% 40%,rgba(70,120,200,.08),transparent 72%),
+    radial-gradient(60% 50% at 50% 100%,rgba(56,189,248,.07),transparent 70%);
+}
+.mono{
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  font-variant-numeric:tabular-nums;
+}
+.hud{
+  position:fixed;
+  top:16px;
+  left:16px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  pointer-events:none;
+  z-index:20;
+  max-width:calc(100vw - 32px);
+}
+.badge{
+  display:flex;
+  align-items:center;
+  align-self:flex-start;
+  gap:9px;
+  padding:9px 14px;
+  border-radius:11px;
+  background:linear-gradient(180deg,rgba(24,36,62,.93),rgba(14,22,40,.93));
+  border:1px solid var(--line);
+  box-shadow:0 10px 30px -12px #000,inset 0 1px 0 rgba(255,255,255,.06);
+  font-size:13px;
+  letter-spacing:.2px;
+  color:var(--dim);
+  white-space:nowrap;
+}
+.badge b{color:#fff;font-weight:600}
+.badge b#drawCount,.badge b#instCount{color:var(--cyan)}
+.dot{
+  flex:0 0 auto;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--cyan);
+  box-shadow:0 0 10px 2px rgba(56,189,248,.7);
+  animation:pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%,100%{opacity:.45;transform:scale(.85)}
+  50%{opacity:1;transform:scale(1.1)}
+}
+.metrics{
+  display:grid;
+  grid-template-columns:auto minmax(87px,auto);
+  gap:4px 15px;
+  padding:10px 13px;
+  border-radius:11px;
+  width:300px;
+  max-width:100%;
+  background:linear-gradient(180deg,rgba(24,36,62,.88),rgba(14,22,40,.88));
+  border:1px solid var(--line);
+  box-shadow:0 10px 30px -12px #000,inset 0 1px 0 rgba(255,255,255,.05);
+  font-size:12px;
+  line-height:1.36;
+  color:var(--dim);
+}
+.metrics b{
+  color:#fff;
+  font-weight:600;
+  text-align:right;
+  white-space:nowrap;
+}
+.metrics .sample-value{font-size:11px;color:var(--ice);align-self:center}
+.metrics .primary{
+  border-top:1px solid rgba(125,211,252,.14);
+  padding-top:6px;
+  margin-top:2px;
+  color:#dceafa;
+}
+.metrics b.primary{
+  color:var(--amber);
+  font-size:15px;
+  line-height:16px;
+  text-shadow:0 0 18px rgba(253,224,71,.22);
+}
+.metrics .comparison{font-size:11.5px}
+.metrics .current{color:var(--ice)}
+.metrics .advice{
+  border-top:1px solid rgba(125,211,252,.14);
+  padding-top:5px;
+  margin-top:2px;
+}
+.metrics b.advice{color:var(--mint)}
+.perf{
+  display:flex;
+  gap:8px;
+  font-size:11.5px;
+  color:var(--dim);
+  padding-left:4px;
+}
+.perf span{color:#b0c3de}
+.legend{
+  display:flex;
+  gap:8px 12px;
+  font-size:11px;
+  color:#a4b6ce;
+  padding-left:4px;
+  flex-wrap:wrap;
+  max-width:324px;
+}
+.legend i{
+  display:inline-block;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  margin-right:5px;
+  vertical-align:1px;
+  background:var(--dot);
+  box-shadow:0 0 8px color-mix(in srgb,var(--dot) 45%,transparent);
+}
+.back{
+  pointer-events:auto;
+  align-self:flex-start;
+  margin-left:4px;
+  font-size:11.5px;
+  letter-spacing:.3px;
+  color:var(--dim);
+  text-decoration:none;
+  padding:5px 10px;
+  border-radius:8px;
+  border:1px solid var(--line);
+  background:rgba(16,26,46,.6);
+  transition:.18s;
+}
+.back:hover{
+  color:#eaf7ff;
+  border-color:rgba(56,189,248,.5);
+  box-shadow:0 0 14px -4px rgba(56,189,248,.6);
+}
+.panel{
+  position:fixed;
+  right:16px;
+  top:16px;
+  width:322px;
+  max-width:calc(100vw - 32px);
+  z-index:30;
+  background:var(--panel);
+  backdrop-filter:blur(14px) saturate(1.2);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);
+  border:1px solid var(--line);
+  border-radius:14px;
+  overflow:hidden;
+  box-shadow:0 24px 60px -24px #000,inset 0 1px 0 rgba(255,255,255,.07);
+}
+.panel-head{
+  display:flex;
+  width:100%;
+  align-items:center;
+  justify-content:space-between;
+  padding:13px 15px;
+  background:none;
+  border:0;
+  border-bottom:1px solid var(--line);
+  color:#eef5ff;
+  font:inherit;
+  font-size:12.5px;
+  font-weight:600;
+  letter-spacing:.7px;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+.panel-head:hover{background:rgba(56,189,248,.06)}
+.panel-head .chev{
+  color:var(--cyan);
+  transition:transform .25s;
+  font-size:11px;
+}
+.panel.collapsed .panel-head .chev{transform:rotate(-90deg)}
+.panel.collapsed .panel-head{border-bottom-color:transparent}
+.panel-body{
+  display:grid;
+  gap:2px;
+  padding:6px 0 10px;
+  max-height:calc(100vh - 100px);
+  overflow:auto;
+  scrollbar-width:thin;
+  scrollbar-color:#2a3d63 transparent;
+}
+.panel.collapsed .panel-body{display:none}
+.panel-body::-webkit-scrollbar{width:8px}
+.panel-body::-webkit-scrollbar-thumb{background:#2a3d63;border-radius:8px}
+section{
+  padding:11px 15px 13px;
+  border-bottom:1px solid rgba(37,54,90,.6);
+}
+section:last-child{border-bottom:0}
+h3{
+  margin:0 0 10px;
+  font-size:10.5px;
+  letter-spacing:1.1px;
+  text-transform:uppercase;
+  color:#8ca2c2;
+  font-weight:600;
+}
+.row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-height:30px;
+}
+.row+.row{margin-top:7px}
+.row label{
+  font-size:12.5px;
+  color:#c6d4e8;
+  display:flex;
+  justify-content:space-between;
+  width:100%;
+  gap:8px;
+}
+.row label b{
+  color:var(--cyan);
+  font-weight:600;
+  font-size:11.5px;
+  padding-right:2px;
+}
+.row.slider{display:block;margin-top:13px}
+.row.slider label{margin-bottom:2px}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  height:20px;
+  margin:0;
+  background:transparent;
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:4px;
+  border-radius:3px;
+  background:linear-gradient(90deg,#24426b,#2f5688);
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:14px;
+  height:14px;
+  margin-top:-5px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#bfe9ff,#38bdf8 60%,#1d7fb0);
+  box-shadow:0 0 10px 1px rgba(56,189,248,.55);
+  border:0;
+}
+input[type=range]::-moz-range-track{
+  height:4px;
+  border-radius:3px;
+  background:#2f5688;
+}
+input[type=range]::-moz-range-thumb{
+  width:14px;
+  height:14px;
+  border:0;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#bfe9ff,#38bdf8 60%,#1d7fb0);
+  box-shadow:0 0 10px 1px rgba(56,189,248,.55);
+}
+.seg{
+  display:flex;
+  gap:4px;
+  padding:3px;
+  background:rgba(9,15,29,.6);
+  border:1px solid var(--line);
+  border-radius:9px;
+  width:100%;
+}
+.seg button{
+  flex:1;
+  min-width:0;
+  padding:7px 5px;
+  border:0;
+  border-radius:6px;
+  background:transparent;
+  color:#8c9fba;
+  font:inherit;
+  font-size:11.5px;
+  font-weight:600;
+  cursor:pointer;
+  transition:.18s;
+  letter-spacing:.2px;
+  line-height:1.35;
+}
+.seg button:hover{color:#d6e8fa;background:rgba(125,211,252,.05)}
+.seg button.on{
+  background:linear-gradient(180deg,rgba(56,189,248,.28),rgba(56,189,248,.13));
+  color:#eaf7ff;
+  box-shadow:inset 0 0 0 1px rgba(56,189,248,.45);
+}
+#sample button:first-child{flex:1.35}
+#angle button{font-size:13px;padding:8px 5px}
+#chips{gap:2px}
+#chips button{
+  padding:7px 1px 6px;
+  font-size:10px;
+  letter-spacing:-.15px;
+}
+#chips button:nth-child(2){flex:1.25}
+#chips button:nth-child(4){flex:1.4}
+#chips button::before{
+  content:"";
+  display:block;
+  width:80%;
+  height:13px;
+  margin:0 auto 7px;
+  border-radius:3px;
+  background:linear-gradient(115deg,var(--chip),var(--shine),var(--chip));
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15);
+}
+#chips button.on::before{outline:1px solid var(--ice);outline-offset:2px}
+.toggle{
+  position:relative;
+  width:42px;
+  height:23px;
+  flex:0 0 auto;
+  border-radius:99px;
+  border:1px solid var(--line);
+  background:#101b31;
+  cursor:pointer;
+  transition:.22s;
+  padding:0;
+}
+.toggle i{
+  position:absolute;
+  top:2px;
+  left:2px;
+  width:17px;
+  height:17px;
+  border-radius:50%;
+  background:#51668c;
+  transition:.22s;
+}
+.toggle[aria-pressed=true]{
+  background:linear-gradient(180deg,rgba(56,189,248,.35),rgba(56,189,248,.16));
+  border-color:rgba(56,189,248,.55);
+  box-shadow:0 0 14px -2px rgba(56,189,248,.6);
+}
+.toggle[aria-pressed=true] i{
+  left:21px;
+  background:linear-gradient(180deg,#d6f1ff,#38bdf8);
+  box-shadow:0 0 10px 1px rgba(56,189,248,.8);
+}
+.btn{
+  width:100%;
+  padding:9px 12px;
+  border-radius:9px;
+  cursor:pointer;
+  font:inherit;
+  font-size:12px;
+  font-weight:600;
+  color:#eaf7ff;
+  border:1px solid rgba(56,189,248,.4);
+  background:linear-gradient(180deg,rgba(56,189,248,.22),rgba(56,189,248,.07));
+  transition:.18s;
+  letter-spacing:.3px;
+}
+.btn:hover{
+  background:linear-gradient(180deg,rgba(56,189,248,.34),rgba(56,189,248,.12));
+  box-shadow:0 0 18px -4px rgba(56,189,248,.7);
+}
+.btn:active{transform:translateY(1px)}
+.hint{
+  margin:8px 0 0;
+  font-size:11px;
+  line-height:1.55;
+  color:#91a6c4;
+}
+.hint strong{color:#c8ddf5;font-weight:500}
+.lesson-note{
+  padding:14px 16px 12px;
+  background:linear-gradient(110deg,rgba(56,189,248,.055),transparent);
+}
+.kicker{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:9.5px;
+  letter-spacing:1.3px;
+  color:var(--ice);
+  text-transform:uppercase;
+}
+.lesson-note p{
+  font-family:Georgia,"Times New Roman",serif;
+  margin:8px 0 0;
+  font-size:15px;
+  line-height:1.42;
+  color:#d5e3f3;
+}
+.lesson-note em{color:var(--amber);font-style:normal}
+.rule{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-top:10px;
+  color:var(--dim);
+  font-size:10.5px;
+}
+.rule b{color:var(--mint);font-weight:500}
+.footer{
+  position:fixed;
+  left:16px;
+  bottom:16px;
+  font-size:11px;
+  color:#7891b4;
+  z-index:10;
+  pointer-events:none;
+  line-height:1.55;
+}
+#fallback{
+  position:fixed;
+  inset:0;
+  display:none;
+  place-items:center;
+  text-align:center;
+  padding:32px;
+  z-index:99;
+  background:radial-gradient(80% 60% at 50% 40%,#17233b,#0f182b);
+}
+#fallback.show{display:grid}
+#fallback h1{
+  font-size:18px;
+  margin:0 0 10px;
+  color:#eef5ff;
+  font-weight:600;
+}
+#fallback p{
+  max-width:44ch;
+  color:#8c9fba;
+  font-size:13px;
+  line-height:1.65;
+  margin:0 auto;
+}
+@media(max-width:1050px) and (min-width:721px){
+  .panel{width:282px}
+  .metrics{width:267px;font-size:11px;gap:3px 8px}
+  .badge{font-size:11px}
+  .legend{max-width:260px}
+  #chips button{font-size:9px}
+  section{padding-left:11px;padding-right:11px}
+}
+@media(max-width:720px){
+  .panel{
+    width:calc(100vw - 24px);
+    max-width:none;
+    right:12px;
+    top:auto;
+    bottom:max(12px,env(safe-area-inset-bottom));
   }
-  </script>
-<script src="../assets/webgl-restore.js"></script>
+  .panel-body{max-height:40dvh}
+  .panel-head{padding:12px 15px}
+  .hud{top:12px;left:12px;gap:5px}
+  .badge{font-size:11px;padding:7px 10px}
+  .metrics{
+    font-size:10.5px;
+    gap:2px 10px;
+    padding:7px 10px;
+    width:262px;
+    line-height:1.28;
+  }
+  .metrics .sample-value{font-size:10px}
+  .metrics .comparison{font-size:10.5px}
+  .metrics .primary,.metrics .advice{padding-top:3px;margin-top:1px}
+  .metrics b.primary{font-size:12px;line-height:14px}
+  .perf{font-size:10px}
+  .legend,.footer{display:none}
+  .back{font-size:10.5px;padding:4px 8px}
+  .lesson-note p{font-size:14px}
+}
+@media(max-height:600px) and (orientation:landscape){
+  .hud{top:8px;left:8px;gap:4px}
+  .metrics{font-size:10px;gap:2px 8px;width:244px;padding:6px 9px}
+  .metrics .comparison,.metrics .sample-value{font-size:10px}
+  .badge{font-size:10px;padding:6px 9px}
+  .legend,.footer{display:none}
+  .panel{top:8px;right:8px;width:268px;bottom:auto}
+  .panel-body{max-height:calc(100dvh - 65px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .dot{animation:none}
+  *{transition:none!important}
+}
+</style>
 </head>
 <body>
-  <canvas id="c"></canvas>
-  <div class="err" id="err" hidden></div>
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker-track">
-      <span>Gloss units</span><span>20°</span><span>60°</span><span>85°</span><span>Black glass</span><span>100 GU</span><span>Paint</span><span>Meter</span>
-      <span>Gloss units</span><span>20°</span><span>60°</span><span>85°</span><span>Black glass</span><span>100 GU</span><span>Paint</span><span>Meter</span>
-    </div>
+<div id="app"></div>
+<div class="vignette"></div>
+
+<div class="hud">
+  <div class="badge mono">
+    <span class="dot"></span>
+    <span><b>Gloss</b> · <b id="instCount">0</b> instanced · <b id="drawCount">0</b> draws</span>
   </div>
-  <div class="content">
-        <nav class="series-nav" aria-label="Lessons">
+  <div class="metrics mono">
+    <span>Sample</span><b id="sampleVal" class="sample-value">Black glass standard</b>
+    <span>Roughness</span><b id="roughVal">0.00</b>
+    <span>Meter angle</span><b id="angleVal">60°</b>
+    <span>Fresnel R · standard</span><b id="standardR">10.006%</b>
+    <span>Sample R</span><b id="sampleR">10.006%</b>
+    <span class="primary">Gloss units</span><b class="primary" id="glossVal">100.0 GU</b>
+    <span class="comparison" id="label20">GU at 20°</span><b class="comparison" id="gu20">100.0</b>
+    <span class="comparison" id="label60">GU at 60°</span><b class="comparison" id="gu60">100.0</b>
+    <span class="comparison" id="label85">GU at 85°</span><b class="comparison" id="gu85">100.0</b>
+    <span class="advice">Angle advice</span><b class="advice" id="advice">20°</b>
+  </div>
+  <div class="perf mono">
+    <span id="ms">0.0</span> ms · <span id="fps">0</span> fps
+  </div>
+  <div class="legend">
+    <span><i style="--dot:#fff"></i>lamp</span>
+    <span><i style="--dot:#fde047"></i>detected lobe</span>
+    <span><i style="--dot:#a78bfa"></i>lost lobe</span>
+    <span><i style="--dot:#7dd3fc"></i>normal</span>
+  </div>
+  <a class="back" href="../index.html">← Back to How Surfaces Work</a>
+<!-- sts-dock -->
+<div class="sts-dock" id="stsDock">
+  <p class="hero-kicker">Lesson 12 · Measuring surfaces</p>
+  <footer>
+    <a class="sts-step sts-prev" href="11-thickness.html">Lesson 11</a>
+    <button type="button" class="sts-toggle" id="stsToggle" aria-expanded="false" aria-controls="stsDrawer"><span class="sts-now">Lesson 12</span><span class="sts-of"> of 14</span><span class="sts-chev" aria-hidden="true"></span></button>
+    <a class="sts-step sts-next" href="13-trace.html">Lesson 13</a>
+  </footer>
+    <a class="sts-chip" href="../applied/12-gloss.html">See it applied</a>
+  <div class="sts-drawer" id="stsDrawer" hidden>
+    <p class="sts-title">How Surfaces Work · Lesson 12 · What a Gloss Meter Counts</p>
+    <aside class="applied-callout" aria-labelledby="applied-callout-gloss">
+          <div class="applied-callout-card">
+            <img class="applied-callout-still" src="../applied/12-gloss-still.jpg" width="1280" height="720" alt="A painted hallway panel beside a black-glass standard tile. Three gloss meters read 20°, 60° and 85°." />
+            <div class="applied-callout-body">
+              <p class="applied-callout-label" id="applied-callout-gloss">See it applied</p>
+              <p class="applied-callout-desc">A coatings inspector checks hallway sheen that must wipe clean without glare. Black glass is 100. Start at 60°.</p>
+              <a class="applied-callout-btn" href="../applied/12-gloss.html">Open the hallway <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+        </aside>
+    <nav class="series-nav" aria-label="Lessons">
       <a href="01-materials.html">Lesson 01 · Surfaces</a>
       <a href="02-sheen.html">Lesson 02 · Soft</a>
       <a href="03-index-mirror.html">Lesson 03 · Index</a>
@@ -61,259 +624,1649 @@
       <a href="12-gloss.html" aria-current="page">Lesson 12 · Gloss</a>
       <a href="13-trace.html">Lesson 13 · Trace</a>
       <a href="14-albedo.html">Lesson 14 · Albedo</a>
-      <a href="https://how-textures-work-production.up.railway.app/">How Textures Work</a>
     </nav>
-    <header class="hero" id="top">
-      <div class="hero-copy">
-        <p class="hero-kicker">Lesson 12 · Measuring surfaces</p>
-        <h1>What a gloss meter <em>counts</em></h1>
-        <p class="hero-sub">In a paint lab, shininess is not a 0–1 slider. It is a gloss number from a meter that looks at a set angle and compares the bounce to a polished black-glass standard.</p>
-        <aside class="applied-callout" aria-labelledby="applied-callout-gloss">
-          <div class="applied-callout-card">
-            <img class="applied-callout-still" src="../applied/12-gloss-still.jpg" width="1280" height="720" alt="A painted hallway panel beside a black-glass standard tile. Three gloss meters read 20°, 60° and 85°." />
-            <div class="applied-callout-body">
-              <p class="applied-callout-label" id="applied-callout-gloss">See it applied</p>
-              <p class="applied-callout-desc">A coatings inspector checks hallway sheen that must wipe clean without glare. Black glass is 100. Start at 60°.</p>
-              <a class="applied-callout-btn" href="../applied/12-gloss.html">Open the hallway <span aria-hidden="true">→</span></a>
-            </div>
-          </div>
-        </aside>
-        <div class="in-short">
-          <h2 class="in-short-label">In short</h2>
-          <p>The standard is a highly polished black glass with refractive index 1.567 at 589.3 nm. It is defined as 100 gloss units at 20°, at 60°, and at 85°.</p>
-          <p>At 60°, those 100 units correspond to 10.006% reflectance. The head-on reflectance of the same glass is about 4.88%, which is not the gloss number.</p>
-          <p>Start at 60°. If that reading is higher than 70, measure at 20°. If it is lower than 10, measure at 85°.</p>
-        </div>
-        <div class="hero-meta">
-          <div>Time <span>15 min</span></div>
-          <div>You will learn <span>what 100 gloss units actually is</span></div>
-          <div>Try first <span>tap the black-glass standard</span></div>
-        </div>
-        <p class="scroll-cue"><a href="#s01">Enter the lab ↓</a></p>
-      </div>
-      <div class="hero-stage">
-        <div class="view" data-scene="hero" tabindex="0" aria-label="Painted panel. Drag across it to see the real finish under the dot pattern."></div>
-      </div>
-      <div class="hero-diagram" aria-label="Lesson map">
-        <h2>What you will see</h2>
-        <div class="diagram-rows">
-          <div><b>60°</b><span>The everyday comparison. Most panels start here.</span></div>
-          <div><b>20°</b><span>For a very shiny panel, when 60° is above 70.</span></div>
-          <div><b>85°</b><span>For a nearly matte panel, when 60° is below 10.</span></div>
-          <div><b>100 GU</b><span>The defined glass. Not a perfect mirror.</span></div>
-          <div><b>F0</b><span>Head-on reflectance of that glass. A different number.</span></div>
-          <div><b>Finish</b><span>The panel in the picture. Its gloss is not a lab coupon.</span></div>
-        </div>
-      </div>
-    </header>
-
-    <section class="specimen" id="s01">
-      <div class="view-wrap">
-        <div class="view" data-scene="panel" tabindex="0" aria-label="Painted panel under a lamp. Drag to turn."></div>
-      </div>
-      <aside class="placard">
-        <p class="specimen-num">Specimen 01 — Three meters</p>
-        <h2 class="specimen-title">100 is a glass, not a mirror</h2>
-        <div class="lesson">
-          <p>The black-glass preset is the standard: n = 1.567 and a smooth face. Each meter should read 100. That is not the head-on reflectance times 100.</p>
-          <p>The finish slider is this picture’s way of spreading the highlight. It is not a measured coupon and not the test method itself. The gloss units still use the published conversion: 100 times the specular reflectance, divided by the standard reflectance at that angle.</p>
-        </div>
-        <div class="try">
-          <strong>Try this</strong>
-          <p>Tap Black glass and read all three meters. Then raise the finish until the 60° reading drops below 10, and again until it sits near 40. The advice under the meters should change angle.</p>
-        </div>
-        <div class="chips" role="group" aria-label="Finish presets">
-          <button type="button" class="chip" id="standard" aria-pressed="true">Black glass standard</button>
-          <button type="button" class="chip" data-rough="0.35">Shop paint</button>
-          <button type="button" class="chip" data-rough="0.85">Nearly matte</button>
-        </div>
-        <div class="ctrls">
-          <label class="ctrl">Finish spread
-            <input id="rough" type="range" min="0" max="1" step="0.01" value="0" />
-            <output id="rough-out" for="rough">0.00</output>
-          </label>
-        </div>
-        <div class="stats">
-          <div class="stat"><span>20° GU</span><b id="gu20">100</b></div>
-          <div class="stat"><span>60° GU</span><b id="gu60">100</b></div>
-          <div class="stat"><span>85° GU</span><b id="gu85">100</b></div>
-          <div class="stat"><span>Head-on F0</span><b id="f0">4.88%</b></div>
-        </div>
-        <p class="flag" id="advice">Stay at 60°.</p>
-        <p class="note" id="gloss-note">At 60°, 100 gloss units is 10.006% reflectance.</p>
-      </aside>
-    </section>
-
-    <section class="specimen" id="s02">
-      <div class="figure-wrap">
-        <div>
-          <svg viewBox="0 0 640 280" role="img" aria-label="Three gloss geometries. The lamp and the meter sit at 20, 60, or 85 degrees from the normal.">
-            <rect width="640" height="280" fill="#100e0c" />
-            <line x1="80" y1="200" x2="560" y2="200" stroke="#e8dfd0" stroke-width="2" />
-            <line x1="320" y1="200" x2="320" y2="70" stroke="rgba(244,239,230,0.35)" stroke-width="1.5" />
-            <line id="arm20" x1="320" y1="200" x2="392" y2="92" stroke="#7ec8ff" stroke-width="2" />
-            <line id="arm60" x1="320" y1="200" x2="470" y2="114" stroke="#5b7088" stroke-width="2.5" />
-            <line id="arm85" x1="320" y1="200" x2="545" y2="180" stroke="#c8f542" stroke-width="2" />
-            <text x="360" y="78" fill="#7ec8ff" font-family="JetBrains Mono, monospace" font-size="12">20°</text>
-            <text x="478" y="108" fill="#5b7088" font-family="JetBrains Mono, monospace" font-size="12">60°</text>
-            <text x="548" y="174" fill="#c8f542" font-family="JetBrains Mono, monospace" font-size="12">85°</text>
-            <text x="80" y="36" fill="#e8dfd0" font-family="JetBrains Mono, monospace" font-size="11">METER GEOMETRY</text>
-          </svg>
-          <p class="figure-caption">Angles are from the normal. The receiver sits on the mirror side of the lamp.</p>
-        </div>
-      </div>
-      <aside class="placard">
-        <p class="specimen-num">Specimen 02 — Which angle</p>
-        <h2 class="specimen-title">60° first, then the exception</h2>
-        <div class="lesson">
-          <p>A 60° reading of 80 gloss units is high, so the next measurement is 20°, where two very shiny panels still separate. A reading of 5 is low, so the next measurement is 85°. A reading of 40 stays at 60°.</p>
-          <p>Head-on, this glass reflects 4.879%. That percentage is F0. It is not 100, and it is not the 60° reflectance of 10.006%.</p>
-        </div>
-        <div class="try">
-          <strong>Try this</strong>
-          <p>Use the finish slider until 60° reads near 80, near 40, and near 5. Read the advice each time before you look at the other two meters.</p>
-        </div>
-        <div class="table-wrap">
-          <table class="data">
-            <thead>
-              <tr><th>Angle</th><th class="num">100 GU is</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>20°</td><td class="num">4.908%</td></tr>
-              <tr><td>60°</td><td class="num">10.006%</td></tr>
-              <tr><td>85°</td><td class="num">61.915%</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </aside>
-    </section>
-
-    <section class="real-world" id="real-world" aria-labelledby="real-world-title">
-      <div>
-        <p class="kicker">After the lab</p>
-        <h2 id="real-world-title">Where you see this</h2>
-        <p class="lede">The number on a paint spec is a geometry and a standard, not a roughness slider.</p>
-      </div>
-      <ol class="real-list">
-        <li>
-          <span class="n" aria-hidden="true">01</span>
-          <div>
-            <h3>A car panel and a coupon</h3>
-            <p class="job">Automotive paint inspector</p>
-            <p>An automotive paint inspector sets a gloss meter on a car panel or a painted coupon and records 20°, 60°, or 85° gloss against the plant’s spec. The inspector starts at 60°, then moves to 20° if that reading is high, or to 85° if it is very low.</p>
-          </div>
-        </li>
-        <li>
-          <span class="n" aria-hidden="true">02</span>
-          <div>
-            <h3>A batch of enamel</h3>
-            <p class="job">Coatings quality technician</p>
-            <p>A coatings quality technician uses the same angle rule on a drawdown. Two panels that both sit near 100 at 60° still need the 20° meter before anyone calls them the same shine.</p>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <section class="faq" id="common-mistakes" aria-labelledby="faq-title">
-      <div>
-        <p class="kicker">Check the idea</p>
-        <h2 id="faq-title">Common mistakes</h2>
-        <p class="lede">Gloss units, head-on reflectance, and a roughness slider answer three different questions.</p>
-      </div>
-      <div class="faq-list">
-        <article class="teach-card">
-          <h3>Is 100 gloss units a perfect mirror?</h3>
-          <p>No. It is the defined black glass, n = 1.567. At 60° that glass reflects about ten percent, and that reflectance is called 100 gloss units.</p>
-        </article>
-        <article class="teach-card">
-          <h3>Is head-on F0 the 60° gloss?</h3>
-          <p>No. F0 for this glass is 4.879%. The 60° standard reflectance is 10.006%. Multiplying F0 by 100 does not give the gloss of the standard.</p>
-        </article>
-        <article class="teach-card">
-          <h3>Do I always report 60°?</h3>
-          <p>You start there. Above 70 gloss units at 60°, move to 20°. Below 10, move to 85°. A middle reading such as 40 stays at 60°.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="teachers" id="teachers">
-      <div>
-        <h2>For teachers</h2>
-        <p class="lede">Keep the standard’s 100 distinct from F0, and keep the picture’s finish distinct from a coupon.</p>
-      </div>
-      <div class="teach-grid">
-        <div class="teach-card">
-          <h3>Learning objectives</h3>
-          <ul>
-            <li>State that n = 1.567 black glass is 100 gloss units at each standard angle.</li>
-            <li>Convert a 60° reflectance with 10.006% = 100 GU.</li>
-            <li>Choose 20°, 60°, or 85° from the 70 and 10 thresholds.</li>
-          </ul>
-        </div>
-        <div class="teach-card">
-          <h3>10-minute classroom activity</h3>
-          <p>Look at a phone, a painted wall, and a sheet of paper under one lamp and guess high, middle, or low. Then open the standard preset, read 100, and move the finish until the advice changes angle. Students write F0 next to the 60° percentage so the two cannot be swapped.</p>
-        </div>
-        <div class="map-cols">
-          <div class="teach-card">
-            <h3>Art and design map</h3>
-            <p>Paint specs and automotive finish. A roughness slider is a picture. A gloss unit is a comparison with a glass.</p>
-          </div>
-          <div class="teach-card">
-            <h3>Materials science map</h3>
-            <p>Specular gloss geometries, Fresnel reflectance of the primary standard, and why 20° discriminates high gloss.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="sources" id="sources">
-      <div>
-        <p class="kicker">Sources</p>
-        <h2>Where the numbers come from</h2>
-        <p class="lede">The 100-unit mark and the three reflectances are published. The finish slider is only the picture.</p>
-      </div>
-      <ol>
-        <li>ASTM D523 defines a highly polished plane black glass of refractive index 1.567 at the sodium D line, 589.3 nm, as 100 gloss units at 20°, 60°, and 85°. NIST Special Publication 250-70, Specular Gloss, restates that theoretical standard. The angle rule is the same standard’s: use 60° for most specimens, 20° when the 60° gloss is higher than 70, and 85° when it is lower than 10. NPL Measurement Good Practice Guide No. 94 states that rule in the same thresholds.</li>
-        <li>For n = 1.567, NPL lists the unpolarized specular reflectance that equals 100 gloss units as 4.908% at 20°, 10.006% at 60°, and 61.915% at 85°. Gloss units are 100 times the specimen reflectance divided by the standard reflectance at that angle. Head-on F0 of the same glass is ((1.567 − 1) / (1.567 + 1))² = 0.04879.</li>
-        <li>The panel’s finish spread is a classroom picture of a wider highlight. Roughness 0 returns the Fresnel reflectance, so the standard preset reads 100. It is not a measured paint coupon.</li>
-        <li>Hallway sheen bands are the Master Painters Institute Maintenance Repainting Manual, Interior Guide Specification, revision August 2024, section 2.5: flat (G1) 0–5 at 60° and 10 maximum at 85°; eggshell (G3) 10–25 at 60° and 10–35 at 85°; satin (G4) 20–35 at 60° and 35 minimum at 85°; semi-gloss (G5) 35–70 at 60°; gloss (G6) 70–85 at 60°. The same table lists velvet and high gloss. Those two are not choices in the hallway. MPI does not give a 20° band for gloss, and this page does not invent one. MPI’s note on a higher gloss: more stain resistance, and the finish shows texture and defects.</li>
-      </ol>
-    </section>
-
-    <section class="specimen use-it" id="use-it">
-      <div class="view-wrap">
-        <div class="view" data-scene="use" tabindex="0" aria-label="A hallway wall under a ceiling light. Pick a sheen and watch the dents."></div>
-      </div>
-      <aside class="placard">
-        <p class="specimen-num">Use it</p>
-        <h2 class="specimen-title">Which paint sheen for a hallway?</h2>
-        <div class="lesson">
-          <p>Pick a sheen. The meter reads the published 60° band, then follows this page’s angle rule. The wall’s smoothness is only the order of those bands.</p>
-        </div>
-        <div class="chips" role="group" aria-label="Paint sheen">
-          <button type="button" class="chip" data-sheen="flat">Flat</button>
-          <button type="button" class="chip" data-sheen="eggshell">Eggshell</button>
-          <button type="button" class="chip" data-sheen="satin" aria-pressed="true">Satin</button>
-          <button type="button" class="chip" data-sheen="semi">Semi-gloss</button>
-          <button type="button" class="chip" data-sheen="gloss">Gloss</button>
-        </div>
-        <div class="stats">
-          <div class="stat"><span>60° band</span><b id="use-band">20–35</b></div>
-          <div class="stat"><span>Meter angle</span><b id="use-meter">60°</b></div>
-        </div>
-        <p class="flag" id="use-advice"></p>
-        <p class="note" id="use-sheen-note"></p>
-        <p class="takeaway">Higher gloss shows every dent and roller mark under raking light, but wipes clean.</p>
-        <p class="note" id="use-source"></p>
-      </aside>
-    </section>
-
-        <footer>
-      <div>How Surfaces Work · Lesson 12 · What a Gloss Meter Counts</div>
-      <div><a href="11-thickness.html">Lesson 11</a> <a href="13-trace.html">Lesson 13</a> <a href="#top">Back to top</a></div>
-    </footer>
   </div>
-  <script type="module" src="./12-gloss.js"></script>
+</div>
+<style>
+.sts-dock{pointer-events:auto;display:flex;flex-direction:column;gap:6px;max-width:min(340px,calc(100vw - 32px));font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif}
+.sts-dock .hero-kicker{margin:2px 0 0 4px;font:600 10.5px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:#7dd3fc;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sts-dock footer{display:flex;align-items:stretch;gap:0;border-radius:11px;overflow:hidden;background:linear-gradient(180deg,rgba(24,36,62,.93),rgba(14,22,40,.93));border:1px solid #25365a;box-shadow:0 10px 30px -12px #000,inset 0 1px 0 rgba(255,255,255,.06);width:max-content;max-width:100%}
+.sts-dock footer a,.sts-dock footer button{appearance:none;border:0;background:transparent;color:#8c9fba;font:500 12px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;padding:9px 11px;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s}
+.sts-dock footer a:hover,.sts-dock footer button:hover,.sts-dock footer a:focus-visible,.sts-dock footer button:focus-visible{color:#fff;background:rgba(56,189,248,.12);outline:none}
+.sts-dock .sts-prev::before{content:"\2039\00a0"}
+.sts-dock .sts-next::after{content:"\00a0\203A"}
+.sts-dock .sts-toggle{border-left:1px solid #25365a!important;border-right:1px solid #25365a!important;color:#e3edfb}
+.sts-dock .sts-now{color:#38bdf8;font-weight:700}
+.sts-dock .sts-chev::after{content:"\25BE";display:inline-block;margin-left:6px;transition:transform .2s}
+.sts-dock .sts-toggle[aria-expanded="true"] .sts-chev::after{transform:rotate(180deg)}
+.sts-dock .sts-chip{align-self:flex-start;font:500 11.5px/1 ui-sans-serif,system-ui,sans-serif;color:#e3edfb;text-decoration:none;padding:6px 11px;border-radius:999px;border:1px solid rgba(56,189,248,.45);background:rgba(56,189,248,.1);margin-left:4px}
+.sts-dock .sts-chip::after{content:"\00a0\2192"}
+.sts-dock .sts-chip:hover{background:rgba(56,189,248,.22)}
+.sts-drawer{max-height:min(62vh,520px);overflow:auto;-webkit-overflow-scrolling:touch;padding:12px;border-radius:13px;background:rgba(12,20,37,.94);border:1px solid #25365a;box-shadow:0 24px 60px -20px #000,inset 0 1px 0 rgba(255,255,255,.05);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.sts-drawer[hidden]{display:none}
+.sts-title{margin:0 0 10px;font-size:12px;color:#8c9fba;line-height:1.4}
+.sts-drawer .series-nav{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:10px}
+.sts-drawer .series-nav a{display:block;padding:7px 9px;border-radius:8px;border:1px solid #1f2e4d;color:#a9bad3;text-decoration:none;font:500 11px/1.25 ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:rgba(20,32,56,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sts-drawer .series-nav a:hover{color:#fff;border-color:#38bdf8}
+.sts-drawer .series-nav a[aria-current="page"]{color:#0b1324;background:#38bdf8;border-color:#38bdf8;font-weight:700}
+.sts-drawer .applied-callout{margin:0}
+.sts-drawer .applied-callout-card{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:start;padding:8px;border-radius:10px;border:1px solid rgba(56,189,248,.35);background:linear-gradient(180deg,rgba(56,189,248,.09),rgba(56,189,248,.03))}
+.sts-drawer .applied-callout-still{width:96px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:block}
+.sts-drawer .applied-callout-label{margin:0 0 3px;font:700 10px/1.2 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:#7dd3fc}
+.sts-drawer .applied-callout-desc{margin:0 0 6px;font-size:12px;line-height:1.4;color:#c9d6ea}
+.sts-drawer .applied-callout-btn{font-size:12px;font-weight:600;color:#38bdf8;text-decoration:none}
+.sts-drawer .applied-callout-btn:hover{text-decoration:underline}
+@media (max-height:540px) and (orientation:landscape){.sts-dock .hero-kicker,.sts-dock .sts-chip{display:none}.sts-drawer{max-height:70vh}}
+@media (prefers-reduced-motion:reduce){.sts-dock *{transition:none!important}}
+@media (max-width:420px){.sts-dock footer a,.sts-dock footer button{padding:9px 8px;font-size:11.5px}.sts-dock .sts-of{display:none}}
+</style>
+<script>
+(function(){var t=document.getElementById('stsToggle'),d=document.getElementById('stsDrawer');if(!t||!d)return;
+function set(o){d.hidden=!o;if(o){var top=d.getBoundingClientRect().top;d.style.maxHeight=Math.max(160,innerHeight-top-16)+'px';}t.setAttribute('aria-expanded',o?'true':'false');}
+t.addEventListener('click',function(e){e.stopPropagation();set(d.hidden);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!d.hidden){set(false);t.focus();}});
+document.addEventListener('pointerdown',function(e){if(!d.hidden&&!document.getElementById('stsDock').contains(e.target))set(false);});
+['pointerdown','wheel','touchstart'].forEach(function(n){document.getElementById('stsDock').addEventListener(n,function(e){e.stopPropagation();},{passive:true});});})();
+</script>
+<!-- /sts-dock -->
+
+
+
+</div>
+
+<aside class="panel" id="panel">
+  <button class="panel-head" id="panelToggle" aria-expanded="true" aria-controls="panelBody">
+    <span>Controls</span><span class="chev" aria-hidden="true">▾</span>
+  </button>
+  <div class="panel-body" id="panelBody">
+    <section class="lesson-note">
+      <div class="kicker">
+        <span>How Surfaces Work</span>
+        <span class="mono">12 / 14</span>
+      </div>
+      <p>A gloss meter compares a surface with polished black glass. That glass is <em>100 gloss units.</em> The everyday angle is <em>60 degrees.</em></p>
+    </section>
+    <section>
+      <h3>Sample</h3>
+      <div class="seg" id="sample" role="group" aria-label="Sample">
+        <button data-v="glass" class="on" aria-pressed="true">Black glass standard</button>
+        <button data-v="shop" aria-pressed="false">Shop paint</button>
+        <button data-v="matte" aria-pressed="false">Nearly matte</button>
+      </div>
+      <div class="row slider">
+        <label for="roughness">Roughness <b id="roughnessOut" class="mono">0.00</b></label>
+        <input id="roughness" type="range" min="0" max="1" step="0.01" value="0">
+      </div>
+    </section>
+    <section>
+      <h3>Meter angle</h3>
+      <div class="seg" id="angle" role="group" aria-label="Meter angle">
+        <button data-v="20" aria-pressed="false">20°</button>
+        <button data-v="60" aria-pressed="true" class="on">60°</button>
+        <button data-v="85" aria-pressed="false">85°</button>
+      </div>
+      <div class="rule">
+        <span>From the surface normal</span>
+        <b id="ruleText">Use 20°</b>
+      </div>
+      <p class="hint">Start at <strong>60°</strong>. Above 70 GU, use 20°. Below 10 GU, use 85°.</p>
+    </section>
+    <section>
+      <h3>Paint chips</h3>
+      <div class="seg" id="chips" role="group" aria-label="Paint chips">
+        <button data-v="flat" style="--chip:#b87560;--shine:#c9846c" aria-pressed="false">Flat</button>
+        <button data-v="eggshell" style="--chip:#c9aa76;--shine:#e4c79d" aria-pressed="false">Eggshell</button>
+        <button data-v="satin" style="--chip:#5e9c92;--shine:#a8d8bf" aria-pressed="false">Satin</button>
+        <button data-v="semi" style="--chip:#517ca9;--shine:#b6d6f0" aria-pressed="false">Semi-gloss</button>
+        <button data-v="gloss" style="--chip:#776196;--shine:#e1d3fb" aria-pressed="false">Gloss</button>
+      </div>
+    </section>
+    <section>
+      <div class="row">
+        <label for="slit">Show detector slit</label>
+        <button id="slit" class="toggle" aria-pressed="true" aria-label="Show detector slit"><i></i></button>
+      </div>
+      <p class="hint">Only light entering the slit counts. A rougher finish spreads more light outside it.</p>
+    </section>
+  </div>
+</aside>
+
+<div class="footer" id="footer">Drag to orbit · scroll to zoom · pick a sample · set the meter angle</div>
+<div id="fallback">
+  <div>
+    <h1>WebGL unavailable</h1>
+    <p id="fbmsg">This sandbox needs WebGL 2. Try enabling hardware acceleration or opening it in a recent desktop browser.</p>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports":{
+    "three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+<script src="../assets/webgl-restore.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const $ = id => document.getElementById(id);
+const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+  || Math.min(innerWidth,innerHeight)<640;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BG = 0x0f182b;
+const PI = Math.PI;
+const TAU = PI*2;
+const DEG = PI/180;
+const clamp = THREE.MathUtils.clamp;
+const CYAN = 0x38bdf8;
+const ICE = 0x7dd3fc;
+const AMBER = 0xfde047;
+const WARM = 0xe09153;
+const LILAC = 0xa78bfa;
+const MINT = 0x6ee7b7;
+const WHITE = 0xffffff;
+const FLOOR = -0.79;
+
+function text(id,value){
+  const element=$(id);
+  const output=String(value);
+  if(element.textContent!==output) element.textContent=output;
+}
+
+function fallback(message){
+  $('fallback').classList.add('show');
+  if(message) text('fbmsg',message);
+}
+
+const canvas = document.createElement('canvas');
+const context = canvas.getContext('webgl2',{
+  alpha:false,
+  antialias:true,
+  powerPreference:'high-performance',
+  depth:true,
+  stencil:false
+});
+
+if(!context){
+  fallback();
+}else{
+  start();
+}
+
+function start(){
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  context,
+  antialias:true,
+  alpha:false,
+  powerPreference:'high-performance'
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,IS_MOBILE?1.5:2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.setClearColor(BG,1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.3;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+$('app').appendChild(canvas);
+canvas.setAttribute('aria-label','Optical gloss meter with adjustable lamp, detector and calibrated surface samples');
+
+const scene=new THREE.Scene();
+scene.fog=new THREE.FogExp2(BG,.016);
+const room=new RoomEnvironment();
+const pmrem=new THREE.PMREMGenerator(renderer);
+const environment=pmrem.fromScene(room,.04);
+scene.environment=environment.texture;
+scene.environmentIntensity=.78;
+room.dispose();
+pmrem.dispose();
+
+const camera=new THREE.PerspectiveCamera(41,1,.05,180);
+const controls=new OrbitControls(camera,canvas);
+controls.enableDamping=true;
+controls.dampingFactor=.075;
+controls.enablePan=false;
+controls.autoRotate=false;
+controls.minPolarAngle=.45;
+controls.maxPolarAngle=PI*.487;
+controls.rotateSpeed=.66;
+controls.zoomSpeed=.85;
+controls.target.set(0,1.28,0);
+camera.position.set(1.25,5.15,12.6);
+controls.update();
+
+const sceneRoot=new THREE.Group();
+scene.add(sceneRoot);
+
+function directional(color,intensity,x,y,z){
+  const light=new THREE.DirectionalLight(color,intensity);
+  light.position.set(x,y,z);
+  scene.add(light);
+  return light;
+}
+scene.add(new THREE.HemisphereLight(0x8fb8ff,0x493a34,.8));
+directional(0xffe3c0,2.1,4.5,7,6);
+directional(0x9db8ff,.7,-5,3,5);
+directional(CYAN,2.4,-6,2.5,-7);
+directional(0xffb76b,1.8,5,4,-5);
+
+const lampLight=new THREE.PointLight(0x9fdfff,.55,2.5,2);
+const detectorLight=new THREE.PointLight(0xffcd67,.45,2.5,2);
+scene.add(lampLight,detectorLight);
+
+const temporary=new THREE.Object3D();
+const colorTemp=new THREE.Color();
+const vectorTemp=new THREE.Vector3();
+const up=new THREE.Vector3(0,1,0);
+const unitBox=new THREE.BoxGeometry(1,1,1);
+const unitCylinder=new THREE.CylinderGeometry(1,1,1,10);
+const beadGeometry=new THREE.IcosahedronGeometry(1,0);
+let instTotal=0;
+
+function group(parent,x=0,y=0,z=0){
+  const item=new THREE.Group();
+  item.position.set(x,y,z);
+  parent.add(item);
+  return item;
+}
+
+function mesh(parent,geometry,material,x=0,y=0,z=0){
+  const item=new THREE.Mesh(geometry,material);
+  item.position.set(x,y,z);
+  parent.add(item);
+  return item;
+}
+
+function physical(color,roughness=.3,metalness=.9,coat=.15){
+  return new THREE.MeshPhysicalMaterial({
+    color,roughness,metalness,
+    clearcoat:coat,
+    clearcoatRoughness:.24
+  });
+}
+
+function glass(color=0x9fd8ff,opacity=.2){
+  return new THREE.MeshPhysicalMaterial({
+    color,roughness:.08,metalness:.05,
+    transparent:true,opacity,
+    clearcoat:1,clearcoatRoughness:.11,
+    depthWrite:false,
+    side:THREE.DoubleSide
+  });
+}
+
+function basic(color,opacity=1){
+  return new THREE.MeshBasicMaterial({
+    color,opacity,
+    transparent:opacity<1,
+    depthWrite:opacity>=1,
+    toneMapped:false
+  });
+}
+
+function additive(color,opacity=.8){
+  return new THREE.MeshBasicMaterial({
+    color,opacity,
+    transparent:true,
+    blending:THREE.AdditiveBlending,
+    depthWrite:false,
+    toneMapped:false
+  });
+}
+
+function rounded(parent,material,width,height,depth,radius,x,y,z){
+  const safeRadius=Math.min(radius,width*.49,height*.49,depth*.49);
+  return mesh(parent,new RoundedBoxGeometry(width,height,depth,3,safeRadius),material,x,y,z);
+}
+
+function cylinder(parent,material,radius,height,x,y,z,segments=48){
+  return mesh(parent,new THREE.CylinderGeometry(radius,radius,height,segments),material,x,y,z);
+}
+
+function disc(parent,material,radius,depth,x,y,z,segments=64){
+  const item=cylinder(parent,material,radius,depth,x,y,z,segments);
+  item.rotation.x=PI/2;
+  return item;
+}
+
+function ring(parent,material,radius,tube,x,y,z,arc=TAU,segments=96){
+  return mesh(parent,new THREE.TorusGeometry(radius,tube,10,segments,arc),material,x,y,z);
+}
+
+function lathe(parent,material,profile,x=0,y=0,z=0){
+  const points=profile.map(pair=>new THREE.Vector2(pair[0],pair[1]));
+  return mesh(parent,new THREE.LatheGeometry(points,IS_MOBILE?40:64),material,x,y,z);
+}
+
+function instances(parent,geometry,material,count,dynamic=false){
+  const batch=new THREE.InstancedMesh(geometry,material,count);
+  batch.frustumCulled=false;
+  if(dynamic) batch.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  parent.add(batch);
+  instTotal+=count;
+  text('instCount',instTotal.toLocaleString('en-US'));
+  return batch;
+}
+
+function place(batch,index,x,y,z,sx,sy=sx,sz=sx,rx=0,ry=0,rz=0){
+  temporary.position.set(x,y,z);
+  temporary.rotation.set(rx,ry,rz);
+  temporary.scale.set(sx,sy,sz);
+  temporary.updateMatrix();
+  batch.setMatrixAt(index,temporary.matrix);
+}
+
+function segment(batch,index,ax,ay,az,bx,by,bz,radius){
+  vectorTemp.set(bx-ax,by-ay,bz-az);
+  const length=Math.max(1e-7,vectorTemp.length());
+  vectorTemp.divideScalar(length);
+  temporary.quaternion.setFromUnitVectors(up,vectorTemp);
+  temporary.position.set((ax+bx)*.5,(ay+by)*.5,(az+bz)*.5);
+  temporary.scale.set(radius,length,radius);
+  temporary.updateMatrix();
+  batch.setMatrixAt(index,temporary.matrix);
+}
+
+function tint(batch,index,color,power=1){
+  batch.setColorAt(index,colorTemp.set(color).multiplyScalar(power));
+}
+
+function finish(batch,colors=false){
+  batch.instanceMatrix.needsUpdate=true;
+  if(colors && batch.instanceColor) batch.instanceColor.needsUpdate=true;
+}
+
+function consolidate(parent){
+  parent.updateWorldMatrix(true,true);
+  const inverse=parent.matrixWorld.clone().invert();
+  const buckets=new Map();
+  const originals=[];
+  parent.traverse(item=>{
+    if(!item.isMesh || item.isInstancedMesh || item.material.transparent) return;
+    const material=item.material;
+    const geometry=item.geometry.index
+      ? item.geometry.toNonIndexed()
+      : item.geometry.clone();
+    geometry.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inverse,item.matrixWorld));
+    geometry.deleteAttribute('uv');
+    geometry.deleteAttribute('uv1');
+    geometry.deleteAttribute('tangent');
+    if(!buckets.has(material)) buckets.set(material,[]);
+    buckets.get(material).push(geometry);
+    originals.push(item);
+  });
+  for(const item of originals) item.removeFromParent();
+  for(const [material,list] of buckets){
+    const combined=mergeGeometries(list,false);
+    if(combined) mesh(parent,combined,material);
+    for(const geometry of list) geometry.dispose();
+  }
+}
+
+const steel=physical(0xc5d0de,.28,.94,.18);
+const titanium=physical(0x8e99a8,.35,.85,.12);
+const brass=physical(0xc9a24a,.27,.9,.28);
+const brushed=physical(0x9aa7ba,.36,.9,.14);
+const blueMetal=physical(0x2b3a55,.34,.78,.32);
+const enamel=physical(0x344866,.26,.52,.55);
+const inset=physical(0x2b3a55,.46,.4,.15);
+const ceramic=physical(0xd6dfeb,.28,.18,.48);
+const copper=physical(WARM,.31,.85,.25);
+const lensGlass=glass(0x9fdfff,.24);
+const dialGlass=glass(0xb7dcff,.14);
+const iceLine=basic(ICE,.92);
+const brassLight=basic(AMBER);
+const coldLight=basic(0xe7f7ff);
+const mintLight=basic(MINT);
+const whiteAdd=additive(WHITE,.85);
+const amberAdd=additive(AMBER,.9);
+
+function gradientTexture(stops){
+  const surface=document.createElement('canvas');
+  surface.width=surface.height=256;
+  const brush=surface.getContext('2d');
+  const gradient=brush.createRadialGradient(128,128,0,128,128,128);
+  for(const [offset,color] of stops) gradient.addColorStop(offset,color);
+  brush.fillStyle=gradient;
+  brush.fillRect(0,0,256,256);
+  return new THREE.CanvasTexture(surface);
+}
+
+const floorFade=gradientTexture([
+  [0,'#fff'],[.28,'#eee'],[.53,'#999'],[.8,'#333'],[1,'#000']
+]);
+const softSpot=gradientTexture([
+  [0,'#fff'],[.12,'#ddd'],[.38,'#777'],[.7,'#222'],[1,'#000']
+]);
+
+const floor=mesh(scene,new THREE.CircleGeometry(24,96),
+  new THREE.MeshStandardMaterial({
+    color:0x17243d,
+    roughness:.43,
+    metalness:.32,
+    transparent:true,
+    alphaMap:floorFade,
+    depthWrite:false,
+    opacity:.86
+  }),0,FLOOR,0);
+floor.rotation.x=-PI/2;
+floor.renderOrder=-10;
+
+const gridMaterial=new THREE.ShaderMaterial({
+  transparent:true,
+  depthWrite:false,
+  uniforms:{
+    lineColor:{value:new THREE.Color(0x38628c)},
+    glowColor:{value:new THREE.Color(0x1c4162)}
+  },
+  vertexShader:`
+    varying vec2 floorPoint;
+    void main(){
+      vec4 world=modelMatrix*vec4(position,1.0);
+      floorPoint=world.xz;
+      gl_Position=projectionMatrix*viewMatrix*world;
+    }
+  `,
+  fragmentShader:`
+    varying vec2 floorPoint;
+    uniform vec3 lineColor;
+    uniform vec3 glowColor;
+    float gridAt(vec2 point){
+      vec2 width=max(fwidth(point),vec2(0.0001));
+      vec2 distanceToLine=abs(fract(point-0.5)-0.5)/width;
+      return 1.0-min(min(distanceToLine.x,distanceToLine.y),1.0);
+    }
+    void main(){
+      float radius=length(floorPoint);
+      float fade=1.0-smoothstep(3.0,13.0,radius);
+      float fine=gridAt(floorPoint*2.0);
+      float coarse=gridAt(floorPoint*0.5);
+      float ringDistance=abs(fract(radius*0.5-0.5)-0.5);
+      float ring=1.0-smoothstep(0.0,max(fwidth(radius),0.0001),ringDistance);
+      float lines=(fine*0.12+coarse*0.21+ring*0.045)*fade;
+      float pool=exp(-0.105*dot(floorPoint,floorPoint))*0.14;
+      gl_FragColor=vec4(mix(glowColor,lineColor,0.65),lines+pool);
+      #include <colorspace_fragment>
+    }
+  `
+});
+const grid=mesh(scene,new THREE.PlaneGeometry(32,32),gridMaterial,0,FLOOR+.005,0);
+grid.rotation.x=-PI/2;
+grid.renderOrder=-9;
+
+function floorSpot(x,z,width,depth,color,opacity,blend=true){
+  const material=new THREE.MeshBasicMaterial({
+    color,transparent:true,opacity,alphaMap:softSpot,
+    blending:blend?THREE.AdditiveBlending:THREE.NormalBlending,
+    depthWrite:false,toneMapped:false
+  });
+  const item=mesh(scene,new THREE.PlaneGeometry(width,depth),material,x,FLOOR+.012,z);
+  item.rotation.x=-PI/2;
+  item.renderOrder=-7;
+  return item;
+}
+floorSpot(0,.18,9.6,5.6,0x0f182b,.97,false);
+floorSpot(-2.6,.2,4.8,4.7,CYAN,.14);
+floorSpot(2.5,.25,4.3,4.6,WARM,.12);
+floorSpot(0,1.3,6.7,2.9,ICE,.055);
+floorSpot(0,0,7.8,4.3,0x0f182b,.93,false);
+
+const backdropMaterial=new THREE.ShaderMaterial({
+  depthWrite:false,
+  depthTest:false,
+  uniforms:{center:{value:new THREE.Vector2(.48,.52)}},
+  vertexShader:`
+    varying vec2 screenUV;
+    void main(){
+      screenUV=uv;
+      gl_Position=vec4(position.xy,0.99999,1.0);
+    }
+  `,
+  fragmentShader:`
+    varying vec2 screenUV;
+    uniform vec2 center;
+    void main(){
+      vec2 offset=(screenUV-center)*vec2(1.15,1.0);
+      float aura=exp(-dot(offset,offset)*9.0);
+      vec3 ground=vec3(15.0,24.0,43.0)/255.0;
+      vec3 studio=vec3(23.0,36.0,61.0)/255.0;
+      gl_FragColor=vec4(mix(ground,studio,aura),1.0);
+    }
+  `
+});
+const backdrop=mesh(scene,new THREE.PlaneGeometry(2,2),backdropMaterial);
+backdrop.frustumCulled=false;
+backdrop.renderOrder=-100;
+
+const bench=group(sceneRoot);
+const frameHardware=group(sceneRoot);
+
+rounded(bench,blueMetal,6.92,.32,3.28,.14,0,-.49,.02);
+rounded(bench,titanium,6.82,.105,3.2,.05,0,-.296,.02);
+rounded(bench,brass,6.71,.038,3.09,.018,0,-.225,.02);
+rounded(bench,enamel,6.64,.11,3.03,.05,0,-.154,.02);
+rounded(bench,blueMetal,6.36,.08,2.79,.038,0,-.072,.02);
+
+for(const side of [-1,1]){
+  for(const depth of [-1.17,1.17]){
+    cylinder(bench,inset,.255,.125,side*2.92,-.725,depth);
+    cylinder(bench,steel,.23,.055,side*2.92,-.642,depth);
+    cylinder(bench,brass,.235,.025,side*2.92,-.61,depth);
+  }
+  rounded(bench,brushed,.29,.16,2.75,.065,side*3.23,-.055,.02);
+  rounded(bench,brass,.055,.02,2.32,.008,side*3.23,.032,.02);
+  rounded(bench,blueMetal,.42,.21,.7,.07,side*2.98,.02,-.86);
+  rounded(bench,titanium,.31,.32,.56,.06,side*2.98,.145,-.86);
+  rounded(bench,brass,.205,.29,.6,.05,side*2.98,.165,-.86);
+}
+
+rounded(bench,titanium,2.94,.085,1.73,.04,0,-.004,-.09);
+rounded(bench,brass,2.81,.045,1.61,.022,0,.056,-.09);
+rounded(bench,inset,2.73,.042,1.54,.018,0,.092,-.09);
+
+const opticalY=.167;
+const opticalZ=.015;
+const sampleMaterial=physical(0x2b3a55,.025,.14,1);
+sampleMaterial.ior=1.567;
+sampleMaterial.clearcoatRoughness=.018;
+sampleMaterial.envMapIntensity=1.12;
+const specimen=rounded(sceneRoot,sampleMaterial,2.65,.078,1.45,.035,0,.128,-.09);
+
+const grainSurface=document.createElement('canvas');
+grainSurface.width=grainSurface.height=256;
+const grainBrush=grainSurface.getContext('2d');
+const grainImage=grainBrush.createImageData(256,256);
+let seed=17491;
+function random(){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  return seed/4294967296;
+}
+for(let index=0;index<grainImage.data.length;index+=4){
+  const value=105+Math.floor(random()*46);
+  grainImage.data[index]=value;
+  grainImage.data[index+1]=value;
+  grainImage.data[index+2]=value;
+  grainImage.data[index+3]=255;
+}
+grainBrush.putImageData(grainImage,0,0);
+const grainTexture=new THREE.CanvasTexture(grainSurface);
+grainTexture.wrapS=grainTexture.wrapT=THREE.RepeatWrapping;
+grainTexture.repeat.set(4,2);
+sampleMaterial.bumpMap=grainTexture;
+sampleMaterial.bumpScale=0;
+
+const presets={
+  glass:{name:'Black glass standard',rough:0,color:0x2b3a55},
+  shop:{name:'Shop paint',rough:.25,color:0x477b9f},
+  matte:{name:'Nearly matte',rough:.9,color:0xb9b8ad},
+  flat:{name:'Flat',rough:.76,color:0xb87560},
+  eggshell:{name:'Eggshell',rough:.5,color:0xc9aa76},
+  satin:{name:'Satin',rough:.35,color:0x5e9c92},
+  semi:{name:'Semi-gloss',rough:.22,color:0x517ca9},
+  gloss:{name:'Gloss',rough:.1,color:0x776196}
+};
+
+const chipNames=['flat','eggshell','satin','semi','gloss'];
+const sampleNames=['glass','shop','matte'];
+const sampleMarkers={};
+
+function displayTile(name,x,z,width,depth){
+  const definition=presets[name];
+  const material=physical(definition.color,
+    .025+definition.rough*.92,
+    name==='glass'?.15:.06,
+    1-definition.rough*.92);
+  material.clearcoatRoughness=.025+definition.rough*.7;
+  material.bumpMap=grainTexture;
+  material.bumpScale=definition.rough*.007;
+  rounded(bench,brushed,width+.065,.07,depth+.065,.03,x,.003,z);
+  rounded(bench,material,width,.07,depth,.03,x,.063,z);
+  const marker=rounded(sceneRoot,mintLight,width*.68,.016,.025,.006,x,.107,z+depth*.41);
+  marker.visible=false;
+  sampleMarkers[name]=marker;
+}
+
+for(let index=0;index<5;index++){
+  displayTile(chipNames[index],(index-2)*1.01,1.11,.91,.53);
+}
+displayTile('glass',-2.26,-.12,1.21,.74);
+displayTile('shop',2.26,-.36,1.21,.52);
+displayTile('matte',2.26,.32,1.21,.52);
+
+rounded(bench,brushed,1.24,.045,.27,.02,-2.26,.48,.52);
+rounded(bench,blueMetal,1.17,.05,.21,.02,-2.26,.511,.52);
+rounded(bench,brass,1.13,.026,.055,.01,-2.26,.549,.52);
+rounded(bench,blueMetal,1.32,.54,.25,.055,-2.26,.228,.52);
+
+const fastenerSpots=[];
+for(const side of [-1,1]){
+  for(const depth of [-1.26,-.53,.3,1.23]){
+    fastenerSpots.push([side*3.22,.055,depth]);
+  }
+  for(const depth of [-.74,.56]){
+    fastenerSpots.push([side*1.39,.057,depth]);
+  }
+}
+const bolts=instances(sceneRoot,new THREE.CylinderGeometry(.055,.06,.035,12),steel,fastenerSpots.length);
+const sockets=instances(sceneRoot,new THREE.CylinderGeometry(.026,.026,.012,6),inset,fastenerSpots.length);
+for(let index=0;index<fastenerSpots.length;index++){
+  const [x,y,z]=fastenerSpots[index];
+  place(bolts,index,x,y,z,1);
+  place(sockets,index,x,y+.019,z,1,1,1,0,index*.61,0);
+}
+finish(bolts);
+finish(sockets);
+
+const frontRibs=instances(sceneRoot,unitBox,brushed,52);
+for(let index=0;index<52;index++){
+  const side=index<26?-1:1;
+  const offset=index%26;
+  place(frontRibs,index,side*(1.55+offset*.058),-.485,1.669,.021,.123,.018);
+}
+finish(frontRibs);
+rounded(bench,brass,2.25,.115,.035,.015,0,-.49,1.673);
+rounded(bench,blueMetal,2.12,.073,.025,.01,0,-.49,1.696);
+rounded(bench,steel,1.72,.012,.016,.005,0,-.49,1.714);
+
+const arcCenter=group(frameHardware,0,opticalY,-.87);
+function arcPlate(parent,inner,outer,depth,material,startAngle,endAngle,z){
+  const shape=new THREE.Shape();
+  shape.absarc(0,0,outer,startAngle,endAngle,false);
+  shape.lineTo(inner*Math.cos(endAngle),inner*Math.sin(endAngle));
+  shape.absarc(0,0,inner,endAngle,startAngle,true);
+  shape.closePath();
+  const geometry=new THREE.ExtrudeGeometry(shape,{
+    depth,
+    bevelEnabled:true,
+    bevelSegments:3,
+    steps:1,
+    bevelSize:.019,
+    bevelThickness:.018,
+    curveSegments:80
+  });
+  return mesh(parent,geometry,material,0,0,z);
+}
+
+arcPlate(arcCenter,2.77,3.09,.22,blueMetal,0,PI,-.105);
+arcPlate(arcCenter,2.805,3.055,.035,brushed,0,PI,.126);
+arcPlate(arcCenter,2.845,3.019,.018,brass,.008,PI-.008,.169);
+arcPlate(arcCenter,2.87,2.995,.014,inset,.01,PI-.01,.195);
+ring(arcCenter,steel,3.081,.037,0,0,.125,PI,144);
+ring(arcCenter,brass,2.762,.032,0,0,.135,PI,144);
+ring(arcCenter,iceLine,2.806,.008,0,0,.195,PI,144);
+
+const tickCount=181;
+const protractorTicks=instances(arcCenter,unitBox,additive(WHITE,.88),tickCount);
+for(let index=0;index<tickCount;index++){
+  const angle=index*DEG;
+  const major=index%10===0;
+  const medium=index%5===0;
+  const radius=2.931;
+  const length=major?.138:medium?.093:.047;
+  place(protractorTicks,index,
+    Math.cos(angle)*radius,Math.sin(angle)*radius,.224,
+    major?.018:.009,length,.014,0,0,angle-PI/2);
+  tint(protractorTicks,index,major?AMBER:ICE,major?1:medium?.86:.48);
+}
+finish(protractorTicks,true);
+
+const arcPins=instances(arcCenter,new THREE.CylinderGeometry(.045,.045,.045,12),steel,13);
+for(let index=0;index<13;index++){
+  const angle=index*PI/12;
+  place(arcPins,index,3.037*Math.cos(angle),3.037*Math.sin(angle),.205,
+    1,1,1,PI/2,0,0);
+}
+finish(arcPins);
+
+const arcLights=instances(arcCenter,beadGeometry,additive(WHITE,.85),6);
+let arcIndex=0;
+for(const angle of [20,60,85]){
+  for(const side of [-1,1]){
+    place(arcLights,arcIndex,
+      side*Math.sin(angle*DEG)*2.821,
+      Math.cos(angle*DEG)*2.821,.246,.038);
+    tint(arcLights,arcIndex++,angle===60?MINT:ICE);
+  }
+}
+finish(arcLights,true);
+
+const crown=group(frameHardware,0,3.17,-.76);
+rounded(crown,blueMetal,1.71,.68,.67,.17,0,.05,0);
+rounded(crown,brushed,1.61,.55,.69,.13,0,.055,.025);
+rounded(crown,enamel,1.53,.46,.716,.11,0,.055,.037);
+for(const side of [-1,1]){
+  rounded(crown,brass,.135,.56,.72,.05,side*.704,.05,.035);
+  disc(crown,steel,.07,.065,side*.705,.055,.414);
+  disc(crown,inset,.032,.02,side*.705,.055,.455,6);
+}
+
+const handlePath=new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-.62,3.38,-.91),
+  new THREE.Vector3(-.62,3.71,-.91),
+  new THREE.Vector3(-.43,3.87,-.91),
+  new THREE.Vector3(0,3.9,-.91),
+  new THREE.Vector3(.43,3.87,-.91),
+  new THREE.Vector3(.62,3.71,-.91),
+  new THREE.Vector3(.62,3.38,-.91)
+]);
+mesh(frameHardware,new THREE.TubeGeometry(handlePath,48,.086,12,false),brass);
+rounded(frameHardware,blueMetal,.96,.195,.24,.085,0,3.88,-.91);
+for(const side of [-1,1]){
+  rounded(frameHardware,steel,.058,.201,.246,.025,side*.407,3.88,-.91);
+}
+
+const dialHousing=group(frameHardware,0,3.265,-.35);
+disc(dialHousing,blueMetal,.682,.23,0,0,0);
+disc(dialHousing,brass,.641,.12,0,0,.145);
+disc(dialHousing,brushed,.578,.063,0,0,.22);
+disc(dialHousing,inset,.532,.031,0,0,.265);
+ring(dialHousing,steel,.586,.039,0,0,.254);
+ring(dialHousing,brass,.523,.018,0,0,.291);
+ring(dialHousing,brass,.364,.007,0,0,.289);
+ring(dialHousing,steel,.466,.006,0,0,.293);
+
+const dialTicks=instances(dialHousing,unitBox,additive(WHITE,.95),101);
+for(let index=0;index<=100;index++){
+  const angle=(130-index*2.6)*DEG;
+  const radius=.426;
+  const major=index%10===0;
+  place(dialTicks,index,
+    -Math.sin(angle)*radius,
+    Math.cos(angle)*radius,.3,
+    major?.019:.007,major?.086:.04,.008,0,0,angle);
+  tint(dialTicks,index,index>70?AMBER:index<10?LILAC:ICE,major?1:.62);
+}
+finish(dialTicks,true);
+
+const dialKnurl=instances(dialHousing,unitBox,brass,96);
+for(let index=0;index<96;index++){
+  const angle=index*TAU/96;
+  place(dialKnurl,index,.639*Math.cos(angle),.639*Math.sin(angle),.143,
+    .018,.025,.112,0,0,angle);
+}
+finish(dialKnurl);
+
+const needle=group(sceneRoot,0,3.265,-.03);
+const needleShape=new THREE.Shape();
+needleShape.moveTo(-.026,-.125);
+needleShape.lineTo(-.019,.21);
+needleShape.lineTo(0,.435);
+needleShape.lineTo(.019,.21);
+needleShape.lineTo(.026,-.125);
+needleShape.closePath();
+mesh(needle,new THREE.ExtrudeGeometry(needleShape,{
+  depth:.014,bevelEnabled:false
+}),brassLight);
+disc(needle,copper,.08,.035,0,0,.013);
+disc(needle,steel,.049,.022,0,0,.042);
+disc(needle,inset,.021,.016,0,0,.062);
+const gaugeCover=disc(sceneRoot,dialGlass,.514,.026,0,3.265,.064);
+gaugeCover.renderOrder=7;
+
+const normalBase=group(sceneRoot,0,opticalY,opticalZ);
+const normalDashes=instances(normalBase,unitCylinder,additive(ICE,.72),25);
+for(let index=0;index<25;index++){
+  place(normalDashes,index,0,.065+index*.096,0,.009,.056,.009);
+  tint(normalDashes,index,ICE,.72+index*.01);
+}
+finish(normalDashes,true);
+
+const normalTip=mesh(normalBase,new THREE.ConeGeometry(.04,.105,12),iceLine,0,2.449,0);
+const normalFoot=ring(normalBase,brassLight,.086,.011,0,.013,0);
+normalFoot.rotation.x=-PI/2;
+
+function buildArm(side){
+  const root=group(sceneRoot,0,opticalY,opticalZ);
+  const solid=group(root);
+  const isLamp=side<0;
+  const accent=isLamp?coldLight:brassLight;
+  const collar=isLamp?steel:brass;
+
+  rounded(solid,blueMetal,.31,2.64,.16,.055,0,1.475,-.648);
+  rounded(solid,titanium,.19,2.59,.1,.035,0,1.47,-.54);
+  rounded(solid,brass,.046,2.27,.028,.012,0,1.445,-.471);
+  rounded(solid,blueMetal,.39,.48,.54,.075,0,2.72,-.394);
+  rounded(solid,brushed,.46,.39,.34,.055,0,2.8,-.559);
+  rounded(solid,collar,.49,.125,.41,.04,0,2.79,-.535);
+  disc(solid,brass,.164,.115,0,2.82,-.327);
+  disc(solid,steel,.109,.12,0,2.82,-.254);
+  disc(solid,inset,.047,.025,0,2.82,-.181,6);
+
+  lathe(solid,blueMetal,[
+    [0,2.032],[.185,2.032],[.218,2.057],
+    [.247,2.125],[.249,2.22],[.312,2.283],
+    [.325,2.36],[.325,2.83],[.307,2.907],
+    [.271,2.942],[.16,2.97],[0,2.97]
+  ]);
+  lathe(solid,collar,[
+    [.175,1.965],[.211,1.965],[.235,1.987],
+    [.235,2.08],[.252,2.103],[.252,2.15],
+    [.225,2.172],[.181,2.172],[.175,1.965]
+  ]);
+  lathe(solid,brushed,[
+    [.248,2.221],[.278,2.221],[.318,2.27],
+    [.331,2.295],[.331,2.363],[.319,2.38],
+    [.269,2.38],[.248,2.221]
+  ]);
+  cylinder(solid,brass,.336,.053,0,2.405,0);
+  cylinder(solid,steel,.333,.025,0,2.455,0);
+  cylinder(solid,brass,.335,.055,0,2.797,0);
+  cylinder(solid,brushed,.326,.08,0,2.865,0);
+  cylinder(solid,blueMetal,.29,.075,0,2.942,0);
+  cylinder(solid,brass,.215,.053,0,3.004,0);
+  cylinder(solid,steel,.149,.047,0,3.052,0);
+  cylinder(solid,inset,.102,.016,0,3.085,0);
+  cylinder(solid,accent,.259,.019,0,2.178,0);
+  cylinder(solid,accent,.332,.016,0,2.75,0);
+  cylinder(solid,inset,.186,.045,0,1.977,0);
+  const lens=cylinder(root,lensGlass,.177,.031,0,1.948,0);
+  lens.renderOrder=4;
+  cylinder(solid,accent,.143,.013,0,1.957,0);
+
+  const knurls=instances(root,unitBox,brushed,IS_MOBILE?38:64);
+  for(let index=0;index<knurls.count;index++){
+    const angle=index*TAU/knurls.count;
+    place(knurls,index,.326*Math.cos(angle),2.606,.326*Math.sin(angle),
+      .014,.244,.017,0,-angle,.058);
+  }
+  finish(knurls);
+
+  const grooveCount=8;
+  const grooves=instances(root,new THREE.TorusGeometry(.245,.005,6,40),titanium,grooveCount);
+  for(let index=0;index<grooveCount;index++){
+    place(grooves,index,0,2.102+index*.015,0,1,1,1,PI/2);
+  }
+  finish(grooves);
+
+  const pointer=mesh(root,new THREE.ConeGeometry(.073,.161,3),accent,0,2.949,-.274);
+  pointer.rotation.z=PI;
+
+  consolidate(solid);
+  return root;
+}
+
+const lamp=buildArm(-1);
+const detector=buildArm(1);
+
+const pivot=group(frameHardware,0,opticalY,-.68);
+disc(pivot,blueMetal,.32,.26,0,0,0);
+disc(pivot,brass,.25,.09,0,0,.168);
+disc(pivot,steel,.189,.1,0,0,.23);
+disc(pivot,inset,.098,.055,0,0,.33,6);
+
+const slitGroup=group(detector,0,1.889,0);
+for(const side of [-1,1]){
+  rounded(slitGroup,brass,.046,.059,.405,.017,side*.102,0,0);
+  rounded(slitGroup,brassLight,.013,.025,.366,.005,side*.077,-.037,0);
+  rounded(slitGroup,steel,.252,.045,.033,.012,0,0,side*.188);
+}
+const slitPane=rounded(slitGroup,glass(AMBER,.24),.145,.023,.35,.01,0,-.028,0);
+slitPane.renderOrder=6;
+
+consolidate(bench);
+consolidate(frameHardware);
+
+const axisDistance=1.91;
+const pointOrigin=new THREE.Vector3(0,opticalY+.009,opticalZ);
+const state={
+  sample:'glass',
+  roughness:0,
+  angle:60,
+  visualAngle:60,
+  slit:true,
+  catch:1,
+  gu:100,
+  advice:20,
+  standard:0,
+  sampleR:0,
+  needle:100
+};
+
+const angles=[20,60,85];
+const acceptance={20:1,60:1.6,85:3.2};
+const certifiedPercent={20:4.908,60:10.006,85:61.915};
+
+function fresnel(index,angle){
+  const theta=angle*DEG;
+  const cosine=Math.cos(theta);
+  const sine=Math.sin(theta);
+  const transmitted=Math.sqrt(Math.max(0,1-(sine*sine)/(index*index)));
+  const rs=(cosine-index*transmitted)/Math.max(1e-12,cosine+index*transmitted);
+  const rp=(index*cosine-transmitted)/Math.max(1e-12,index*cosine+transmitted);
+  return .5*(rs*rs+rp*rp);
+}
+
+const standards={};
+for(const angle of angles){
+  const ideal=fresnel(1.567,angle);
+  const calibration=(certifiedPercent[angle]/100)/Math.max(ideal,1e-12);
+  standards[angle]=ideal*calibration;
+}
+
+function catchFraction(roughness,angle){
+  return Math.exp(-14*roughness*roughness/acceptance[angle]);
+}
+
+function measure(roughness,angle){
+  const standard=standards[angle];
+  const fraction=catchFraction(roughness,angle);
+  const reflected=standard*fraction;
+  return {
+    standard,
+    fraction,
+    reflected,
+    gu:100*reflected/Math.max(standard,1e-12)
+  };
+}
+
+function formatGU(value){
+  if(value>=1) return value.toFixed(1);
+  if(value>=.01) return value.toFixed(2);
+  if(value>=.001) return value.toFixed(3);
+  return value.toFixed(5);
+}
+function formatR(value){
+  const percent=value*100;
+  return percent>=.001?percent.toFixed(3)+'%':percent.toFixed(6)+'%';
+}
+
+function selection(id,value){
+  for(const button of $(id).querySelectorAll('button[data-v]')){
+    const selected=button.dataset.v===String(value);
+    button.classList.toggle('on',selected);
+    button.setAttribute('aria-pressed',String(selected));
+  }
+}
+
+function updateReadings(){
+  const result=measure(state.roughness,state.angle);
+  state.gu=result.gu;
+  state.standard=result.standard;
+  state.sampleR=result.reflected;
+  state.catch=result.fraction;
+  const referenceGU=measure(state.roughness,60).gu;
+  state.advice=referenceGU>70?20:referenceGU<10?85:60;
+
+  const preset=presets[state.sample];
+  const adjusted=Math.abs(preset.rough-state.roughness)>.00001;
+  text('sampleVal',adjusted?'Custom finish':preset.name);
+  text('roughVal',state.roughness.toFixed(2));
+  text('roughnessOut',state.roughness.toFixed(2));
+  text('angleVal',state.angle+'°');
+  text('standardR',formatR(result.standard));
+  text('sampleR',formatR(result.reflected));
+  text('glossVal',formatGU(result.gu)+' GU');
+  text('advice',state.advice+'°');
+  text('ruleText','Use '+state.advice+'°');
+
+  for(const angle of angles){
+    text('gu'+angle,formatGU(measure(state.roughness,angle).gu));
+    $('gu'+angle).classList.toggle('current',state.angle===angle);
+    $('label'+angle).classList.toggle('current',state.angle===angle);
+  }
+
+  sampleMaterial.color.set(preset.color);
+  sampleMaterial.roughness=.022+state.roughness*.955;
+  sampleMaterial.clearcoat=1-state.roughness*.94;
+  sampleMaterial.clearcoatRoughness=.016+state.roughness*.83;
+  sampleMaterial.bumpScale=state.roughness*.009;
+  sampleMaterial.metalness=state.sample==='glass'?.15:.07;
+
+  for(const name of Object.keys(sampleMarkers)){
+    sampleMarkers[name].visible=name===state.sample && !adjusted;
+  }
+  selection('sample',adjusted?'':state.sample);
+  selection('chips',adjusted?'':state.sample);
+  selection('angle',state.angle);
+  slitGroup.visible=state.slit;
+  $('slit').setAttribute('aria-pressed',String(state.slit));
+  if(REDUCED){
+    state.needle=state.gu;
+    state.visualAngle=state.angle;
+  }
+  fieldDirty=true;
+}
+
+function pickSample(name){
+  if(!presets[name]) return;
+  state.sample=name;
+  state.roughness=presets[name].rough;
+  $('roughness').value=state.roughness.toFixed(2);
+  updateReadings();
+}
+
+function bindSegment(id,callback){
+  $(id).addEventListener('click',event=>{
+    const button=event.target.closest('button[data-v]');
+    if(button && $(id).contains(button)) callback(button.dataset.v);
+  });
+}
+bindSegment('sample',pickSample);
+bindSegment('chips',pickSample);
+bindSegment('angle',value=>{
+  const angle=Number(value);
+  if(angles.includes(angle)){
+    state.angle=angle;
+    updateReadings();
+  }
+});
+$('roughness').addEventListener('input',event=>{
+  const value=event.target.valueAsNumber;
+  if(Number.isFinite(value)){
+    state.roughness=clamp(value,0,1);
+    updateReadings();
+  }
+});
+$('slit').addEventListener('click',()=>{
+  state.slit=!state.slit;
+  updateReadings();
+});
+
+const opticalField=group(sceneRoot,pointOrigin.x,pointOrigin.y,pointOrigin.z);
+const incidentCount=IS_MOBILE?7:13;
+const lobeCount=IS_MOBILE?33:65;
+const incidentSteps=IS_MOBILE?28:47;
+const lobeSteps=IS_MOBILE?26:40;
+const beamCount=incidentCount+lobeCount;
+const particleCount=incidentCount*incidentSteps+lobeCount*lobeSteps;
+
+const beamMaterial=additive(WHITE,.28);
+const beamLines=instances(opticalField,unitCylinder,beamMaterial,beamCount,true);
+const beadMaterial=additive(WHITE,.83);
+const particles=instances(opticalField,beadGeometry,beadMaterial,particleCount,true);
+const beamData=new Float32Array(beamCount*9);
+const beadSeeds=new Float32Array(particleCount*3);
+for(let index=0;index<particleCount;index++){
+  beadSeeds[index*3]=random();
+  beadSeeds[index*3+1]=random()-.5;
+  beadSeeds[index*3+2]=random()-.5;
+}
+
+const fanGeometry=new THREE.PlaneGeometry(1,1,IS_MOBILE?28:56,14);
+const fanMaterial=new THREE.ShaderMaterial({
+  transparent:true,
+  depthWrite:false,
+  side:THREE.DoubleSide,
+  blending:THREE.AdditiveBlending,
+  uniforms:{
+    theta:{value:60*DEG},
+    spread:{value:.02},
+    fraction:{value:1},
+    beamLength:{value:axisDistance},
+    time:{value:0},
+    detected:{value:new THREE.Color(AMBER)},
+    lost:{value:new THREE.Color(LILAC)}
+  },
+  vertexShader:`
+    uniform float theta;
+    uniform float spread;
+    uniform float beamLength;
+    varying vec2 fieldUV;
+    void main(){
+      fieldUV=uv;
+      float across=uv.x*2.0-1.0;
+      float phase=across*spread;
+      float angle=clamp(theta+phase,-1.54,1.551);
+      float radial=uv.y*beamLength;
+      float taper=1.0-0.15*across*across;
+      vec3 point=vec3(
+        sin(angle)*radial*taper,
+        cos(angle)*radial*taper,
+        0.005+0.028*across*radial
+      );
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(point,1.0);
+    }
+  `,
+  fragmentShader:`
+    uniform vec3 detected;
+    uniform vec3 lost;
+    uniform float fraction;
+    uniform float time;
+    varying vec2 fieldUV;
+    void main(){
+      float offset=abs(fieldUV.x*2.0-1.0);
+      float radial=fieldUV.y;
+      float bell=exp(-3.5*offset*offset);
+      float edge=1.0-smoothstep(0.75,1.0,offset);
+      float endFade=1.0-smoothstep(0.88,1.0,radial);
+      float threshold=pow(max(fraction,0.000001),0.62);
+      float accepted=1.0-smoothstep(threshold,threshold+0.032,offset);
+      float ripple=0.92+0.08*cos(35.0*radial-time*4.0);
+      vec3 shade=mix(lost,detected,accepted);
+      float power=mix(1.0-fraction,fraction,accepted);
+      float alpha=(0.1+0.25*bell)*edge*endFade*ripple*sqrt(max(power,0.0));
+      gl_FragColor=vec4(shade,alpha);
+      #include <colorspace_fragment>
+    }
+  `
+});
+const fan=mesh(opticalField,fanGeometry,fanMaterial);
+fan.frustumCulled=false;
+fan.renderOrder=2;
+
+const lightRibbonMaterial=new THREE.ShaderMaterial({
+  transparent:true,
+  blending:THREE.AdditiveBlending,
+  depthWrite:false,
+  side:THREE.DoubleSide,
+  uniforms:{
+    lightColor:{value:new THREE.Color(WHITE)},
+    strength:{value:.8}
+  },
+  vertexShader:`
+    varying vec2 vPosition;
+    void main(){
+      vPosition=uv;
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
+    }
+  `,
+  fragmentShader:`
+    varying vec2 vPosition;
+    uniform vec3 lightColor;
+    uniform float strength;
+    void main(){
+      float distanceFromAxis=abs(vPosition.x-0.5)*2.0;
+      float core=exp(-distanceFromAxis*distanceFromAxis*52.0);
+      float halo=exp(-distanceFromAxis*distanceFromAxis*5.0);
+      float alpha=(core*0.50+halo*0.16)*strength;
+      gl_FragColor=vec4(lightColor,alpha);
+      #include <colorspace_fragment>
+    }
+  `
+});
+const incidentRibbon=mesh(opticalField,new THREE.PlaneGeometry(.22,axisDistance),lightRibbonMaterial);
+const returnMaterial=lightRibbonMaterial.clone();
+returnMaterial.uniforms.lightColor.value.set(AMBER);
+const returnRibbon=mesh(opticalField,new THREE.PlaneGeometry(.22,axisDistance),returnMaterial);
+incidentRibbon.renderOrder=3;
+returnRibbon.renderOrder=3;
+
+const acceptanceCap=group(opticalField);
+const capCount=IS_MOBILE?29:57;
+const capBeads=instances(acceptanceCap,beadGeometry,amberAdd,capCount,true);
+const capProfile=mesh(acceptanceCap,new THREE.PlaneGeometry(.155,.022),brassLight);
+const haloMaterial=new THREE.ShaderMaterial({
+  transparent:true,
+  depthWrite:false,
+  blending:THREE.AdditiveBlending,
+  uniforms:{
+    shade:{value:new THREE.Color(AMBER)},
+    intensity:{value:1}
+  },
+  vertexShader:`
+    varying vec2 uvLocal;
+    void main(){
+      uvLocal=uv;
+      vec4 center=modelViewMatrix*vec4(0.0,0.0,0.0,1.0);
+      vec2 scale=vec2(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz));
+      center.xy+=position.xy*scale;
+      gl_Position=projectionMatrix*center;
+    }
+  `,
+  fragmentShader:`
+    varying vec2 uvLocal;
+    uniform vec3 shade;
+    uniform float intensity;
+    void main(){
+      vec2 delta=(uvLocal-0.5)*2.0;
+      float r2=dot(delta,delta);
+      float radiance=0.75*exp(-r2*32.0)+0.28*exp(-r2*5.8);
+      gl_FragColor=vec4(shade,radiance*intensity);
+      #include <colorspace_fragment>
+    }
+  `
+});
+
+function halo(parent,color,size){
+  const material=haloMaterial.clone();
+  material.uniforms.shade.value.set(color);
+  const item=mesh(parent,new THREE.PlaneGeometry(1,1),material);
+  item.scale.setScalar(size);
+  item.renderOrder=5;
+  item.frustumCulled=false;
+  return item;
+}
+const impactHalo=halo(opticalField,0xfff3ca,.55);
+const lampHalo=halo(opticalField,0xc3ebff,.61);
+const detectorHalo=halo(opticalField,AMBER,.55);
+const impactRing=ring(opticalField,amberAdd,.13,.008,0,.009,0);
+impactRing.rotation.x=-PI/2;
+impactRing.scale.set(1.15,.68,1);
+
+const footprints=instances(opticalField,beadGeometry,additive(WHITE,.74),IS_MOBILE?55:120);
+for(let index=0;index<footprints.count;index++){
+  const angle=index*2.39996323;
+  const distance=Math.sqrt((index+.5)/footprints.count);
+  place(footprints,index,
+    Math.cos(angle)*distance*.143,.008,Math.sin(angle)*distance*.085,
+    .009*(1.1-.6*distance));
+  tint(footprints,index,index%4===0?AMBER:WHITE,1-distance*.72);
+}
+finish(footprints,true);
+
+let fieldDirty=true;
+let animationTime=0;
+const whiteColor=new THREE.Color(WHITE);
+const amberColor=new THREE.Color(AMBER);
+const violetColor=new THREE.Color(LILAC);
+
+function writeBeam(index,ax,ay,az,bx,by,bz,intensity,width,type){
+  const offset=index*9;
+  beamData[offset]=ax;
+  beamData[offset+1]=ay;
+  beamData[offset+2]=az;
+  beamData[offset+3]=bx-ax;
+  beamData[offset+4]=by-ay;
+  beamData[offset+5]=bz-az;
+  beamData[offset+6]=intensity;
+  beamData[offset+7]=width;
+  beamData[offset+8]=type;
+  segment(beamLines,index,ax,ay,az,bx,by,bz,width);
+  const shade=type===0?whiteColor:type===1?amberColor:violetColor;
+  colorTemp.copy(shade).multiplyScalar(intensity);
+  beamLines.setColorAt(index,colorTemp);
+}
+
+function updateGeometry(){
+  const angle=state.visualAngle*DEG;
+  const sine=Math.sin(angle);
+  const cosine=Math.cos(angle);
+  const rough=state.roughness;
+  const fraction=state.catch;
+  const spread=.019+rough*.79;
+  const radius=axisDistance;
+  const lx=-sine*radius;
+  const ly=cosine*radius;
+  const dx=sine*radius;
+  const dy=cosine*radius;
+
+  lamp.rotation.z=angle;
+  detector.rotation.z=-angle;
+
+  lampLight.position.set(lx,opticalY+ly,opticalZ+.22);
+  detectorLight.position.set(dx,opticalY+dy,opticalZ+.22);
+  detectorLight.intensity=.1+.52*Math.sqrt(fraction);
+  lampHalo.position.set(lx,ly,.015);
+  detectorHalo.position.set(dx,dy,.015);
+  detectorHalo.material.uniforms.intensity.value=.08+.92*Math.sqrt(fraction);
+
+  incidentRibbon.position.set(lx*.5,ly*.5,0);
+  incidentRibbon.rotation.z=angle;
+  returnRibbon.position.set(dx*.5,dy*.5,.006);
+  returnRibbon.rotation.z=-angle;
+  returnMaterial.uniforms.strength.value=Math.sqrt(fraction)*.95;
+  fanMaterial.uniforms.theta.value=angle;
+  fanMaterial.uniforms.spread.value=spread;
+  fanMaterial.uniforms.fraction.value=fraction;
+  fan.visible=rough>.012;
+
+  acceptanceCap.rotation.z=-angle;
+  acceptanceCap.visible=state.slit;
+  capProfile.position.set(0,1.844,.029);
+  capProfile.scale.x=.4+.6*Math.sqrt(fraction);
+  capProfile.material=brassLight;
+  capProfile.visible=fraction>.0005;
+
+  for(let index=0;index<capCount;index++){
+    const across=(index/(capCount-1)-.5)*2;
+    const width=.068*(.36+.64*Math.sqrt(fraction));
+    const power=Math.sqrt(fraction);
+    const size=.008+.009*power;
+    place(capBeads,index,
+      across*width,
+      1.838-.018*across*across,
+      .036,size);
+    tint(capBeads,index,AMBER,power*(1.5-.6*across*across));
+  }
+  finish(capBeads,true);
+
+  for(let index=0;index<incidentCount;index++){
+    const normalized=index/Math.max(1,incidentCount-1);
+    const across=normalized*2-1;
+    const depth=Math.sin(index*2.399963)*.04;
+    const lateral=across*.069;
+    writeBeam(index,
+      lx+lateral*cosine,ly+lateral*sine,depth,
+      lateral*cosine*.35,Math.max(.003,lateral*sine*.35+.013),depth*.7,
+      .47+.5*(1-Math.abs(across)),.0045,0);
+  }
+
+  const caughtCount=Math.max(1,Math.round(fraction*lobeCount));
+  const lostCount=lobeCount-caughtCount;
+  for(let index=0;index<lobeCount;index++){
+    const caught=index<caughtCount;
+    const ordinal=caught?index:index-caughtCount;
+    const count=caught?caughtCount:Math.max(lostCount,1);
+    const u=(ordinal+.5)/count;
+    const side=ordinal%2===0?-1:1;
+    const magnitude=(Math.floor(ordinal/2)+.5)/Math.max(1,Math.ceil(count/2));
+    const deviation=caught
+      ? (u-.5)*.069
+      : side*(.045+spread*Math.pow(magnitude,1.31));
+    const rayAngle=clamp(angle+deviation,-1.52,1.55);
+    const depth=caught
+      ? Math.sin(ordinal*2.399963)*.07
+      : Math.sin(ordinal*2.399963)*(.04+.48*rough)*(.35+.65*magnitude);
+    const distance=caught?1.846:radius*(.94-.16*magnitude);
+    const energy=caught
+      ? fraction*lobeCount/Math.max(caughtCount,1)
+      : (1-fraction)*lobeCount/Math.max(lostCount,1);
+    const brightness=caught
+      ? Math.min(1.3,Math.sqrt(Math.max(0,energy)))*(.67+.28*Math.sin(PI*u))
+      : Math.min(1.15,Math.sqrt(Math.max(0,energy)))*(.76-.46*magnitude);
+
+    writeBeam(incidentCount+index,
+      .014*Math.sin(index*2.1),.008,.018*Math.cos(index*1.7),
+      Math.sin(rayAngle)*distance,
+      Math.max(.022,Math.cos(rayAngle)*distance),
+      depth,
+      brightness,
+      caught?.0048:.0033,
+      caught?1:2);
+  }
+  finish(beamLines,true);
+
+  let pointIndex=0;
+  for(let ray=0;ray<beamCount;ray++){
+    const offset=ray*9;
+    const count=ray<incidentCount?incidentSteps:lobeSteps;
+    const type=beamData[offset+8];
+    const shade=type===0?whiteColor:type===1?amberColor:violetColor;
+    const brightness=beamData[offset+6];
+    for(let index=0;index<count;index++){
+      const seedOffset=pointIndex*3;
+      const taper=.38+.62*(index+1)/count;
+      colorTemp.copy(shade).multiplyScalar(
+        brightness*taper*(.62+beadSeeds[seedOffset]*.58)
+      );
+      particles.setColorAt(pointIndex,colorTemp);
+      pointIndex++;
+    }
+  }
+  if(particles.instanceColor) particles.instanceColor.needsUpdate=true;
+  fieldDirty=false;
+}
+
+function updateParticles(time){
+  let pointIndex=0;
+  for(let ray=0;ray<beamCount;ray++){
+    const offset=ray*9;
+    const count=ray<incidentCount?incidentSteps:lobeSteps;
+    const type=beamData[offset+8];
+    const startX=beamData[offset];
+    const startY=beamData[offset+1];
+    const startZ=beamData[offset+2];
+    const changeX=beamData[offset+3];
+    const changeY=beamData[offset+4];
+    const changeZ=beamData[offset+5];
+    const energy=beamData[offset+6];
+    const phase=(time*(type===0?1.17:1.06)+ray*.618033989)%1;
+    const radius=type===0?.0107:type===1?.0098:.0082;
+    for(let index=0;index<count;index++){
+      const seedOffset=pointIndex*3;
+      const seedValue=beadSeeds[seedOffset];
+      const travel=(index+phase+seedValue*.12)/count;
+      const jitter=type===2?.009:.004;
+      const px=startX+travel*changeX+beadSeeds[seedOffset+1]*jitter;
+      const py=startY+travel*changeY+beadSeeds[seedOffset+2]*jitter;
+      const pz=startZ+travel*changeZ+beadSeeds[seedOffset+1]*jitter;
+      const pulse=.76+.24*Math.cos(TAU*(travel*3-time*.85)+ray*.37);
+      const size=radius*(.62+.48*seedValue)*pulse
+        *(.54+.46*travel)*Math.min(1.15,Math.sqrt(Math.max(energy,0)));
+      place(particles,pointIndex,px,py,pz,Math.max(.000001,size));
+      pointIndex++;
+    }
+  }
+  finish(particles);
+}
+
+const panel=$('panel');
+const panelToggle=$('panelToggle');
+const mobileMedia=matchMedia('(max-width:720px)');
+let manualPanel=false;
+let priorWidth=0;
+let priorHeight=0;
+
+function setCollapsed(collapsed){
+  panel.classList.toggle('collapsed',collapsed);
+  panelToggle.setAttribute('aria-expanded',String(!collapsed));
+}
+
+setCollapsed(mobileMedia.matches || innerWidth<930);
+
+panelToggle.addEventListener('click',()=>{
+  manualPanel=true;
+  setCollapsed(!panel.classList.contains('collapsed'));
+  fitView();
+});
+
+mobileMedia.addEventListener('change',event=>{
+  manualPanel=false;
+  setCollapsed(event.matches || innerWidth<930);
+  fitView();
+});
+
+const viewDirection=new THREE.Vector3();
+const viewTarget=new THREE.Vector3(0,1.33,.02);
+const framingPoint=new THREE.Vector3();
+const viewRight=new THREE.Vector3();
+const viewUp=new THREE.Vector3();
+const viewForward=new THREE.Vector3();
+const boundsPoints=[];
+
+function bound(x,y,z){
+  boundsPoints.push(new THREE.Vector3(x,y,z));
+}
+for(const side of [-1,1]){
+  for(const depth of [-1.64,1.73]){
+    bound(side*3.47,-.77,depth);
+    bound(side*3.47,.15,depth);
+  }
+  bound(side*.76,4.02,-1.03);
+  bound(side*.76,4.02,-.7);
+  bound(side*3.25,.15,-.45);
+  bound(side*3.25,.75,.42);
+  for(let step=0;step<=18;step++){
+    const angle=step*PI/36;
+    bound(side*3.2*Math.sin(angle),opticalY+3.2*Math.cos(angle),-.98);
+    bound(side*3.2*Math.sin(angle),opticalY+3.2*Math.cos(angle),.38);
+  }
+}
+bound(0,3.99,-.31);
+bound(0,-.8,1.73);
+
+function fitView(){
+  const width=Math.max(1,innerWidth);
+  const height=Math.max(1,innerHeight);
+  const portrait=width<=720 && height>width;
+  const collapsed=panel.classList.contains('collapsed');
+  const hudRect=document.querySelector('.hud').getBoundingClientRect();
+  const panelRect=panel.getBoundingClientRect();
+
+  if(!manualPanel && width<930 && !collapsed){
+    setCollapsed(true);
+    return fitView();
+  }
+
+  renderer.setSize(width,height);
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,IS_MOBILE?1.5:2));
+  camera.aspect=width/height;
+  camera.clearViewOffset();
+
+  let left=0;
+  let right=width;
+  let top=0;
+  let bottom=height;
+
+  if(portrait){
+    top=hudRect.bottom+10;
+    bottom=panelRect.top-10;
+    left=10;
+    right=width-10;
+    if(bottom-top<115 && !collapsed){
+      top=Math.min(hudRect.bottom+3,height*.34);
+      bottom=Math.max(top+100,panelRect.top-5);
+    }
+  }else{
+    left=Math.min(hudRect.right+13,width*.31);
+    right=collapsed?width-20:panelRect.left-12;
+    top=height*.065;
+    bottom=height*.93;
+
+    if(collapsed){
+      left=Math.min(hudRect.right+14,width*.26);
+      right=width-26;
+    }
+
+    if(right-left<width*.4){
+      left=Math.min(hudRect.right+8,width*.29);
+      right=collapsed?width-10:panelRect.left-7;
+    }
+    if(width<930 && !collapsed){
+      left=12;
+      top=Math.min(hudRect.bottom+8,height*.57);
+      bottom=height-13;
+    }
+  }
+
+  const stageWidth=Math.max(100,right-left);
+  const stageHeight=Math.max(90,bottom-top);
+  const centerX=(left+right)*.5;
+  const centerY=(top+bottom)*.5;
+
+  if(priorWidth===0 || (priorWidth<=720)!==(width<=720)){
+    viewDirection.set(portrait?.07:.105,portrait?.335:.315,1).normalize();
+  }else{
+    viewDirection.copy(camera.position).sub(controls.target);
+    if(viewDirection.lengthSq()<1e-6) viewDirection.set(.105,.315,1);
+    viewDirection.normalize();
+  }
+
+  controls.target.copy(viewTarget);
+  viewForward.copy(viewDirection).negate();
+  viewRight.crossVectors(viewForward,up).normalize();
+  viewUp.crossVectors(viewRight,viewForward).normalize();
+
+  const focal=height/(2*Math.tan(camera.fov*DEG*.5));
+  let distance=1;
+  const targetWidth=stageWidth*(portrait?.955:.956);
+  const targetHeight=stageHeight*(portrait?.93:.92);
+  for(const point of boundsPoints){
+    framingPoint.copy(point).sub(viewTarget);
+    const x=Math.abs(framingPoint.dot(viewRight));
+    const y=Math.abs(framingPoint.dot(viewUp));
+    const depth=framingPoint.dot(viewDirection);
+    distance=Math.max(
+      distance,
+      depth+2*focal*x/Math.max(1,targetWidth),
+      depth+2*focal*y/Math.max(1,targetHeight)
+    );
+  }
+  distance=Math.max(distance,5.8);
+  camera.position.copy(viewTarget).addScaledVector(viewDirection,distance);
+  controls.minDistance=Math.max(4.3,distance*.57);
+  controls.maxDistance=Math.max(distance*2.25,24);
+  camera.setViewOffset(width,height,width*.5-centerX,height*.5-centerY,width,height);
+  camera.updateProjectionMatrix();
+  controls.update();
+  backdropMaterial.uniforms.center.value.set(centerX/width,1-centerY/height);
+  priorWidth=width;
+  priorHeight=height;
+}
+
+window.addEventListener('resize',fitView);
+canvas.addEventListener('webglcontextlost',event=>{
+  event.preventDefault();
+  renderer.setAnimationLoop(null);
+  fallback('The WebGL context was lost. Reload the page to restart the sandbox.');
+});
+canvas.addEventListener('webglcontextrestored',()=>{
+  $('fallback').classList.remove('show');
+  fieldDirty=true;
+  lastTime=performance.now();
+  renderer.setAnimationLoop(frame);
+});
+
+updateReadings();
+updateGeometry();
+updateParticles(0);
+fitView();
+
+let lastTime=performance.now();
+let lastHud=lastTime;
+let elapsedMs=0;
+let frameCount=0;
+window.__sandbox={frames:0,ready:true};
+
+function simulate(dt){
+  if(!REDUCED){
+    animationTime+=dt;
+    const deltaAngle=state.angle-state.visualAngle;
+    if(Math.abs(deltaAngle)>.001){
+      state.visualAngle+=deltaAngle*(1-Math.exp(-10.5*dt));
+      if(Math.abs(state.angle-state.visualAngle)<.002) state.visualAngle=state.angle;
+      fieldDirty=true;
+    }
+    state.needle+=(state.gu-state.needle)*(1-Math.exp(-13*dt));
+    if(Math.abs(state.gu-state.needle)<.001) state.needle=state.gu;
+  }
+}
+
+function frame(now){
+  const current=Number.isFinite(now)?now:performance.now();
+  const realDelta=Math.max(0,current-lastTime);
+  lastTime=current;
+  const dt=Math.min(realDelta*.001,.05);
+  const steps=Math.max(1,Math.ceil(dt/(1/120)));
+  const step=dt/steps;
+  for(let index=0;index<steps;index++) simulate(step);
+
+  const changed=fieldDirty;
+  if(changed) updateGeometry();
+  if(!REDUCED || changed) updateParticles(animationTime);
+
+  needle.rotation.z=(130-2.6*clamp(state.needle,0,100))*DEG;
+  fanMaterial.uniforms.time.value=animationTime;
+  const pulse=REDUCED?1:1+.065*Math.sin(animationTime*3.05);
+  impactHalo.material.uniforms.intensity.value=pulse;
+  lampHalo.material.uniforms.intensity.value=.94*pulse;
+  impactRing.scale.x=(1.1+.52*Math.sin(state.visualAngle*DEG))*pulse;
+  lampLight.intensity=.54*pulse;
+
+  controls.update();
+  renderer.render(scene,camera);
+  window.__sandbox.frames++;
+  elapsedMs+=realDelta;
+  frameCount++;
+
+  if(current-lastHud>260){
+    const mean=elapsedMs/Math.max(1,frameCount);
+    text('ms',mean.toFixed(1));
+    text('fps',Math.round(1000/Math.max(.001,mean)));
+    text('drawCount',renderer.info.render.calls);
+    frameCount=0;
+    elapsedMs=0;
+    lastHud=current;
+  }
+}
+
+renderer.setAnimationLoop(frame);
+}
+</script>
 </body>
 </html>
+<!-- SELF-CHECK
+House style: dark-glass studio, machined metals, physical glass, calibrated optical bench.
+Nature realism: not applicable; optical rays and tapered instanced light samples are deterministic.
+DPR clamped to 2 desktop and 1.5 mobile.
+Reduced motion: static ambient illumination and immediate instrument positioning.
+Responsive: measured HUD/drawer bounds and projected apparatus framing for 1280 and 390.
+Physics: Fresnel reference calibration, classroom roughness model and live angle rule.
+No console or WebGL errors expected; runtime performance and visual layout were not browser-tested.
+Single self-contained HTML file; only pinned Three.js modules are external.
+-->

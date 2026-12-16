@@ -1,52 +1,563 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="description" content="How Surfaces Work — Lesson 10. A shiny plate returns light from a lamp. A glowing panel sends out light of its own. Turn the lamps down and only the panel remains." />
-  <title>How Surfaces Work · Lesson 10 · Glow versus Shine</title>
-  <meta property="og:title" content="How Surfaces Work · Lesson 10 · Glow versus Shine" />
-  <meta property="og:description" content="Turn the room lights down. The shiny plate goes dark and its highlight moves with the lamp. The glowing panel keeps its own brightness." />
-  <meta property="og:type" content="website" />
-  <link rel="canonical" href="https://seethesystems.com/how-surfaces-work/demos/10-glow.html" />
-  <meta property="og:url" content="https://seethesystems.com/how-surfaces-work/demos/10-glow.html" />
-  <meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-10.png" />
-  <meta property="og:image:type" content="image/png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="How Surfaces Work, lesson 10: Glow." />
-  <meta property="og:site_name" content="How Surfaces Work" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="How Surfaces Work · Lesson 10 · Glow versus Shine" />
-  <meta name="twitter:description" content="Turn the room lights down. The shiny plate goes dark and its highlight moves with the lamp. The glowing panel keeps its own brightness." />
-  <meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-10.png" />
-  <meta name="twitter:image:alt" content="How Surfaces Work, lesson 10: Glow." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23050505'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%235b7088'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="../assets/lesson.css" />
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f182b">
+<title>How Surfaces Work · Lesson 10 · Glow versus Shine</title>
+<meta name="description" content="How Surfaces Work — Lesson 10. A shiny plate returns light from a lamp. A glowing panel sends out light of its own. Turn the lamps down and only the panel remains." />
+<meta property="og:title" content="How Surfaces Work · Lesson 10 · Glow versus Shine" />
+<meta property="og:description" content="Turn the room lights down. The shiny plate goes dark and its highlight moves with the lamp. The glowing panel keeps its own brightness." />
+<meta property="og:type" content="website" />
+<link rel="canonical" href="https://seethesystems.com/how-surfaces-work/demos/10-glow.html" />
+<meta property="og:url" content="https://seethesystems.com/how-surfaces-work/demos/10-glow.html" />
+<meta property="og:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-10.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="How Surfaces Work, lesson 10: Glow." />
+<meta property="og:site_name" content="How Surfaces Work" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="How Surfaces Work · Lesson 10 · Glow versus Shine" />
+<meta name="twitter:description" content="Turn the room lights down. The shiny plate goes dark and its highlight moves with the lamp. The glowing panel keeps its own brightness." />
+<meta name="twitter:image" content="https://seethesystems.com/how-surfaces-work/og/lesson-10.png" />
+<meta name="twitter:image:alt" content="How Surfaces Work, lesson 10: Glow." />
+<style>
+:root{
+  --bg0:#0f182b;
+  --bg1:#17243d;
+  --cyan:#38bdf8;
+  --ice:#7dd3fc;
+  --amber:#fde047;
+  --warm:#e09153;
+  --rose:#f472b6;
+  --lilac:#a78bfa;
+  --mint:#6ee7b7;
+  --ink:#e3edfb;
+  --dim:#8c9fba;
+  --line:#25365a;
+  --panel:rgba(16,26,46,.82);
+}
+*{box-sizing:border-box}
+html,body{
+  height:100%;
+  margin:0;
+  overflow:hidden;
+  color:var(--ink);
+  background:var(--bg0);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{
+  outline:2px solid var(--ice);
+  outline-offset:4px;
+}
+#app{
+  position:fixed;
+  inset:0;
+  background:radial-gradient(ellipse at 48% 50%,#213754,#0f182b 75%);
+}
+#app canvas{
+  display:block;
+  width:100%;
+  height:100%;
+  touch-action:none;
+  cursor:grab;
+}
+#app canvas:active{cursor:grabbing}
+.vignette{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(120% 90% at 50% 44%,transparent 46%,rgba(9,15,29,.5) 100%),
+    radial-gradient(55% 45% at 50% 40%,rgba(70,120,200,.06),transparent 72%),
+    radial-gradient(60% 50% at 50% 100%,rgba(56,189,248,.055),transparent 70%);
+}
+.mono{
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  font-variant-numeric:tabular-nums;
+}
+.hud{
+  position:fixed;
+  top:16px;
+  left:16px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  pointer-events:none;
+  z-index:20;
+  max-width:calc(100vw - 32px);
+}
+.badge{
+  display:flex;
+  align-items:center;
+  align-self:flex-start;
+  gap:9px;
+  padding:9px 14px;
+  border-radius:11px;
+  background:linear-gradient(180deg,rgba(24,36,62,.93),rgba(14,22,40,.93));
+  border:1px solid var(--line);
+  box-shadow:0 10px 30px -12px #000,inset 0 1px 0 rgba(255,255,255,.06);
+  font-size:13px;
+  letter-spacing:.2px;
+  color:var(--dim);
+  white-space:nowrap;
+}
+.badge b{color:#fff;font-weight:600}
+.badge #drawCount,.badge #instCount{color:var(--cyan)}
+.dot{
+  flex:0 0 auto;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--cyan);
+  box-shadow:0 0 10px 2px rgba(56,189,248,.7);
+  animation:pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%,100%{opacity:.45;transform:scale(.85)}
+  50%{opacity:1;transform:scale(1.1)}
+}
+.metrics{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:5px 15px;
+  width:320px;
+  max-width:100%;
+  padding:11px 13px;
+  border-radius:11px;
+  background:linear-gradient(180deg,rgba(24,36,62,.9),rgba(14,22,40,.88));
+  border:1px solid var(--line);
+  box-shadow:0 10px 30px -12px #000,inset 0 1px 0 rgba(255,255,255,.05);
+  font-size:11.6px;
+  line-height:1.34;
+  color:var(--dim);
+}
+.metrics b{
+  color:#fff;
+  font-weight:600;
+  text-align:right;
+  white-space:nowrap;
+}
+.metrics .split{
+  padding-top:6px;
+  border-top:1px solid rgba(124,163,216,.14);
+}
+.metrics .total{color:#cad9ef}
+.metrics b.emission{color:var(--amber)}
+.metrics b.reflection{color:var(--cyan)}
+.metrics b.good{color:var(--mint)}
+.metrics b.bad{color:var(--rose)}
+.perf{
+  display:flex;
+  gap:5px;
+  font-size:11px;
+  color:var(--dim);
+  padding-left:4px;
+}
+.perf span{color:#b0c3de}
+.legend{
+  display:flex;
+  gap:7px 12px;
+  font-size:10.5px;
+  color:var(--dim);
+  padding-left:4px;
+  flex-wrap:wrap;
+  max-width:326px;
+}
+.legend i{
+  display:inline-block;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  margin-right:5px;
+  vertical-align:1px;
+  box-shadow:0 0 7px currentColor;
+}
+.legend span{white-space:nowrap}
+.back{
+  pointer-events:auto;
+  align-self:flex-start;
+  margin-left:4px;
+  font-size:11.5px;
+  letter-spacing:.3px;
+  color:var(--dim);
+  text-decoration:none;
+  padding:5px 10px;
+  border-radius:8px;
+  border:1px solid var(--line);
+  background:rgba(16,26,46,.6);
+  transition:.18s;
+}
+.back:hover{
+  color:#eaf7ff;
+  border-color:rgba(56,189,248,.5);
+  box-shadow:0 0 14px -4px rgba(56,189,248,.6);
+}
+.panel{
+  position:fixed;
+  right:16px;
+  top:16px;
+  width:322px;
+  max-width:calc(100vw - 32px);
+  z-index:30;
+  background:var(--panel);
+  backdrop-filter:blur(14px) saturate(1.2);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);
+  border:1px solid var(--line);
+  border-radius:14px;
+  overflow:hidden;
+  box-shadow:0 24px 60px -24px #000,inset 0 1px 0 rgba(255,255,255,.07);
+}
+.panel-head{
+  display:flex;
+  width:100%;
+  align-items:center;
+  justify-content:space-between;
+  padding:13px 15px;
+  background:none;
+  border:0;
+  border-bottom:1px solid var(--line);
+  color:#eef5ff;
+  font:inherit;
+  font-size:12.5px;
+  font-weight:600;
+  letter-spacing:.7px;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+.panel-head:hover{background:rgba(56,189,248,.06)}
+.panel-head .chev{color:var(--cyan);transition:transform .25s;font-size:11px}
+.panel.collapsed .panel-head .chev{transform:rotate(-90deg)}
+.panel.collapsed .panel-head{border-bottom-color:transparent}
+.panel.collapsed{width:154px}
+.panel-body{
+  display:grid;
+  gap:2px;
+  padding:6px 0 10px;
+  max-height:calc(100dvh - 100px);
+  overflow:auto;
+  scrollbar-color:#2a3d63 transparent;
+  scrollbar-width:thin;
+}
+.panel.collapsed .panel-body{display:none}
+.panel-body::-webkit-scrollbar{width:8px}
+.panel-body::-webkit-scrollbar-thumb{background:#2a3d63;border-radius:8px}
+section{
+  padding:11px 15px 13px;
+  border-bottom:1px solid rgba(37,54,90,.6);
+}
+section:last-child{border-bottom:0;padding-bottom:5px}
+h3{
+  margin:0 0 10px;
+  font-size:10.5px;
+  letter-spacing:1.1px;
+  text-transform:uppercase;
+  color:#8ca2c4;
+  font-weight:600;
+}
+.row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-height:30px;
+}
+.row+.row{margin-top:7px}
+.row label{
+  font-size:12.5px;
+  color:#c6d4e8;
+  display:flex;
+  justify-content:space-between;
+  width:100%;
+  gap:8px;
+}
+.row label b{
+  color:var(--cyan);
+  font-weight:600;
+  font-size:11.5px;
+  padding-right:2px;
+  font-variant-numeric:tabular-nums;
+}
+.row.slider{display:block}
+.row.slider label{margin-bottom:2px}
+input[type=range]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  height:20px;
+  margin:2px 0;
+  background:transparent;
+  cursor:pointer;
+  accent-color:var(--cyan);
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:4px;
+  border-radius:3px;
+  background:linear-gradient(90deg,#24426b,#2f5688);
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:14px;
+  height:14px;
+  margin-top:-5px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#bfe9ff,#38bdf8 60%,#1d7fb0);
+  box-shadow:0 0 10px 1px rgba(56,189,248,.55);
+  border:0;
+}
+input[type=range]::-moz-range-track{
+  height:4px;
+  border-radius:3px;
+  background:#2f5688;
+}
+input[type=range]::-moz-range-thumb{
+  width:14px;
+  height:14px;
+  border:0;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#bfe9ff,#38bdf8 60%,#1d7fb0);
+  box-shadow:0 0 10px 1px rgba(56,189,248,.55);
+}
+.seg{
+  display:flex;
+  gap:4px;
+  padding:3px;
+  background:rgba(9,15,29,.6);
+  border:1px solid var(--line);
+  border-radius:9px;
+  width:100%;
+}
+.seg button{
+  flex:1;
+  padding:6px 8px;
+  border:0;
+  border-radius:6px;
+  background:transparent;
+  color:#8c9fba;
+  font:inherit;
+  font-size:11.5px;
+  font-weight:600;
+  cursor:pointer;
+  transition:.18s;
+}
+.seg button:hover{color:#d6e8fa}
+.seg button.on{
+  background:linear-gradient(180deg,rgba(56,189,248,.28),rgba(56,189,248,.13));
+  color:#eaf7ff;
+  box-shadow:inset 0 0 0 1px rgba(56,189,248,.45);
+}
+.toggle{
+  position:relative;
+  width:42px;
+  height:23px;
+  flex:0 0 auto;
+  border-radius:99px;
+  border:1px solid var(--line);
+  background:#101b31;
+  cursor:pointer;
+  transition:.22s;
+  padding:0;
+}
+.toggle i{
+  position:absolute;
+  top:2px;
+  left:2px;
+  width:17px;
+  height:17px;
+  border-radius:50%;
+  background:#51668c;
+  transition:.22s;
+}
+.toggle[aria-pressed=true]{
+  background:linear-gradient(180deg,rgba(56,189,248,.35),rgba(56,189,248,.16));
+  border-color:rgba(56,189,248,.55);
+  box-shadow:0 0 14px -2px rgba(56,189,248,.6);
+}
+.toggle[aria-pressed=true] i{
+  left:21px;
+  background:linear-gradient(180deg,#d6f1ff,#38bdf8);
+  box-shadow:0 0 10px 1px rgba(56,189,248,.8);
+}
+.btn{
+  width:100%;
+  padding:9px 12px;
+  border-radius:9px;
+  cursor:pointer;
+  font:inherit;
+  font-size:12px;
+  font-weight:600;
+  color:#eaf7ff;
+  border:1px solid rgba(56,189,248,.4);
+  background:linear-gradient(180deg,rgba(56,189,248,.22),rgba(56,189,248,.07));
+  transition:.18s;
+  letter-spacing:.3px;
+}
+.btn:hover{
+  background:linear-gradient(180deg,rgba(56,189,248,.34),rgba(56,189,248,.12));
+  box-shadow:0 0 18px -4px rgba(56,189,248,.7);
+}
+.btn:active{transform:translateY(1px)}
+.btn[aria-pressed=true]{
+  background:linear-gradient(180deg,rgba(244,114,182,.22),rgba(244,114,182,.08));
+  border-color:rgba(244,114,182,.65);
+  color:#ffd7e9;
+}
+.hint{
+  margin:7px 0 0;
+  font-size:10.5px;
+  line-height:1.55;
+  color:#91a6c5;
+}
+.explainer{
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:15.5px;
+  line-height:1.48;
+  color:#c8d7eb;
+  margin:0;
+}
+.explainer em{color:#ffdf9e;font-style:normal}
+.equation{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  margin-top:11px;
+  font-size:11.5px;
+  color:#9eb3d0;
+}
+.equation .emit{color:var(--amber)}
+.equation .reflect{color:var(--cyan)}
+#checkNote{min-height:32px}
+#checkNote.failed{color:var(--rose)}
+.footer{
+  position:fixed;
+  left:16px;
+  bottom:16px;
+  font-size:11px;
+  color:#7890b1;
+  z-index:10;
+  pointer-events:none;
+  line-height:1.55;
+}
+#fallback{
+  position:fixed;
+  inset:0;
+  display:none;
+  place-items:center;
+  text-align:center;
+  padding:32px;
+  z-index:99;
+  background:radial-gradient(80% 60% at 50% 40%,#17233b,#0d1424);
+}
+#fallback.show{display:grid}
+#fallback h1{font-size:18px;margin:0 0 10px;color:#eef5ff;font-weight:600}
+#fallback p{max-width:44ch;color:#8c9fba;font-size:13px;line-height:1.65;margin:0 auto}
+@media(max-width:1050px) and (min-width:721px){
+  .panel{width:274px}
+  .metrics{width:288px;font-size:10.5px}
+  .badge{font-size:11px}
+  .legend{max-width:285px}
+}
+@media(max-width:720px){
+  .panel,.panel.collapsed{
+    width:calc(100vw - 24px);
+    max-width:none;
+    right:12px;
+    top:auto;
+    bottom:max(12px,env(safe-area-inset-bottom));
   }
-  </script>
+  .panel-body{max-height:39dvh}
+  .panel-head{padding:11px 15px}
+  .hud{top:12px;left:12px;gap:6px}
+  .badge{font-size:11.5px;padding:8px 11px}
+  .metrics{
+    width:294px;
+    font-size:10.5px;
+    gap:2px 12px;
+    padding:7px 10px;
+  }
+  .metrics .split{padding-top:3px}
+  .perf{font-size:10px}
+  .back{font-size:10.5px;padding:4px 8px}
+  .legend,.footer{display:none}
+  .explainer{font-size:14px}
+}
+@media(max-height:600px) and (min-width:721px){
+  .hud{top:10px;left:10px;gap:5px}
+  .metrics{gap:2px 10px;font-size:10px;width:278px}
+  .legend{display:none}
+  .panel{top:10px;right:10px}
+  .panel-body{max-height:calc(100dvh - 70px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .dot{animation:none}
+  *{transition:none!important}
+}
+</style>
+<script type="importmap">
+{
+  "imports":{
+    "three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
 <script src="../assets/webgl-restore.js"></script>
 </head>
 <body>
-  <canvas id="c"></canvas>
-  <div class="err" id="err" hidden></div>
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker-track">
-      <span>Shine</span><span>Glow</span><span>Emitted</span><span>Reflected</span><span>Lamp</span><span>Exit sign</span><span>Screen</span><span>Lights down</span>
-      <span>Shine</span><span>Glow</span><span>Emitted</span><span>Reflected</span><span>Lamp</span><span>Exit sign</span><span>Screen</span><span>Lights down</span>
-    </div>
+<div id="app" aria-label="Interactive three-dimensional light and reflection experiment"></div>
+<div class="vignette"></div>
+
+<div class="hud">
+  <div class="badge mono">
+    <span class="dot"></span>
+    <span><b>Glow</b> · <b id="instCount">0</b> instanced · <b id="drawCount">0</b> draws</span>
   </div>
-  <div class="content">
-        <nav class="series-nav" aria-label="Lessons">
+  <div class="metrics mono">
+    <span>room lights</span><b id="roomValue">1.00</b>
+    <span>lamp angle (deg)</span><b id="angleValue">25</b>
+    <span class="split">chrome bulb emitted</span><b class="split emission" id="chromeEmitted">0.000</b>
+    <span>chrome bulb reflected</span><b class="reflection" id="chromeReflected">0.900</b>
+    <span class="total">chrome bulb total</span><b id="chromeTotal">0.900</b>
+    <span class="split">glow bulb emitted</span><b class="split emission" id="glowEmitted">0.800</b>
+    <span>glow bulb reflected (glass F 0.04)</span><b class="reflection" id="glowReflected">0.040</b>
+    <span class="total">glow bulb total</span><b id="glowTotal">0.840</b>
+    <span class="split">label check</span><b class="split good" id="labelCheck">pass</b>
+  </div>
+  <div class="perf mono">
+    <span id="ms">0.0</span> ms · <span id="fps">0</span> fps
+  </div>
+  <div class="legend">
+    <span><i style="color:#fde047;background:#fde047"></i>emitted</span>
+    <span><i style="color:#38bdf8;background:#38bdf8"></i>reflected</span>
+    <span><i style="color:#fff;background:#fff"></i>lamp</span>
+    <span><i style="color:#f472b6;background:#f472b6"></i>label warning</span>
+  </div>
+  <a class="back" href="../index.html">← Back to How Surfaces Work</a>
+<!-- sts-dock -->
+<div class="sts-dock" id="stsDock">
+  <p class="hero-kicker">Lesson 10 · What sits on or under the surface</p>
+  <footer>
+    <a class="sts-step sts-prev" href="09-gold.html">Lesson 09</a>
+    <button type="button" class="sts-toggle" id="stsToggle" aria-expanded="false" aria-controls="stsDrawer"><span class="sts-now">Lesson 10</span><span class="sts-of"> of 14</span><span class="sts-chev" aria-hidden="true"></span></button>
+    <a class="sts-step sts-next" href="11-thickness.html">Lesson 11</a>
+  </footer>
+    <a class="sts-chip" href="../applied/10-glow.html">See it applied</a>
+  <div class="sts-drawer" id="stsDrawer" hidden>
+    <p class="sts-title">How Surfaces Work · Lesson 10 · Glow versus Shine</p>
+    <aside class="applied-callout" aria-labelledby="applied-callout-glow">
+          <div class="applied-callout-card">
+            <img class="applied-callout-still" src="../applied/10-glow-still.jpg" width="1280" height="720" alt="Two light bulbs of one shape in a dim room. The mirrored one is dark. The lit one still glows." />
+            <div class="applied-callout-body">
+              <p class="applied-callout-label" id="applied-callout-glow">See it applied</p>
+              <p class="applied-callout-desc">Two bulbs, one room. Turn the lights down: the mirrored bulb goes dark and the lit bulb keeps its glow.</p>
+              <a class="applied-callout-btn" href="../applied/10-glow.html">Open the bulbs <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+        </aside>
+    <nav class="series-nav" aria-label="Lessons">
       <a href="01-materials.html">Lesson 01 · Surfaces</a>
       <a href="02-sheen.html">Lesson 02 · Soft</a>
       <a href="03-index-mirror.html">Lesson 03 · Index</a>
@@ -61,226 +572,1594 @@
       <a href="12-gloss.html">Lesson 12 · Gloss</a>
       <a href="13-trace.html">Lesson 13 · Trace</a>
       <a href="14-albedo.html">Lesson 14 · Albedo</a>
-      <a href="https://how-textures-work-production.up.railway.app/">How Textures Work</a>
     </nav>
-    <header class="hero" id="top">
-      <div class="hero-copy">
-        <p class="hero-kicker">Lesson 10 · What sits on or under the surface</p>
-        <h1>Glow versus <em>shine</em></h1>
-        <p class="hero-sub">A shiny object is returning light that already came from a lamp. A glowing object is sending out light of its own.</p>
-        <aside class="applied-callout" aria-labelledby="applied-callout-glow">
-          <div class="applied-callout-card">
-            <img class="applied-callout-still" src="../applied/10-glow-still.jpg" width="1280" height="720" alt="Two light bulbs of one shape in a dim room. The mirrored one is dark. The lit one still glows." />
-            <div class="applied-callout-body">
-              <p class="applied-callout-label" id="applied-callout-glow">See it applied</p>
-              <p class="applied-callout-desc">Two bulbs, one room. Turn the lights down: the mirrored bulb goes dark and the lit bulb keeps its glow.</p>
-              <a class="applied-callout-btn" href="../applied/10-glow.html">Open the bulbs <span aria-hidden="true">→</span></a>
-            </div>
-          </div>
-        </aside>
-        <div class="in-short">
-          <h2 class="in-short-label">In short</h2>
-          <p>Outgoing radiance is emitted light plus reflected light. The two terms stay separate.</p>
-          <p>Take the lamps away and a shiny plate goes dark. A glowing panel does not.</p>
-          <p>Move the lamp and the plate’s highlight moves. The panel’s own brightness does not depend on that angle.</p>
-        </div>
-        <div class="hero-meta">
-          <div>Time <span>12 min</span></div>
-          <div>You will learn <span>which brightness needs a lamp</span></div>
-          <div>Try first <span>turn the room lights down</span></div>
-        </div>
-        <p class="scroll-cue"><a href="#s01">Enter the lab ↓</a></p>
-      </div>
-      <div class="hero-stage">
-        <div class="view" data-scene="hero" tabindex="0" aria-label="A shiny plate beside a glowing panel. Drag to see the real materials under the dot pattern."></div>
-      </div>
-      <div class="hero-diagram" aria-label="Lesson map">
-        <h2>What you will see</h2>
-        <div class="diagram-rows">
-          <div><b>Shine</b><span>Reflected light. It falls when the lamps fall.</span></div>
-          <div><b>Glow</b><span>Emitted light. It stays when the lamps go out.</span></div>
-          <div><b>Highlight</b><span>On the plate only. It moves with the lamp.</span></div>
-          <div><b>Sum</b><span>What leaves the surface is the two terms added.</span></div>
-          <div><b>Cheat</b><span>A plate labeled “only shine” that still emits. The lights-off check fails.</span></div>
-          <div><b>Out of scope</b><span>Fluorescence and thermal glow are real, and they are not this control.</span></div>
-        </div>
-      </div>
-    </header>
-
-    <section class="specimen stack" id="s01">
-      <div class="views">
-        <div class="view-pane">
-          <div class="view-label">Shiny plate</div>
-          <div class="view" data-scene="plate" tabindex="0" aria-label="Shiny plate"></div>
-        </div>
-        <div class="view-pane">
-          <div class="view-label">Glowing panel</div>
-          <div class="view" data-scene="panel" tabindex="0" aria-label="Glowing panel"></div>
-        </div>
-      </div>
-      <aside class="placard">
-        <div>
-          <p class="specimen-num">Specimen 01 — Lights down</p>
-          <h2 class="specimen-title">One of them is the lamp</h2>
-          <div class="lesson">
-            <p>Under room light the two panels can look similarly bright. Turn the room lights down. The plate’s brightness falls. The panel keeps the emitted value set on this page, 0.80.</p>
-            <p>Move the key light. The plate’s highlight travels. The panel’s emitted term does not.</p>
-          </div>
-        </div>
-        <div class="try">
-          <strong>Try this</strong>
-          <p>Drag room lights to zero. The plate should go dark and the panel should not. Bring the lights back, then sweep the lamp angle and watch only the plate’s highlight move. Then turn on the cheat and repeat the lights-off test.</p>
-        </div>
-        <div class="chips" role="group" aria-label="Cheat">
-          <button type="button" class="chip" id="cheat" aria-pressed="false">Label it “only shine,” but add glow</button>
-        </div>
-        <div class="ctrls">
-          <label class="ctrl">Room lights
-            <input id="lights" type="range" min="0" max="1" step="0.01" value="1" />
-            <output id="lights-out" for="lights">1.00</output>
-          </label>
-          <label class="ctrl">Lamp angle
-            <input id="angle" type="range" min="-70" max="70" step="1" value="25" />
-            <output id="angle-out" for="angle">25°</output>
-          </label>
-        </div>
-        <div class="stats">
-          <div class="stat"><span>Reflected</span><b id="ref-out">0.80</b></div>
-          <div class="stat"><span>Emitted</span><b id="em-out">0.80</b></div>
-          <div class="stat"><span>Plate out</span><b id="plate-out">0.80</b></div>
-          <div class="stat"><span>Panel out</span><b id="panel-out">1.60</b></div>
-        </div>
-        <p class="flag" id="flag">The plate is only shine</p>
-        <p class="note" id="glow-note">The panel’s emitted term stays 0.80 when the key light moves.</p>
-      </aside>
-    </section>
-
-    <section class="real-world" id="real-world" aria-labelledby="real-world-title">
-      <div>
-        <p class="kicker">After the lab</p>
-        <h2 id="real-world-title">Where you see this</h2>
-        <p class="lede">Some surfaces need a lamp. Some surfaces are the lamp.</p>
-      </div>
-      <ol class="real-list">
-        <li>
-          <span class="n" aria-hidden="true">01</span>
-          <div>
-            <h3>An exit sign or a phone screen</h3>
-            <p class="job">Display engineer</p>
-            <p>A display engineer specifying an exit sign, an instrument cluster, or a phone screen has to know whether the surface is only reflective, so it needs a lamp, or also emissive, so it is the lamp.</p>
-          </div>
-        </li>
-        <li>
-          <span class="n" aria-hidden="true">02</span>
-          <div>
-            <h3>A lit window on a set</h3>
-            <p class="job">Theatrical lighting technician</p>
-            <p>A theatrical lighting technician making a “lit window” prop chooses between a lit practical and a bounce card for the same reason. One is a source. The other only returns the stage lights.</p>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <section class="faq" id="common-mistakes" aria-labelledby="faq-title">
-      <div>
-        <p class="kicker">Check the idea</p>
-        <h2 id="faq-title">Common mistakes</h2>
-        <p class="lede">Bright under the room lights is not enough to decide which term is which.</p>
-      </div>
-      <div class="faq-list">
-        <article class="teach-card">
-          <h3>If two panels match under the lights, are they the same?</h3>
-          <p>Not yet. Turn the lights off. The shiny plate goes dark. The glowing panel keeps its emitted radiance.</p>
-        </article>
-        <article class="teach-card">
-          <h3>Does moving the lamp change the panel’s glow?</h3>
-          <p>It can add a little reflected light, which is why the panel total may rise when the key light returns. The emitted term itself stays put.</p>
-        </article>
-        <article class="teach-card">
-          <h3>Is a cheat still “only shine”?</h3>
-          <p>No. If a surface is labeled only shine and it still emits, it fails the lights-off check. The flag on this page says so.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="teachers" id="teachers">
-      <div>
-        <h2>For teachers</h2>
-        <p class="lede">The lights-off test is the whole lesson. Fluorescence and heat are named, then left out.</p>
-      </div>
-      <div class="teach-grid">
-        <div class="teach-card">
-          <h3>Learning objectives</h3>
-          <ul>
-            <li>Separate emitted radiance from reflected radiance.</li>
-            <li>Predict that a non-emissive plate is dark with the lamps off.</li>
-            <li>Reject a “only shine” label that still emits.</li>
-          </ul>
-        </div>
-        <div class="teach-card">
-          <h3>10-minute classroom activity</h3>
-          <p>Turn the classroom lights off and compare a glossy book and a phone screen. Then use the slider the same way. Students write the plate’s lights-off number and the panel’s emitted number.</p>
-        </div>
-        <div class="map-cols">
-          <div class="teach-card">
-            <h3>Art and design map</h3>
-            <p>Practicals versus bounce. A lit window prop and a white card are not interchangeable once the stage lights change.</p>
-          </div>
-          <div class="teach-card">
-            <h3>Materials science map</h3>
-            <p>The outgoing-radiance split. Kirchhoff’s law, equating emissivity and absorptivity, is a later note, not this control.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="sources" id="sources">
-      <div>
-        <p class="kicker">Sources</p>
-        <h2>Where the numbers come from</h2>
-        <p class="lede">The readouts add the two terms. The picture uses an emitted value of 0.80 so the lights-off test has a stated target.</p>
-      </div>
-      <ol>
-        <li>Outgoing radiance is emitted radiance plus the reflected integral of incoming radiance. With the lamps off, the reflected term is 0, so a plate with no emission reads 0.</li>
-        <li>With emission set to L and the lamps off, outgoing radiance is L. On this page L = 0.80. Turning the key light back on does not change that emitted term. The total may rise only by the reflected part.</li>
-        <li>A surface labeled only shine, with emission added anyway, fails the lights-off check. Fluorescence and thermal emission are real exceptions and are out of scope for this first version.</li>
-      </ol>
-    </section>
-
-    <section class="specimen use-it compact-phone" id="use-it">
-      <div class="view-wrap">
-        <div class="view" data-scene="use" tabindex="0" aria-label="A shiny plate beside a glowing exit panel. Turn the room lights down. The lamp keeps moving."></div>
-      </div>
-      <aside class="placard">
-        <p class="specimen-num">Use it</p>
-        <h2 class="specimen-title">Will it still be visible if the lamps fail?</h2>
-        <div class="stats">
-          <div class="stat"><span>Plate, lamps off</span><b id="use-plate">0.00</b></div>
-          <div class="stat"><span>Panel emitted</span><b id="use-panel">0.80</b></div>
-        </div>
-        <div class="lesson">
-          <p>Match them under the room lights, then turn the lights off. The plate’s highlight follows the moving lamp. The panel’s emitted term does not.</p>
-        </div>
-        <div class="ctrls">
-          <label class="ctrl">Room lights
-            <input id="use-lights" type="range" min="0" max="1" step="0.01" value="0.70" />
-            <output id="use-lights-out" for="use-lights">0.70</output>
-          </label>
-        </div>
-        <div class="chips" role="group" aria-label="Only-shine cheat">
-          <button type="button" class="chip" id="use-cheat" aria-pressed="false">Only-shine cheat</button>
-        </div>
-        <p class="flag" id="use-flag">The plate is only shine</p>
-        <p class="takeaway">Turn the lamps off: shine goes dark, and the glow stays.</p>
-        <p class="note" id="use-source"></p>
-      </aside>
-    </section>
-
-        <footer>
-      <div>How Surfaces Work · Lesson 10 · Glow versus Shine</div>
-      <div><a href="09-gold.html">Lesson 09</a> <a href="11-thickness.html">Lesson 11</a> <a href="#top">Back to top</a></div>
-    </footer>
   </div>
-  <script type="module" src="./10-glow.js"></script>
+</div>
+<style>
+.sts-dock{pointer-events:auto;display:flex;flex-direction:column;gap:6px;max-width:min(340px,calc(100vw - 32px));font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif}
+.sts-dock .hero-kicker{margin:2px 0 0 4px;font:600 10.5px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:#7dd3fc;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sts-dock footer{display:flex;align-items:stretch;gap:0;border-radius:11px;overflow:hidden;background:linear-gradient(180deg,rgba(24,36,62,.93),rgba(14,22,40,.93));border:1px solid #25365a;box-shadow:0 10px 30px -12px #000,inset 0 1px 0 rgba(255,255,255,.06);width:max-content;max-width:100%}
+.sts-dock footer a,.sts-dock footer button{appearance:none;border:0;background:transparent;color:#8c9fba;font:500 12px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;padding:9px 11px;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s}
+.sts-dock footer a:hover,.sts-dock footer button:hover,.sts-dock footer a:focus-visible,.sts-dock footer button:focus-visible{color:#fff;background:rgba(56,189,248,.12);outline:none}
+.sts-dock .sts-prev::before{content:"\2039\00a0"}
+.sts-dock .sts-next::after{content:"\00a0\203A"}
+.sts-dock .sts-toggle{border-left:1px solid #25365a!important;border-right:1px solid #25365a!important;color:#e3edfb}
+.sts-dock .sts-now{color:#38bdf8;font-weight:700}
+.sts-dock .sts-chev::after{content:"\25BE";display:inline-block;margin-left:6px;transition:transform .2s}
+.sts-dock .sts-toggle[aria-expanded="true"] .sts-chev::after{transform:rotate(180deg)}
+.sts-dock .sts-chip{align-self:flex-start;font:500 11.5px/1 ui-sans-serif,system-ui,sans-serif;color:#e3edfb;text-decoration:none;padding:6px 11px;border-radius:999px;border:1px solid rgba(56,189,248,.45);background:rgba(56,189,248,.1);margin-left:4px}
+.sts-dock .sts-chip::after{content:"\00a0\2192"}
+.sts-dock .sts-chip:hover{background:rgba(56,189,248,.22)}
+.sts-drawer{max-height:min(62vh,520px);overflow:auto;-webkit-overflow-scrolling:touch;padding:12px;border-radius:13px;background:rgba(12,20,37,.94);border:1px solid #25365a;box-shadow:0 24px 60px -20px #000,inset 0 1px 0 rgba(255,255,255,.05);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.sts-drawer[hidden]{display:none}
+.sts-title{margin:0 0 10px;font-size:12px;color:#8c9fba;line-height:1.4}
+.sts-drawer .series-nav{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:10px}
+.sts-drawer .series-nav a{display:block;padding:7px 9px;border-radius:8px;border:1px solid #1f2e4d;color:#a9bad3;text-decoration:none;font:500 11px/1.25 ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:rgba(20,32,56,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sts-drawer .series-nav a:hover{color:#fff;border-color:#38bdf8}
+.sts-drawer .series-nav a[aria-current="page"]{color:#0b1324;background:#38bdf8;border-color:#38bdf8;font-weight:700}
+.sts-drawer .applied-callout{margin:0}
+.sts-drawer .applied-callout-card{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:start;padding:8px;border-radius:10px;border:1px solid rgba(56,189,248,.35);background:linear-gradient(180deg,rgba(56,189,248,.09),rgba(56,189,248,.03))}
+.sts-drawer .applied-callout-still{width:96px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:block}
+.sts-drawer .applied-callout-label{margin:0 0 3px;font:700 10px/1.2 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:#7dd3fc}
+.sts-drawer .applied-callout-desc{margin:0 0 6px;font-size:12px;line-height:1.4;color:#c9d6ea}
+.sts-drawer .applied-callout-btn{font-size:12px;font-weight:600;color:#38bdf8;text-decoration:none}
+.sts-drawer .applied-callout-btn:hover{text-decoration:underline}
+@media (max-height:540px) and (orientation:landscape){.sts-dock .hero-kicker,.sts-dock .sts-chip{display:none}.sts-drawer{max-height:70vh}}
+@media (prefers-reduced-motion:reduce){.sts-dock *{transition:none!important}}
+@media (max-width:420px){.sts-dock footer a,.sts-dock footer button{padding:9px 8px;font-size:11.5px}.sts-dock .sts-of{display:none}}
+</style>
+<script>
+(function(){var t=document.getElementById('stsToggle'),d=document.getElementById('stsDrawer');if(!t||!d)return;
+function set(o){d.hidden=!o;if(o){var top=d.getBoundingClientRect().top;d.style.maxHeight=Math.max(160,innerHeight-top-16)+'px';}t.setAttribute('aria-expanded',o?'true':'false');}
+t.addEventListener('click',function(e){e.stopPropagation();set(d.hidden);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!d.hidden){set(false);t.focus();}});
+document.addEventListener('pointerdown',function(e){if(!d.hidden&&!document.getElementById('stsDock').contains(e.target))set(false);});
+['pointerdown','wheel','touchstart'].forEach(function(n){document.getElementById('stsDock').addEventListener(n,function(e){e.stopPropagation();},{passive:true});});})();
+</script>
+<!-- /sts-dock -->
+
+
+
+</div>
+
+<aside class="panel" id="panel">
+  <button class="panel-head" id="panelToggle" aria-expanded="true" aria-controls="panelBody">
+    <span>Controls</span><span class="chev" aria-hidden="true">▾</span>
+  </button>
+  <div class="panel-body" id="panelBody">
+    <section>
+      <h3>Light from a surface</h3>
+      <p class="explainer">A shiny plate returns light from a lamp. A glowing panel sends out <em>light of its own.</em></p>
+      <div class="equation mono">
+        <span>outgoing</span><span>=</span>
+        <span class="emit">emitted</span><span>+</span>
+        <span class="reflect">reflected</span>
+      </div>
+    </section>
+    <section>
+      <h3>Room lighting</h3>
+      <div class="row slider">
+        <label for="lights">Room lights <b class="mono" id="lightsOut">1.00</b></label>
+        <input type="range" id="lights" min="0" max="1" step="0.01" value="1">
+      </div>
+      <div class="row slider">
+        <label for="angle">Lamp angle <b class="mono" id="angleOut">25°</b></label>
+        <input type="range" id="angle" min="-70" max="70" step="1" value="25">
+      </div>
+      <p class="hint">Move the lamp to move its reflection. Dim it to see which bulb still makes light.</p>
+    </section>
+    <section>
+      <h3>Try a light level</h3>
+      <div class="row slider">
+        <label for="useLights">Use lights <b class="mono" id="useLightsOut">0.70</b></label>
+        <input type="range" id="useLights" min="0" max="1" step="0.01" value="0.70">
+      </div>
+      <p class="hint">Moving this slider applies its level to the room.</p>
+    </section>
+    <section>
+      <h3>Test the label</h3>
+      <button class="btn" id="cheat" aria-pressed="false">Label it only shine, but add glow</button>
+      <p class="hint" id="checkNote" aria-live="polite">An “only shine” surface must emit no light. The chrome bulb passes.</p>
+    </section>
+    <section>
+      <h3>Read the instruments</h3>
+      <div class="row">
+        <label for="meters">Show emitted/reflected meters</label>
+        <button class="toggle" id="meters" aria-pressed="true" aria-label="Show emitted/reflected meters"><i></i></button>
+      </div>
+      <p class="hint">Upper bar: emitted light. Lower bar: reflected light. Both use the same scale.</p>
+    </section>
+    <section>
+      <button class="btn" id="reset">Reset</button>
+    </section>
+  </div>
+</aside>
+
+<div class="footer" id="footer">Drag to orbit · scroll to zoom · dim the room lights · try the cheat</div>
+<div id="fallback">
+  <div>
+    <h1>WebGL unavailable</h1>
+    <p id="fbmsg">This sandbox needs WebGL to render. Try enabling hardware acceleration, or open this file in a recent desktop browser.</p>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const $ = id => document.getElementById(id);
+const MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+  || Math.min(innerWidth,innerHeight)<640;
+const reducedQuery = matchMedia('(prefers-reduced-motion: reduce)');
+const narrowQuery = matchMedia('(max-width:720px)');
+const PI = Math.PI;
+const TAU = 2*PI;
+const DEG = PI/180;
+const BG = 0x0f182b;
+const CYAN = 0x38bdf8;
+const ICE = 0x7dd3fc;
+const AMBER = 0xfde047;
+const WARM = 0xe09153;
+const ROSE = 0xf472b6;
+const FLOOR = -2.06;
+
+function text(id,value){
+  const element = $(id);
+  const next = String(value);
+  if(element.textContent!==next) element.textContent=next;
+}
+
+function unavailable(message){
+  $('fallback').classList.add('show');
+  if(message) text('fbmsg',message);
+}
+
+function start(){
+  let renderer;
+  try{
+    const canvas=document.createElement('canvas');
+    const options={
+      antialias:true,
+      alpha:false,
+      powerPreference:'high-performance'
+    };
+    const context=canvas.getContext('webgl2',options);
+    if(!context){
+      unavailable();
+      return;
+    }
+    renderer=new THREE.WebGLRenderer({canvas,context,...options});
+  }catch(error){
+    unavailable();
+    return;
+  }
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,MOBILE?1.5:2));
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setClearColor(BG,1);
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.3;
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  $('app').appendChild(renderer.domElement);
+
+  const scene=new THREE.Scene();
+  scene.fog=new THREE.FogExp2(BG,.016);
+
+  const pmrem=new THREE.PMREMGenerator(renderer);
+  const environmentRoom=new RoomEnvironment();
+  const environmentTarget=pmrem.fromScene(environmentRoom,.04);
+  scene.environment=environmentTarget.texture;
+  scene.environmentIntensity=.78;
+  environmentRoom.dispose();
+  pmrem.dispose();
+
+  const camera=new THREE.PerspectiveCamera(41,innerWidth/innerHeight,.04,160);
+  camera.position.set(.45,1.56,10);
+  const orbit=new OrbitControls(camera,renderer.domElement);
+  orbit.target.set(0,.15,0);
+  orbit.enableDamping=true;
+  orbit.dampingFactor=.075;
+  orbit.enablePan=false;
+  orbit.autoRotate=false;
+  orbit.rotateSpeed=.6;
+  orbit.zoomSpeed=.7;
+  orbit.minPolarAngle=.47;
+  orbit.maxPolarAngle=PI*.49;
+  orbit.minAzimuthAngle=-PI*.47;
+  orbit.maxAzimuthAngle=PI*.47;
+
+  const state={
+    lights:1,
+    angle:25,
+    useLights:.70,
+    cheat:false,
+    meters:true
+  };
+
+  const radiance={
+    lamp:1,
+    chromeF:.90,
+    glassF:.04,
+    chromeE:0,
+    glowE:.80,
+    chromeR:0,
+    glowR:0,
+    chromeTotal:0,
+    glowTotal:0
+  };
+
+  const studioUniforms={
+    uLights:{value:1},
+    uAngle:{value:25*DEG},
+    uTime:{value:0},
+    uEmission:{value:.8}
+  };
+
+  const backdrop=new THREE.Mesh(
+    new THREE.SphereGeometry(65,40,24),
+    new THREE.ShaderMaterial({
+      side:THREE.BackSide,
+      depthWrite:false,
+      depthTest:false,
+      uniforms:{uLights:studioUniforms.uLights},
+      vertexShader:`
+        varying vec3 vDirection;
+        void main(){
+          vDirection=position;
+          vec4 clip=projectionMatrix*modelViewMatrix*vec4(position,1.0);
+          gl_Position=clip.xyww;
+        }
+      `,
+      fragmentShader:`
+        varying vec3 vDirection;
+        uniform float uLights;
+        void main(){
+          vec3 d=normalize(vDirection);
+          float horizon=exp(-5.8*abs(d.y+.065));
+          float shoulder=exp(-2.7*abs(d.x+.10));
+          vec3 base=vec3(.00478,.00913,.02416);
+          vec3 lift=vec3(.009,.019,.046);
+          vec3 color=base+lift*horizon*(.35+.65*shoulder)*(.48+.52*uLights);
+          gl_FragColor=vec4(color,1.0);
+          #include <colorspace_fragment>
+        }
+      `
+    })
+  );
+  backdrop.renderOrder=-100;
+  backdrop.frustumCulled=false;
+  scene.add(backdrop);
+
+  const hemisphere=new THREE.HemisphereLight(0x8fb8ff,0x35405b,.8);
+  scene.add(hemisphere);
+
+  function directional(color,intensity,x,y,z){
+    const light=new THREE.DirectionalLight(color,intensity);
+    light.position.set(x,y,z);
+    scene.add(light);
+    return light;
+  }
+
+  const key=directional(0xffe3c0,2.1,4.5,7,6);
+  const fill=directional(0x9db8ff,.75,-5,3,5);
+  const rim=directional(CYAN,2.4,-6,2.5,-7);
+  const amberRim=directional(WARM,1.35,5,3,-5);
+
+  const glowLight=new THREE.PointLight(0xffb64c,3.2,3.8,2);
+  glowLight.position.set(1.22,-.33,.25);
+  scene.add(glowLight);
+
+  const reflectedLight=new THREE.PointLight(CYAN,1.0,3.0,2);
+  reflectedLight.position.set(-1.22,-.38,.30);
+  scene.add(reflectedLight);
+
+  const identity=new THREE.Object3D();
+  const scratchColor=new THREE.Color();
+  const unitY=new THREE.Vector3(0,1,0);
+  const direction=new THREE.Vector3();
+  const startPoint=new THREE.Vector3();
+  const endPoint=new THREE.Vector3();
+  let instanceTotal=0;
+
+  function group(parent=scene,x=0,y=0,z=0){
+    const result=new THREE.Group();
+    result.position.set(x,y,z);
+    parent.add(result);
+    return result;
+  }
+
+  function mesh(parent,geometry,material,x=0,y=0,z=0){
+    const result=new THREE.Mesh(geometry,material);
+    result.position.set(x,y,z);
+    parent.add(result);
+    return result;
+  }
+
+  function instances(parent,geometry,material,count,dynamic=false){
+    const result=new THREE.InstancedMesh(geometry,material,count);
+    if(dynamic) result.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    result.frustumCulled=false;
+    parent.add(result);
+    instanceTotal+=count;
+    text('instCount',instanceTotal.toLocaleString('en-US'));
+    return result;
+  }
+
+  function place(batch,index,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0){
+    identity.position.set(x,y,z);
+    identity.rotation.set(rx,ry,rz);
+    identity.scale.set(sx,sy,sz);
+    identity.updateMatrix();
+    batch.setMatrixAt(index,identity.matrix);
+  }
+
+  function tint(batch,index,hex,strength=1){
+    scratchColor.set(hex).multiplyScalar(strength);
+    batch.setColorAt(index,scratchColor);
+  }
+
+  function finish(batch){
+    batch.instanceMatrix.needsUpdate=true;
+    if(batch.instanceColor) batch.instanceColor.needsUpdate=true;
+  }
+
+  function segment(batch,index,ax,ay,az,bx,by,bz,radius){
+    direction.set(bx-ax,by-ay,bz-az);
+    const length=Math.max(direction.length(),1e-6);
+    direction.divideScalar(length);
+    identity.position.set((ax+bx)*.5,(ay+by)*.5,(az+bz)*.5);
+    identity.quaternion.setFromUnitVectors(unitY,direction);
+    identity.scale.set(radius,length,radius);
+    identity.updateMatrix();
+    batch.setMatrixAt(index,identity.matrix);
+  }
+
+  function metal(color,roughness=.3,metalness=.94){
+    return new THREE.MeshStandardMaterial({
+      color,roughness,metalness,
+      envMapIntensity:1.04
+    });
+  }
+
+  function glass(color=0x9fd8ff,opacity=.2){
+    return new THREE.MeshPhysicalMaterial({
+      color,
+      roughness:.14,
+      metalness:0,
+      transparent:true,
+      opacity,
+      depthWrite:false,
+      clearcoat:1,
+      clearcoatRoughness:.09,
+      specularIntensity:.85,
+      side:THREE.FrontSide
+    });
+  }
+
+  function luminous(color,opacity=1,additive=false){
+    return new THREE.MeshBasicMaterial({
+      color,
+      transparent:opacity<1||additive,
+      opacity,
+      depthWrite:!additive&&opacity===1,
+      blending:additive?THREE.AdditiveBlending:THREE.NormalBlending,
+      toneMapped:false
+    });
+  }
+
+  const steel=metal(0xb5c3d5,.28);
+  const silver=metal(0xc5d0de,.21);
+  const titanium=metal(0x8e99a8,.37);
+  const brass=metal(0xc9a24a,.29);
+  const bronze=metal(0xe09153,.34);
+  const anodized=metal(0x2b3a55,.39,.78);
+  const graphite=metal(0x374b67,.3,.86);
+  const inset=metal(0x304462,.48,.62);
+  const ceramic=new THREE.MeshPhysicalMaterial({
+    color:0xbecbdd,
+    roughness:.28,
+    metalness:.12,
+    clearcoat:.48,
+    clearcoatRoughness:.23,
+    sheen:.15,
+    sheenColor:new THREE.Color(0x7dd3fc)
+  });
+
+  const cube=new THREE.BoxGeometry(1,1,1);
+  const smallSphere=new THREE.IcosahedronGeometry(1,0);
+  const pinGeometry=new THREE.CylinderGeometry(1,1,1,8);
+  const hexGeometry=new THREE.CylinderGeometry(1,1,1,6);
+
+  function rounded(parent,width,height,depth,radius,material,x,y,z){
+    return mesh(
+      parent,
+      new RoundedBoxGeometry(width,height,depth,3,radius),
+      material,x,y,z
+    );
+  }
+
+  function cylinder(parent,radius,height,material,x,y,z,segments=64){
+    return mesh(
+      parent,
+      new THREE.CylinderGeometry(radius,radius,height,segments),
+      material,x,y,z
+    );
+  }
+
+  function ring(parent,radius,tube,material,x,y,z,radial=96){
+    const result=mesh(
+      parent,
+      new THREE.TorusGeometry(radius,tube,8,radial),
+      material,x,y,z
+    );
+    result.rotation.x=PI/2;
+    return result;
+  }
+
+  function turned(parent,profile,material,x=0,y=0,z=0,segments=96){
+    const points=profile.map(pair=>new THREE.Vector2(pair[0],pair[1]));
+    return mesh(
+      parent,
+      new THREE.LatheGeometry(points,segments),
+      material,x,y,z
+    );
+  }
+
+  function radialTexture(stops){
+    const canvas=document.createElement('canvas');
+    canvas.width=canvas.height=256;
+    const context=canvas.getContext('2d');
+    const gradient=context.createRadialGradient(128,128,0,128,128,128);
+    for(const [offset,value] of stops){
+      gradient.addColorStop(offset,`rgba(255,255,255,${value})`);
+    }
+    context.fillStyle=gradient;
+    context.fillRect(0,0,256,256);
+    return new THREE.CanvasTexture(canvas);
+  }
+
+  const softTexture=radialTexture([
+    [0,1],[.12,.88],[.3,.51],[.52,.18],[.75,.047],[1,0]
+  ]);
+  const shadowTexture=radialTexture([
+    [0,1],[.36,.94],[.58,.60],[.85,.11],[1,0]
+  ]);
+  const floorTexture=radialTexture([
+    [0,1],[.2,1],[.4,.86],[.72,.37],[1,0]
+  ]);
+
+  function halo(parent,x,y,z,color,width,height,opacity){
+    const material=new THREE.SpriteMaterial({
+      map:softTexture,
+      color,
+      transparent:true,
+      opacity,
+      depthWrite:false,
+      blending:THREE.AdditiveBlending,
+      toneMapped:false
+    });
+    const sprite=new THREE.Sprite(material);
+    sprite.position.set(x,y,z);
+    sprite.scale.set(width,height,1);
+    parent.add(sprite);
+    return sprite;
+  }
+
+  function groundPatch(parent,x,y,z,width,depth,color,opacity,shadow=false){
+    const result=mesh(
+      parent,
+      new THREE.PlaneGeometry(width,depth),
+      new THREE.MeshBasicMaterial({
+        map:shadow?shadowTexture:softTexture,
+        color,
+        transparent:true,
+        opacity,
+        depthWrite:false,
+        blending:shadow?THREE.NormalBlending:THREE.AdditiveBlending,
+        toneMapped:false
+      }),
+      x,y,z
+    );
+    result.rotation.x=-PI/2;
+    result.renderOrder=shadow?1:2;
+    return result;
+  }
+
+  const floorMaterial=new THREE.MeshStandardMaterial({
+    color:0x17294a,
+    roughness:.43,
+    metalness:.32,
+    transparent:true,
+    map:floorTexture,
+    depthWrite:false,
+    envMapIntensity:.35
+  });
+  const floor=mesh(
+    scene,new THREE.CircleGeometry(17,128),floorMaterial,0,FLOOR,0
+  );
+  floor.rotation.x=-PI/2;
+  floor.renderOrder=-10;
+
+  const gridMaterial=new THREE.ShaderMaterial({
+    transparent:true,
+    depthWrite:false,
+    uniforms:{uLights:studioUniforms.uLights},
+    vertexShader:`
+      varying vec3 vWorld;
+      void main(){
+        vec4 world=modelMatrix*vec4(position,1.);
+        vWorld=world.xyz;
+        gl_Position=projectionMatrix*viewMatrix*world;
+      }
+    `,
+    fragmentShader:`
+      uniform float uLights;
+      varying vec3 vWorld;
+      float lineGrid(vec2 point){
+        vec2 width=max(fwidth(point),vec2(.0001));
+        vec2 line=abs(fract(point-.5)-.5)/width;
+        return 1.-min(min(line.x,line.y),1.);
+      }
+      void main(){
+        vec2 p=vWorld.xz;
+        float distanceFromBench=length(p*vec2(.93,.86));
+        float fade=1.-smoothstep(2.,10.,distanceFromBench);
+        float minor=lineGrid(p*2.)*.23;
+        float major=lineGrid(p*.5)*.55;
+        float radius=length(p);
+        float polar=abs(fract(radius*.5-.5)-.5);
+        float arc=1.-smoothstep(.0,max(.0001,fwidth(radius)*.55),polar);
+        float alpha=(minor+major+arc*.15)*fade*(.20+.27*uLights);
+        gl_FragColor=vec4(.17,.35,.53,alpha);
+      }
+    `
+  });
+  const grid=mesh(scene,new THREE.PlaneGeometry(24,24),gridMaterial,0,FLOOR+.005,0);
+  grid.rotation.x=-PI/2;
+  grid.renderOrder=-8;
+
+  groundPatch(scene,0,FLOOR+.009,.08,6.2,3.65,0x0f182b,.94,true);
+  const warmPool=groundPatch(scene,1.23,FLOOR+.013,.35,3.8,4.1,WARM,.32);
+  const coolPool=groundPatch(scene,-1.23,FLOOR+.013,.35,3.8,4.1,CYAN,.2);
+  groundPatch(scene,1.23,FLOOR+.016,1.22,1.3,4.8,AMBER,.075);
+  const coolStreak=groundPatch(scene,-1.23,FLOOR+.016,1.22,1.3,4.8,ICE,.09);
+
+  const apparatus=group();
+  const halfPitch=1.22;
+  const bulbY=.10;
+  const bases=[];
+  const meterGroups=[];
+  const meterRecords=[];
+
+  const feet=instances(apparatus,new THREE.CylinderGeometry(.21,.23,.14,32),anodized,4);
+  const footBands=instances(apparatus,new THREE.CylinderGeometry(.225,.225,.03,32),brass,4);
+  for(let index=0;index<4;index++){
+    const x=(index%2===0?-1:1)*1.91;
+    const z=(index<2?-1:1)*.63;
+    place(feet,index,x,-1.983,z);
+    place(footBands,index,x,-1.937,z);
+  }
+  finish(feet);
+  finish(footBands);
+
+  rounded(apparatus,4.86,.17,1.98,.078,anodized,0,-1.852,0);
+  rounded(apparatus,4.83,.045,1.95,.02,brass,0,-1.762,0);
+  rounded(apparatus,4.79,.125,1.91,.057,titanium,0,-1.689,0);
+  rounded(apparatus,4.67,.046,1.82,.021,graphite,0,-1.61,0);
+
+  const benchBolts=instances(apparatus,hexGeometry,silver,12);
+  const benchSockets=instances(apparatus,hexGeometry,anodized,12);
+  for(let index=0;index<12;index++){
+    const x=-2.16+(index%6)*.864;
+    const z=index<6?-.825:.825;
+    place(benchBolts,index,x,-1.578,z,.048,.025,.048,0,index*.17,0);
+    place(benchSockets,index,x,-1.563,z,.019,.004,.019,0,index*.17,0);
+  }
+  finish(benchBolts);
+  finish(benchSockets);
+
+  rounded(apparatus,.035,.023,1.48,.01,brass,0,-1.579,0);
+  rounded(apparatus,.55,.025,.29,.012,titanium,0,-1.582,.52);
+  rounded(apparatus,.42,.015,.18,.006,anodized,0,-1.56,.52);
+
+  const datumTicks=instances(apparatus,cube,silver,21);
+  for(let index=0;index<21;index++){
+    place(datumTicks,index,-.185+index*.0185,-1.549,.52,.005,.006,index%5===0?.115:.054);
+  }
+  finish(datumTicks);
+
+  const socketProfile=[
+    [0,-1.56],[.78,-1.56],[.88,-1.55],[.94,-1.515],
+    [.96,-1.485],[.96,-1.44],[.93,-1.42],[.88,-1.40],
+    [.85,-1.36],[.84,-1.28],[.82,-1.24],[.77,-1.21],
+    [.73,-1.18],[.72,-1.14],[.72,-1.11],[.69,-1.075],
+    [.57,-1.055],[.49,-1.03],[.45,-.99],[.43,-.95],
+    [0,-.95]
+  ];
+
+  const collarProfile=[
+    [0,-1.025],[.43,-1.025],[.46,-1.012],[.47,-.99],
+    [.47,-.95],[.44,-.924],[.408,-.917],[.398,-.884],
+    [.399,-.78],[.414,-.758],[.42,-.735],[.42,-.69],
+    [.402,-.67],[0,-.67]
+  ];
+
+  const threadProfile=[
+    [0,-.715],[.35,-.715],[.37,-.70],[.37,-.68],
+    [.344,-.65],[.344,-.48],[.329,-.46],[0,-.46]
+  ];
+
+  const knurlCount=MOBILE?68:120;
+  const knurls=instances(apparatus,cube,titanium,knurlCount*2);
+  const collarKnurls=instances(apparatus,cube,brass,knurlCount*2);
+  const bezelCount=MOBILE?80:160;
+  const bezelTicks=instances(
+    apparatus,cube,luminous(0xffffff,.74,true),bezelCount*2
+  );
+  const socketBolts=instances(apparatus,hexGeometry,silver,16);
+  const socketInserts=instances(apparatus,hexGeometry,anodized,16);
+
+  for(let side=0;side<2;side++){
+    const center=(side===0?-1:1)*halfPitch;
+    const base=group(apparatus,center,0,0);
+    bases.push(base);
+    turned(base,socketProfile,anodized);
+    cylinder(base,.946,.047,steel,0,-1.465,0);
+    ring(base,.922,.018,brass,0,-1.423,0);
+    ring(base,.834,.014,silver,0,-1.26,0);
+    ring(base,.728,.017,titanium,0,-1.145,0);
+    ring(base,.655,.012,brass,0,-1.058,0);
+    ring(base,.514,.018,steel,0,-1.027,0);
+    turned(base,collarProfile,brass);
+    cylinder(base,.412,.113,graphite,0,-.829,0);
+    ring(base,.406,.014,bronze,0,-.883,0);
+    ring(base,.406,.014,silver,0,-.773,0);
+    turned(base,threadProfile,ceramic);
+    for(let thread=0;thread<4;thread++){
+      ring(base,.35,.022,thread===3?brass:silver,0,-.66+thread*.051,0);
+    }
+    for(let index=0;index<knurlCount;index++){
+      const angle=index*TAU/knurlCount;
+      const sin=Math.sin(angle);
+      const cos=Math.cos(angle);
+      const slot=side*knurlCount+index;
+      place(knurls,slot,center+.844*sin,-1.32,.844*cos,
+        .014,.103,.022,0,angle,.18);
+      place(collarKnurls,slot,center+.414*sin,-.831,.414*cos,
+        .009,.09,.014,0,angle,-.19);
+    }
+    for(let index=0;index<bezelCount;index++){
+      const angle=index*TAU/bezelCount;
+      const slot=side*bezelCount+index;
+      const long=index%10===0;
+      const radius=long?.791:.805;
+      place(bezelTicks,slot,center+radius*Math.sin(angle),-1.205,
+        radius*Math.cos(angle),long?.012:.006,.009,long?.072:.036,0,angle,0);
+      tint(bezelTicks,slot,side===0?ICE:AMBER,long?.84:.36);
+    }
+    for(let index=0;index<8;index++){
+      const angle=index*TAU/8+PI/8;
+      const slot=side*8+index;
+      const x=center+.615*Math.sin(angle);
+      const z=.615*Math.cos(angle);
+      place(socketBolts,slot,x,-1.048,z,.039,.026,.039,0,angle,0);
+      place(socketInserts,slot,x,-1.033,z,.016,.005,.016,0,angle,0);
+    }
+  }
+  finish(knurls);
+  finish(collarKnurls);
+  finish(bezelTicks);
+  finish(socketBolts);
+  finish(socketInserts);
+
+  const bulbProfile=[
+    [.0,-.605],[.264,-.605],[.305,-.596],[.324,-.568],
+    [.326,-.507],[.332,-.471],[.357,-.434],[.405,-.395],
+    [.467,-.348],[.531,-.288],[.601,-.213],[.664,-.123],
+    [.717,-.021],[.756,.093],[.778,.218],[.782,.341],
+    [.766,.463],[.733,.578],[.679,.688],[.61,.788],
+    [.523,.873],[.426,.945],[.318,1.001],[.202,1.04],
+    [.106,1.056],[.04,1.063],[0,1.065]
+  ];
+
+  const profileCurve=new THREE.CatmullRomCurve3(
+    bulbProfile.map(pair=>new THREE.Vector3(pair[0],pair[1],0)),
+    false,'centripetal'
+  );
+  const smoothProfile=profileCurve.getPoints(MOBILE?68:108).map(
+    point=>new THREE.Vector2(Math.max(0,point.x),point.y)
+  );
+  smoothProfile[0].x=0;
+  smoothProfile[smoothProfile.length-1].x=0;
+  const bulbGeometry=new THREE.LatheGeometry(smoothProfile,MOBILE?80:144);
+
+  const bulbVertex=`
+    varying vec3 vWorld;
+    varying vec3 vNormalWorld;
+    varying vec3 vLocal;
+    void main(){
+      vec4 world=modelMatrix*vec4(position,1.);
+      vWorld=world.xyz;
+      vNormalWorld=normalize(mat3(modelMatrix)*normal);
+      vLocal=position;
+      gl_Position=projectionMatrix*viewMatrix*world;
+    }
+  `;
+
+  const optics=`
+    varying vec3 vWorld;
+    varying vec3 vNormalWorld;
+    varying vec3 vLocal;
+    uniform float uAngle;
+    uniform float uLights;
+    uniform float uEmission;
+
+    float roundedRect(vec2 p,vec2 size,float radius){
+      vec2 q=abs(p)-size+radius;
+      return length(max(q,0.))+min(max(q.x,q.y),0.)-radius;
+    }
+
+    float softPanel(vec3 ray,vec3 axis,vec2 extent,float softness){
+      vec3 right=normalize(cross(vec3(0.,1.,0.),axis));
+      vec3 up=cross(axis,right);
+      float front=dot(ray,axis);
+      vec2 p=vec2(dot(ray,right),dot(ray,up))/max(front,.035);
+      float dist=roundedRect(p,extent,min(extent.x,extent.y)*.2);
+      return (1.-smoothstep(-softness,softness,dist))*step(.01,front);
+    }
+
+    vec3 lampDirection(float offset){
+      return normalize(vec3(
+        .87*sin(uAngle)+offset,
+        1.53,
+        .74+.51*cos(uAngle)
+      ));
+    }
+
+    vec3 studioReflection(vec3 ray){
+      float up=ray.y;
+      float horizon=exp(-abs(up+.22)*12.);
+      vec3 low=vec3(.025,.047,.095);
+      vec3 high=vec3(.17,.235,.335);
+      vec3 result=mix(low,high,smoothstep(-.28,.85,up));
+      result+=vec3(.18,.26,.34)*horizon;
+
+      float panels=0.;
+      for(int index=0;index<3;index++){
+        float offset=(float(index)-1.)*.55;
+        vec3 axis=lampDirection(offset);
+        panels+=softPanel(ray,axis,vec2(.117,.21),.016);
+        panels+=.13*softPanel(ray,axis,vec2(.155,.255),.09);
+      }
+      result+=vec3(3.7,3.9,4.2)*panels;
+
+      vec3 cold=normalize(vec3(-.91,.16,.26));
+      vec3 warm=normalize(vec3(.91,.32,-.25));
+      float strip=softPanel(ray,cold,vec2(.054,.84),.012);
+      float edge=softPanel(ray,warm,vec2(.063,.73),.022);
+      result+=vec3(.26,1.2,2.2)*strip;
+      result+=vec3(1.9,.94,.32)*edge;
+
+      float largeCard=softPanel(ray,normalize(vec3(-.53,.38,-.81)),
+        vec2(.34,.54),.085);
+      result+=vec3(.19,.36,.59)*largeCard;
+
+      float floorBand=exp(-abs(up+.49)*17.);
+      result+=vec3(.075,.14,.21)*floorBand;
+      float vertical=abs(ray.x+.032);
+      result*=1.-.44*(1.-smoothstep(.012,.022,vertical))*smoothstep(-.2,.7,up);
+      return result;
+    }
+  `;
+
+  const chromeMaterial=new THREE.ShaderMaterial({
+    uniforms:studioUniforms,
+    vertexShader:bulbVertex,
+    fragmentShader:optics+`
+      void main(){
+        vec3 normal=normalize(vNormalWorld);
+        vec3 view=normalize(cameraPosition-vWorld);
+        vec3 ray=reflect(-view,normal);
+        float facing=clamp(dot(normal,view),0.,1.);
+        float fresnel=pow(1.-facing,4.);
+        vec3 reflected=studioReflection(ray);
+        float tangentStripe=exp(-abs(ray.y+.075)*43.);
+        reflected+=vec3(.08,.13,.19)*tangentStripe;
+        float neck=smoothstep(-.54,-.15,vLocal.y);
+        reflected*=mix(.63,1.,neck);
+        reflected*=vec3(.94,.98,1.);
+        reflected+=vec3(.06,.16,.26)*fresnel;
+        vec3 room=vec3(.00478,.00913,.02416);
+        vec3 color=mix(room,reflected*.90,uLights);
+        gl_FragColor=vec4(color,1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `
+  });
+
+  const frostedMaterial=new THREE.ShaderMaterial({
+    uniforms:studioUniforms,
+    vertexShader:bulbVertex,
+    fragmentShader:optics+`
+      float hash21(vec2 p){
+        vec3 p3=fract(vec3(p.xyx)*.1031);
+        p3+=dot(p3,p3.yzx+33.33);
+        return fract((p3.x+p3.y)*p3.z);
+      }
+      void main(){
+        vec3 normal=normalize(vNormalWorld);
+        vec3 view=normalize(cameraPosition-vWorld);
+        vec3 ray=reflect(-view,normal);
+        float facing=clamp(dot(normal,view),0.,1.);
+        float rim=pow(1.-facing,2.7);
+
+        vec3 core=vec3(1.92,1.13,.39);
+        vec3 edge=vec3(1.36,.55,.125);
+        float centerWeight=pow(facing,.65);
+        vec3 source=mix(edge,core,centerWeight);
+
+        float radial=length(vLocal.xz);
+        float diffuser=exp(-3.35*pow(vLocal.y-.28,2.));
+        source+=vec3(.62,.42,.14)*diffuser*(1.-.45*radial);
+        float neck=smoothstep(-.60,-.07,vLocal.y);
+        source*=mix(.52,1.,neck);
+        float grain=hash21(gl_FragCoord.xy)-.5;
+        source*=1.+grain*.026;
+        vec3 emitted=source*uEmission;
+
+        vec3 reflection=studioReflection(ray)*.040*uLights;
+        reflection+=vec3(.07,.10,.15)*rim*uLights;
+        vec3 color=emitted+reflection;
+        gl_FragColor=vec4(color,1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `
+  });
+
+  const chromeBulb=mesh(apparatus,bulbGeometry,chromeMaterial,-halfPitch,bulbY,0);
+  const glowBulb=mesh(apparatus,bulbGeometry,frostedMaterial,halfPitch,bulbY,0);
+
+  const glassShell=mesh(
+    apparatus,bulbGeometry,glass(0xffedd0,.105),halfPitch,bulbY,0
+  );
+  glassShell.scale.setScalar(1.008);
+  glassShell.renderOrder=4;
+
+  const glowAura=halo(apparatus,halfPitch,.38,-.18,0xffaf43,3.45,3.65,.36);
+  const innerAura=halo(apparatus,halfPitch,.43,-.12,AMBER,2.35,2.52,.15);
+  const chromeAura=halo(apparatus,-halfPitch,.45,-.22,CYAN,2.62,2.75,.11);
+  const collarGlow=halo(apparatus,halfPitch,-.54,.04,WARM,1.74,1.13,.23);
+
+  const meterCells=MOBILE?40:64;
+  const cellCount=meterCells*4;
+  const meterAssembly=group(apparatus);
+  const inactive=instances(meterAssembly,cube,inset,cellCount);
+  const active=instances(
+    meterAssembly,cube,luminous(0xffffff,.98,true),cellCount,true
+  );
+  const meterMarks=instances(
+    meterAssembly,cube,luminous(0xffffff,.8,true),44
+  );
+
+  const screenY=-1.341;
+  const screenZ=.929;
+  const screenWidth=1.39;
+  const screenMaterial=glass(0x7dd3fc,.095);
+
+  for(let side=0;side<2;side++){
+    const center=side===0?-halfPitch:halfPitch;
+    const meter=group(meterAssembly,center,screenY,screenZ);
+    meterGroups.push(meter);
+    rounded(meter,1.68,.418,.133,.054,steel,0,0,0);
+    rounded(meter,1.625,.371,.14,.046,anodized,0,0,.009);
+    rounded(meter,1.522,.302,.05,.022,inset,0,0,.074);
+    rounded(meter,1.486,.27,.024,.011,screenMaterial,0,0,.109);
+    for(let row=0;row<2;row++){
+      const y=screenY+(row===0?.058:-.058);
+      const offset=(side*2+row)*meterCells;
+      const start=center-screenWidth*.5;
+      const step=screenWidth/meterCells;
+      for(let index=0;index<meterCells;index++){
+        const slot=offset+index;
+        const x=start+(index+.5)*step;
+        place(inactive,slot,x,y,screenZ+.103,step*.81,.057,.009);
+        tint(active,slot,row===0?AMBER:CYAN,1.28);
+      }
+      meterRecords.push({offset,y,start,step});
+      const indicator=mesh(
+        meter,new THREE.SphereGeometry(.019,12,8),
+        luminous(row===0?AMBER:CYAN,.95,true),
+        -.741,row===0?.058:-.058,.113
+      );
+      indicator.scale.z=.5;
+    }
+    for(let index=0;index<=10;index++){
+      for(let row=0;row<2;row++){
+        const slot=side*22+row*11+index;
+        place(
+          meterMarks,slot,
+          center-screenWidth*.5+screenWidth*index/10,
+          screenY+(row===0?.112:-.112),
+          screenZ+.109,
+          index%5===0?.009:.005,
+          index%5===0?.025:.012,
+          .006
+        );
+        tint(meterMarks,slot,0xc5d0de,index%5===0?.82:.42);
+      }
+    }
+  }
+  finish(inactive);
+  finish(meterMarks);
+
+  const meterScrews=instances(meterAssembly,hexGeometry,brass,8);
+  for(let index=0;index<8;index++){
+    const center=index<4?-halfPitch:halfPitch;
+    const x=center+(index%2===0?-.78:.78);
+    const y=screenY+(Math.floor(index/2)%2===0?-.135:.135);
+    place(meterScrews,index,x,y,screenZ+.085,.023,.017,.023,PI/2,0,0);
+  }
+  finish(meterScrews);
+
+  function updateMeters(){
+    const values=[
+      radiance.chromeE,radiance.chromeR,
+      radiance.glowE,radiance.glowR
+    ];
+    for(let row=0;row<4;row++){
+      const record=meterRecords[row];
+      const amount=THREE.MathUtils.clamp(values[row],0,1)*meterCells;
+      for(let index=0;index<meterCells;index++){
+        const fraction=Math.min(1,Math.max(0,amount-index));
+        const slot=record.offset+index;
+        const x=record.start+(index+.5)*record.step;
+        if(fraction<=0){
+          place(active,slot,x,record.y,screenZ+.11,0,0,0);
+        }else{
+          place(active,slot,
+            x-(1-fraction)*record.step*.405,
+            record.y,screenZ+.112,
+            record.step*.81*fraction,.057,.009);
+        }
+      }
+    }
+    finish(active);
+    meterAssembly.visible=state.meters;
+  }
+
+  const gantry=group(apparatus);
+  const postProfile=[
+    [0,-1.59],[.16,-1.59],[.185,-1.565],[.185,-1.48],
+    [.155,-1.45],[.115,-1.43],[.10,-1.38],[.10,1.91],
+    [.12,1.94],[.12,2.01],[.15,2.03],[.15,2.10],
+    [.105,2.13],[0,2.13]
+  ];
+
+  for(let side=-1;side<=1;side+=2){
+    const x=side*2.16;
+    turned(gantry,postProfile,titanium,x,0,-.69,48);
+    cylinder(gantry,.108,2.78,graphite,x,.085,-.69,40);
+    for(const y of [-1.35,-1.27,1.41,1.49,1.88]){
+      ring(gantry,.115,.018,y===1.49||y===-1.27?brass:silver,x,y,-.69,48);
+    }
+    rounded(gantry,.31,.26,.36,.052,anodized,x,2.035,-.69);
+    const pivot=cylinder(gantry,.10,.085,brass,x,2.035,-.486,40);
+    pivot.rotation.x=PI/2;
+    const pivotCap=cylinder(gantry,.062,.093,silver,x,2.035,-.48,6);
+    pivotCap.rotation.x=PI/2;
+  }
+
+  rounded(gantry,4.53,.196,.254,.045,steel,0,2.077,-.69);
+  rounded(gantry,4.42,.092,.268,.027,anodized,0,2.075,-.69);
+  rounded(gantry,4.24,.017,.016,.007,brass,0,2.083,-.548);
+
+  const gantryMarks=instances(gantry,cube,titanium,81);
+  for(let index=0;index<81;index++){
+    place(gantryMarks,index,-2+index*.05,2.113,-.545,
+      index%10===0?.012:.006,index%10===0?.047:.023,.008);
+  }
+  finish(gantryMarks);
+
+  const railDepth=.58;
+  for(let side=-1;side<=1;side+=2){
+    rounded(gantry,.13,.11,1.34,.038,titanium,side*1.84,2.036,-.095);
+    rounded(gantry,.16,.16,.19,.027,brass,side*1.84,2.038,.47);
+  }
+  rounded(gantry,3.83,.112,.135,.032,graphite,0,2.035,.49);
+  rounded(gantry,3.77,.022,.143,.009,silver,0,2.072,.49);
+
+  const lampBank=group(gantry);
+  const lampCount=6;
+  const housings=instances(
+    lampBank,new RoundedBoxGeometry(.57,.205,.445,3,.048),graphite,lampCount,true
+  );
+  const bezels=instances(
+    lampBank,new RoundedBoxGeometry(.548,.052,.429,3,.021),steel,lampCount,true
+  );
+  const lampMaterial=new THREE.MeshBasicMaterial({
+    color:0xffffff,
+    toneMapped:true
+  });
+  const diffusers=instances(
+    lampBank,new RoundedBoxGeometry(.478,.038,.354,3,.016),
+    lampMaterial,lampCount,true
+  );
+
+  const lampHangers=instances(lampBank,pinGeometry,steel,lampCount,true);
+  const lampPivots=instances(lampBank,hexGeometry,brass,lampCount*2,true);
+  const louvers=instances(lampBank,cube,titanium,lampCount*7,true);
+  const lampHalos=[];
+  const lampCenters=[];
+  const lampMatrix=new THREE.Matrix4();
+  const lampLocal=new THREE.Matrix4();
+  const lampProduct=new THREE.Matrix4();
+  const lampTransform=new THREE.Object3D();
+
+  for(let index=0;index<lampCount;index++){
+    const lampHalo=halo(lampBank,0,0,0,0xfff2dc,1.13,.80,.19);
+    lampHalos.push(lampHalo);
+    lampCenters.push(new THREE.Vector3());
+    tint(diffusers,index,0xfff7e5,1.15);
+  }
+
+  function lampPart(batch,index,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0){
+    identity.position.set(x,y,z);
+    identity.rotation.set(rx,ry,rz);
+    identity.scale.set(sx,sy,sz);
+    identity.updateMatrix();
+    lampLocal.copy(identity.matrix);
+    lampProduct.multiplyMatrices(lampMatrix,lampLocal);
+    batch.setMatrixAt(index,lampProduct);
+  }
+
+  function moveLamps(){
+    const angle=state.angle*DEG;
+    const shift=.235*Math.sin(angle);
+    const front=.39+.14*Math.cos(angle);
+    for(let index=0;index<lampCount;index++){
+      const baseX=(index-2.5)*.626;
+      const x=baseX+shift;
+      const y=1.755+.035*Math.cos((index-2.5)*.8);
+      const z=front;
+      lampTransform.position.set(x,y,z);
+      lampTransform.rotation.set(-.41,0,angle*.32,'XYZ');
+      lampTransform.updateMatrix();
+      lampMatrix.copy(lampTransform.matrix);
+      housings.setMatrixAt(index,lampMatrix);
+      lampPart(bezels,index,0,-.105,0);
+      lampPart(diffusers,index,0,-.14,0);
+      for(let side=0;side<2;side++){
+        lampPart(lampPivots,index*2+side,(side===0?-.288:.288),.018,0,
+          .044,.033,.044,0,0,PI/2);
+      }
+      for(let fin=0;fin<7;fin++){
+        lampPart(louvers,index*7+fin,-.21+fin*.07,.102,0,
+          .022,.045,.332);
+      }
+      segment(lampHangers,index,
+        baseX,2.03,.49,
+        x,y+.082,z,.027);
+      lampCenters[index].set(0,-.15,0).applyMatrix4(lampMatrix);
+      lampHalos[index].position.copy(lampCenters[index]);
+      lampHalos[index].material.opacity=.22*state.lights;
+    }
+    for(const batch of [housings,bezels,diffusers,lampHangers,lampPivots,louvers]){
+      finish(batch);
+    }
+  }
+
+  const warning=group(apparatus,halfPitch+.78,-.48,.49);
+  rounded(warning,.37,.365,.075,.045,anodized,0,0,0);
+  const warningRim=mesh(
+    warning,new THREE.TorusGeometry(.137,.013,8,48),
+    luminous(ROSE),0,0,.047
+  );
+  const checkMaterial=luminous(0xff537e,1);
+  const checkShort=rounded(warning,.047,.113,.027,.012,checkMaterial,-.05,-.022,.055);
+  checkShort.rotation.z=.71;
+  const checkLong=rounded(warning,.046,.203,.027,.012,checkMaterial,.035,.01,.055);
+  checkLong.rotation.z=-.59;
+  const warningStem=cylinder(warning,.019,.55,brass,0,-.455,0,16);
+  halo(warning,0,0,.025,ROSE,.8,.8,.23);
+  warning.visible=false;
+
+  const warningRing=ring(
+    apparatus,.46,.014,luminous(ROSE,.8,true),
+    halfPitch,-.73,0
+  );
+  warningRing.visible=false;
+
+  const rayGroup=group(apparatus);
+  const incomingPaths=MOBILE?12:24;
+  const outgoingPaths=MOBILE?12:24;
+  const emittedPaths=MOBILE?18:36;
+  const pathCount=incomingPaths+outgoingPaths+emittedPaths;
+  const samples=MOBILE?14:27;
+  const opticalCount=pathCount*samples;
+
+  const photonMaterial=new THREE.ShaderMaterial({
+    transparent:true,
+    depthWrite:false,
+    blending:THREE.AdditiveBlending,
+    toneMapped:false,
+    uniforms:{
+      uLights:studioUniforms.uLights,
+      uTime:studioUniforms.uTime
+    },
+    vertexShader:`
+      attribute float aKind;
+      attribute float aPhase;
+      attribute vec3 aFrom;
+      attribute vec3 aTo;
+      attribute float aRadius;
+      uniform float uTime;
+      uniform float uLights;
+      varying vec3 vTint;
+      varying float vBrightness;
+      void main(){
+        float t=fract(aPhase+uTime*(.13+.025*aKind));
+        float envelope=smoothstep(.0,.1,t)*(1.-smoothstep(.79,1.,t));
+        float wave=.62+.38*cos(6.2831853*(t*2.-uTime*.38));
+        float power=aKind>1.5?.8:uLights;
+        float reflection=aKind>.5&&aKind<1.5?.90:1.;
+        vec3 center=mix(aFrom,aTo,t);
+        vec3 drift=vec3(
+          sin(17.*aPhase+uTime*.78),
+          cos(23.*aPhase+uTime*.52),
+          sin(11.*aPhase+uTime*.57)
+        )*.0045*envelope;
+        vec3 local=position*aRadius*(.72+.28*wave)*(.55+.45*envelope);
+        vec4 world=modelMatrix*vec4(center+drift+local,1.);
+        gl_Position=projectionMatrix*viewMatrix*world;
+        vTint=instanceColor;
+        vBrightness=envelope*power*reflection*(.32+.68*wave);
+      }
+    `,
+    fragmentShader:`
+      varying vec3 vTint;
+      varying float vBrightness;
+      void main(){
+        gl_FragColor=vec4(vTint,vBrightness);
+        #include <colorspace_fragment>
+      }
+    `
+  });
+
+  const photonGeometry=smallSphere.clone();
+  const photonKind=new Float32Array(opticalCount);
+  const photonPhase=new Float32Array(opticalCount);
+  const photonRadius=new Float32Array(opticalCount);
+  const photonFrom=new Float32Array(opticalCount*3);
+  const photonTo=new Float32Array(opticalCount*3);
+
+  photonGeometry.setAttribute('aKind',new THREE.InstancedBufferAttribute(photonKind,1));
+  photonGeometry.setAttribute('aPhase',new THREE.InstancedBufferAttribute(photonPhase,1));
+  photonGeometry.setAttribute('aRadius',new THREE.InstancedBufferAttribute(photonRadius,1));
+  photonGeometry.setAttribute('aFrom',new THREE.InstancedBufferAttribute(photonFrom,3));
+  photonGeometry.setAttribute('aTo',new THREE.InstancedBufferAttribute(photonTo,3));
+
+  const photons=instances(rayGroup,photonGeometry,photonMaterial,opticalCount);
+  const pathSegments=instances(
+    rayGroup,pinGeometry,luminous(0xffffff,.064,true),pathCount,true
+  );
+
+  function randomSeed(index){
+    const value=Math.sin(index*127.1+17.3)*43758.5453;
+    return value-Math.floor(value);
+  }
+
+  const rayNormal=new THREE.Vector3();
+  const rayIncident=new THREE.Vector3();
+  const rayReflected=new THREE.Vector3();
+  const rayContact=new THREE.Vector3();
+  const rayOrigin=new THREE.Vector3();
+  const bulbCenter=new THREE.Vector3(-halfPitch,.405,0);
+  const glowCenter=new THREE.Vector3(halfPitch,.405,0);
+
+  for(let path=0;path<pathCount;path++){
+    const kind=path<incomingPaths?0:path<incomingPaths+outgoingPaths?1:2;
+    const jitter=randomSeed(path+7);
+    for(let point=0;point<samples;point++){
+      const index=path*samples+point;
+      photonKind[index]=kind;
+      photonPhase[index]=(point+.86*jitter)/samples;
+      photonRadius[index]=(kind===2?.009:.008)*(.75+.48*randomSeed(index+32));
+      const color=kind===0?0xfff3dc:kind===1?CYAN:AMBER;
+      const strength=kind===0?.34:kind===1?.72:.51;
+      tint(photons,index,color,strength*(.75+.25*randomSeed(index+11)));
+      place(photons,index,0,0,0);
+    }
+  }
+  finish(photons);
+
+  function updateOpticalPaths(){
+    for(let path=0;path<pathCount;path++){
+      const kind=path<incomingPaths?0:path<incomingPaths+outgoingPaths?1:2;
+      let color=0xffffff;
+      let brightness=state.lights;
+      if(kind<2){
+        const rayIndex=kind===0?path:path-incomingPaths;
+        const lampIndex=rayIndex%3;
+        const fraction=(rayIndex+.5)/incomingPaths;
+        const spread=(fraction-.5)*1.04;
+        const azimuth=.6*Math.sin(rayIndex*2.39996)+.36*Math.sin(state.angle*DEG);
+        const elevation=.80+spread*.49;
+        rayNormal.set(
+          Math.sin(azimuth)*Math.cos(elevation),
+          Math.sin(elevation),
+          Math.cos(azimuth)*Math.cos(elevation)
+        ).normalize();
+        rayContact.copy(bulbCenter).addScaledVector(rayNormal,.789);
+        rayOrigin.copy(lampCenters[lampIndex]);
+        rayOrigin.x+=(randomSeed(rayIndex+33)-.5)*.30;
+        rayOrigin.z+=(randomSeed(rayIndex+61)-.5)*.19;
+        rayIncident.subVectors(rayContact,rayOrigin).normalize();
+        rayReflected.copy(rayIncident).reflect(rayNormal).normalize();
+        if(kind===0){
+          startPoint.copy(rayOrigin);
+          endPoint.copy(rayContact);
+          color=0xfff7e9;
+          brightness*=.48;
+        }else{
+          startPoint.copy(rayContact);
+          endPoint.copy(rayContact).addScaledVector(rayReflected,.38+.46*randomSeed(rayIndex+49));
+          color=CYAN;
+          brightness*=.77;
+        }
+      }else{
+        const rayIndex=path-incomingPaths-outgoingPaths;
+        const angle=rayIndex*2.39996323;
+        const height=-.72+1.64*(rayIndex+.5)/emittedPaths;
+        const radial=Math.sqrt(Math.max(0,1-height*height));
+        rayNormal.set(Math.cos(angle)*radial,height,Math.sin(angle)*radial);
+        startPoint.copy(glowCenter).addScaledVector(rayNormal,.794);
+        endPoint.copy(startPoint).addScaledVector(rayNormal,.24+.44*randomSeed(rayIndex+141));
+        color=AMBER;
+        brightness=.48;
+      }
+      segment(pathSegments,path,
+        startPoint.x,startPoint.y,startPoint.z,
+        endPoint.x,endPoint.y,endPoint.z,
+        kind===0?.0029:.0034);
+      tint(pathSegments,path,color,brightness);
+      for(let point=0;point<samples;point++){
+        const offset=(path*samples+point)*3;
+        photonFrom[offset]=startPoint.x;
+        photonFrom[offset+1]=startPoint.y;
+        photonFrom[offset+2]=startPoint.z;
+        photonTo[offset]=endPoint.x;
+        photonTo[offset+1]=endPoint.y;
+        photonTo[offset+2]=endPoint.z;
+      }
+    }
+    photonGeometry.attributes.aFrom.needsUpdate=true;
+    photonGeometry.attributes.aTo.needsUpdate=true;
+    finish(pathSegments);
+  }
+
+  const floorTickCount=MOBILE?96:240;
+  const floorTicks=instances(
+    scene,cube,luminous(0xffffff,.42,true),floorTickCount
+  );
+  for(let index=0;index<floorTickCount;index++){
+    const angle=TAU*index/floorTickCount;
+    const radius=3.34;
+    const major=index%10===0;
+    place(floorTicks,index,
+      radius*Math.sin(angle),FLOOR+.018,radius*Math.cos(angle),
+      major?.012:.006,.004,major?.12:.046,0,angle,0);
+    tint(floorTicks,index,ICE,major?.31:.14);
+  }
+  finish(floorTicks);
+
+  function solve(){
+    radiance.chromeR=state.lights*radiance.lamp*radiance.chromeF;
+    radiance.glowR=state.lights*radiance.lamp*radiance.glassF;
+    radiance.chromeTotal=radiance.chromeE+radiance.chromeR;
+    radiance.glowTotal=radiance.glowE+radiance.glowR;
+
+    const labelledEmission=state.cheat?radiance.glowE:radiance.chromeE;
+    const passed=labelledEmission===0;
+
+    text('roomValue',state.lights.toFixed(2));
+    text('angleValue',state.angle.toFixed(0));
+    text('chromeEmitted',radiance.chromeE.toFixed(3));
+    text('chromeReflected',radiance.chromeR.toFixed(3));
+    text('chromeTotal',radiance.chromeTotal.toFixed(3));
+    text('glowEmitted',radiance.glowE.toFixed(3));
+    text('glowReflected',radiance.glowR.toFixed(3));
+    text('glowTotal',radiance.glowTotal.toFixed(3));
+    text('labelCheck',passed?'pass':'fail');
+
+    $('labelCheck').classList.toggle('good',passed);
+    $('labelCheck').classList.toggle('bad',!passed);
+    $('checkNote').classList.toggle('failed',!passed);
+
+    text('checkNote',passed
+      ?'An “only shine” surface must emit no light. The chrome bulb passes.'
+      :`✕ Only shine? The glow bulb still emits ${radiance.glowE.toFixed(3)}. Its label fails.`);
+
+    text('lightsOut',state.lights.toFixed(2));
+    text('angleOut',`${state.angle.toFixed(0)}°`);
+    text('useLightsOut',state.useLights.toFixed(2));
+
+    $('lights').value=String(state.lights);
+    $('angle').value=String(state.angle);
+    $('useLights').value=String(state.useLights);
+    $('cheat').setAttribute('aria-pressed',String(state.cheat));
+    $('meters').setAttribute('aria-pressed',String(state.meters));
+
+    studioUniforms.uLights.value=state.lights;
+    studioUniforms.uAngle.value=state.angle*DEG;
+    studioUniforms.uEmission.value=radiance.glowE;
+
+    scene.environmentIntensity=.065+.715*state.lights;
+    hemisphere.intensity=.09+.71*state.lights;
+    key.intensity=2.1*state.lights;
+    fill.intensity=.75*state.lights;
+    rim.intensity=2.4*state.lights;
+    amberRim.intensity=.08+1.27*state.lights;
+    key.position.set(
+      6.2*Math.sin(state.angle*DEG),
+      7,
+      4.8+1.2*Math.cos(state.angle*DEG)
+    );
+
+    reflectedLight.intensity=1.05*radiance.chromeR;
+    glowLight.intensity=4.2*radiance.glowE;
+    glowAura.material.opacity=.46*radiance.glowE;
+    innerAura.material.opacity=.21*radiance.glowE;
+    collarGlow.material.opacity=.30*radiance.glowE;
+    chromeAura.material.opacity=.12*radiance.chromeR;
+    warmPool.material.opacity=.42*radiance.glowE;
+    coolPool.material.opacity=.23*radiance.chromeR;
+    coolStreak.material.opacity=.10*radiance.chromeR;
+
+    lampMaterial.color.setRGB(
+      .018+4.8*state.lights,
+      .028+4.55*state.lights,
+      .047+4.08*state.lights
+    );
+
+    bezelTicks.material.opacity=.18+.56*state.lights;
+    floorTicks.material.opacity=.12+.30*state.lights;
+    warning.visible=!passed;
+    warningRing.visible=!passed;
+
+    updateMeters();
+    moveLamps();
+    updateOpticalPaths();
+  }
+
+  function range(id,callback){
+    $(id).addEventListener('input',event=>{
+      const number=event.currentTarget.valueAsNumber;
+      if(Number.isFinite(number)){
+        callback(number);
+        solve();
+      }
+    });
+  }
+
+  range('lights',value=>{
+    state.lights=THREE.MathUtils.clamp(value,0,1);
+  });
+  range('angle',value=>{
+    state.angle=THREE.MathUtils.clamp(value,-70,70);
+  });
+  range('useLights',value=>{
+    state.useLights=THREE.MathUtils.clamp(value,0,1);
+    state.lights=state.useLights;
+  });
+
+  $('cheat').addEventListener('click',()=>{
+    state.cheat=!state.cheat;
+    solve();
+  });
+
+  $('meters').addEventListener('click',()=>{
+    state.meters=!state.meters;
+    solve();
+  });
+
+  const panel=$('panel');
+  const hud=document.querySelector('.hud');
+
+  function collapse(value){
+    panel.classList.toggle('collapsed',value);
+    $('panelToggle').setAttribute('aria-expanded',String(!value));
+  }
+  collapse(narrowQuery.matches||innerWidth<980);
+
+  const restTarget=new THREE.Vector3(0,.055,0);
+  const restDirection=new THREE.Vector3(.050,.157,1).normalize();
+  const orbitDirection=new THREE.Vector3();
+  let fittedDistance=10;
+  let hasFit=false;
+
+  function fitView(reset=false){
+    const width=Math.max(1,innerWidth);
+    const height=Math.max(1,innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,MOBILE?1.5:2));
+    renderer.setSize(width,height);
+
+    const panelBox=panel.getBoundingClientRect();
+    const hudBox=hud.getBoundingClientRect();
+    const narrow=narrowQuery.matches;
+    const closed=panel.classList.contains('collapsed');
+    let left=12;
+    let right=width-12;
+    let top=30;
+    let bottom=height-40;
+
+    if(narrow){
+      top=hudBox.bottom+14;
+      bottom=panelBox.top-12;
+      if(bottom-top<110){
+        top=Math.max(12,bottom-110);
+      }
+    }else{
+      left=hudBox.right+14;
+      right=closed?width-24:panelBox.left-15;
+      if(right-left<300){
+        left=18;
+        right=width-18;
+        top=hudBox.bottom+12;
+        if(!closed) right=panelBox.left-12;
+      }
+    }
+
+    const availableWidth=Math.max(100,right-left);
+    const availableHeight=Math.max(90,bottom-top);
+    const screenCenterX=left+availableWidth*.5;
+    const screenCenterY=top+availableHeight*(narrow?.48:.505);
+
+    const tangent=Math.tan(camera.fov*DEG*.5);
+    const focal=height/(2*tangent);
+    const stageWidth=5.14;
+    const stageHeight=4.76;
+    const requiredX=focal*stageWidth/availableWidth;
+    const requiredY=focal*stageHeight/availableHeight;
+    const distance=Math.max(requiredX,requiredY)+.92;
+
+    orbitDirection.subVectors(camera.position,orbit.target);
+    const previousDistance=Math.max(orbitDirection.length(),.001);
+    if(reset||!hasFit){
+      orbitDirection.copy(restDirection);
+    }else{
+      orbitDirection.normalize();
+    }
+    const ratio=hasFit&&!reset
+      ?THREE.MathUtils.clamp(previousDistance/Math.max(.001,fittedDistance),.78,1.65)
+      :1;
+
+    fittedDistance=distance;
+    orbit.minDistance=distance*.72;
+    orbit.maxDistance=distance*1.85;
+    orbit.target.copy(restTarget);
+    camera.position.copy(restTarget).addScaledVector(orbitDirection,distance*ratio);
+    camera.aspect=width/height;
+    camera.zoom=1;
+    camera.setViewOffset(
+      width,height,
+      width*.5-screenCenterX,
+      height*.5-screenCenterY,
+      width,height
+    );
+    camera.updateProjectionMatrix();
+    camera.lookAt(restTarget);
+    orbit.update();
+    hasFit=true;
+  }
+
+  $('panelToggle').addEventListener('click',()=>{
+    collapse(!panel.classList.contains('collapsed'));
+    fitView();
+  });
+
+  $('reset').addEventListener('click',()=>{
+    state.lights=1;
+    state.angle=25;
+    state.useLights=.70;
+    state.cheat=false;
+    state.meters=true;
+    studioUniforms.uTime.value=0;
+    solve();
+    orbit.enableDamping=false;
+    orbit.update();
+    fitView(true);
+    orbit.enableDamping=true;
+  });
+
+  let wasNarrow=narrowQuery.matches;
+  let resizeQueued=false;
+  function queueFit(){
+    if(resizeQueued) return;
+    resizeQueued=true;
+    requestAnimationFrame(()=>{
+      resizeQueued=false;
+      if(wasNarrow!==narrowQuery.matches){
+        wasNarrow=narrowQuery.matches;
+        collapse(wasNarrow);
+      }
+      fitView();
+    });
+  }
+  window.addEventListener('resize',queueFit,{passive:true});
+
+  renderer.domElement.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();
+    renderer.setAnimationLoop(null);
+    unavailable('The WebGL context was lost. Reload the page to restart the sandbox.');
+  });
+
+  renderer.domElement.addEventListener('webglcontextrestored',()=>{
+    location.reload();
+  });
+
+  solve();
+  fitView(true);
+
+  window.__sandbox={frames:0,ready:true};
+
+  let previousTime=performance.now();
+  let sampleTime=previousTime;
+  let frameCount=0;
+  let accumulatedMs=0;
+  let elapsed=0;
+
+  function advance(dt){
+    if(!reducedQuery.matches){
+      elapsed+=dt;
+    }
+  }
+
+  function frame(now){
+    const raw=Math.max(0,(now-previousTime)*.001);
+    previousTime=now;
+    let remaining=Math.min(.05,raw);
+    while(remaining>1e-7){
+      const step=Math.min(remaining,1/120);
+      advance(step);
+      remaining-=step;
+    }
+    studioUniforms.uTime.value=elapsed;
+    orbit.update();
+    backdrop.position.copy(camera.position);
+    renderer.render(scene,camera);
+    window.__sandbox.frames++;
+
+    frameCount++;
+    accumulatedMs+=raw*1000;
+    if(now-sampleTime>=250){
+      const average=accumulatedMs/Math.max(1,frameCount);
+      text('ms',average.toFixed(1));
+      text('fps',Math.round(1000/Math.max(.001,average)));
+      text('drawCount',renderer.info.render.calls);
+      frameCount=0;
+      accumulatedMs=0;
+      sampleTime=now;
+    }
+  }
+
+  renderer.setAnimationLoop(frame);
+}
+
+start();
+</script>
 </body>
+<!--
+SELF-CHECK
+House style: dark-glass studio, machined steel, brass, glass and luminous optics.
+Nature realism: not applicable; optical paths are deterministic illustrative samples.
+DPR clamped to 2 desktop / 1.5 mobile.
+Prefers-reduced-motion honored for ambient photon motion and interface animation.
+Responsive framing designed for 1280 and 390 px, including drawer changes.
+No console or WebGL errors expected; browser execution and visual QA not performed.
+Single self-contained HTML file; only pinned Three.js and its addons are imported.
+-->
 </html>
