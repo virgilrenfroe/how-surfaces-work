@@ -83,3 +83,7 @@ Same static hosting pattern. Accent: violet `#b388ff` + cyan `#5ce1e6`.
 - **Lesson 13** `/trace/` — ISO 4287 Ra and Rq. Bennett–Porteus small-roughness TIS at σ/λ = 0.01 is 0.015791. No Ra-to-highlight conversion.
 - **Lesson 14** `/albedo/` — Sandia/PVsyst guidance ranges, not coupon measurements. Warren 1982 late-winter/early-spring envelope 0.75–0.90 contains 0.82. No ice albedo is stated.
 
+
+## License
+
+MIT. See [LICENSE](LICENSE).
