@@ -1,5 +1,7 @@
 # How Surfaces Work
 
+![How Surfaces Work](og.png)
+
 A materials lab for art, design, and intro materials science.
 
 **Live:** https://seethesystems.com/how-surfaces-work/
